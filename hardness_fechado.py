@@ -12,6 +12,88 @@ def powerset_indices(n: int):
             yield comb
 
 
+def assert_integer_solution(
+    x: np.ndarray, binary: bool = False, tol: float = 1e-9
+) -> np.ndarray:
+    """
+    Valida que ``x`` é uma solução inteira e a retorna arredondada para inteiros exatos.
+
+    A incerteza neste framework está nos *coeficientes* (uniformes contínuos), não nas
+    variáveis de decisão. Logo nenhum cálculo de distribuição muda quando ``x`` é inteiro;
+    esta função apenas garante a integralidade e elimina ruído de ponto flutuante.
+
+    Parâmetros
+    ----------
+    x : np.ndarray
+        Vetor solução candidato.
+    binary : bool
+        Se True, exige adicionalmente que cada componente esteja em {0, 1}.
+    tol : float
+        Tolerância para considerar uma componente como inteira.
+
+    Retorno
+    -------
+    np.ndarray
+        ``x`` arredondado para inteiros (dtype float, mantendo compatibilidade com o resto da API).
+
+    Levanta
+    -------
+    ValueError
+        Se alguma componente não for inteira (dentro de ``tol``) ou, com ``binary=True``,
+        não pertencer a {0, 1}.
+    """
+    x = np.asarray(x, dtype=float).reshape(-1)
+    x_round = np.round(x)
+    if np.any(np.abs(x - x_round) > tol):
+        bad = np.where(np.abs(x - x_round) > tol)[0]
+        raise ValueError(
+            f"Solução não inteira nas posições {bad.tolist()}: {x[bad].tolist()}."
+        )
+    if binary and np.any((x_round != 0.0) & (x_round != 1.0)):
+        bad = np.where((x_round != 0.0) & (x_round != 1.0))[0]
+        raise ValueError(
+            f"Solução não binária (∉ {{0,1}}) nas posições {bad.tolist()}: {x_round[bad].tolist()}."
+        )
+    return x_round
+
+
+def positive_part_terms(L: float, r: np.ndarray, K: int, R: float):
+    """
+    Expande a densidade da parte positiva h(y) = f_Z(y)·1_{y>0} de Z^+ = max(Z, 0)
+    como soma de potências truncadas com deslocamento NÃO-NEGATIVO.
+
+    Retorna uma lista de triplas ``(coef, shift, power)`` tais que
+    ``h(y) = Σ coef · [y - shift]_+^{power}`` para ``y > 0``, com ``shift ≥ 0``.
+
+    Motivo: a densidade f_Z é Σ_J (-1)^{|J|}[y-τ_J]^{K-1}/((K-1)!R) com breakpoints
+    τ_J = L + Σ_{k∈J} r_k. Os breakpoints com τ_J ≤ 0 NÃO cortam em y>0 (a potência
+    truncada está sempre "ativa"), então devem virar um polinômio ordinário — expandido
+    em monômios y^d = [y-0]_+^d — em vez de uma potência truncada com deslocamento negativo.
+    Manter o deslocamento negativo é exatamente o que tornava F_S incorreta: ela vazava a
+    massa de Z na região y<0 (constraint satisfeita) de volta para a convolução.
+
+    Só os breakpoints τ_J > 0 permanecem como potências truncadas genuínas.
+    """
+    r = np.asarray(r, dtype=float).reshape(-1)
+    p = K - 1
+    c = 1.0 / (math.factorial(p) * R)
+    terms: List[Tuple[float, float, int]] = []
+    mono = np.zeros(p + 1)  # coeficientes de [y-0]_+^d, d = 0..p (parte τ_J ≤ 0)
+    for J in powerset_indices(K):
+        sign = (-1.0) ** len(J)
+        tau = L + (float(r[list(J)].sum()) if len(J) > 0 else 0.0)
+        if tau > 0.0:
+            terms.append((c * sign, tau, p))
+        else:
+            # (y - τ)^p com τ ≤ 0  ->  Σ_d C(p,d) (-τ)^{p-d} y^d
+            for d in range(p + 1):
+                mono[d] += c * sign * math.comb(p, d) * ((-tau) ** (p - d))
+    for d in range(p + 1):
+        if mono[d] != 0.0:
+            terms.append((float(mono[d]), 0.0, d))
+    return terms
+
+
 @dataclass
 class GeneralizedUniformSum:
     l: np.ndarray  # (K,)
@@ -142,6 +224,15 @@ class LPIntervalConstraint:
 
 @dataclass
 class OPUUHardness:
+    """
+    Calculadora de hardness para programas com incerteza intervalar nos coeficientes.
+
+    Variáveis de decisão inteiras / 0-1 são suportadas nativamente: como a aleatoriedade está
+    nos coeficientes contínuos (uniformes sobre os intervalos), a distribuição da violação
+    Z_j = a·x − b é válida para qualquer ``x`` fixo, inteiro ou contínuo. Para programas
+    inteiros, use ``hardness_integer``/``compare_solutions``, que apenas validam a integralidade
+    de ``x`` e delegam ao mesmo cálculo fechado.
+    """
     constraints: List[LPIntervalConstraint]
     weights: Optional[np.ndarray] = None  # para mode="weighted"
 
@@ -208,8 +299,18 @@ class OPUUHardness:
     # ---------- Modo "aggregated" ----------
     def hardness_aggregated(self, x: np.ndarray) -> Dict:
         """
-        Usa a fórmula fechada da CDF de S = \sum_j Z_j^+ para calcular \int_0^{B} F_S(t) dt,
-        com B = \sum_j β_j. Vide dedução no texto.
+        Calcula η = (1/B) ∫_0^{B} F_S(t) dt para S = Σ_j Z_j^+, com B = Σ_j β_j.
+
+        F_S é a CDF da soma das *partes positivas* das violações. Para obtê-la corretamente,
+        cada Z_j^+ é tratada como átomo π_j em 0 mais densidade f_{Z_j}(y) restrita a y>0.
+        Essa densidade truncada é expandida (``positive_part_terms``) como potências truncadas
+        de deslocamento ≥ 0; a convolução sobre o subconjunto ativo B usa a identidade
+        [y-a]_+^{p} * [y-a']_+^{p'} = (p! p'!/(p+p'+1)!) [y-a-a']_+^{p+p'+1}.
+
+        Versões anteriores convoluíam a densidade *completa* de Z_j (incluindo a massa em
+        y<0), o que produzia F_S(t) > 1 e η > 1 sempre que alguma restrição podia ser
+        satisfeita (L_j < 0, π_j > 0). Esta versão é correta em todos os casos; foi validada
+        contra Monte Carlo (η_fechado ≈ η_MC).
         """
         cache = self._build_all(x)
         pis = cache["pis"]
@@ -221,38 +322,39 @@ class OPUUHardness:
 
         B = float(betas.sum())
         if B == 0.0:
-            return dict(mode="aggregated", eta=1.0, beta_sum=0.0, pis=pis, details=cache)
+            return dict(mode="aggregated", eta=1.0, beta_sum=0.0, pis=pis, betas=betas, details=cache)
 
         m = len(self.constraints)
 
-        # Termo atômico (todos Z_j^+=0)
+        # Restrições com β_j = 0 nunca são violadas (Z_j^+ ≡ 0, π_j = 1): puro átomo.
+        active = [j for j in range(m) if betas[j] > 0.0]
+        terms_by_j = {
+            j: positive_part_terms(Ls[j], rs[j], Ks[j], Rs[j]) for j in active
+        }
+
+        # Termo atômico (todos Z_j^+ = 0): ∫_0^B ∏_j π_j dt = (∏_j π_j)·B
         integral_FS = float(np.prod(pis)) * B
 
-        # Percorre subconjuntos Bset não vazios
-        idx = list(range(m))
-        for r_sz in range(1, m + 1):
-            for Bset in it.combinations(idx, r_sz):
-                notB = [j for j in idx if j not in Bset]
-                prefactor = float(np.prod(pis[notB])) if notB else 1.0
-
-                # Para cada j em Bset, vamos iterar sobre J_j ⊆ {1,...,K_j}
-                lists_J = [list(powerset_indices(Ks[j])) for j in Bset]
-                for Js_tuple in it.product(*lists_J):
-                    sign_prod = 1.0
-                    denom_prodR = 1.0
-                    Ksum = 0
+        # Percorre subconjuntos ativos não vazios (constraints estritamente positivas).
+        for n in range(1, len(active) + 1):
+            for Bset in it.combinations(active, n):
+                prefactor = float(np.prod([pis[j] for j in range(m) if j not in Bset]))
+                if prefactor == 0.0:
+                    continue
+                # Convolução das densidades truncadas: produto cartesiano dos termos.
+                for combo in it.product(*[terms_by_j[j] for j in Bset]):
+                    coef = prefactor
+                    Psum = 0
                     shift_sum = 0.0
-                    for j, Jj in zip(Bset, Js_tuple):
-                        sign_prod *= (-1.0) ** (len(Jj))
-                        denom_prodR *= Rs[j]
-                        Ksum += Ks[j]
-                        # τ_{j,J_j} = L_j + sum_{k∈J_j} r_{j,k}
-                        shift_sum += Ls[j] + float(rs[j][list(Jj)].sum()) if len(Jj) > 0 else Ls[j]
-
-                    # contribuição da integral: [B - shift_sum]_+^{Ksum+1} / Γ(Ksum+2)
+                    for (b, a, p) in combo:
+                        coef *= b * math.factorial(p)
+                        Psum += p
+                        shift_sum += a
+                    expo = Psum + n  # grau de [t - shift_sum]_+ em F_S
                     val = max(B - shift_sum, 0.0)
                     if val > 0.0:
-                        integral_FS += prefactor * (sign_prod / denom_prodR) * (val ** (Ksum + 1)) / math.gamma(Ksum + 2)
+                        # ∫_0^B [t-shift]_+^{expo} dt = [B-shift]_+^{expo+1}/(expo+1)
+                        integral_FS += coef * (val ** (expo + 1)) / math.factorial(expo + 1)
 
         eta = float(integral_FS / B)
         return dict(
@@ -276,6 +378,73 @@ class OPUUHardness:
             return self.hardness_aggregated(x)
         else:
             raise ValueError('mode deve ser "weighted" ou "aggregated".')
+
+    # ---------- Programas inteiros ----------
+    def hardness_integer(
+        self,
+        x: np.ndarray,
+        mode: str = "weighted",
+        weights: Optional[np.ndarray] = None,
+        binary: bool = False,
+    ) -> Dict:
+        """
+        Hardness de uma solução *inteira* fixa.
+
+        Valida a integralidade de ``x`` (via ``assert_integer_solution``) e delega ao cálculo
+        fechado usual — a distribuição da violação não muda por ``x`` ser inteiro, pois a
+        incerteza está nos coeficientes contínuos. Use ``binary=True`` para exigir ``x ∈ {0,1}``.
+        """
+        x_int = assert_integer_solution(x, binary=binary)
+        res = self.hardness(x_int, mode=mode, weights=weights)
+        res["integer"] = True
+        return res
+
+    def compare_solutions(
+        self,
+        X,
+        mode: str = "weighted",
+        weights: Optional[np.ndarray] = None,
+        labels: Optional[List[str]] = None,
+        require_integer: bool = True,
+        binary: bool = False,
+    ) -> List[Dict[str, object]]:
+        """
+        Avalia e ranqueia várias soluções candidatas pelo hardness η (maior = mais robusta).
+
+        Parâmetros
+        ----------
+        X : iterável de vetores solução (lista de arrays ou array 2D (n_sol, n_vars)).
+        require_integer : bool
+            Se True (padrão), valida que cada solução é inteira antes de avaliar.
+        binary : bool
+            Se True, exige soluções binárias (implica ``require_integer``).
+
+        Retorno
+        -------
+        Lista de dicts ``{"label", "eta", "betas"}`` ordenada por ``eta`` decrescente.
+        """
+        X = [np.asarray(xi, dtype=float).reshape(-1) for xi in X]
+        if labels is None:
+            labels = [f"sol_{i}" for i in range(len(X))]
+        elif len(labels) != len(X):
+            raise ValueError("labels deve ter o mesmo comprimento de X.")
+
+        rows: List[Dict[str, object]] = []
+        for label, xi in zip(labels, X):
+            if require_integer or binary:
+                res = self.hardness_integer(xi, mode=mode, weights=weights, binary=binary)
+            else:
+                res = self.hardness(xi, mode=mode, weights=weights)
+            rows.append({
+                "label": label,
+                "eta": float(res["eta"]),
+                # mode="aggregated" omite "betas" no caso totalmente viável (B=0)
+                "betas": res.get("betas"),
+            })
+
+        rows.sort(key=lambda r: r["eta"], reverse=True)
+        return rows
+
 
 def plantation_vs_aquisition():
     import numpy as np
@@ -385,6 +554,65 @@ def farmer_problem():
     # η_j próximo de 1 indica proteção alta (violação rara/baixa), próximo de 0 indica baixa proteção.
     
 
+def integer_program_example():
+    """
+    Programa com incerteza intervalar e variáveis de decisão INTEIRAS.
+
+    Reusa as 3 restrições do farmer_problem (Trigo/Milho/Cana), mas agora as variáveis
+    [x1, y1, x2, y2, x3] são contagens inteiras. Avalia e ranqueia candidatos inteiros pelo
+    hardness η. A incerteza permanece nos coeficientes (uniformes contínuos), então o cálculo
+    fechado é exatamente o mesmo — apenas exigimos integralidade de x.
+    """
+    # --------- Construção das 3 restrições com intervalos (idêntico ao farmer_problem) ---------
+
+    # (1) Trigo: 200 - (v1*x1 + y1) <= 0, com v1 ∈ [2,3]  ⇒  -v1 ∈ [-3, -2]
+    a1_lo = np.array([-3.0, -1.0,  0.0,  0.0,  0.0])  # -v1, -1, 0, 0, 0
+    a1_hi = np.array([-2.0, -1.0,  0.0,  0.0,  0.0])
+    b1_lo = b1_hi = -200.0
+
+    # (2) Milho: 240 - (v2*x2 + y2) <= 0, com v2 ∈ [2.4,3.6]  ⇒  -v2 ∈ [-3.6, -2.4]
+    a2_lo = np.array([ 0.0,  0.0, -3.6, -1.0,  0.0])  # 0, 0, -v2, -1, 0
+    a2_hi = np.array([ 0.0,  0.0, -2.4, -1.0,  0.0])
+    b2_lo = b2_hi = -240.0
+
+    # (3) Cana: 6000 - v3*x3 <= 0, com v3 ∈ [16,24]  ⇒  -v3 ∈ [-24, -16]
+    a3_lo = np.array([ 0.0,  0.0,  0.0,  0.0, -24.0]) # 0, 0, 0, 0, -v3
+    a3_hi = np.array([ 0.0,  0.0,  0.0,  0.0, -16.0])
+    b3_lo = b3_hi = -6000.0
+
+    c1 = LPIntervalConstraint(a1_lo, a1_hi, b1_lo, b1_hi)  # Trigo
+    c2 = LPIntervalConstraint(a2_lo, a2_hi, b2_lo, b2_hi)  # Milho
+    c3 = LPIntervalConstraint(a3_lo, a3_hi, b3_lo, b3_hi)  # Cana
+
+    calc = OPUUHardness([c1, c2, c3], weights=np.array([1/3, 1/3, 1/3]))
+
+    # --------- Candidatos inteiros [x1, y1, x2, y2, x3] ---------
+    candidatos = {
+        "agressivo":     np.array([70,   0,  70,   0, 350]),
+        "balanceado":    np.array([80,  10,  80,  20, 320]),
+        "conservador":   np.array([90,  20, 100,  40, 300]),
+    }
+
+    print("Comparação de soluções inteiras (ranqueadas por hardness η, maior = mais robusta):\n")
+    rows = calc.compare_solutions(
+        list(candidatos.values()),
+        mode="weighted",
+        labels=list(candidatos.keys()),
+        require_integer=True,
+    )
+    for rank, r in enumerate(rows, start=1):
+        betas = np.asarray(r["betas"])
+        print(f"  #{rank}  {r['label']:<12s}  η = {r['eta']:.4f}   β_j = {np.round(betas, 2)}")
+
+    # --------- Guardrail: solução não inteira é rejeitada ---------
+    print("\nGuardrail de integralidade:")
+    try:
+        calc.hardness_integer(np.array([80.5, 10, 80, 20, 320]))
+    except ValueError as e:
+        print("  hardness_integer rejeitou solução não inteira:", e)
+
+
 if __name__ == "__main__":
     # farmer_problem()
-    plantation_vs_aquisition()
+    # plantation_vs_aquisition()
+    integer_program_example()

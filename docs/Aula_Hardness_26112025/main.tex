@@ -1,0 +1,557 @@
+\documentclass{beamer}
+
+% --- THEME ---
+\usetheme[numbering=none]{metropolis}
+
+% Deixa TODO o texto mais bold
+\setbeamerfont{normal text}{series=\bfseries}
+
+% Deixa títulos mais fortes
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamerfont{title}{series=\bfseries}
+
+% Deixa listas (bullets) mais bold
+\setbeamerfont{itemize/enumerate body}{series=\bfseries}
+\setbeamerfont{itemize/enumerate subbody}{series=\bfseries}
+
+
+% --- COLORS ---
+\definecolor{darkbg}{RGB}{15,15,15}
+\definecolor{accent}{RGB}{0,168,255}
+\definecolor{lighttext}{RGB}{230,230,230}
+
+% --- BACKGROUND GERAL ---
+\setbeamercolor{background canvas}{bg=darkbg}
+
+% --- TEXTO PADRÃO ---
+\setbeamercolor{normal text}{fg=lighttext, bg=darkbg}
+
+% --- TÍTULO DE FRAME E TÍTULO DA APRESENTAÇÃO ---
+\setbeamercolor{frametitle}{fg=accent, bg=darkbg}
+\setbeamercolor{title}{fg=accent, bg=darkbg}
+\setbeamercolor{subtitle}{fg=lighttext, bg=darkbg}
+\setbeamercolor{author}{fg=lighttext, bg=darkbg}
+\setbeamercolor{institute}{fg=lighttext, bg=darkbg}
+\setbeamercolor{date}{fg=lighttext, bg=darkbg}
+
+% --- FRAME TITLE FONT ---
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
+
+% --- BLOCKS ---
+\setbeamercolor{block title}{bg=accent, fg=black}
+\setbeamercolor{block body}{bg=darkbg!80, fg=lighttext}
+
+% --- LISTS / ITEMS ---
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=accent!80}
+
+% --- ALERT TEXT ---
+\setbeamercolor{alerted text}{fg=accent}
+
+% --- FONTS ---
+\usefonttheme{professionalfonts}
+\usepackage{lmodern}
+
+\usepackage{tikz}
+\usepackage{graphicx}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{booktabs}
+
+\title[Hardness em Otimização]{Uma Introdução Didática ao Hardness em Otimização Sob Incerteza}
+\author{Renan Brito Cano Butkeraites}
+\institute{Aula para Pós-Graduação em Pesquisa Operacional}
+\date{}
+
+\begin{document}
+
+% -------------------------------------------------------
+\begin{frame}[plain]
+
+% --- FUNDO ESCURO DO SLIDE INTEIRO ---
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[darkbg] (current page.south west) rectangle (current page.north east);
+\end{tikzpicture}
+
+% --- FAIXA BRANCA NA PARTE DE BAIXO ---
+\begin{tikzpicture}[remember picture,overlay]
+  % altura da faixa: 2.5cm
+  \fill[white] (current page.south west) rectangle ([yshift=2cm]current page.south east);
+\end{tikzpicture}
+
+% --- LOGOS NA FAIXA BRANCA (UMA FILEIRA) ---
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=south, yshift=0.65cm] at (current page.south) {
+    \begin{tabular}{cccccc}
+
+      % FRESHCODES — cortar top/bottom pesado e igualar altura
+      \includegraphics[
+        height=0.6cm
+      ]{logos/FRESHCODES.png} &
+
+      % DEMAIS — mesma altura, sem cortes
+      \includegraphics[height=0.6cm]{logos/SERENDIPE.png} &
+      \includegraphics[height=0.6cm]{logos/BSI.png} &
+      \includegraphics[height=0.6cm]{logos/ITA.png} &
+      \includegraphics[height=0.6cm]{logos/PPGPO.png} &
+      \includegraphics[height=0.6cm]{logos/UNIFESP.png}
+
+    \end{tabular}
+  };
+\end{tikzpicture}
+
+
+% --- TÍTULO / SUBTÍTULO / AUTOR CENTRALIZAR NA ÁREA ESCURA ---
+\begin{tikzpicture}[remember picture,overlay]
+  % yshift positivo para subir o bloco de texto
+  \node[anchor=center] at ([yshift=1cm]current page.center) {
+    \begin{minipage}{0.9\linewidth}
+      \centering
+      {\usebeamerfont{title}\color{accent}\inserttitle\par}
+      \vspace{0.3cm}
+      {\usebeamerfont{subtitle}\color{lighttext}\insertsubtitle\par}
+      \vspace{0.3cm}
+      {\usebeamerfont{author}\color{lighttext}\insertauthor\par}
+      {\usebeamerfont{institute}\color{lighttext}\insertinstitute\par}
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+\end{frame}
+
+
+% -------------------------------------------------
+\begin{frame}{Roteiro da Aula}
+\tableofcontents
+\end{frame}
+
+% -------------------------------------------------
+\section{O Problema do Fazendeiro}
+\begin{frame}{O Problema do Fazendeiro}
+
+Um fazendeiro decide quanto plantar de cada cultura:
+
+\begin{itemize}
+  \item $x_i$: hectares de cultura
+  \item Receita: $\sum_i p_i x_i$
+  \item Informações: terra ($L$), necessidade de água por hectare da cultura $i$ ($s_{i}$), mão de obra necessária por hectare da cultura $i$ ($w_{i}$), quantidade de água disponível ($S$) e quantidade de mão de obra disponível ($W$).
+\end{itemize}
+
+\end{frame}
+\begin{frame}{O Problema do Fazendeiro}
+    
+Modelo linear clássico:
+
+\[
+\begin{aligned}
+  \max \;& p_1 x_1 + p_2 x_2 \\
+  \text{s.a. } 
+  & w_{1} x_1 + w_{2} x_2 \le W, \\
+  & s_{1} x_1 + s_{2} x_2 \le S, \\
+  & x_1, x_2 \ge 0
+\end{aligned}
+\]
+
+\[
+\Downarrow
+\]
+
+\[
+\begin{aligned}
+  \max \;& p^\top x \\
+  \text{s.a. } 
+  & A x \le b, \\
+  & x \ge 0
+\end{aligned}
+\]
+
+
+\end{frame}
+
+% -------------------------------------------------
+\section{Otimização Linear}
+\begin{frame}{Revisão Rápida: Otimização Linear}
+\begin{itemize}
+  \item Modelo determinístico: tudo é conhecido ($a_{ij}$, $b_j$, $p_i$).
+  \item Solução obtida por métodos como Simplex ou pontos interiores.
+  \item Importante: o conceito de \textit{solução ótima} existe apenas se os parâmetros forem exatos.
+\end{itemize}
+
+Pergunta chave que motiva o resto da aula:
+
+\textbf{O que acontece se os coeficientes são incertos?}
+\end{frame}
+
+\begin{frame}{Otimização Linear}
+
+\begin{block}{Definição de Solução Ótima (via Primal–Dual)}
+Uma solução $x^*$ do problema primal é \textbf{ótima} quando existe 
+uma solução $y^*$ do dual tal que:
+\[
+p^\top x^* = b^\top y^*
+\]
+e ambas são factíveis:
+\[
+Ax^* \le b, \quad x^* \ge 0,
+\qquad
+A^\top y^* \ge p, \quad y^* \ge 0.
+\]
+
+Neste caso, o \textbf{gap primal–dual é zero}, e pelo Teorema da 
+Dualidade Forte, o valor ótimo primal é igual ao valor ótimo dual.
+\end{block}
+
+\end{frame}
+
+% -------------------------------------------------
+\section{Otimização Linear Sob Incerteza}
+\begin{frame}{Quando os Parâmetros São Incertos}
+Os coeficientes $a_{ij}, b_j$ agora pertencem a um conjunto $\mathcal{V}$.
+
+No problema do fazendeiro:
+\begin{itemize}
+  \item consumo de água por hectare varia
+  \item produtividade varia
+  \item limites de recursos variam entre estações
+\end{itemize}
+
+O problema deixa de ter uma única matriz de restrições e passa a ter uma \textit{família} de restrições.
+\end{frame}
+
+% -------------------------------------------------
+\section{Otimização Robusta}
+\begin{frame}{Otimização Robusta (RO)}
+A ideia da RO é garantir factibilidade para \textbf{todos os cenários} possíveis em $\mathcal{V}$. Uma solução $x^*$ é chamada solução robusta se, para todas as matrizes $\left[ A\vert b \right] \in \mathcal{V}$ vor verdade que:
+\[
+A x^* \le b
+\]
+
+\textbf{Vantagem}: garantir segurança. \\
+\textbf{Desvantagem}: poder ser muito conservador.
+
+No fazendeiro:
+\begin{itemize}
+  \item escolher $x_1, x_2$ que funcionem mesmo no pior consumo de água possível.
+\end{itemize}
+\end{frame}
+
+% -------------------------------------------------
+\begin{frame}{RO no Problema do Fazendeiro}
+Se a água por hectare de trigo variar em:
+\[
+a_{11} \in [2, 4]
+\]
+
+Então a versão robusta da restrição é:
+\[
+\max_{a_{11} \in [2,4]} a_{11} x_1 + a_{12} x_2 \le b_1
+\]
+
+Como $x\geq0$:
+\[
+4 x_1 + a_{12} x_2 \le b_1
+\]
+
+Ou seja: assumir sempre o pior caso.
+\end{frame}
+
+% -------------------------------------------------
+\section{Probabilidade de Factibilidade}
+\begin{frame}{Probabilidade de Factibilidade}
+Em vez de assumir o pior caso, a análise estocástica olha para:
+
+\[
+\mathbb{P}(A x \le b|\left[A|b\right]\in\mathcal{V}) \ge \alpha
+\]
+
+Onde $\alpha$ é o nível de confiança (ex.: 90\%).
+
+No problema do fazendeiro:
+\[
+\mathbb{P}(a_{11} x_1 + a_{12} x_2 \le b_1) \ge 0.9
+\]
+
+Isso permite \textit{aceitar risco}, diferente da RO.
+\end{frame}
+
+% -------------------------------------------------
+\section{Hardness}
+\begin{frame}{Motivação para o Hardness}
+
+\begin{enumerate}
+  \item Otimização robusta — pessimista demais
+  \item Otimização estocástica - depende da escolha de um nível de esposição ao risco
+\end{enumerate}
+
+Ambos não respondem:
+\[
+\textbf{Dada uma solução, quão difícil será satisfazer as restrições?}
+\]
+
+O \textbf{Hardness} captura a sensibilidade da factibilidade da solução.
+\end{frame}
+
+% -------------------------------------------------
+\begin{frame}{Definição Intuitiva do Hardness}
+\[
+a^\top x \le b, \left[A|b\right]\in\mathcal{V}
+\]
+
+O \textbf{Hardness} mede:
+\begin{itemize}
+  \item quão “apertada” é essa restrição,
+  \item quão rápido ela se tornará inviável quando $a$ variar dentro de $\mathcal{V}$,
+  \item sua vulnerabilidade \textit{estrutural} à incerteza.
+\end{itemize}
+
+Se \textbf{Hardness} for próxima de 1, a solução satisfaz de forma ``fácil'' a restrição, se for próxima de 0, ``quase impossível'' de satisfazer.
+\end{frame}
+
+% -------------------------------------------------
+\begin{frame}{Hardness — Formulação Matemática}
+Dada uma função objetivo $f:\mathbb{R}^n \rightarrow \mathbb{R}$,
+uma função de restrição $g:\mathbb{R}^n \times \mathbb{R}^q \rightarrow \mathbb{R}^m$,
+e um conjunto de incerteza não vazio $\mathcal{V} \subset \mathbb{R}^q$,
+um problema de otimização sob incerteza pode ser escrito como
+
+\[
+\left\{ \min f(\vec{x}) : g(\vec{x}, \vec{v}) \le 0 \right\}_{\vec{v} \in \mathcal{V}},
+\]
+
+onde $\vec{x} \in \mathbb{R}^n$ são as variáveis de decisão
+e $\vec{v} \in \mathcal{V}$ representa os parâmetros incertos.
+
+No nosso caso, $f(x) = p^\top x$ e
+\[
+g(x,v) =
+\left[
+\begin{aligned}
+    Ax - b\\
+    -x
+\end{aligned}
+\right]
+\]
+
+\end{frame}
+
+\begin{frame}{Hardness — Formulação Matemática}
+
+Formalmente, seja $\beta:\mathbb{R}^n \rightarrow \mathbb{R}^m$ a função de fragilidade:
+\[
+\beta(\vec{x}) = 
+\left\{
+\vec{w}\in\mathbb{R}^m :
+\vec{w}_i = 
+\sup \{\, g(\vec{x},\vec{v})_i : \vec{v}\in\mathcal{V} \,\}
+\right\}.
+\]
+
+Aqui, $\beta(\vec{x})_i > 0$ representa a pior violação possível da restrição $i$ que a solução $\vec{x}$ pode sofrer considerando todos os cenários em $\mathcal{V}$.
+
+A fragilidade é vetorial e não normalizada, dificultando a comparação
+entre soluções - por isso buscamos um índice escalar normalizado.
+
+\end{frame}
+
+\begin{frame}{Hardness — Formulação Matemática}
+
+Definimos então \textit{Hardness} de uma solução $\vec{x}$ como:
+\[
+\eta(\vec{x}) 
+= 
+\sum_{j=1}^m 
+p_j \cdot 
+\int_0^1 
+Pr\!\left(\alpha \cdot \beta(\vec{x})_j \ge g(\vec{x},\vec{v})_j : \vec{v}\in\mathcal{V}\right)
+\, d\alpha,
+\]
+onde $p_j \ge 0$ e $\sum_{j=1}^m p_j = 1$ representam os pesos de preferência do tomador de decisão sobre cada restrição.
+
+\end{frame}
+
+
+% -------------------------------------------------
+\section{Hardness no Problema do Fazendeiro}
+\begin{frame}{Exemplo}
+
+\begin{minipage}[c]{0.48\textwidth}
+\[
+\begin{aligned}
+\max\;& 3x_1 + 4x_2 \\[3pt]
+\text{s.a. }\;& 2x_1 + 3x_2 \le 100,\\[3pt]
+            & 4x_1 + 2x_2 \le 80,\\[3pt]
+            & x_1, x_2 \ge 0.
+\end{aligned}
+\]
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]
+{graficos/fazendeiro_deterministico.png}
+\end{minipage}
+
+\medskip
+
+\begin{block}{Solução Ótima da Instância}
+\[
+x_1^* = 5\;\text{hectares},
+\qquad
+x_2^* = 30\;\text{hectares},
+\qquad
+\text{Lucro ótimo} = 135.
+\]
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Exemplo}
+
+O problema sob incerteza intervalar fica:
+\[
+\left\{
+\begin{aligned}
+  \max\;& 3x_1 + 4x_2 \\[4pt]
+  \text{s.a. } 
+  & a_{11}\,x_1 + a_{12}\,x_2 \le b_1, \\[2pt]
+  & a_{21}\,x_1 + a_{22}\,x_2 \le b_2, \\[2pt]
+  & x_1, x_2 \ge 0,
+\end{aligned}
+\right.
+\qquad
+\begin{aligned}
+  &a_{11} \in [1,3],\\
+  &a_{12} \in [2,4],\\
+  &a_{21} \in [3,5],\\
+  &a_{22} \in [1,3],\\
+  &b_1 \in [99,101],\\
+  &b_2 \in [79,81].
+\end{aligned}
+\]
+
+\end{frame}
+
+\begin{frame}{Exemplo}
+
+\begin{minipage}[c]{0.48\textwidth}
+Formulação Robusta:
+\[
+\begin{aligned}
+  \max\;& 3x_1 + 4x_2 \\[4pt]
+  \text{s.a. } 
+  & 3x_1 + 4x_2 \le 99, \\[2pt]
+  & 5x_1 + 3x_2 \le 79, \\[2pt]
+  & x_1, x_2 \ge 0.
+\end{aligned}
+\]
+
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{graficos/analise_robusta.png}
+\end{minipage}
+
+\medskip
+
+\begin{block}{Solução Ótima Robusta}
+\[
+x_1^* = 0\;\text{hectares},
+\quad
+x_2^* = 24.75\;\text{hectares},
+\quad
+\text{Lucro robusto} = 99.
+\]
+\end{block}
+
+
+\end{frame}
+
+\begin{frame}{Exemplo - Fragilidade ($\beta(x)$)}
+
+$$\beta(x) = (\beta_1(x),\beta_2(x))$$
+\[
+\beta(x)
+= (3x_1 + 4x_2 - 99, 5x_1 + 3x_2 - 79)
+\]
+
+\bigskip
+
+\textbf{Solução determinística} $x^{det}=(5,30)$:
+\[
+\begin{aligned}
+\beta_1(x^{det}) &= 3(5)+4(30)-99 = 36,\\
+\beta_2(x^{det}) &= 5(5)+3(30)-79 = 36.
+\end{aligned}
+\]
+
+\bigskip
+
+\textbf{Solução robusta} $x^{rob}=(0,24.75)$:
+\[
+\begin{aligned}
+\beta_1(x^{rob}) &= 3(0)+4(24.75)-99 = 0, \\
+\beta_2(x^{rob}) &= 5(0)+3(24.75)-79 = -4.25.
+\end{aligned}
+\]
+
+\medskip
+
+\end{frame}
+
+\begin{frame}{Exemplo - Hardness ($\eta(x)$)}
+  \begin{itemize}
+    \item Solução determinística: $x^{\text{det}} = (5, 30)$.
+    \item Solução robusta: $x^{\text{rob}} = (0, 24{,}75)$.
+  \end{itemize}
+  \medskip
+  Considerando pesos iguais $p_j = 0{,}5$:
+  \begin{table}
+    \centering
+    \begin{tabular}{lccc}
+      \toprule
+      Solução & $\eta$ & $\eta_1 = \eta_2$ & $\beta_1 = \beta_2$ \\
+      \midrule
+      $x^{\text{det}}$ & 0{,}7897 & 0{,}7897 & 36 \\
+      $x^{\text{rob}}$ & 1{,}0000 & 1{,}0000 & 0 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \begin{itemize}
+    \item $\eta$ próximo de 1 indica alta resiliência a violações.
+    \item $\beta_j$ mede a violação de pior caso em cada restrição.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Resultados --- Modo Aggregated}
+  \begin{table}
+    \centering
+    \begin{tabular}{lccc}
+      \toprule
+      Solução & $\eta$ & $\sum_j \beta_j$ & $\pi_1 = \pi_2$ \\
+      \midrule
+      $x^{\text{det}}$ & 2{,}25 & 72 & 0{,}5 \\
+      $x^{\text{rob}}$ & 1{,}00 & 0 & 1{,}0 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \begin{itemize}
+    \item $\pi_j = \Pr(Z_j \le 0)$ é a probabilidade de zero violação.
+    \item $\sum \beta_j$ agrega as violações de pior caso de todas as restrições.
+  \end{itemize}
+\end{frame}
+
+% -------------------------------------------------
+\begin{frame}{O Papel do Hardness}
+O Hardness é útil para:
+\begin{itemize}
+  \item determinar o limite estrutural de factibilidade,
+  \item identificar quais restrições serem frágeis,
+  \item quantificar quão agressiva dever ser a proteção contra incerteza,
+  \item conectar robustez e análise estocástica.
+\end{itemize}
+\end{frame}
+
+\end{document}

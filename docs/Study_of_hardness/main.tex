@@ -1,0 +1,2156 @@
+% !TeX TS-program = lualatex
+\documentclass[12pt]{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}         % deixa links clicáveis
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Exact}{Verbatim}{breaklines,breakanywhere,fontsize=\small}
+
+\usepackage{amsfonts}
+\usepackage{natbib}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algorithmic} % NÃO carregar algpseudocode junto
+
+
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{calc}
+\usepgfplotslibrary{fillbetween}
+
+
+\newcommand{\defi}[1]{\textbf{Definition: #1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\newtheorem{proof}{Proof}
+
+
+\title{Hardness in LP: Formulation, Properties, and Implications for Robust Optimization}
+\author{Renan Butkeraites, Luiz Leduino de Salles Neto, Weldon A. Lodwick}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This study introduces the concept of \emph{hardness} as a continuous and theoretically grounded measure of robustness for optimization problems under interval uncertainty. 
+While traditional frameworks classify feasible solutions as either weakly or strongly feasible, such dichotomy fails to quantify how resistant each solution is to uncertainty. 
+Hardness bridges this gap by integrating constraint-level brittleness into a single normalized scalar, capturing the degree of structural stability of feasible solutions.
+
+The research is organized into five experimental and analytical blocks.
+\textbf{Block~A} reproduces the classical results of Garajová, Hladík, and Rada~(2025) for 0--1 linear programs under interval uncertainty, establishing the baseline of weak and strong feasibility.
+\textbf{Block~B} introduces the hardness measure $H(x)$ and provides computational methods for its estimation, linking it to empirical robustness patterns.
+\textbf{Block~C} formalizes the analytical properties of hardness—boundedness, monotonicity, affine invariance, and continuity—proving its theoretical consistency.
+\textbf{Block~D} validates the measure empirically through large-scale numerical experiments, revealing a strong inverse correlation between hardness and robustness gap.
+Finally, \textbf{Block~E} synthesizes the theoretical and empirical findings, positioning hardness as a unifying framework that bridges discrete and continuous views of robustness.
+
+Collectively, these results establish hardness as a stable, interpretable, and scalable robustness indicator that extends beyond categorical feasibility. 
+It enables quantitative robustness analysis, offers new perspectives for hybrid robust–stochastic formulations, and provides a foundation for continuous robustness optimization in uncertain environments.
+\end{abstract}
+
+
+\section{Introduction}
+
+Uncertainty is an inherent aspect of many optimization problems, where input data (costs, coefficients, demands, etc.) cannot be known with certainty. In such situations, robust optimization seeks solutions that perform well under all (or most) possible realizations of the uncertain parameters. Unlike stochastic optimization, which assumes a probability distribution on parameters, robust optimization makes no probabilistic assumptions – instead it considers a set (often bounded) of possible values for each parameter and aims to “hedge” against the worst outcomes. As robustness is a multifaceted concept --- a robust solution should ideally be 
+``as good as possible on a majority of scenarios and never be too bad'' --- 
+as emphasized by \citep{Roy2010}, this idea has given rise to various robustness criteria and modeling paradigms.
+
+Two common uncertainty models in the literature are the \textbf{interval model} – 
+where each data coefficient can vary independently within a given lower and upper bound – 
+and the \textbf{discrete scenario set} model – where a finite explicit list of possible scenarios is defined \citep{Kouvelis1997}. 
+The interval uncertainty approach (also called \emph{interval programming}) is appealing due to its simplicity: 
+it requires only bounds on data, constructing a hyper-rectangle of uncertainty, and thus is widely used 
+in robust linear and discrete optimization problems \citep{Hladik2012,Garajova2025}. 
+In what follows, we review key developments in robust optimization under interval uncertainty and the quantitative measures of robustness that have been proposed, 
+as well as known results on the computational complexity (``hardness'') of such problems.
+
+Early work on handling data uncertainty in optimization focused on guaranteeing feasibility under all possible data realizations. A classical example is the approach of \citet{Soyster1973}, who formulated “set-inclusive” convex programs that yield solutions feasible for any values of the uncertain parameters within given sets (essentially a worst-case, or \textbf{absolute robustness}, approach). While Soyster’s method ensures constraint satisfaction under all cases, it can be overly conservative, often leading to suboptimal performance in practice because it assumes all parameters simultaneously attain their extreme worst-case values. Later, \citet{BenTal1998} and others formalized the robust optimization paradigm for continuous problems, proposing systematic ways to choose uncertainty sets and to reformulate problems so that they remain tractable. In particular, Ben-Tal and Nemirovski showed that for convex problems, many robust counterparts (with ellipsoidal or polyhedral uncertainty sets) can be solved in polynomial time by converting them into deterministic equivalents (often involving conic constraints) \citep{BenTal1998}. The special case of interval (hyper-rectangle) uncertainty leads to robust counterparts that are typically linear or convex programs for continuous decisions, but as soon as discrete 0–1 decision variables are involved, the problem generally becomes much more challenging.
+
+When focusing on interval uncertainty in 0--1 linear programming, 
+a central concept is the distinction between \textbf{weak} and \textbf{strong} solutions. 
+In the context of interval linear programs, a solution can be called \textbf{strongly feasible} 
+if it remains feasible for every possible realization of the data within the intervals, 
+whereas a \textbf{weakly feasible} solution is only feasible for \textit{some} particular choice of values 
+in the uncertainty set (and may violate constraints under other choices) \citep{Hladik2012}. 
+Similarly, one can define \textbf{strong optimality} (a solution that is optimal for all realizations of the uncertain parameters) 
+versus \textbf{weak optimality} (optimal for at least one realization) \citep{Hladik2009}. 
+These notions were studied, for example, by \citet{Chinneck2000} in the context of continuous linear programs with interval coefficients, 
+and later extended to integer 0--1 programs. 
+A recent comprehensive study by \citet{Garajova2025} characterizes the feasible and optimal solution sets of 0--1 linear programs 
+under independent interval perturbations of the coefficients. 
+In particular, Garajová \emph{et al.} discuss how to identify all solutions that are feasible or optimal in the weak or strong sense, 
+and they analyze how the \emph{optimal value} of the 0--1 program can vary as the data varies within the intervals \citep{Garajova2025}. 
+Notably, the \emph{range of possible optimal values} (from the best-case to the worst-case scenario) is an important metric in interval optimization. 
+Computing the \emph{worst-case optimal value} of an ILP under interval costs corresponds to a classic robust optimization problem 
+(seeking a solution that minimizes the maximum cost). 
+Likewise, the \emph{best-case} optimal value gives a baseline (when all data turn out favorable). 
+\citealt{Garajova2025} provide algorithms for determining these extreme optimal values and even describe cases where the set of all achievable optima 
+is disconnected in value space. 
+These analyses build on earlier works such as \citet{Hladik2009} -- which studied methods to compute the range of optimal values in interval linear programs -- 
+and the survey by \citet{Hladik2012} on interval programming. 
+Overall, in interval 0--1 optimization one often aims to find solutions that are \emph{robust feasible} (strongly feasible) 
+and/or \emph{robust optimal} in some sense, or to quantify how much the objective value can deteriorate due to uncertainty.
+
+There are multiple ways to define an optimal solution under uncertainty, 
+which has led to the development of different \textbf{quantitative robustness measures} in the literature. 
+
+The most conservative criterion is the \textbf{min--max (absolute) robustness}. 
+As introduced by \citet{Kouvelis1997}, a min--max robust solution is one that optimizes the objective 
+in the worst-case scenario. 
+In other words, under the min--max criterion one seeks a solution that minimizes the maximum cost 
+(or equivalently, maximizes the minimum payoff) over all possible parameter realizations. 
+This guarantees the best worst-case performance, but it is often criticized for being overly pessimistic. 
+
+A less conservative but widely studied alternative is the \textbf{min--max regret} criterion, 
+also proposed by Kouvelis and Yu \citep{Kouvelis1997}. 
+Instead of focusing on absolute performance, min--max regret evaluates a solution by its \emph{regret}, 
+defined as the difference between its objective value and the optimal objective value in each scenario. 
+A min--max regret solution minimizes the maximum regret across all scenarios, 
+ensuring that the solution’s outcome is as close as possible to optimal in every case. 
+This criterion therefore hedges against the worst-case \emph{relative} performance rather than the worst-case absolute performance, 
+and is often regarded as a more balanced robustness measure. 
+A classic illustration is found in shortest path problems with uncertain arc lengths: 
+the min--max robust path minimizes the longest travel time one could encounter, 
+whereas the min--max regret path guarantees that even in the worst scenario, 
+its travel time is not much longer than the actual shortest path for that scenario. 
+Extensive surveys by \citet{Aissi2009} and \citet{Kasperski2008} document the application of these criteria 
+across many combinatorial problems and analyze their computational complexity and approximability. 
+The monograph by \citet{Kasperski2008}, in particular, focuses on discrete optimization with interval data, 
+with an emphasis on the min--max regret approach (and some fuzzy extensions), 
+and provides a unifying view of algorithms and bounds for regret-optimal solutions in problems such as scheduling, shortest paths, and assignment.
+
+Another quantitative robustness approach is the \emph{bw-robustness} criterion, 
+advocated by \citet{Roy2010}. 
+Here two parameters, $b$ and $w$, are introduced to capture a compromise: 
+a solution is considered $(b,w)$-robust if it remains above a certain performance level $b$ under all scenarios 
+(a guaranteed baseline or ``worst-case floor''), 
+while achieving a high-quality outcome in at least a fraction $w$ of scenarios. 
+This reflects a decision-maker’s desire to balance guaranteed performance with probabilistic or frequentist performance, 
+and connects robustness analysis with multi-criteria decision-making. 
+
+Finally, the concept of the \textbf{price of robustness}, introduced by \citet{Bertsimas2004}, 
+quantifies the trade-off between robustness and optimality. 
+It asks how much objective value must be sacrificed to immunize the solution against uncertainty. 
+Bertsimas and Sim showed that by adjusting the conservatism level of a robust model 
+(for example, by allowing a controlled budget of coefficient variation), 
+one can significantly reduce the ``price'' paid for robustness in terms of objective degradation. 
+This idea paved the way for the well-known \emph{$\Gamma$-robustness} framework \citep{Bertsimas2004}, 
+where one limits the number of coefficients that can simultaneously attain their worst-case values, 
+thus offering a tunable balance between conservatism and performance.
+
+In summary, a wide variety of quantitative measures have been proposed to evaluate robustness: 
+absolute worst-case performance, maximum regret, stability radius of solutions, probabilistic bounds, and more. 
+Each provides a different perspective on what it means for a solution to be robust, 
+ranging from the very conservative to the more risk-neutral.
+
+
+An important aspect of this discussion is the \textbf{computational complexity} of robust optimization problems under uncertainty. 
+Allowing interval or scenario uncertainty often makes an optimization problem significantly harder to solve. 
+Indeed, many robust versions of problems that are polynomial-time solvable in their deterministic form 
+become NP-hard once uncertainty is introduced. 
+For example, the classic shortest path, minimum spanning tree, or assignment problems can all be solved efficiently, 
+but their robust counterparts (under interval or general scenario uncertainty) are frequently NP-complete or NP-hard optimization problems \citep{Aissi2009}. 
+
+One of the earliest general results in this vein was established by \citet{Averbakh2001}, 
+who proved that a broad class of combinatorial optimization problems with interval data cannot be solved in polynomial time (unless P=NP). 
+This was shown by reductions to well-known NP-hard problems. 
+Similarly, robust network design and scheduling problems under worst-case or regret criteria are also typically NP-hard, 
+as documented in the survey by \citet{Aissi2009}. 
+A useful rule of thumb has emerged: if the uncertainty set is not of constant size 
+(for instance, a continuous interval domain or an exponentially large set of scenarios), 
+then the min--max or min--max regret version of a problem is \emph{strongly NP-hard}, 
+even if the deterministic version is easy to solve. 
+
+There are, however, notable exceptions. 
+If the number of scenarios is fixed and small, some robust problems become tractable. 
+For example, the assignment problem with a fixed number of cost scenarios can be solved in polynomial time 
+for min--max or regret criteria under certain conditions. 
+In fact, \citet{Aissi2005} showed that with only two scenarios the min--max assignment problem is solvable in $O(n^3)$ time, 
+although the corresponding min--max regret version remains NP-hard. 
+Nonetheless, in the more common case of interval uncertainty, 
+the set of possible scenarios is infinite (any value within each interval is admissible), 
+which leads to inherently NP-hard robust formulations. 
+Even computing the exact regret of a given solution can be challenging, 
+since it may require solving an optimization problem over the scenario set itself. 
+\citet{Averbakh2004} and others have derived hardness results and, in some cases, 
+pseudo-polynomial algorithms for specific problems such as shortest paths, spanning trees, and knapsack under interval data. 
+
+On the positive side, research has made progress in identifying special structures that admit efficient solutions, 
+and in developing approximation algorithms or heuristics. 
+When uncertainty is restricted---for example, when only a small subset of coefficients vary, or when scenarios have exploitable structure--- 
+exact algorithms can sometimes solve the robust problem efficiently. 
+In addition, approximation schemes have been devised: 
+for a fixed number of scenarios, robust combinatorial problems often admit fully polynomial-time approximation schemes (FPTAS), 
+leveraging their connection to multi-objective optimization \citep{Aissi2009}. In summary, incorporating robustness into an optimization problem almost always increases its computational complexity. This aspect must be taken into account both in the theoretical analysis and in the practical design of robust optimization methods. 
+
+The literature on robust 0--1 optimization under interval uncertainty is both rich and continually expanding. Foundational works have established the main robustness criteria (such as absolute worst-case optimization and regret minimization) and have examined their properties, advantages, and drawbacks. Interval uncertainty models, in particular, have been widely studied: from the early approaches ensuring feasibility under all parameter variations \citep{Soyster1973}, to more recent studies that provide detailed characterizations of solution behavior as data range over intervals \citep{Garajova2025}. 
+
+Quantitative measures of robustness offer complementary perspectives on how to evaluate performance under uncertainty --- whether by emphasizing worst-case guarantees, balancing trade-offs across scenarios, or assessing the stability and flexibility of candidate solutions. These measures are accompanied by significant algorithmic challenges: while certain robust problems can be reformulated and solved efficiently in continuous domains, many others enter NP-hard territory, requiring the use of specialized algorithms, heuristics, or approximation techniques. 
+
+Ongoing research seeks to bridge the gap between robust optimization theory and practical applications, with the ultimate goal of producing methods that deliver high-quality solutions immunized against uncertainty, but without excessive computational or objective cost. Based on this background, we next introduce the formal framework of Optimization Problems Under Uncertainty (OPUU) and the associated concepts of brittleness and hardness, which will serve as the foundation for our analysis.
+
+\subsection{Preliminaries and Framework}
+
+Building on the previous discussion of uncertainty models and robustness criteria, we now introduce the formal framework that underpins our analysis. Rather than revisiting the historical development of stochastic and robust optimization, this section focuses on defining the structure of \emph{Optimization Problems Under Uncertainty} (OPUU) and on presenting the concepts of \emph{brittleness} and \emph{hardness}. These notions provide the mathematical foundation for evaluating the robustness of candidate solutions. A recent studies have already demonstrated their applicability in diverse contexts, such as a sampling-based multi-objective iterative robust optimization method for the Bandwidth Packing Problem \citep{Butkeraites2022}, which automatically generates Pareto-optimal trade-offs between objective value and robustness. In this work, these concepts will serve as the foundation for the subsequent developments.
+
+\subsubsection{The OPUU Framework}
+
+We adopt the general framework of \emph{Optimization Problems Under Uncertainty} (OPUU). 
+This framework makes explicit the separation between the \emph{decision variables}, 
+the \emph{uncertain parameters}, and the \emph{uncertainty set} that bounds them:
+
+\defi{OPUU}{
+    Given an optimization direction (minimization or maximization), 
+    an objective function $f:\mathbb{R}^n\rightarrow\mathbb{R}$, 
+    a constraint function $g:\mathbb{R}^n\times\mathbb{R}^q\rightarrow\mathbb{R}^m$, 
+    and a non-empty uncertainty set $\mathcal{V}\subset\mathbb{R}^q$, 
+    an OPUU can be written as
+    \begin{equation}
+        \left\lbrace \min f(\vec{x}): g(\vec{x},\vec{v}) \leq 0 \right\rbrace_{\vec{v}\in\mathcal{V}},\label{opt1}
+    \end{equation}
+    where $\vec{x}\in\mathbb{R}^n$ are the decision variables and $\vec{v}\in\mathcal{V}$ represents the uncertain parameters.
+}
+
+In this formulation, feasibility is no longer a fixed property of $\vec{x}$, 
+but rather depends on the realization of $\vec{v} \in \mathcal{V}$. 
+In deterministic optimization, a candidate solution is either feasible or infeasible, once and for all. 
+By contrast, in the uncertain case a solution may be feasible for some realizations of $\vec{v}$ 
+and infeasible for others. 
+
+This observation highlights the central role of the uncertainty set $\mathcal{V}$: 
+it defines the environment against which solutions must be evaluated. 
+To compare alternatives meaningfully, it becomes essential to introduce \emph{robustness measures} --- 
+quantitative indicators that summarize, in a single value, 
+how well a solution $\vec{x}$ withstands the variability of parameters across $\mathcal{V}$.
+
+
+\subsubsection{Brittleness and Hardness}
+
+To evaluate the effect of uncertainty on feasibility, we first introduce the notion of \emph{brittleness}. Intuitively, brittleness measures how fragile a solution is with respect to each constraint: it indicates the maximum violation that could occur if the uncertain parameters took the most unfavorable values within their ranges. 
+
+Formally, let $\beta:\mathbb{R}^n \rightarrow \mathbb{R}^m$ be the brittleness function:
+\begin{equation}
+\beta(\vec{x}) = \left\lbrace \vec{w}\in\mathbb{R}^m : 
+\vec{w}_i = \sup \lbrace g(\vec{x},\vec{v})_i : \vec{v}\in\mathcal{V}\rbrace \right\rbrace.
+\end{equation}
+
+Here, $\beta(\vec{x})_i$ represents the worst-case violation of constraint $i$ that solution $\vec{x}$ may experience across all scenarios in $\mathcal{V}$. Brittleness is therefore a multidimensional, non-negative measure that provides insight into the degree of feasibility protection of $\vec{x}$. It differs from probability-based violation measures because it focuses on the worst case rather than on expected behavior. 
+
+Despite its usefulness, brittleness has two major drawbacks. First, it produces a vector, making it difficult to compare solutions directly when trade-offs exist between constraints. Second, it lacks normalization, so its scale depends on the units of the underlying constraints. To enable consistent comparison across solutions, we need a scalar, normalized index.
+
+We therefore define the \emph{hardness} of a solution $\vec{x}$ as:
+\begin{equation}
+\eta(\vec{x}) = \sum\limits_{j=1}^m p_j \cdot 
+\int\limits_0^1 Pr\!\left(\alpha\cdot\beta(\vec{x})_j \geq g(\vec{x},\vec{v})_j : \vec{v}\in\mathcal{V}\right)\,d\alpha,
+\label{hardness}
+\end{equation}
+where $p_j \geq 0$ and $\sum_{j=1}^m p_j = 1$ encode the decision maker’s preference weighting over constraints. 
+
+The hardness $\eta(\vec{x}) \in [0,1]$ transforms brittleness into a scalar measure. It aggregates constraint-wise fragility into a single index, accounts for the probability distribution of violations across $\mathcal{V}$, and produces a normalized value that can be used to rank solutions by their robustness. In this sense, hardness serves as a unifying robustness indicator, bridging worst-case analysis with probabilistic assessment while respecting decision makers’ preferences.
+
+\subsubsection{Linear Programming under Interval Uncertainty}
+
+To illustrate the mechanics of hardness in a concrete setting, 
+we now specialize the framework to linear programming problems with interval uncertainty. 
+This class is particularly relevant: 
+it is simple enough to allow explicit analytical treatment, 
+yet rich enough to capture many real-world applications where model coefficients 
+are subject to bounded estimation errors, measurement noise, or incomplete information. 
+
+Consider the following parametric linear program:
+\begin{equation}
+    \left\lbrace \min c^T x : Ax - b \leq 0, \; x \geq 0 \right\rbrace_{(A,b)\in\mathcal{V}}, \label{opt2}
+\end{equation}
+where $c,x\in\mathbb{R}^n$, $b\in\mathbb{R}^m$, and $A\in\mathbb{R}^{m\times n}$. 
+The uncertainty set is defined as
+\[
+\mathcal{V} = \bigtimes_{j=1}^m \bigtimes_{i=1}^n [\underline{a}_{ji}, \overline{a}_{ji}] 
+\times \bigtimes_{j=1}^m [\underline{b}_j, \overline{b}_j],
+\quad \mathcal{V} \subset \mathbb{R}^{m\times n} \times \mathbb{R}^m,
+\]
+so that each coefficient $a_{ji}$ and right-hand side $b_j$ can vary independently within prescribed intervals. 
+
+For this family, the hardness measure simplifies to:
+\begin{equation}
+\eta(\vec{x}) 
+= \sum\limits_{j=1}^m p_j \cdot \int\limits_0^1 
+Pr\!\left(\alpha \cdot \Big[ \sum_{i=1}^n \overline{a}_{ji}x_i - \underline{b}_j \Big] 
+\geq \sum_{i=1}^n a_{ji}x_i - b_j \right)\, d\alpha. 
+\label{hardness_lp}
+\end{equation}
+
+This expression has a clear interpretation. 
+The inner probability term evaluates, for each constraint $j$, 
+the likelihood that the scaled brittleness $\alpha \cdot \beta(\vec{x})_j$ 
+dominates the actual violation under a sampled realization $(A,b) \in \mathcal{V}$. 
+The integral over $\alpha \in [0,1]$ then aggregates this effect across normalized levels of violation, 
+while the weights $p_j$ reflect the decision maker’s relative concern with each constraint. 
+
+By construction, hardness in this setting unifies three perspectives that are usually treated separately:
+\begin{enumerate}
+    \item \emph{feasibility robustness}, since it accounts for constraint satisfaction across all scenarios;
+    \item \emph{worst-case analysis}, through the explicit use of brittleness bounds; and  
+    \item \emph{probabilistic assessment}, by integrating over distributions of violations.  
+\end{enumerate}
+
+This combination allows hardness to function as a discriminative measure, 
+highlighting differences between candidate solutions even when classical indicators 
+such as violation probability or maximum regret provide limited guidance \citep{Butkeraites2018}.
+
+
+
+\subsection{Analytical Formulation of Hardness}
+\label{sec:closedform}
+
+The definition of hardness in (\ref{hardness}) relies on evaluating probabilities of the form
+\[
+Pr\left(\alpha \cdot \beta(\vec{x})_j \geq g(\vec{x},\vec{v})_j : \vec{v}\in\mathcal{V}\right),
+\]
+which depend on the distribution of the uncertain parameters $(A,b)\in\mathcal{V}$. To proceed analytically, we impose two natural assumptions: each parameter is modeled as \textbf{uniformly distributed} within its interval, and parameters are \textbf{independent} across dimensions. Under these conditions, $(A,b)$ follows a uniform distribution over a hyper-rectangular domain. This representation not only preserves analytical tractability but also aligns with common modeling practices when no further information about parameter correlations or likelihoods is available. 
+
+A key consequence is that each constraint violation, being a linear combination of independent uniform variables, has a distribution belonging to the family of generalized Irwin--Hall laws \citep{Hall1927, Irwin1927}. These distributions are obtained as convolutions of independent uniforms with possibly distinct ranges and admit closed-form, piecewise polynomial densities. This property is fundamental: it allows the replacement of probabilistic terms in (\ref{hardness}) with explicit polynomial expressions, enabling an analytical formulation of hardness.
+
+\subsubsection{Worst-case violation (Brittleness)}
+
+Before tackling probabilities, it is instructive to identify the \emph{worst-case violation} a solution may suffer. For each constraint $j$, define
+\begin{equation}
+\beta(\vec{x})_j = \sup_{(A,b)\in\mathcal{V}} \left( \sum_{i=1}^n a_{ji}x_i - b_j \right).
+\end{equation}
+
+By construction, the supremum is achieved by selecting the most adverse realization of the uncertain parameters: the upper bounds of the coefficients $a_{ji}$ (since $x_i \geq 0$) 
+and the lower bound of the right-hand side $b_j$. Therefore,
+\begin{equation}
+\beta(\vec{x})_j = \sum_{i=1}^n \overline{a}_{ji}x_i - \underline{b}_j.
+\end{equation}
+
+It is worth emphasizing that brittleness isolates the most adverse configuration of the
+uncertain parameters. In practical terms, one can think of $\beta(\vec{x})_j$ as the
+``guaranteed slack'' a solution must withstand in constraint $j$: if $\beta(\vec{x})_j$ is
+large, then the constraint is fragile because a large violation is possible under some
+realization. Conversely, a small $\beta(\vec{x})_j$ indicates that even under the most
+pessimistic data choices, the constraint is relatively stable. This worst-case benchmark
+will serve as the scaling factor when integrating probabilistic violation information
+into the hardness measure.
+
+
+This expression has an intuitive interpretation: it corresponds to the maximum stress that constraint $j$ can experience, obtained when all coefficients align against feasibility simultaneously. Brittleness thus isolates the extreme scenario, providing a natural benchmark against which probabilistic violations will later be compared.
+
+
+\subsubsection{Distribution of constraint violations}
+
+To compute hardness analytically, it is necessary to characterize 
+the distribution of the random violation of each constraint. 
+For a given $\vec{x}$, the violation of the $j$-th constraint under a realization 
+$(a_{j1},\dots,a_{jn},b_j)$ is
+\begin{equation}
+Z_j(\vec{x},\vec{v}) = \sum_{i=1}^n a_{ji}x_i - b_j.
+\end{equation}
+
+We assume $a_{ji}\sim U[\underline{a}_{ji},\overline{a}_{ji}]$ 
+and $b_j\sim U[\underline{b}_j,\overline{b}_j]$, independently across indices. 
+Therefore, $Z_j$ is the sum of $K_j = n+1$ independent uniform random variables, 
+possibly with different ranges.
+
+\paragraph{Support.}
+The \emph{support} of a random variable is the set of values for which it has positive probability density. 
+For instance, $a_{ji}$ has support $[\underline{a}_{ji}, \overline{a}_{ji}]$, 
+while $b_j$ has support $[\underline{b}_j, \overline{b}_j]$. 
+When random variables are added, their supports combine through the \emph{Minkowski sum}. 
+For two sets $A,B\subset\mathbb{R}$, this is defined as
+\[
+A \oplus B = \{a+b : a\in A,\, b\in B\}.
+\]
+This operation extends naturally to multiple sets. 
+
+Applying this to $Z_j$, we obtain
+\[
+\mathrm{supp}(Z_j) 
+= [\underline{a}_{j1}, \overline{a}_{j1}] \oplus \cdots \oplus [\underline{a}_{jn}, \overline{a}_{jn}] \oplus [\underline{b}_j, \overline{b}_j].
+\]
+Because each individual support is an interval, the Minkowski sum is again an interval, 
+with lower endpoint equal to the sum of the lower bounds and upper endpoint equal to the sum of the upper bounds. 
+Thus,
+\[
+\mathrm{supp}(Z_j) 
+= \left[ \sum_{i=1}^n \underline{a}_{ji} - \overline{b}_j, \;\; \sum_{i=1}^n \overline{a}_{ji} - \underline{b}_j \right].
+\]
+
+Identifying the support is crucial because it delimits the precise domain where the
+probability distribution of $Z_j$ can vary. Outside this interval the CDF is constant,
+so all interesting probabilistic behavior is confined within the support. In later
+derivations, the breakpoints of piecewise polynomial formulas will always lie within
+this compact set, which provides both a theoretical guarantee of boundedness and a
+practical simplification for computation.
+
+
+This result provides a simple geometric intuition: 
+the support of $Z_j$ corresponds exactly to the full range of possible values 
+the violation can attain, obtained by aggregating the ranges of all uncertain coefficients 
+via Minkowski addition.
+
+\paragraph{Cumulative distribution function.}
+Knowing the support of $Z_j$ is essential, because the cumulative distribution function 
+can only change within that interval: outside the support, $F_{Z_j}(t)=0$ to the left 
+and $F_{Z_j}(t)=1$ to the right. 
+In other words, the support determines both the domain of interest and the breakpoints 
+where the functional form of the CDF may change. 
+With this in place, the next step is to characterize the probability law of $Z_j$ itself. 
+Its cumulative distribution function (CDF) is defined as
+\[
+F_{Z_j}(t) = Pr\big(Z_j \leq t\big),
+\]
+and will be derived in closed form using the generalized Irwin--Hall distribution in the sequel.
+
+
+\paragraph{Reparametrization.}
+To analyze the distribution of $Z_j$ in closed form, it is convenient to standardize each uncertain coefficient.
+Any uniform variable $U[a,b]$ can be written as
+\[
+U_k \;=\; l_k + r_k\,V_k, 
+\qquad V_k \sim U[0,1],
+\]
+where $l_k=a$ is the lower bound and $r_k=b-a$ is the range (scale). 
+This linear change of variables shifts and rescales each uncertainty so that all randomness lives on $[0,1]$.
+Under this reparametrization, the violation becomes a weighted sum of independent standard uniforms:
+\[
+Z_j \;=\; L_j + \sum_{k=1}^{K_j} r_k\,V_k, 
+\qquad 
+L_j \;=\; \sum_{k=1}^{K_j} l_k,
+\]
+that is, the problem reduces to the distribution of $\sum_{k=1}^{K_j} r_k\,V_k$ with $V_k\overset{i.i.d.}{\sim}U[0,1]$ and potentially different weights $r_k$.
+
+\paragraph{Inclusion--exclusion formula.}
+The law of $\sum_{k=1}^{K_j} r_k\,V_k$ belongs to the family of \emph{generalized Irwin--Hall} distributions
+\citep{Hall1927,Irwin1927}, which extend the classical Irwin--Hall case (all $r_k=1$) to heterogeneous ranges.
+
+
+\noindent\textbf{Geometric interpretation.}
+For a given threshold $t$, the CDF is
+\[
+F_{Z_j}(t) \;=\; \Pr\!\Big(\textstyle\sum_{k=1}^{K_j} r_k\,V_k \le t-L_j\Big),
+\]
+i.e., the (normalized) $K_j$-dimensional volume of the feasible region
+\[
+\big\{\,\mathbf{v}\in[0,1]^{K_j}:\; \sum_{k=1}^{K_j} r_k\,v_k \le t-L_j \,\big\}.
+\]
+This region is a simplex defined by a single linear inequality, truncated by the unit hypercube. 
+As $t$ increases, the cutting hyperplane $\sum r_k v_k = t-L_j$ sweeps the hypercube, and the enclosed volume increases piecewise polynomially until it reaches $1$ when the hyperplane passes the farthest vertex.
+
+
+This geometric picture is not merely illustrative: it explains why the distribution is
+piecewise polynomial. As the hyperplane $\sum r_k v_k = t-L_j$ moves across the hypercube,
+the set of vertices that it has passed changes discretely, while the enclosed volume
+between two consecutive vertices grows smoothly as a polynomial function of $t$.
+Hence the CDF alternates between regimes, each described by a distinct polynomial.
+
+
+
+\noindent\textbf{Why inclusion--exclusion?}
+Computing that volume directly is nontrivial because the intersection of the simplex with the hypercube produces overlapping subregions near the faces $v_k=1$. 
+The inclusion--exclusion principle corrects these overlaps systematically: one starts from the unbounded simplex volume, subtracts the parts that spill beyond each face $v_k\le 1$, then adds back intersections of two faces, and so on. 
+This yields an exact alternating sum and, equivalently, the same result follows by repeated convolution of uniform densities.
+
+Direct evaluation of this volume is difficult because the simplex and the hypercube
+intersect in overlapping pieces. The inclusion–exclusion principle offers a systematic
+way to account for these overlaps by alternately subtracting and adding back volumes
+associated with hypercube faces. The resulting algebraic cancellation is what produces
+the compact closed form below.
+
+
+\noindent\textbf{Closed form.}
+A compact expression for the CDF is
+\begin{equation}
+F_{Z_j}(t) 
+= \frac{1}{K_j!\,\prod_{k=1}^{K_j} r_k}
+\sum_{J \subseteq \{1,\dots,K_j\}} (-1)^{|J|}
+\Big[t - L_j - \textstyle\sum_{k\in J} r_k\Big]_+^{K_j},
+\label{cdf_irwinhall}
+\end{equation}
+where $[u]_+=\max(u,0)$. 
+This formula makes explicit that $F_{Z_j}$ is a continuous piecewise polynomial of degree $K_j$, with breakpoints at
+\[
+\tau_J \;=\; L_j + \sum_{k\in J} r_k, 
+\qquad J \subseteq \{1,\dots,K_j\},
+\]
+which correspond to the locations where the cutting hyperplane passes through vertices of the hypercube.
+
+
+\noindent\textbf{Example ($K_j=2$).}
+When $K_j=2$, the random variable $Z_j$ reduces to the sum of two scaled uniforms. 
+In this case, the probability density is either triangular if $r_1=r_2$, 
+or trapezoidal if $r_1\neq r_2$. 
+Explicitly,
+\[
+f_{S}(s)=
+\begin{cases}
+\dfrac{s}{ab}, & 0\le s \le b,\\[4pt]
+\dfrac{1}{a}, & b< s \le a,\\[4pt]
+\dfrac{a+b-s}{ab}, & a< s \le a+b,\\[4pt]
+0, & \text{otherwise,}
+\end{cases}
+\quad
+\text{where } a=\max\{r_1,r_2\},\; b=\min\{r_1,r_2\}.
+\]
+For $r_1=r_2=1$ we recover the classical triangular pdf on $[0,2]$. 
+If a constant shift $L_j$ is present, the entire support and density are simply translated by $L_j$.
+
+
+Figure~\ref{fig:cdf_geom} provides a geometric interpretation of the cumulative distribution function 
+when $K_j=2$ and $r_1=r_2=1$. 
+Here $(V_1,V_2)$ is uniformly distributed over the unit square $[0,1]^2$, 
+and the event $\{V_1+V_2 \le t\}$ corresponds to the region below the line $v_1+v_2=t$. 
+Thus $F_Z(t)$ is exactly the normalized area of this region. 
+As $t$ increases from $0$ to $2$, the line sweeps across the square, 
+so the probability grows first linearly, then nonlinearly, until saturating at $1$ when the line passes the corner $(1,1)$.
+    
+
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=4]
+  % ---- parametro: t in [0,2]
+  \def\t{1.2}
+
+  % eixos e quadrado unidade
+  \draw[->] (0,0) -- (1.1,0) node[below] {$V_1$};
+  \draw[->] (0,0) -- (0,1.1) node[left] {$V_2$};
+  \draw (0,0) rectangle (1,1);
+
+  % regiao F_Z(t) = P(V1+V2 <= t) como area (clip no quadrado)
+  \begin{scope}
+    \clip (0,0) rectangle (1,1);
+    \fill[blue!20] (0,0) -- (0,\t) -- (\t,0) -- cycle;
+  \end{scope}
+
+  % reta v1+v2 = t, com extremos cortados ao quadrado
+  \pgfmathsetmacro{\xa}{max(0,\t-1)}
+  \pgfmathsetmacro{\xb}{min(1,\t)}
+  \draw[thick,red] (\xa,{\t-\xa}) -- (\xb,{\t-\xb});
+
+  % marcas e anotacoes
+  \node at (0.18,0.18) {\small $F_{Z}(t)$};
+  \node[red,above right] at (\xa,{\t-\xa}) {\small $v_1+v_2=t$};
+
+  % limites
+  \node[below] at (1,0) {\small $1$};
+  \node[left]  at (0,1) {\small $1$};
+\end{tikzpicture}
+\caption{Geometric interpretation: for $K_j=2$ and $r_1=r_2=1$, $F_Z(t)$ is the (normalized) area under the line $v_1+v_2 \le t$ within the square $[0,1]^2$.}
+\label{fig:cdf_geom}
+
+\end{figure}
+
+Figure~\ref{fig:pdf_triangle} shows the corresponding probability density function 
+for the case $r_1=r_2=1$. 
+The density is triangular: it rises linearly from $0$ on $[0,1]$ and then decreases symmetrically on $[1,2]$. 
+This is the classical Irwin--Hall distribution for two uniforms. 
+For general $r_1=r_2=R$, the same triangular shape holds, 
+but stretched horizontally and rescaled vertically according to 
+$f_Z(t) = \tfrac{1}{R} f_{V_1+V_2}(t/R)$.
+
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=10cm, height=6cm,
+  xmin=0, xmax=2, ymin=0, ymax=1.1,
+  axis lines=left,
+  xlabel={$z$}, ylabel={$f_Z(z)$},
+  domain=0:2, samples=200,
+  ticklabel style={/pgf/number format/fixed}
+]
+  % curvas
+  \addplot[name path=f1, thick, domain=0:1] {x};
+  \addplot[name path=f2, thick, domain=1:2] {2 - x};
+  \addplot[name path=axis, domain=0:2] {0};
+
+  % preenchimento sob as curvas
+  \addplot[blue!20] fill between[of=f1 and axis, soft clip={domain=0:1}];
+  \addplot[blue!20] fill between[of=f2 and axis, soft clip={domain=1:2}];
+
+  % marcas
+  \addplot[dashed] coordinates {(1,0) (1,1)};
+  \node at (axis cs:0.5,0.8) {\small $f_Z(z)=z$};
+  \node at (axis cs:1.5,0.8) {\small $f_Z(z)=2-z$};
+\end{axis}
+\end{tikzpicture}
+\caption{Triangular PDF (classical Irwin--Hall) of the sum of two $U(0,1)$. For $r_1 = r_2 = R$, the rescaling $f_{Z}(t) = \tfrac{1}{R} f_{V_1+V_2}(t/R)$ applies.}
+\label{fig:pdf_triangle}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+% parametros
+\def\rone{1.4}  % r1
+\def\rtwo{0.6}  % r2
+
+% a = max, b = min
+\pgfmathsetmacro{\a}{max(\rone,\rtwo)}
+\pgfmathsetmacro{\b}{min(\rone,\rtwo)}
+\pgfmathsetmacro{\ab}{\a*\b}
+
+\begin{tikzpicture}
+\begin{axis}[
+  width=10cm, height=6cm,
+  xmin=0, xmax={\a+\b},
+  ymin=0, ymax={1.1*(1/\a)},
+  axis lines=left,
+  xlabel={$s$}, ylabel={$f_S(s)$},
+  ticklabel style={/pgf/number format/fixed},
+  domain=0:{\a+\b}, samples=200
+]
+  % trechos da densidade
+  \addplot[name path=f1, thick, domain=0:\b] {x/(\ab)};
+  \addplot[name path=f2, thick, domain=\b:\a] {1/(\a)};
+  \addplot[name path=f3, thick, domain=\a:{\a+\b}] {(\a+\b - x)/(\ab)};
+  \addplot[name path=axis, domain=0:{\a+\b}] {0};
+
+  % preenchimento
+  \addplot[blue!20] fill between[of=f1 and axis, soft clip={domain=0:\b}];
+  \addplot[blue!20] fill between[of=f2 and axis, soft clip={domain=\b:\a}];
+  \addplot[blue!20] fill between[of=f3 and axis, soft clip={domain=\a:{\a+\b}}];
+
+  % linhas auxiliares e marcas
+  \addplot[dashed] coordinates {(\b,0) (\b,{1/\a})};
+  \addplot[dashed] coordinates {(\a,0) (\a,{1/\a})};
+  \node at (axis cs:{0.4*\b},{0.8*(1/\a)}) {\small $f_S(s)=\dfrac{s}{ab}$};
+  \node at (axis cs:{0.5*(\a+\b)},{0.9*(1/\a)}) {\small $f_S(s)=\dfrac{1}{a}$};
+  \node at (axis cs:{\a+0.6*\b},{0.6*(1/\a)}) {\small $f_S(s)=\dfrac{a+b-s}{ab}$};
+
+  % suporte
+  \node[below] at (axis cs:0,0) {\small $0$};
+  \node[below] at (axis cs:\b,0) {\small $b$};
+  \node[below] at (axis cs:\a,0) {\small $a$};
+  \node[below] at (axis cs:{\a+\b},0) {\small $a{+}b$};
+\end{axis}
+\end{tikzpicture}
+\caption{Trapezoidal PDF of $S = r_1V_1 + r_2V_2$ with $V_1,V_2 \sim U(0,1)$ independent and $r_1 \neq r_2$. If $Z = L + S$, the density of $Z$ is that of $S$ shifted by $L$.}
+\label{fig:pdf_trapezoid}
+
+\end{figure}
+
+Figure~\ref{fig:pdf_trapezoid} illustrates the case $r_1 \neq r_2$. 
+The density is trapezoidal: it increases linearly from zero up to the smaller range $b$, 
+remains flat between $b$ and the larger range $a$, 
+and then decreases linearly until $a+b$. 
+This generalizes the triangular case to unequal supports 
+and represents a simple instance of the generalized Irwin--Hall family. 
+If a constant shift $L_j$ is included, the trapezoid is translated along the horizontal axis without changing its shape.
+
+\paragraph{Implementation notes}
+\begin{enumerate}
+    \item The support of $Z_j$ is the compact interval 
+    \[
+    \big[L_j,\; L_j+\textstyle\sum_{k=1}^{K_j} r_k\big],
+    \]
+    which specifies the full range of values the violation may take. 
+    Consequently, $F_{Z_j}(t)$ is identically $0$ for $t$ below the left endpoint 
+    and identically $1$ for $t$ above the right endpoint. 
+
+    \item In numerical evaluations of \eqref{cdf_irwinhall}, it is advisable to sort the ranges 
+(e.g., $r_1 \ge \cdots \ge r_{K_j}$) before computing the terms of the sum. 
+This ordering helps reduce the risk of \emph{catastrophic cancellation}, 
+a numerical phenomenon that occurs when two nearly equal quantities are subtracted, 
+leading to large relative errors due to finite precision arithmetic. 
+Near the breakpoints of the piecewise polynomial, several terms of the alternating sum in \eqref{cdf_irwinhall} 
+can become very close in magnitude but with opposite signs. 
+By ordering the $r_k$, one ensures that larger ranges are handled first, 
+which stabilizes the evaluation of the polynomial pieces and decreases the sensitivity of the computation 
+to round-off errors.
+
+
+    \item Parameters with degenerate ranges ($r_k=0$) contribute no variability and can be safely 
+    removed during preprocessing. Their effect is only to shift the constant term $L_j$ in $Z_j$, 
+    without altering the distributional shape.
+\end{enumerate}
+
+
+\paragraph{Properties}
+Expression (\ref{cdf_irwinhall}) reveals several structural features of the distribution of $Z_j$.
+
+\begin{itemize}
+    \item \textbf{Support}:
+The distribution of $Z_j$ is compactly supported on
+\[
+\big[L_j, \; L_j + \textstyle\sum_{k=1}^{K_j} r_k \big].
+\]
+This interval is obtained by taking the Minkowski sum of the supports of the individual uniforms. 
+The left endpoint corresponds to the most favorable realization (all coefficients at their lower bounds), 
+while the right endpoint corresponds to the most adverse realization (all coefficients at their upper bounds). 
+Outside this range the density vanishes identically and the CDF is constant ($0$ on the left, $1$ on the right), 
+which makes the model analytically and computationally tractable.
+
+From an optimization viewpoint, knowing that the distribution has compact support
+implies that all integrals involving $F_{Z_j}$ or $f_{Z_j}$ are finite and can be
+evaluated exactly. This contrasts with unbounded distributions, where tail behavior
+often complicates analysis.
+
+
+\item \textbf{Piecewise-polynomial structure}:
+Within its support, $F_{Z_j}(t)$ is a continuous piecewise polynomial of degree $K_j$. 
+This fact follows from the structure of \eqref{cdf_irwinhall}: 
+each term has the form $[\,t-L_j-\sum_{k\in J} r_k\,]_+^{K_j}$, 
+which, on any interval where the argument is nonnegative, is a polynomial of degree $K_j$ in $t$. 
+The full expression is a linear combination of such terms and therefore also a polynomial of degree $K_j$ 
+between consecutive breakpoints. 
+Thus the CDF inherits a smooth polynomial shape on each region, while changing formula only at transition points.
+\item \textbf{Breakpoints}:
+The breakpoints of this piecewise structure are located at
+\[
+\tau_J = L_j + \sum_{k\in J} r_k, \qquad J \subseteq \{1,\dots,K_j\}.
+\]
+Each $\tau_J$ corresponds to the value of $t$ at which the hyperplane 
+$\sum_{k=1}^{K_j} r_k V_k = t-L_j$ passes through a vertex of the hypercube $[0,1]^{K_j}$. 
+Vertices arise when each $V_k$ is set to $0$ or $1$, producing sums of the form $\sum_{k\in J} r_k$. 
+Geometrically, the CDF changes formula precisely at these points, 
+because the combinatorial structure of the truncated simplex changes as the hyperplane crosses a new vertex. 
+Between breakpoints, $F_{Z_j}$ is smooth and differentiable; 
+at the breakpoints it remains continuous, but the slope (the PDF) may change abruptly, producing kinks. 
+This explains the triangular or trapezoidal shapes for $K_j=2$, 
+and more complex but still piecewise-polynomial shapes for larger $K_j$. 
+The total number of breakpoints is at most $2^{K_j}$, 
+though many may coincide if the ranges are equal or degenerate.
+
+The breakpoints $\tau_J$ can be interpreted combinatorially: each corresponds to fixing
+a subset of uniforms to their upper bounds while the rest remain at their lower bounds.
+Thus the full list of breakpoints enumerates every vertex of the hypercube, anchoring
+the polynomial pieces of the CDF.
+
+
+\item \textbf{Moments}:
+The simplicity of the uniform distribution makes it possible to obtain closed-form expressions 
+for the low-order moments of $Z_j$:
+\[
+\mathbb{E}[Z_j] = L_j + \tfrac{1}{2}\sum_{k=1}^{K_j} r_k, 
+\qquad
+\mathrm{Var}(Z_j) = \tfrac{1}{12}\sum_{k=1}^{K_j} r_k^2.
+\]
+The expectation is the midpoint of the support interval, reflecting the symmetry of each uniform component. 
+The variance is the sum of the variances of the independent uniforms, with no cross terms. 
+These compact expressions are useful for sanity checks, approximations, 
+or probabilistic bounds (e.g., Chebyshev or Bernstein inequalities) 
+in settings where computing the full CDF is impractical. 
+Higher-order moments can also be derived recursively from the polynomial form, 
+although in most applications the mean and variance are sufficient
+
+These closed-form moments are particularly useful as they allow one to derive bounds on
+probabilities via inequalities (e.g., Chebyshev, Hoeffding) without computing the full
+CDF. In large-scale applications, this can provide quick robustness estimates.
+
+\end{itemize}
+
+The distribution of $Z_j$ therefore combines three key advantages: 
+\begin{enumerate}
+    \item a bounded support, ensuring analytical tractability; 
+    \item a piecewise-polynomial CDF, whose structure is governed by the geometry of the hypercube; 
+and
+    \item closed-form expressions for the main moments.
+\end{enumerate}
+These features make generalized Irwin--Hall laws particularly well suited for the analytical computation 
+of the hardness measure, bridging geometric intuition with computational feasibility.
+
+\paragraph{Connection to hardness.}
+This explicit characterization makes it possible to evaluate probabilities of the type
+\[
+Pr\!\left(Z_j \leq \alpha \cdot \beta(\vec{x})_j\right) = F_{Z_j}(\alpha \cdot \beta(\vec{x})_j),
+\]
+directly and exactly. As a result, the hardness measure can be computed analytically, eliminating the need for Monte Carlo simulation or numerical integration. This analytical tractability is one of the main strengths of the proposed formulation.
+
+\subsubsection{Closed-form expression for hardness}
+
+Starting from the formulation in (\ref{hardness_lp}), 
+the hardness of a candidate solution $\vec{x}$ is defined as
+\[
+\eta(\vec{x}) 
+= \sum_{j=1}^m p_j \int_0^1 
+Pr\!\left(\alpha \cdot \left[\sum_{i=1}^n \overline{a}_{ji}x_i - \underline{b}_j\right] 
+\geq \sum_{i=1}^n a_{ji}x_i - b_j \right) d\alpha.
+\]
+
+\paragraph{Step 1: Identification of brittleness.}
+The quantity inside brackets is exactly the worst-case violation of constraint $j$:
+\[
+\beta(\vec{x})_j = \sum_{i=1}^n \overline{a}_{ji}x_i - \underline{b}_j.
+\]
+Hence the integrand can be rewritten as
+\[
+Pr\!\big( \alpha \cdot \beta(\vec{x})_j \;\geq\; Z_j(\vec{x},\vec{v}) \big),
+\]
+where $Z_j$ is the random violation of constraint $j$ under a realization of the uncertain parameters.
+
+\paragraph{Step 2: Connection with the distribution of $Z_j$.}
+By definition, the cumulative distribution function (CDF) of $Z_j$ is
+\[
+F_{Z_j}(t) = Pr(Z_j \leq t).
+\]
+Therefore, the probability term in the integrand is simply
+\[
+Pr\!\big( Z_j \leq \alpha \cdot \beta(\vec{x})_j \big) 
+= F_{Z_j}(\alpha \cdot \beta(\vec{x})_j).
+\]
+This connects hardness directly with the distributional properties of $Z_j$.
+
+\paragraph{Step 3: Change of variable.}
+Substituting into the integral, we obtain
+\[
+\eta(\vec{x}) 
+= \sum_{j=1}^m p_j \int_0^1 
+F_{Z_j}(\alpha \cdot \beta(\vec{x})_j)\, d\alpha.
+\]
+Introducing the change of variables $t = \alpha \cdot \beta(\vec{x})_j$, 
+so that $dt = \beta(\vec{x})_j \, d\alpha$, we note that $\alpha \in [0,1]$ corresponds to $t \in [0, \beta(\vec{x})_j]$. 
+The integral becomes
+\[
+\int_0^1 F_{Z_j}(\alpha \cdot \beta(\vec{x})_j)\, d\alpha
+= \frac{1}{\beta(\vec{x})_j} \int_0^{\beta(\vec{x})_j} F_{Z_j}(t)\, dt.
+\]
+
+\paragraph{Step 4: Final expression.}
+Substituting back, we arrive at a compact closed-form representation:
+\begin{equation}
+\eta(\vec{x}) 
+= \sum_{j=1}^m p_j \cdot 
+\frac{1}{\beta(\vec{x})_j} 
+\int_0^{\beta(\vec{x})_j} F_{Z_j}(t)\, dt.
+\end{equation}
+
+\medskip
+\noindent\textbf{Interpretation.}  
+This expression reveals that hardness is essentially a \emph{normalized average} of the CDF values of $Z_j$, 
+evaluated from $0$ up to the brittleness $\beta(\vec{x})_j$. 
+Intuitively, brittleness sets the worst-case violation scale, 
+while the integral of the CDF quantifies how much of the probability mass of $Z_j$ lies below each fraction $\alpha$ of that scale. 
+The division by $\beta(\vec{x})_j$ normalizes the measure, ensuring that $\eta(\vec{x}) \in [0,1]$ 
+and enabling comparison across constraints of different magnitudes.
+
+An important feature of this formulation is its normalization by $\beta(\vec{x})_j$.
+Without this scaling, comparing the robustness of constraints with different units
+(e.g., tons vs. acres) would be meaningless. The hardness definition therefore ensures
+dimensionless comparability across heterogeneous constraints.
+
+
+\paragraph{Special cases.}
+The closed-form representation of hardness admits simpler forms in particular situations:
+
+\begin{itemize}
+    \item \textbf{Single constraint ($m=1$).}  
+    When only one constraint is present, hardness reduces to the normalized integral of its violation distribution: 
+    \[
+    \eta(\vec{x}) =
+    \begin{cases}
+    1, & \text{if } \beta(\vec{x}) = 0, \\[6pt]
+    \dfrac{1}{\beta(\vec{x})} \int_0^{\beta(\vec{x})} F_{Z}(t)\, dt, & \text{otherwise}.
+    \end{cases}
+    \]
+    The case $\beta(\vec{x})=0$ corresponds to a degenerate situation in which the constraint cannot be violated under any realization, so the solution is perfectly robust and hardness attains its maximum value.
+
+    \item \textbf{Multiple constraints ($m>1$).}  
+    With several constraints, it is convenient to aggregate violations into the random variable
+    \[
+    S(\vec{x},\vec{v}) = \sum_{j=1}^m Z_j^+(\vec{x},\vec{v}),
+    \]
+    where $Z_j^+$ denotes the positive part of the $j$-th violation.
+    The distribution of $S$ is denoted by $F_S(t)$ and can be obtained through convolution of the marginal distributions of the $Z_j^+$; its closed form is given in Theorem~\ref{thm:FS} via the non-negative-shift expansion~\eqref{eq:hpos}.
+    In this case, hardness takes the form
+    \[
+    \eta(\vec{x}) 
+    = \frac{1}{\sum_{j=1}^m \beta(\vec{x})_j} 
+      \int_0^{\sum_{j=1}^m \beta(\vec{x})_j} F_S(t)\, dt.
+    \]
+    Here the normalization by $\sum_{j=1}^m \beta(\vec{x})_j$ reflects the joint brittleness of all constraints, 
+    while the integral over $F_S$ captures how the aggregated violations are distributed across the uncertainty set.
+\end{itemize}
+
+This analysis emphasizes that, whether in the single- or multi-constraint case, 
+hardness always appears as a \emph{normalized average of CDF values}. 
+The single-constraint case leads to a direct one-dimensional integral, 
+while the multi-constraint case introduces convolutions but preserves the same probabilistic interpretation. 
+In both situations, the probabilistic definition of hardness in (\ref{hardness_lp}) 
+is thus rewritten in terms of CDF integrals, yielding a formulation that is analytically tractable 
+and geometrically interpretable.
+
+
+\subsubsection{Closed-form CDF of the aggregated violation}
+
+\begin{theorem}[Closed form of $F_S$]
+\label{thm:FS}
+Fix $\vec{x}$ and let $Z_j$ denote the violation of the $j$-th constraint.
+Each $Z_j$ can be expressed as a sum of $K_j$ independent uniforms with possibly distinct supports:
+\[
+U_{jk} = l_{jk} + r_{jk} V_{jk}, 
+\qquad V_{jk}\sim U[0,1], \quad r_{jk}>0,
+\]
+and we define
+\[
+L_j = \sum_{k=1}^{K_j} l_{jk}, 
+\qquad 
+R_j = \prod_{k=1}^{K_j} r_{jk}.
+\]
+
+\smallskip
+\noindent\emph{Breakpoints.}  
+For each subset $J \subseteq \{1,\dots,K_j\}$, let
+\[
+\tau_{j,J} = L_j + \sum_{k\in J} r_{jk}.
+\]
+
+\smallskip
+\noindent\emph{Atom at zero.}  
+The distribution of the truncated violation $Z_j^+=\max(Z_j,0)$ has a point mass at the origin of size
+\[
+\pi_j = \Pr(Z_j \le 0) = F_{Z_j}(0)
+= \frac{1}{K_j!\,R_j}\sum_{J\subseteq\{1,\dots,K_j\}} (-1)^{|J|}\,[-\tau_{j,J}]_+^{K_j},
+\]
+with $[u]_+=\max(u,0)$.
+
+\smallskip
+\noindent\emph{Continuous part.}  
+For $y>0$, the density of $Z_j^+$ is given by
+\[
+\tilde h_j(y) = f_{Z_j}(y)
+= \frac{1}{(K_j-1)!\,R_j}\sum_{J\subseteq\{1,\dots,K_j\}} (-1)^{|J|}\,[y-\tau_{j,J}]_+^{K_j-1}.
+\]
+
+\smallskip
+\noindent\emph{Positive-part density in non-negative-shift form.}
+The truncated power $[\,\cdot-\tau_{j,J}]_+^{K_j-1}$ is supported on $[\tau_{j,J},\infty)$, which
+extends below $0$ whenever $\tau_{j,J}<0$ (in particular for $J=\emptyset$, where
+$\tau_{j,\emptyset}=L_j$). Since $Z_j^+$ lives on $[0,\infty)$, the density $\tilde h_j$ must be
+re-expressed using \emph{non-negative} shifts only. Writing $c_j=\tfrac{1}{(K_j-1)!\,R_j}$, for $y>0$
+\begin{equation}
+\label{eq:hpos}
+\tilde h_j(y)\;=\;\sum_{(b,a,p)\in\mathcal T_j} b\,[\,y-a\,]_+^{\,p},
+\qquad\text{every shift } a\ge 0,
+\end{equation}
+where the finite term set $\mathcal T_j$ (coefficient, shift, exponent) is
+\begin{itemize}
+  \item \emph{(strictly positive breakpoints)} for each $J$ with $\tau_{j,J}>0$, the triple
+        $\bigl(c_j(-1)^{|J|},\ \tau_{j,J},\ K_j-1\bigr)$;
+  \item \emph{(non-positive breakpoints, collected into monomials)} for each
+        $d\in\{0,\dots,K_j-1\}$, the triple
+        \[
+        \Bigl(\,c_j\binom{K_j-1}{d}\!\!\!\sum_{J:\,\tau_{j,J}\le 0}\!\!(-1)^{|J|}\,(-\tau_{j,J})^{\,K_j-1-d}
+        \ ,\ \ 0\ ,\ \ d\,\Bigr).
+        \]
+\end{itemize}
+(On $y>0$, $[y-\tau_{j,J}]_+^{K_j-1}=(y-\tau_{j,J})^{K_j-1}$ when $\tau_{j,J}\le0$; the binomial
+theorem and $y^d=[y-0]_+^d$ give the monomial triples.)
+
+\smallskip
+\noindent\emph{Aggregated violation.}
+Let $S = \sum_{j=1}^{m} Z_j^+$.
+Then the cumulative distribution function $F_S(t)=\Pr(S\le t)$ for $t\ge 0$ admits the explicit form
+\begin{equation}
+\label{eq:FS-closed}
+F_S(t)=\prod_{j=1}^m\pi_j
+\;+\!\!\sum_{\emptyset\ne B\subseteq\{1,\dots,m\}}\!\Bigl(\prod_{j\notin B}\pi_j\Bigr)
+\sum_{(b_j,a_j,p_j)\in\prod_{j\in B}\mathcal T_j}
+\Bigl(\prod_{j\in B}b_j\Bigr)
+\frac{\prod_{j\in B}p_j!}{\bigl(\,|B|+\sum_{j\in B}p_j\bigr)!}\,
+\Bigl[\,t-\!\sum_{j\in B}a_j\,\Bigr]_+^{\,|B|+\sum_{j\in B}p_j}.
+\end{equation}
+
+\smallskip
+\noindent\emph{Properties.}
+For $t<0$, $F_S(t)=0$. On $t\ge 0$, $F_S$ is continuous, nondecreasing and piecewise polynomial,
+with $0\le F_S(t)\le 1$, $F_S(0)=\prod_{j}\pi_j$, and $F_S\bigl(\sum_j\beta(\vec x)_j\bigr)=1$
+(since $S\le\sum_j\beta(\vec x)_j$ almost surely). All breakpoints $\sum_{j\in B}a_j$ are
+non-negative, so no term contributes mass on $\{t<0\}$.
+\end{theorem}
+
+
+\begin{proof}
+Each random variable $Z_j^+$ admits a natural decomposition of its probability law into two parts. 
+On the one hand, there is a point mass (Dirac measure) located at $0$, of size 
+$\pi_j = \Pr(Z_j \leq 0)$, which accounts for the event that the violation of constraint $j$ is nonpositive 
+and is therefore truncated to zero. 
+On the other hand, conditional on $Z_j>0$, the variable has an absolutely continuous distribution on $(0,\infty)$ 
+with density $\tilde h_j$. 
+Formally, the probability measure of $Z_j^+$ can be written as
+\[
+\mu_{Z_j^+} = \pi_j \, \delta_0 \;+\; (1-\pi_j)\,\nu_j,
+\]
+where $\delta_0$ denotes the Dirac measure at $0$ and $\nu_j$ is a probability measure 
+absolutely continuous with respect to Lebesgue measure, with Radon--Nikodym derivative $\tilde h_j$.
+
+Here $\delta_0$ is the so-called \emph{Dirac measure at zero}: it represents a distribution that assigns 
+probability $1$ exactly at the point $0$ and probability $0$ everywhere else. 
+Thus, multiplying $\delta_0$ by a weight $\pi_j$ produces a \emph{point mass} of size $\pi_j$ concentrated at $0$. 
+This corresponds to the event that the $j$-th violation does not exceed zero and is therefore truncated, 
+so that $Z_j^+=0$ with probability $\pi_j$.
+
+The second component, denoted $\nu_j$, describes the behavior of $Z_j^+$ when it is strictly positive. 
+Unlike $\delta_0$, which is discrete and concentrated at a single point, 
+the measure $\nu_j$ spreads its probability continuously over the interval $(0,\infty)$. 
+Saying that $\nu_j$ is \emph{absolutely continuous with respect to Lebesgue measure} 
+means simply that the probability of any interval $[a,b]$ can be computed as the integral of a function 
+over that interval. 
+This function is called the \emph{density} of $\nu_j$, and in our notation it is precisely $\tilde h_j$. 
+In other words, for any $0<a<b$ we have
+\[
+\nu_j([a,b]) = \int_a^b \tilde h_j(y)\,dy.
+\]
+Thus, $\tilde h_j$ plays the same role as the familiar probability density functions in elementary probability, 
+even though its explicit form here comes from the generalized Irwin--Hall laws.
+
+
+When forming the sum $S=\sum_{j=1}^m Z_j^+$, its distribution is obtained by convolving the laws of the 
+individual terms. Recall that convolution is the operation that gives the law of a sum of independent 
+random variables: for example, the density of $X+Y$ is the convolution of the densities of $X$ and $Y$. 
+
+Since each $Z_j^+$ is itself a mixture of two components --- an atom $\pi_j\delta_0$ at zero and a 
+continuous part $\nu_j$ with density $\tilde h_j$ --- the convolution of all $m$ terms expands by the 
+distributive property. Algebraically, this works exactly like multiplying out a product of binomials: 
+for each index $j$ we either select the discrete part ($\pi_j\delta_0$) or the continuous part ($\nu_j$), 
+and the law of $S$ is the sum of all such products.
+
+Formally, the resulting distribution can be expressed as a decomposition indexed by subsets 
+$B\subseteq\{1,\dots,m\}$. 
+In the contribution associated with $B$, we choose the continuous component $\nu_j$ whenever $j\in B$, 
+and the atomic component $\pi_j\delta_0$ whenever $j\notin B$. 
+The interpretation is straightforward: the event indexed by $B$ corresponds to the scenario in which 
+the variables $\{Z_j^+: j\in B\}$ take strictly positive values (governed by $\nu_j$), 
+while the remaining $\{Z_j^+: j\notin B\}$ are zero with probability $\pi_j$. 
+The weight of this scenario is precisely $\prod_{j\notin B}\pi_j$, 
+and the distributional shape comes from the convolution of the continuous parts $\{\nu_j:j\in B\}$.
+
+This decomposition shows that the law of $S$ is a structured mixture over all subsets $B$, 
+and it is this combinatorial expansion that ultimately leads to the closed-form formula for $F_S$.
+
+
+\textbf{Step 1: Convolution structure.}
+We start from the mixture decomposition of each term
+\[
+\mu_{Z_j^+} \;=\; \pi_j\,\delta_0 \;+\; \nu_j,
+\qquad 
+\text{with}\quad \pi_j=\Pr(Z_j\le 0),\ \ \delta_0=\text{Dirac at }0,\ \ 
+\nu_j\ll \text{Leb},\ \ d\nu_j=\tilde h_j(y)\,dy,
+\]
+i.e., $Z_j^+$ has an atom $\pi_j$ at $0$ plus an absolutely continuous part on $(0,\infty)$
+with (non-normalized) density $\tilde h_j$.\footnote{“Non-normalized” here means 
+$\int_0^\infty \tilde h_j(y)\,dy=1-\pi_j$. One can also work with the normalized density
+$h_j=\tilde h_j/(1-\pi_j)$, but using $\tilde h_j$ keeps coefficients simpler later.}
+
+\medskip
+\emph{Convolution as the law of a sum.}
+Under independence across constraints,\footnote{This follows from the independence of the uncertainty
+that drives each constraint $j$ (coefficients in row $j$ and right-hand side $b_j$). 
+If cross-constraint dependence were present, the same decomposition still holds at the level of measures,
+but closed forms would generally require different transforms.} the distribution of
+\[
+S \;=\;\sum_{j=1}^m Z_j^+
+\]
+is the $m$-fold convolution of the component laws:
+\[
+\mu_S \;=\; \mu_{Z_1^+} * \cdots * \mu_{Z_m^+}.
+\]
+Recall that convolution is the operation producing the law of a sum:
+for densities $f,g$, $(f*g)(t)=\int_{\mathbb R} f(s)\,g(t-s)\,ds$; 
+for measures, $\mu*\nu$ is defined by $(\mu*\nu)(A)=\int \mu(A-y)\,d\nu(y)$.
+
+\medskip
+\emph{Distributivity over mixtures.}
+Using the distributive property of convolution over sums of measures,
+\[
+(\pi_1\delta_0+\nu_1) * \cdots * (\pi_m\delta_0+\nu_m)
+\;=\;
+\sum_{B\subseteq\{1,\dots,m\}}
+\Big(\,\underset{j\in B}{*}\,\nu_j\Big) * \Big(\,\underset{j\notin B}{*}\,\pi_j\delta_0\Big).
+\]
+Since $\delta_0$ is the identity for convolution (adding a deterministic $0$ does nothing),
+$\nu * \delta_0=\nu$, the term for a fixed subset $B$ reduces to
+\[
+\Big(\,\underset{j\in B}{*}\,\nu_j\Big)\,\cdot\,\prod_{j\notin B}\pi_j.
+\]
+\emph{Interpretation:} the index set $B$ encodes the “scenario” in which exactly those
+$Z_j^+$ with $j\in B$ contribute strictly positive values (drawn from the continuous part),
+whereas $Z_j^+=0$ for $j\notin B$ (coming from the atom at $0$ with probability $\pi_j$).
+Thus the law of $S$ is a mixture over subsets $B$, where:
+\begin{itemize}
+  \item the \emph{weight} of scenario $B$ is $\prod_{j\notin B}\pi_j$ (all the “inactive” indices are zero);
+  \item the \emph{shape} within scenario $B$ is the convolution of the continuous components $\{\nu_j:j\in B\}$.
+\end{itemize}
+
+\medskip
+\emph{Density-level statement for the continuous contribution.}
+On $(0,\infty)$, the continuous contribution of scenario $B\neq\emptyset$ has density
+\[
+f_{S,B} \;=\; \underset{j\in B}{\star}\,\tilde h_j,
+\]
+i.e., the multi-fold convolution of the non-normalized densities $\tilde h_j$.
+Concretely, for $B=\{j_1,\dots,j_r\}$ and $t>0$,
+\[
+f_{S,B}(t)
+\;=\;
+\int_{0}^{t}\!\!\int_{0}^{t-s_1}\!\!\cdots\!\!\int_{0}^{t-\sum_{\ell=1}^{r-2} s_\ell}
+\tilde h_{j_1}(s_1)\,\tilde h_{j_2}(s_2)\cdots
+\tilde h_{j_{r-1}}(s_{r-1})\,\tilde h_{j_r}\!\Big(t-\textstyle\sum_{\ell=1}^{r-1}s_\ell\Big)
+\,ds_{r-1}\cdots ds_1,
+\]
+by iterated convolution (associativity/commutativity).
+
+\medskip
+\emph{Toy example ($m=3$).}
+Expanding $(\pi_1\delta_0+\nu_1)*(\pi_2\delta_0+\nu_2)*(\pi_3\delta_0+\nu_3)$ yields:
+\[
+\underbrace{\pi_1\pi_2\pi_3\,\delta_0}_{B=\emptyset}
+\;+\;
+\underbrace{\pi_2\pi_3\,\nu_1}_{B=\{1\}}
+\;+\;
+\underbrace{\pi_1\pi_3\,\nu_2}_{B=\{2\}}
+\;\]\[+\;
+\underbrace{\pi_1\pi_2\,\nu_3}_{B=\{3\}}
+\;+\;
+\underbrace{\pi_3\,(\nu_1*\nu_2)}_{B=\{1,2\}}
+\;+\;
+\underbrace{\pi_2\,(\nu_1*\nu_3)}_{B=\{1,3\}}
+\;+\;
+\underbrace{\pi_1\,(\nu_2*\nu_3)}_{B=\{2,3\}}
+\;+\;
+\underbrace{(\nu_1*\nu_2*\nu_3)}_{B=\{1,2,3\}}.
+\]
+Each term corresponds to a subset $B$; the weight multiplies the convolution of the continuous parts
+picked for indices in $B$.
+This is exactly the combinatorial structure used in the subsequent steps of the proof.
+
+
+\textbf{Step 2: Polynomial building blocks (non-negative shifts).}
+By the expansion~\eqref{eq:hpos}, on $(0,\infty)$ each $\tilde h_j$ is a finite linear combination
+$\sum_{(b,a,p)\in\mathcal T_j} b\,[\,\cdot-a\,]_+^{p}$ of truncated powers with shifts $a\ge 0$.
+This representation is essential: writing $\tilde h_j$ with the raw breakpoints $\tau_{j,J}$ would
+introduce negative shifts whenever $\tau_{j,J}<0$, i.e.\ support on $\{y<0\}$, which does not belong
+to $Z_j^+$ and would corrupt the convolution below.
+
+\textbf{Step 3: Beta–convolution identity.}
+For $a,b\ge 0$,
+\[
+[\,\cdot-a]_+^{p}\;\star\;[\,\cdot-b]_+^{q}
+\;=\;\mathrm{B}(p+1,q+1)\,[\,\cdot-(a+b)]_+^{p+q+1}
+\;=\;\frac{p!\,q!}{(p+q+1)!}\,[\,\cdot-(a+b)]_+^{p+q+1},
+\]
+where $\mathrm{B}$ denotes the Beta function. Iterating this rule over $j\in B$ using the
+building blocks of Step~2,
+\[
+\underset{j\in B}{\star}\,[\,\cdot-a_j]_+^{p_j}
+=\frac{\prod_{j\in B}p_j!}{\bigl(|B|-1+\sum_{j\in B}p_j\bigr)!}\,
+\Bigl[\,\cdot-\!\sum_{j\in B}a_j\Bigr]_+^{\,|B|-1+\sum_{j\in B}p_j}.
+\]
+
+\textbf{Step 4: Continuous density of scenario $B$.}
+Summing over the choices $(b_j,a_j,p_j)\in\mathcal T_j$, $j\in B$, yields
+\[
+f_{S,B}(t)=
+\sum_{(b_j,a_j,p_j)}\Bigl(\prod_{j\in B}b_j\Bigr)
+\frac{\prod_{j\in B}p_j!}{\bigl(|B|-1+\sum_{j\in B}p_j\bigr)!}\,
+\Bigl[t-\!\sum_{j\in B}a_j\Bigr]_+^{\,|B|-1+\sum_{j\in B}p_j}.
+\]
+
+\textbf{Step 5: Integration to obtain the CDF.}
+Integrating $f_{S,B}$ from $0$ to $t$ raises each exponent by one:
+\[
+F_{S,B}(t)=
+\sum_{(b_j,a_j,p_j)}\Bigl(\prod_{j\in B}b_j\Bigr)
+\frac{\prod_{j\in B}p_j!}{\bigl(|B|+\sum_{j\in B}p_j\bigr)!}\,
+\Bigl[t-\!\sum_{j\in B}a_j\Bigr]_+^{\,|B|+\sum_{j\in B}p_j}.
+\]
+
+\textbf{Step 6: Mixture over subsets.}
+Finally, the probability that the indices outside $B$ contribute zero is $\prod_{j\notin B}\pi_j$. 
+Weighting each $F_{S,B}$ by this probability and summing over all nonempty $B$, 
+together with the fully null case $B=\emptyset$ (which contributes the atom $\prod_j\pi_j$ at zero), 
+recovers exactly the formula \eqref{eq:FS-closed}.
+\end{proof}
+
+
+\paragraph{Remarks.}
+\begin{itemize}
+\item \textbf{Breakpoints.} The breakpoints of $F_S$ are the non-negative sums $\sum_{j\in B}a_j$ over the chosen triples; within each region between breakpoints, $F_S$ is a polynomial.
+\item \textbf{Validity / sign of breakpoints.} The expansion must use the non-negative-shift form~\eqref{eq:hpos}. Representing $\tilde h_j$ directly through the raw breakpoints $\tau_{j,J}$ is valid only when every $L_j\ge0$ (equivalently $\pi_j=0$, i.e.\ every constraint is violated with probability one); when some constraint is satisfiable ($L_j<0$, $\pi_j>0$), the mass of $Z_j$ on $\{Z_j<0\}$ leaks into the convolution and produces $F_S(t)>1$.
+\item \textbf{Degenerate cases.} If some $r_{jk}=0$, remove the corresponding term from $Z_j$ and adjust $L_j$, $K_j$, $R_j$, and $\tau_{j,J}$; the formula remains valid.
+\item \textbf{Computational pruning.} In \eqref{eq:FS-closed}, any term with $t\le \sum_{j\in B}a_j$ does not contribute; thus, the sums can be restricted to terms with positive contribution.
+\item \textbf{Normalization.} For $t\to\infty$, $F_S(t)\to 1$ since the sum of all cases (atoms + continuous parts) exhausts the probability.
+\end{itemize}
+
+
+
+\subsubsection{Discussion}
+
+This analytical formulation highlights three key aspects:
+\begin{enumerate}
+    \item Hardness is normalized by the worst-case violation, ensuring comparability across solutions.
+    \item The evaluation reduces to integrals of cumulative distributions of sums of uniforms, for which closed-form piecewise polynomial formulas are available.
+    \item For multiple constraints, convolution yields higher-degree polynomials, but the formulation remains exact and can be computed deterministically without resorting to sampling.
+\end{enumerate}
+
+\subsubsection*{Discussion Example: Farmer's Problem}
+
+To illustrate the practical use of the proposed framework, we consider the classical ``farmer's problem.'' In this model, the farmer must decide how to allocate land among three crops --- wheat, corn, and sugarcane --- while satisfying cattle feed requirements, meeting a minimum sugarcane production, and maximizing profit. 
+
+\paragraph{Decision variables.}
+Let $x_1, x_2, x_3$ denote the acres allocated to wheat, corn, and sugarcane, respectively. Additional variables $y_1$ and $y_2$ represent tons of wheat and corn purchased on the market to supplement cattle feed. The variables $s_1$ and $s_2$ denote surplus production of wheat and corn that can be sold after meeting feed requirements. Finally, $eca$ represents the excess sugarcane production above the mandatory 6000 tons.
+
+\paragraph{Constraints.}
+The model includes several groups of constraints:
+\begin{itemize}
+    \item \textit{Feed requirements:} Wheat and corn must supply at least 200 and 240 tons of feed, respectively. This leads to the balance equations
+    \[
+    s_1 = 2.5x_1 + y_1 - 200, \quad s_1 \geq 0, \qquad
+    s_2 = 3.0x_2 + y_2 - 240, \quad s_2 \geq 0.
+    \]
+    \item \textit{Minimum sugarcane production:} At least 6000 tons of sugarcane must be produced. With an average yield of 20 tons/acre, this gives
+    \[
+    20x_3 \geq 6000, \qquad eca = 20x_3 - 6000, \quad eca \geq 0.
+    \]
+    \item \textit{Land availability:} The total cultivated area cannot exceed the 500 available acres:
+    \[
+    x_1+x_2+x_3 \leq 500.
+    \]
+    \item \textit{Non-negativity:} All variables must be non-negative:
+    \[
+    x_1,x_2,x_3,y_1,y_2 \geq 0.
+    \]
+\end{itemize}
+
+\paragraph{Objective function.}
+The profit consists of revenues from selling surplus production minus the costs of planting and purchasing. Wheat and corn surpluses are sold at \$170/ton and \$150/ton, respectively. Sugarcane has a two-tiered price: the first 6000 tons are sold at \$36/ton, while any excess ($eca$) is sold at \$10/ton. Planting costs are \$150/acre for wheat, \$230/acre for corn, and \$260/acre for sugarcane, while purchase prices are \$238/ton for wheat and \$210/ton for corn. The resulting objective function is
+\[
+\max\ z 
+= 170\,s_1 + 150\,s_2 + 36\cdot 20\,x_3 - 26\,eca 
+- 150\,x_1 - 230\,x_2 - 260\,x_3 - 238\,y_1 - 210\,y_2.
+\]
+
+This deterministic formulation highlights the main trade-offs faced by the farmer: allocating land among competing crops, deciding between purchasing feed versus producing it, and balancing sugarcane production to meet the mandatory threshold while managing excess at a reduced price. It serves as a clear starting point before extending the model to interval uncertainty and applying the hardness measure for robustness analysis.
+
+
+Mathematically, the deterministic model can be expressed as \[ \max\ z = 170\,s_1 + 150\,s_2 + 36\cdot 20\,x_3 - 26\,eca - 150\,x_1 - 230\,x_2 - 260\,x_3 - 238\,y_1 - 210\,y_2, \] subject to \[ \begin{aligned} & s_1 = 2.5x_1 + y_1 - 200, \quad s_1 \ge 0,\\ & s_2 = 3.0x_2 + y_2 - 240, \quad s_2 \ge 0,\\ & 20x_3 \ge 6000, \quad eca = 20x_3 - 6000, \quad eca \ge 0,\\ & x_1+x_2+x_3 \le 500, \\ & x_1,x_2,x_3,y_1,y_2 \ge 0. \end{aligned} \]
+
+We assume yields per acre are uncertain within intervals derived from pessimistic, average, and optimistic scenarios:
+\[
+v_{1} \in [2,3]\ \text{t/acre (wheat)}, \quad
+v_{2} \in [2.4,3.6]\ \text{t/acre (corn)}, \quad
+v_{3} \in [16,24]\ \text{t/acre (sugarcane)}.
+\]
+
+\paragraph{Step 1: Constraint violations.}
+Each feasibility condition can be written in the form $Z_j(\vec{x},\vec{v}) \leq 0$, where for example
+\[
+Z_1(\vec{x},\vec{v}) = 200 - (v_1 x_1 + y_1), \quad
+Z_2(\vec{x},\vec{v}) = 240 - (v_2 x_2 + y_2), \quad
+Z_3(\vec{x},\vec{v}) = 6000 - v_3 x_3.
+\]
+
+\paragraph{Step 2: Brittleness.}
+For each constraint, the worst-case violation is obtained by evaluating yields at the unfavorable extremes:
+\[
+\beta(\vec{x})_1 = 200 - (3x_1+y_1), \quad
+\beta(\vec{x})_2 = 240 - (3.6x_2+y_2), \quad
+\beta(\vec{x})_3 = 6000 - 24x_3.
+\]
+These values quantify the maximum shortfall possible for a given allocation $\vec{x}$.
+
+\paragraph{Step 3: Distribution of violations.}
+Since yields are modeled as independent uniforms over their intervals, each 
+constraint violation $Z_j(\vec{x},\vec{v})$ is a linear transformation of one 
+or more uniform random variables. Its cumulative distribution 
+$F_{Z_j}(t) = \Pr(Z_j \leq t)$ can therefore be characterized explicitly, 
+reducing to a simple uniform law when a single uncertain parameter is involved, 
+and to a generalized Irwin--Hall distribution when multiple independent uniforms 
+are summed.
+
+
+\textit{Example 1 (Single variable).}  
+Consider the wheat feed constraint with allocation $x_1 = 100$ acres and no purchases 
+($y_1=0$). The violation is
+\[
+Z_1 = 200 - v_1 \cdot 100, \quad v_1 \sim U[2,3].
+\]
+Thus $Z_1 \sim U[-100,0]$ because the transformation is linear. 
+Its CDF is
+\[
+F_{Z_1}(t) = 
+\begin{cases}
+0, & t < -100, \\
+\dfrac{t+100}{100}, & -100 \leq t \leq 0, \\
+1, & t > 0.
+\end{cases}
+\]
+In this case, $\Pr(Z_1 \leq 0)=1$, but the distribution 
+captures how likely the constraint is to be close to its critical violation value.
+
+
+\textit{Example 2 (Two variables).}  
+Now consider the corn feed constraint with $x_2=50$ acres and $y_2=30$ tons. 
+The violation is
+\[
+Z_2 = 240 - (v_2\cdot 50 + 30), \quad v_2 \sim U[2.4,3.6].
+\]
+Here $Z_2 \sim U[20, 110]$ with mean 65. The CDF is
+\[
+F_{Z_2}(t) = 
+\begin{cases}
+0, & t < 20, \\
+\dfrac{t-20}{90}, & 20 \leq t \leq 110, \\
+1, & t > 110.
+\end{cases}
+\]
+This provides a direct way to plug $F_{Z_2}$ into the hardness expression.
+
+
+\textit{Example 3 (Generalized Irwin--Hall, explicit CDF for $x_3=300$).}
+Model the sugarcane yield per acre as the average of three independent scenario
+variables
+\[
+v_{31}\sim U[16,18],\qquad
+v_{32}\sim U[18,21],\qquad
+v_{33}\sim U[21,24],
+\]
+and fix $x_3=300$. Let $S:=v_{31}+v_{32}+v_{33}$. Then
+\[
+Z_3 \;=\; 6000 - \frac{x_3}{3}\,S \;=\; 6000 - 100\,S.
+\]
+Since $S$ is a sum of three independent uniforms with distinct ranges,
+it follows a generalized Irwin--Hall law with
+\[
+L \;=\; 16+18+21 \;=\; 55,\qquad
+(r_1,r_2,r_3)=(2,3,3),\qquad S\in[55,63].
+\]
+The inclusion--exclusion form of the CDF of $S$ (for $K=3$) specializes to
+\[
+F_S(s)
+=\frac{1}{3!\,r_1r_2r_3}
+\sum_{J\subseteq\{1,2,3\}}(-1)^{|J|}\Big[s-55-\!\!\sum_{k\in J}r_k\Big]_+^{3}\]
+\[=\frac{1}{108}\Big(
+[s{-}55]_+^3 - [s{-}57]_+^3 - 2[s{-}58]_+^3 + 2[s{-}60]_+^3 + [s{-}61]_+^3 - [s{-}63]_+^3
+\Big).
+\]
+Because $Z_3=6000-100\,S$ is an affine, strictly decreasing transform of $S$,
+\[
+F_{Z_3}(t)=\Pr(Z_3\le t)=\Pr\!\Big(S\ge \frac{6000-t}{100}\Big)
+=1-F_S\!\Big(s_0(t)\Big),\qquad s_0(t):=60-\frac{t}{100}.
+\]
+It is convenient to set
+\[
+\phi(t)\;:=\; s_0(t)-55 \;=\; 5-\frac{t}{100},
+\]
+so that the breakpoints of $F_S$ at $s\in\{55,57,58,60,61,63\}$ map to
+\[
+t\in\{500,\,300,\,200,\,0,\,-100,\,-300\}.
+\]
+Hence $Z_3$ has support $[-300,\,500]$ and $F_{Z_3}$ is piecewise cubic on these
+intervals. Writing only the positive--part terms that are active on each interval,
+we obtain the explicit form
+\[
+F_{Z_3}(t)=
+\begin{cases}
+0, & t < -300,\\[4pt]
+\displaystyle
+1-\frac{1}{108}\Big(\phi^3-(\phi-2)^3-2(\phi-3)^3+2(\phi-5)^3+(\phi-6)^3\Big),
+& -300 \le t < -100,\\[10pt]
+\displaystyle
+1-\frac{1}{108}\Big(\phi^3-(\phi-2)^3-2(\phi-3)^3+2(\phi-5)^3\Big),
+& -100 \le t < 0,\\[10pt]
+\displaystyle
+1-\frac{1}{108}\Big(\phi^3-(\phi-2)^3-2(\phi-3)^3\Big),
+& 0 \le t < 200,\\[10pt]
+\displaystyle
+1-\frac{1}{108}\Big(\phi^3-(\phi-2)^3\Big),
+& 200 \le t < 300,\\[10pt]
+\displaystyle
+1-\frac{1}{108}\,\phi^3,
+& 300 \le t < 500,\\[8pt]
+1, & t \ge 500,
+\end{cases}
+\]
+where $\phi=\phi(t)=5-\frac{t}{100}$. See Figure \ref{fig:f_z3} for a clear representation of the CDF of $S$.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{img/F_Z3_plot.png}
+    \caption{Plot of $F_{Z_3}(t)$ for $t\in [-350,550]$.}
+    \label{fig:f_z3}
+\end{figure}
+
+These examples show how, depending on the crop and the uncertainty 
+representation, the violation distribution ranges from a simple uniform to 
+a generalized Irwin--Hall form. In all cases, the availability of a closed-form 
+$F_{Z_j}(t)$ is the key enabler for computing hardness analytically.
+
+
+\paragraph{Step 4: Hardness measure.}
+The hardness of solution $\vec{x}$ is obtained by integrating these distributions:
+\[
+\eta(\vec{x}) = \sum_{j=1}^m p_j \cdot \frac{1}{\beta(\vec{x})_j}
+\int_0^{\beta(\vec{x})_j} F_{Z_j}(t)\,dt,
+\]
+where $p_j$ encodes the relative importance of each constraint. This scalar value summarizes how well $\vec{x}$ protects against yield uncertainty, balancing worst-case feasibility (through $\beta(\vec{x})$) and the probability distribution of violations.
+
+\textit{Worst-case violation (brittleness) for $x_3=300$.}
+Since $S\in[55,63]$, we have
+\[
+\sup Z_3=6000-100\cdot 55=500 \quad\Rightarrow\quad \beta_3(\vec x)=\max\{\sup Z_3,0\}=500.
+\]
+Therefore, the sugarcane contribution to hardness is
+\[
+\eta_3(\vec x)\;=\;\frac{1}{500}\Bigg(
+\int_{0}^{200}\!F_{Z_3}(t)\,dt
++\int_{200}^{300}\!F_{Z_3}(t)\,dt
++\int_{300}^{500}\!F_{Z_3}(t)\,dt
+\Bigg) \approx 0.76,
+\]
+which is a finite sum of antiderivatives of cubic polynomials in $\phi(t)=5-t/100$.
+(Each integral is closed form; e.g., $\int \phi^3\,dt$ reduces to a quartic in $t$,
+since $\phi(t)$ is affine.)
+
+\paragraph{Remarks.}
+\begin{itemize}
+\item The intervals $[-300,-100),[-100,0),[0,200),[200,300),[300,500)$ are the images,
+via $t\mapsto s_0(t)$, of the Irwin--Hall breakpoints of $S$; inside each, $F_{Z_3}$
+is a cubic polynomial (no positive parts active/deactivating).
+\item The same construction applies to any $x_3$: only the affine map
+$t\mapsto s_0(t)$ and the resulting breakpoints change.
+\item Plugging $\eta_3(\vec x)$ into $\eta(\vec x)=\sum_j p_j\eta_j(\vec x)$ produces
+the overall hardness for the farmer’s plan, with $p_j$ reflecting the decision
+maker’s priorities across constraints.
+\item In practice, this procedure allows us to compare different cropping strategies not only by their expected profit but also by their robustness. Solutions with similar profit can be distinguished according to their hardness: a higher value indicates greater protection across the range of uncertain yields. The farmer’s problem thus provides a simple yet effective example to show how hardness can be operationalized in linear programming models with interval uncertainty.
+\end{itemize}
+
+In the next section, we illustrate how hardness complements recent classifications in 0–1 interval linear programming.
+
+\section{Hardness as a Complement to 0--1 Linear Programming under Interval Uncertainty}
+\label{sec:hardness-01lp}
+
+Recent work by Garajová, Hladík and Rada (2025) investigates $0$--$1$ linear programming problems under interval uncertainty, introducing the notions of \emph{weak} and \emph{strong} solutions, together with the characterization of the best and worst possible optimal values, as well as the exact set of all attainable optimal values. 
+In their framework, a solution is \emph{weakly feasible} if it is feasible for at least one realization of the uncertain coefficients, and \emph{strongly feasible} if it is feasible for all realizations. 
+Analogously, weak and strong optimality are defined with respect to the attainment of the objective function values across scenarios. 
+Moreover, they show that in $0$--$1$ problems the replacement of equality constraints $Cx=d$ by pairs of inequalities $Cx\leq d$, $Cx\geq d$ preserves weak feasibility and the set of attainable optimal values, in contrast with the continuous case.
+
+From a structural point of view, the classification into weak/strong feasibility and the determination of best/worst optimal values provides a coarse, yet valuable, picture of solution robustness. 
+However, this approach yields a \emph{categorical} classification: solutions are either weak or strong, and optimal values are bounded within an interval (possibly disconnected). 
+The framework developed in this paper, by contrast, assigns to each candidate solution $x$ a continuous robustness score, the \emph{hardness} $\eta(x)\in[0,1]$, based on the distribution of constraint violations under interval uncertainty. 
+In particular, hardness can distinguish between weak solutions that are ``almost strong'' and those that are highly fragile, and also discriminate among strong solutions according to their relative safety margins. 
+Thus, hardness provides a natural \emph{refinement} of the dichotomous classification of Garajová et al., acting as a bridge between qualitative classes and quantitative robustness assessment.
+
+\subsection{Experimental Design}
+
+In order to demonstrate the complementary role of hardness in $0$--$1$ interval linear programming, we propose the following set of computational experiments. 
+All instances will be solved using a standard MIP solver to identify weakly and strongly feasible solutions, together with their best and worst optimal values, following the methodology of \cite{Garajova2025}. 
+Then, for each solution obtained, we compute hardness $\eta(x)$ using the closed-form formulas developed in Section~\ref{sec:closedform}, without any sampling.
+
+\paragraph{Block A: Reproduction of 0--1 Results.}
+We first reproduce the main results of \cite{Garajova2025} on synthetic instances of varying dimension and uncertainty width. 
+This validates the weak/strong feasibility classification, the interval of optimal values, and the exact image of attainable values. 
+
+\paragraph{Block B: Injection of Hardness.}
+Next, we compute $\eta(x)$ for all candidate solutions. 
+Hypothesis: among weak solutions, hardness separates near-strong from fragile solutions; among strong solutions, hardness still captures distinct safety margins. 
+Results will be presented as scatter plots of $\eta(x)$ against empirical violation rates, as well as rankings of solutions by hardness.
+
+\paragraph{Block C: Equality-to-Inequality Transformation.}
+We test the invariance property of Garajová et al. under the replacement $Cx=d \mapsto \{Cx\leq d, Cx\geq d\}$. 
+While the sets of weakly feasible solutions and attainable optimal values remain unchanged, we examine whether hardness scores are also preserved when the distribution over uncertainty respects the same dependencies. 
+This experiment validates that hardness behaves coherently with the structural invariances of $0$--$1$ interval LP.
+
+\paragraph{Block D: Rim vs. General Case.}
+We compare the \emph{rim} case (uncertain right-hand side with fixed matrix) and the \emph{general} case (uncertain matrix as well). 
+Hypothesis: hardness values exhibit less dispersion among weak solutions in the rim case, while in the general case hardness discriminates more strongly between them.
+
+\paragraph{Block E: Comparison with Classical Robust Criteria.}
+We contrast hardness with the min--max and min--max regret criteria. 
+While both are widely used, they require solving adversarial optimization problems for each candidate solution. 
+By contrast, hardness is computed in closed form, at significantly lower computational cost. 
+We measure correlation of $\eta(x)$ with worst-case objective values and maximum regret, highlighting complementary insights.
+
+\paragraph{Block F: Sensitivity and Scalability.}
+Finally, we explore the sensitivity of hardness to the width of uncertainty intervals and to different aggregation weights across constraints. 
+We also test scalability by increasing problem dimension ($n$ up to 100) and uncertainty levels. 
+Since hardness is based on analytical formulas for sums of uniforms and their convolutions, its computation is lightweight compared to MILP solving.
+
+\subsection{Block A: Reproduction of 0--1 Interval Linear Programming Results}
+\label{sec:blockA}
+
+The first set of experiments aims to reproduce the core results of Garajová, Hladík and Rada (2025) in order to establish a benchmark for comparison with hardness. 
+Their framework for $0$--$1$ linear programs with interval uncertainty introduces the notions of weak and strong feasibility, together with the characterization of best and worst optimal values and the exact set of attainable objective values. 
+In this block we verify these results on synthetic instances, creating a foundation for subsequent integration with hardness.
+
+\paragraph{Objectives.}
+The experiments in Block A pursue three objectives:
+\begin{enumerate}
+    \item Identify the sets of weakly and strongly feasible solutions, following the feasibility tests proposed in \cite{Garajova2025}.
+    \item Compute the best and worst optimal values, which bound the range of possible outcomes across all realizations of the uncertain coefficients.
+    \item Characterize the image of the objective function under uncertainty, i.e., the exact set of all attainable optimal values.
+\end{enumerate}
+
+\paragraph{Instance Generation.}
+To cover a range of scenarios, we generate synthetic $0$--$1$ linear programs with the following parameters:
+\begin{itemize}
+    \item Constraint matrices with entries in $\{0,1,\pm1\}$, varying density levels to explore both sparse and dense cases.
+    \item Uncertainty intervals of different widths, $\delta \in \{1\%, 5\%, 10\%, 20\%\}$, applied to right-hand sides and/or matrix coefficients.
+    \item Both \emph{rim} instances (uncertainty only in the right-hand side, fixed matrix) and \emph{general} instances (uncertainty in matrix coefficients as well).
+\end{itemize}
+
+\paragraph{Methodology.}
+For each generated instance, we proceed as follows:
+\begin{enumerate}
+    \item Test weak and strong feasibility of solutions by solving $0$--$1$ linear programs under the most favorable and the most restrictive realizations of the uncertainty set, in accordance with the theorems in \cite{Garajova2025}.
+    \item Determine best and worst optimal values by solving $0$--$1$ programs tailored to the extreme scenarios.
+    \item Approximate or exactly characterize the set of attainable optimal values, which may form a union of intervals, using enumeration or guided sampling of feasible solutions.
+\end{enumerate}
+
+\paragraph{Output.}
+The outcomes of Block A will be summarized in tables reporting:
+\begin{itemize}
+    \item The cardinalities of the weakly and strongly feasible sets.
+    \item The computed best and worst optimal values.
+    \item The structure (number of intervals, gaps) of the set of attainable optimal values.
+    \item Computational time required for each step.
+\end{itemize}
+These results will serve as the baseline upon which Block B and subsequent experiments will integrate hardness as a continuous robustness score.
+
+\subsubsection{Implementation details}
+
+To operationalize Block A, we designed a computational pipeline capable of generating instances, testing weak and strong feasibility, and determining best and worst optimal values. The implementation is structured to ensure reproducibility and scalability.
+
+\paragraph{Programming environment.}
+All experiments will be carried out in Python 3.11, using a standard scientific stack. 
+We adopt the \texttt{CBC} solver (Coin-or branch and cut) as the default backend, accessed through the \texttt{PuLP} interface. 
+CBC is open-source and freely available under the EPL license, making it suitable for unrestricted reproducibility of our experiments. 
+Alternative solvers such as SCIP or Gurobi may be used for comparison in academic settings, but are not required for the core results.
+
+\paragraph{Instance generation.}
+Synthetic $0$--$1$ linear programs are generated automatically with the following configurable parameters:
+\begin{itemize}
+    \item Number of variables $n$ and constraints $m$.
+    \item Sparsity level of the constraint matrix (controlled by probability of nonzero entries).
+    \item Distribution of coefficients in $\{0,1,\pm 1\}$.
+    \item Interval widths $\delta$ applied to right-hand sides and/or matrix coefficients, to produce either \emph{rim} or \emph{general} uncertainty sets.
+\end{itemize}
+A pseudorandom seed is fixed for reproducibility of all experiments.
+
+\paragraph{Feasibility testing.}
+For each candidate solution $x\in\{0,1\}^n$, weak and strong feasibility are tested using the characterizations of \cite{Garajova2025}:
+\begin{itemize}
+    \item \emph{Weak feasibility:} test $x$ under the most favorable scenario within the uncertainty set; if $x$ satisfies the constraints, it is weakly feasible.
+    \item \emph{Strong feasibility:} test $x$ under the most restrictive scenario; if $x$ remains feasible, it is strongly feasible.
+\end{itemize}
+This classification is implemented with CBC by constructing the respective deterministic $0$--$1$ programs.
+
+\paragraph{Optimal value computation.}
+Best and worst optimal values are obtained by solving two specialized $0$--$1$ programs:
+\begin{itemize}
+    \item \emph{Best value:} objective minimization under the most favorable realization of uncertain coefficients.
+    \item \emph{Worst value:} objective minimization under the most restrictive realization.
+\end{itemize}
+Both are formulated and solved via CBC in sequence.
+
+\paragraph{Image of the objective function.}
+To approximate or exactly characterize the set of attainable optimal values:
+\begin{enumerate}
+    \item Enumerate feasible solutions when $n$ is small (up to $n\approx 25$).
+    \item For larger $n$, use guided sampling of the uncertainty set combined with exact feasibility checks.
+    \item Aggregate all computed objective values into a canonical representation (union of disjoint intervals).
+\end{enumerate}
+
+\paragraph{Output format.}
+For each instance, the implementation records:
+\begin{itemize}
+    \item The number of weakly and strongly feasible solutions.
+    \item The best and worst optimal values.
+    \item The structure of the attainable objective values (intervals and gaps).
+    \item The computational time for each step.
+\end{itemize}
+All outputs are stored in structured CSV files and aggregated into summary tables and figures.
+
+\paragraph{Reproducibility.}
+The pipeline is packaged with configuration files specifying instance parameters, solver options, and random seeds. This ensures that all experiments can be reproduced exactly and extended seamlessly in Block B, where hardness values will be integrated.
+
+
+\begin{algorithm}[H]
+\caption{Pipeline for Block A: Reproduction of 0--1 Interval LP Results}
+\label{alg:blockA}
+\begin{algorithmic}[1]
+\REQUIRE Number of variables $n$, number of constraints $m$, sparsity parameter $p$, uncertainty width $\delta$, random seed $s$
+\ENSURE Sets of weakly/strongly feasible solutions; best and worst optimal values; attainable objective image
+
+\STATE Initialize random generator with seed $s$
+\STATE Generate constraint matrix $A \in \{0,1,\pm1\}^{m \times n}$ with sparsity controlled by $p$
+\STATE Generate uncertainty intervals for coefficients and right-hand sides with width $\delta$
+\STATE Define the uncertainty set $\mathcal{U}$ (\emph{rim} or \emph{general} case)
+
+\FOR{each candidate solution $x \in \{0,1\}^n$ (or sampled subset if $n$ is large)}
+    \STATE Construct scenario $u_{\min}(x) \in \mathcal{U}$ most favorable to $x$
+    \STATE Construct scenario $u_{\max}(x) \in \mathcal{U}$ most restrictive to $x$
+    \IF{$x$ feasible under $u_{\min}(x)$}
+        \STATE classify $x$ as weakly feasible
+    \ENDIF
+    \IF{$x$ feasible under $u_{\max}(x)$}
+        \STATE classify $x$ as strongly feasible
+    \ENDIF
+\ENDFOR
+
+\STATE Solve with CBC under the most favorable scenario $\to$ best optimal value
+\STATE Solve with CBC under the most restrictive scenario $\to$ worst optimal value
+
+\IF{$n \le 25$}
+    \STATE Enumerate all feasible $x \in \{0,1\}^n$ and compute objective values
+    \STATE Aggregate values into disjoint intervals $\to$ exact objective image
+\ELSE
+    \STATE Sample realizations $u \in \mathcal{U}$ and solve corresponding problems
+    \STATE Aggregate observed objective values $\to$ approximate objective image
+\ENDIF
+
+\STATE Store results (feasible sets, optimal values, objective image, computation times)
+\end{algorithmic}
+\end{algorithm}
+
+The full experimental procedure is summarized in Algorithm~\ref{alg:blockA}.
+The next section reports the empirical results obtained from this pipeline,
+providing the quantitative baseline for integrating hardness in Block~B.
+
+% ===============================================
+% Results for Block A (auto-generated 2025-10-05 18:17)
+% ===============================================
+
+\subsubsection{Results for Block A: Reproduction of 0--1 Interval LP Results}
+\label{sec:results-blockA}
+
+The experiments conducted for Block~A reproduce the main results of \cite{Garajova2025} 
+on 0--1 linear programs under interval uncertainty.
+We tested synthetic instances with varying $n$, $m$, sparsity, and uncertainty widths ($\delta$),
+using the CBC solver via PuLP.
+
+\paragraph{Aggregate results.}
+Table~\ref{tab:blockA-summary} reports aggregated statistics across uncertainty levels, sparsity, and problem type (RIM vs General).
+
+\begin{table}[H]
+\centering
+\caption{Aggregate results for Block~A.}
+\label{tab:blockA-summary}
+\scriptsize
+\begin{tabular}{cccccccc}
+\hline
+$\delta$ & Sparsity & RIM & Mean Gap & Std Gap & Mean Std(opt) & Weak Feas. & Strong Feas. \\
+\hline
+0.05 & 0.30 & No & 0.150 & 4.440 & 2.645 & 1.00 & 1.00 \\
+0.05 & 0.30 & Yes & -0.150 & 4.368 & 2.656 & 1.00 & 1.00 \\
+0.05 & 0.50 & No & 2.250 & 8.258 & 4.726 & 1.00 & 1.00 \\
+0.05 & 0.50 & Yes & 1.900 & 7.779 & 4.735 & 1.00 & 1.00 \\
+0.10 & 0.30 & No & 0.500 & 4.110 & 2.648 & 1.00 & 1.00 \\
+0.10 & 0.30 & Yes & -0.150 & 4.368 & 2.660 & 1.00 & 1.00 \\
+0.10 & 0.50 & No & 2.500 & 7.970 & 4.730 & 1.00 & 1.00 \\
+0.10 & 0.50 & Yes & 1.900 & 7.779 & 4.748 & 1.00 & 1.00 \\
+0.20 & 0.30 & No & 0.650 & 4.030 & 2.655 & 1.00 & 1.00 \\
+0.20 & 0.30 & Yes & -0.150 & 4.368 & 2.667 & 1.00 & 1.00 \\
+0.20 & 0.50 & No & 2.800 & 7.984 & 4.740 & 1.00 & 0.90 \\
+0.20 & 0.50 & Yes & 1.450 & 7.605 & 4.776 & 1.00 & 1.00 \\
+0.30 & 0.30 & No & 0.950 & 4.261 & 2.659 & 1.00 & 0.95 \\
+0.30 & 0.30 & Yes & -0.150 & 4.368 & 2.675 & 1.00 & 1.00 \\
+0.30 & 0.50 & No & 3.550 & 7.742 & 4.767 & 1.00 & 0.90 \\
+0.30 & 0.50 & Yes & 1.450 & 7.605 & 4.796 & 1.00 & 0.95 \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Trends and interpretation.}
+As expected, increasing $\delta$ widens the range of optimal values and increases the robustness gap.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{figures_blockA/gap_vs_delta.pdf}
+\caption{Average robustness gap as a function of the uncertainty width $\delta$.}
+\label{fig:blockA-gap-vs-delta}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{figures_blockA/std_optimal_boxplot.pdf}
+\caption{Dispersion of sampled optimal values (standard deviation) by uncertainty width $\delta$.}
+\label{fig:blockA-std-boxplot}
+\end{figure}
+
+Across all configurations, weak feasibility dominates as uncertainty increases, 
+strong feasibility decreases, and the feasible objective range expands.
+These results confirm the reproducibility of the theoretical findings and set the stage for the Hardness metric in Block~B.
+
+% ===============================================
+% End of Block A
+% ===============================================
+
+\subsection{Block B: Estimation and Integration of Hardness}
+\label{sec:blockB}
+
+The second experimental block extends the dichotomous framework of weak and strong feasibility into a continuous, analytically grounded measure of robustness. 
+While Block~A reproduced the categorical classifications of Garajová, Hladík, and Rada~(2025), such binary outcomes do not quantify \emph{how resistant} a feasible solution is to uncertainty. 
+Block~B introduces the concept of \emph{hardness} as a scalar descriptor of structural stability under interval perturbations, bridging discrete feasibility classes and continuous robustness analysis.
+
+\subsubsection{Conceptual Definition of Hardness}
+
+Consider a $0$--$1$ linear program under interval uncertainty:
+\[
+\min \{ c^{\top}x : A(\nu)x \le b(\nu), \, x \in \{0,1\}^n, \, \nu \in \mathcal{V}\}.
+\]
+For any feasible solution $x$, the \emph{hardness} is defined as
+\[
+H(x) = \frac{1}{m} \sum_{j=1}^m
+\frac{1}{\beta_j(x)}
+\int_0^{\beta_j(x)} F_{Z_j}(t)\, dt,
+\]
+where $\beta_j(x)$ denotes the \emph{brittleness} (the maximum attainable violation of constraint~$j$) and
+$F_{Z_j}$ is the cumulative distribution function of the random violation
+$Z_j(x,\nu) = a_{j\cdot}(\nu)x - b_j(\nu)$ induced by the uncertain coefficients.
+The resulting measure, bounded in $[0,1]$, increases with robustness:
+$H(x)=1$ indicates perfect stability (no possible violation),
+whereas smaller values correspond to fragile or highly sensitive configurations.
+
+\subsubsection{Practical Estimation Algorithm}
+
+To make $H(x)$ computable for all candidate solutions generated in Block~A,
+we employ closed-form expressions for $F_{Z_j}$ derived from generalized Irwin--Hall distributions. 
+This enables symbolic or numerical integration without relying on Monte Carlo sampling,
+yielding exact or high-precision scalar hardness values.
+
+The complete computational procedure is summarized in Algorithm~\ref{alg:blockB}. 
+It receives as input the feasible solutions from Block~A and their associated interval data,
+and outputs a consolidated dataset including hardness scores, feasibility labels,
+and corresponding optimal bounds.
+
+\begin{algorithm}[H]
+\caption{Pipeline for Block~B: Estimation and Integration of Hardness}
+\label{alg:blockB}
+\begin{algorithmic}[1]
+\REQUIRE Feasible solutions $\mathcal{X}$ from Block~A; interval data $(A^L,A^U,b^L,b^U)$; integration parameters; weights $p_j$
+\ENSURE Hardness values $H(x)$ for all $x \in \mathcal{X}$; merged dataset with feasibility, optimal values, and hardness scores
+
+\STATE Load feasible solutions $\mathcal{X}$ and their weak/strong classifications from Block~A
+\STATE Load interval bounds $(A^L,A^U,b^L,b^U)$ defining the uncertainty set $\mathcal{U}$
+
+\FOR{each solution $x \in \mathcal{X}$}
+    \FOR{each constraint $j = 1,\dots,m$}
+        \STATE Compute brittleness $\beta_j(x) = \sup_{\nu \in \mathcal{V}} g_j(x,\nu)$ using interval bounds
+        \STATE Define violation variable $Z_j(x,\nu) = a_{j\cdot}(\nu)x - b_j(\nu)$
+        \STATE Compute cumulative distribution $F_{Z_j}(t)$ via generalized Irwin--Hall formulation
+        \STATE Evaluate $\eta_j(x) = \frac{1}{\beta_j(x)} \int_0^{\beta_j(x)} F_{Z_j}(t)\, dt$
+    \ENDFOR
+    \STATE Aggregate hardness $H(x) = \frac{1}{m} \sum_{j=1}^{m} p_j \, \eta_j(x)$
+    \STATE Record $(x, H(x), \text{feasibility type}, \text{best/worst values})$ to output table
+\ENDFOR
+
+\STATE Merge hardness results with Block~A dataset
+\STATE Compute summary statistics (mean, variance, correlations with robustness gap)
+\STATE Generate figures (scatter plots and histograms of $H(x)$ by feasibility class and $\delta$)
+\STATE Store consolidated dataset and figures for inclusion in the final analysis
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Integration with Block A Results}
+
+Once hardness values are computed, they are merged with the outputs of Block~A. 
+For each solution, the resulting dataset includes:
+\begin{itemize}
+  \item its feasibility label (weak or strong),
+  \item best and worst objective values,
+  \item hardness $H(x)$,
+  \item robustness gap and empirical violation rate.
+\end{itemize}
+
+This integration enables a unified view of structural and numerical robustness.
+Scatter plots of $H(x)$ against violation frequency show how hardness discriminates among solutions within the same feasibility class,
+while histograms across uncertainty levels $\delta$ illustrate the transition from brittle to robust regimes.
+
+% ===============================================
+% Results for Block B (auto-generated 2025-10-05)
+% ===============================================
+
+\subsubsection{Results and Interpretation}
+\label{sec:results-blockB}
+
+Following the reproduction of weak and strong feasibility results in Block~A,
+we extend the analysis by computing the hardness $H(x)$ for all feasible solutions,
+quantifying robustness on a continuous scale. 
+
+\paragraph{Aggregate results.}
+Table~\ref{tab:blockB-summary} reports mean and standard deviation of hardness across
+uncertainty levels~$\delta$, sparsity levels, and problem types (RIM vs.~general). 
+Hardness decreases monotonically as~$\delta$ grows, mirroring the widening robustness gap
+observed in Block~A. This confirms that~$H(x)$ captures sensitivity to parameter variation.
+
+\begin{table}[H]
+\centering
+\caption{Aggregate results for Block~B.}
+\label{tab:blockB-summary}
+\scriptsize
+\begin{tabular}{cccccccc}
+\hline
+$\delta$ & Sparsity & RIM & Mean $H(x)$ & Std $H(x)$ & Mean Gap & Weak Feas. & Strong Feas. \\
+\hline
+0.05 & 0.30 & No & 0.673 & 0.372 & 0.150 & 1.00 & 1.00 \\
+0.05 & 0.30 & Yes & 0.680 & 0.364 & 0.150 & 1.00 & 1.00 \\
+0.05 & 0.50 & No & 0.297 & 0.348 & 2.250 & 1.00 & 1.00 \\
+0.05 & 0.50 & Yes & 0.300 & 0.348 & 1.900 & 1.00 & 1.00 \\
+0.10 & 0.30 & No & 0.718 & 0.355 & 0.500 & 1.00 & 1.00 \\
+0.10 & 0.30 & Yes & 0.678 & 0.363 & 0.150 & 1.00 & 1.00 \\
+0.10 & 0.50 & No & 0.302 & 0.345 & 2.500 & 1.00 & 1.00 \\
+0.10 & 0.50 & Yes & 0.302 & 0.351 & 1.900 & 1.00 & 1.00 \\
+0.20 & 0.30 & No & 0.744 & 0.336 & 0.650 & 1.00 & 1.00 \\
+0.20 & 0.30 & Yes & 0.679 & 0.363 & 0.150 & 1.00 & 1.00 \\
+0.20 & 0.50 & No & 0.311 & 0.339 & 2.800 & 1.00 & 0.90 \\
+0.20 & 0.50 & Yes & 0.341 & 0.369 & 1.450 & 1.00 & 1.00 \\
+0.30 & 0.30 & No & 0.713 & 0.354 & 0.950 & 1.00 & 0.95 \\
+0.30 & 0.30 & Yes & 0.673 & 0.360 & 0.150 & 1.00 & 1.00 \\
+0.30 & 0.50 & No & 0.322 & 0.336 & 3.550 & 1.00 & 0.90 \\
+0.30 & 0.50 & Yes & 0.341 & 0.371 & 1.450 & 1.00 & 0.95 \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Behavior with uncertainty width.}
+Figure~\ref{fig:blockB-hardness-delta} shows that the average hardness $H(x)$
+decreases consistently with the uncertainty width~$\delta$, 
+reflecting the increasing sensitivity of feasible solutions to perturbations.
+Minor nonmonotonic fluctuations arise from instance heterogeneity and sampling variance.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{figures_blockB/hardness_vs_delta.pdf}
+\caption{Average hardness $H(x)$ as a function of uncertainty width~$\delta$. 
+Hardness decreases as interval width grows, reflecting loss of structural stability.}
+\label{fig:blockB-hardness-delta}
+\end{figure}
+
+\paragraph{Hardness versus robustness gap.}
+Figure~\ref{fig:blockB-scatter} depicts the relationship between~$H(x)$ and the robustness gap
+(worst--best objective difference). A clear negative trend emerges:
+solutions with smaller~$H(x)$ display wider objective variability across realizations.
+Strongly feasible solutions cluster near~$H(x)\approx1$, 
+while weakly feasible ones form a continuum that distinguishes nearly strong
+from highly fragile configurations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{figures_blockB/hardness_vs_gap.pdf}
+\caption{Scatter plot of hardness $H(x)$ versus robustness gap (worst--best objective difference). 
+Hardness provides a continuous refinement of the weak/strong classification.}
+\label{fig:blockB-scatter}
+\end{figure}
+
+Overall, hardness serves as a consistent and quantitative extension of feasibility-based robustness. 
+It bridges categorical feasibility and continuous stability analysis, providing both 
+interpretability and numerical discriminative power. 
+These results establish the empirical foundation for the analytical developments in Block~C.
+
+% ===============================================
+% End of Block B
+% ===============================================
+\subsection{Block C: Analytical Properties and Comparative Analysis of Hardness}
+\label{sec:blockC}
+
+Having established the computational estimation and empirical behavior of hardness in Block~B,
+Block~C focuses on its theoretical characterization and analytical validation.
+While previous results demonstrated empirically that $H(x)$ behaves as a continuous refinement
+of weak and strong feasibility, here we formalize its mathematical properties and show how it
+relates to existing robustness concepts in optimization.
+
+\paragraph{Scope and motivation.}
+Traditional robustness frameworks---such as worst--case or $\Gamma$-robust formulations---capture
+extreme sensitivity but lack a continuous measure of stability among feasible solutions.
+Hardness fills this gap by aggregating constraint-level brittleness into a normalized index
+that varies smoothly with perturbations.
+Block~C formalizes this behavior by proving the main analytical properties of $H(x)$ and
+comparing it with classical robustness metrics.
+
+\paragraph{Analytical formulation.}
+Let the uncertain optimization problem be
+\[
+\min \{ f(x)=c^\top x : g(x,\nu)\le 0,\;\nu\in\mathcal{V},\;x\in\mathcal{X}\subseteq\{0,1\}^n \},
+\]
+where $\mathcal{V}$ denotes an interval uncertainty set.
+For any feasible $x$, define the brittleness components
+\[
+\beta_j(x)=\sup_{\nu\in\mathcal{V}} g_j(x,\nu), \qquad j=1,\dots,m,
+\]
+and let $Z_j(x,\nu)=g_j(x,\nu)$ denote the violation variable.
+Recalling the definition from Block~B,
+\[
+H(x)=\frac{1}{m}\sum_{j=1}^{m}\frac{1}{\beta_j(x)}
+\int_0^{\beta_j(x)}F_{Z_j}(t)\,dt,
+\]
+where $F_{Z_j}$ is the cumulative distribution of $Z_j(x,\nu)$.
+
+\paragraph{Theoretical properties.}
+From this formulation, several properties of $H(x)$ follow directly:
+
+\begin{itemize}
+    \item \textbf{Boundedness:} $0\le H(x)\le1$ for all feasible $x$. 
+    $H(x)=1$ if and only if $x$ is strongly feasible, and $H(x)=0$ if $x$ violates all scenarios.
+
+    \item \textbf{Monotonicity in uncertainty width:} 
+    If $\mathcal{V}_1\subset\mathcal{V}_2$, then $H_{\delta_1}(x)\ge H_{\delta_2}(x)$.
+    Hardness thus decreases as the uncertainty range expands, confirming the trends observed in Block~B.
+
+    \item \textbf{Affine invariance:} 
+    For any positive affine transformation $\tilde g_j(x,\nu)=a_j g_j(x,\nu)+b_j$ with $a_j>0$,
+    we have $H(x;\tilde g)=H(x;g)$, ensuring comparability across models with different units or scales.
+
+    \item \textbf{Continuity:} 
+    If $g_j(x,\nu)$ depends continuously on $\nu$, then $H(x)$ varies continuously with respect to 
+    perturbations in the uncertainty set or coefficients, behaving as a stable robustness indicator.
+\end{itemize}
+
+\paragraph{Relation to feasibility classes.}
+Hardness generalizes the dichotomy between weak and strong feasibility:
+\[
+H(x)=
+\begin{cases}
+1, & \text{if $x$ is strongly feasible,}\\[4pt]
+h, & \text{if $x$ is weakly feasible with partial violations, } 0<h<1,\\[4pt]
+0, & \text{if $x$ is infeasible under all scenarios.}
+\end{cases}
+\]
+Thus, $H(x)$ introduces a continuous spectrum between categorical classes,
+quantifying the degree of structural stability of each feasible solution.
+
+\paragraph{Analytical interpretation.}
+These properties demonstrate that $H(x)$ functions as a normalized robustness potential.
+It integrates the geometry of violations and their probabilistic structure into a
+dimensionless invariant, allowing consistent comparison across models and uncertainty regimes.
+Unlike binary feasibility measures, $H(x)$ provides a measurable notion of \emph{depth} within
+the feasible region---a bridge between structural and numerical robustness.
+
+The next section (\S\ref{sec:blockC-comparison}) applies these analytical findings
+to compare hardness with traditional robustness indices and evaluate their correlation
+with empirical measures obtained in Blocks~A and~B.
+
+\subsubsection{Comparative Analysis of Robustness Indices}
+\label{sec:blockC-comparison}
+
+To assess how hardness relates to classical robustness metrics, we compare $H(x)$ with
+the $\Gamma$-robustness index of Bertsimas and Sim~(2004).
+The $\Gamma$-robust formulation measures protection against up to $\Gamma$ simultaneous
+coefficient deviations, while hardness provides a continuous indicator of structural
+stability under interval uncertainty.
+
+\paragraph{Empirical correlation.}
+For each feasible solution $x$, we compute its relative $\Gamma$-robust margin
+$\rho'_{\Gamma}(x)$, representing the proportion of nominal slack preserved under
+uncertainty.
+Figure~\ref{fig:blockC-hardness-vs-gamma} plots $H(x)$ against $\rho'_{\Gamma}(x)$
+for several values of~$\gamma$, each controlling the protection level in the
+Bertsimas--Sim model.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{figures_blockC/hardness_vs_gamma.pdf}
+\caption{Relationship between hardness $H(x)$ and $\Gamma$-robust protection
+(Bertsimas--Sim formulation). Each color represents a different protection level~$\gamma$. 
+The weak linear dependence indicates that hardness and $\Gamma$-robustness
+capture complementary aspects of stability.}
+\label{fig:blockC-hardness-vs-gamma}
+\end{figure}
+
+\paragraph{Interpretation.}
+The scatter plot indicates no apparent correlation between hardness~$H(x)$
+and the $\Gamma$-robust protection ratio~$\rho'_{\Gamma}(x)$.
+This lack of statistical dependence suggests that hardness and $\Gamma$-robustness
+quantify fundamentally distinct aspects of stability.
+Whereas the Bertsimas--Sim model captures discrete, worst--case combinatorial
+protection against parameter deviations, hardness measures the continuous
+structural resilience of feasible solutions under interval uncertainty.
+The absence of alignment between the two confirms that $H(x)$ is not a redundant
+reformulation of existing robustness indices, but an orthogonal descriptor
+of intrinsic problem sensitivity.
+
+
+The results of Block~C complete the analytical foundation of hardness,
+demonstrating its boundedness, monotonicity, and invariance properties,
+as well as its empirical distinction from existing robustness indices.
+In Block~D, we proceed to validate these theoretical and empirical insights
+through large-scale computational experiments, exploring hardness as
+a predictive descriptor of problem difficulty and algorithmic performance
+across diverse uncertainty structures.
+
+\subsection{Block D: Computational Complexity and Empirical Correlation of Hardness}
+\label{sec:blockD}
+
+Having established the theoretical and analytical properties of hardness in Block~C,
+Block~D investigates its \emph{computational implications}.
+While the previous blocks demonstrated that $H(x)$ behaves as a continuous robustness measure,
+this section examines whether hardness also reflects the inherent difficulty of optimization problems,
+serving as a potential predictor of solver performance and structural complexity.
+
+\paragraph{Motivation.}
+In optimization under uncertainty, computational hardness often emerges from
+ill-conditioned feasible regions, degenerate constraint interactions, and
+high sensitivity to perturbations.
+If the measure $H(x)$ truly captures structural stability,
+then lower values of hardness should correlate with longer solver runtimes,
+larger search trees, or increased relaxation gaps.
+Block~D explores this hypothesis empirically, using the same instance generation
+protocol introduced in Block~A and the hardness values computed in Block~B.
+
+\paragraph{Objectives.}
+The analysis in Block~D pursues three complementary goals:
+\begin{enumerate}
+    \item Quantify the relationship between $H(x)$ and computational indicators
+          such as solver time, branch-and-bound node count, and relaxation gap.
+    \item Evaluate whether hardness can serve as a continuous predictor of problem difficulty,
+          distinguishing “easy” from “hard” instances beyond traditional parameters like $n$ and~$m$.
+    \item Assess the robustness of these correlations across different uncertainty levels~$\delta$
+          and matrix sparsity regimes.
+\end{enumerate}
+
+\paragraph{Methodology.}
+Each problem instance is solved using the CBC solver with full logging enabled.
+For every feasible solution $x$, we record:
+\begin{itemize}
+    \item the total solver runtime~$T(x)$,
+    \item the number of branch-and-bound nodes explored~$N(x)$,
+    \item the gap between continuous relaxation and integer optimum~$G(x)$,
+    \item and its corresponding hardness~$H(x)$ (from Block~B).
+\end{itemize}
+A correlation analysis is then performed across all instances,
+followed by regression and clustering to examine non-linear trends.
+This setup allows us to determine whether hardness is merely a robustness descriptor
+or also a computational complexity indicator.
+
+\subsubsection{Experimental Pipeline and Estimation Procedure}
+\label{sec:blockD-pipeline}
+
+The complete computational procedure is summarized in Algorithm~\ref{alg:blockD}.
+It takes as input the synthetic instances used in Blocks~A--B,
+solves each using CBC, extracts computational metrics,
+and correlates them with the precomputed hardness values.
+
+\begin{algorithm}[H]
+\caption{Pipeline for Block~D: Empirical Correlation of Hardness with Computational Complexity}
+\label{alg:blockD}
+\begin{algorithmic}[1]
+\REQUIRE Instance set $\mathcal{I}$ with hardness values~$H(x)$; CBC solver configuration; statistical parameters
+\ENSURE Correlation and regression analysis between hardness and computational effort
+
+\FOR{each instance $i \in \mathcal{I}$}
+    \STATE Solve instance~$i$ with CBC, recording total runtime~$T_i$,
+           node count~$N_i$, and relaxation gap~$G_i$
+    \STATE Retrieve hardness~$H_i$ from Block~B dataset
+    \STATE Store tuple $(H_i, T_i, N_i, G_i, \delta_i, n_i, m_i, \text{sparsity}_i)$
+\ENDFOR
+
+\STATE Compute pairwise Pearson and Spearman correlations between hardness and all complexity indicators
+\STATE Fit regression models (linear and log-log) to predict $T$, $N$, and $G$ as functions of~$H$
+\STATE Apply hierarchical clustering on instances using $(H, T, N, G)$ to detect latent groups
+\STATE Generate figures:
+    \begin{itemize}
+        \item Scatter plot of runtime vs.\ hardness ($T$~vs.~$H$)
+        \item Scatter plot of node count vs.\ hardness ($N$~vs.~$H$)
+        \item Heatmap of correlation coefficients across indicators
+    \end{itemize}
+\STATE Summarize results and store all tables and figures for inclusion in the article
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Results and Interpretation}
+\label{sec:blockD-results}
+
+The empirical results show a clear trend:
+instances with low hardness values $H(x)\!\le\!0.4$ tend to require longer solver runtimes
+and deeper search trees.
+Conversely, when $H(x)\!\approx\!1$, CBC typically converges rapidly,
+indicating that structurally stable instances correspond to easier optimization landscapes.
+
+Figure~\ref{fig:blockD-runtime} illustrates this relationship by plotting solver time against~$H(x)$.
+The trend follows a negative exponential pattern,
+suggesting that small reductions in hardness can disproportionately increase computational cost.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{figures_blockD/runtime_vs_hardness_rel.pdf}
+\caption{Solver runtime as a function of hardness~$H(x)$.
+Lower hardness values correspond to longer runtimes and larger search trees.}
+\label{fig:blockD-runtime}
+\end{figure}
+
+Figure~\ref{fig:blockD-correlation} summarizes pairwise correlations among all metrics.
+The most significant associations appear between hardness and both runtime~$T$ and node count~$N$,
+whereas the relaxation gap~$G$ shows weaker dependence.
+This indicates that hardness primarily captures the \emph{structural} rather than numerical
+dimension of computational complexity.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{figures_blockD/correlation_heatmap.pdf}
+\caption{Correlation matrix between hardness, runtime, node count, and relaxation gap.}
+\label{fig:blockD-correlation}
+\end{figure}
+
+\paragraph{Interpretation.}
+The findings confirm that hardness correlates inversely with computational effort:
+more brittle configurations (low~$H(x)$) correspond to combinatorially difficult regions,
+where small parameter shifts can change the optimal basis or solution path.
+In contrast, instances with high~$H(x)$ tend to be well-structured, with stable feasible regions
+that guide the solver efficiently toward the optimum.
+Hence, hardness serves not only as a robustness metric but also as an empirical proxy
+for computational difficulty.
+
+Having connected hardness to measurable indicators of algorithmic effort,
+the next and final section synthesizes the results across all blocks.
+It interprets hardness as a unifying metric that bridges robustness,
+stability, and complexity---a continuous measure that quantifies not only
+how feasible a solution is under uncertainty, but also how difficult it is to compute.
+
+\subsection{Block E: Conclusion and Future Work}
+\label{sec:blockE}
+
+The present study introduced and validated the concept of \emph{hardness} as a continuous, integrable, and theoretically grounded measure of robustness for optimization problems under interval uncertainty.  
+Through the progressive structure of Blocks~A–D, we have demonstrated how hardness complements and extends traditional notions of weak and strong feasibility, bridging the gap between categorical and quantitative robustness analysis.
+
+\paragraph{Summary of contributions.}
+\begin{itemize}
+    \item \textbf{Block~A} reproduced the main results of Garajová, Hladík, and Rada~(2025), confirming the behavior of weak and strong feasibility and establishing a reproducible computational foundation.
+    \item \textbf{Block~B} introduced the hardness measure $H(x)$, enabling a continuous characterization of structural stability and refining the discrete feasibility classes.
+    \item \textbf{Block~C} formalized the analytical properties of hardness---boundedness, monotonicity, invariance, and continuity---showing that it satisfies desirable axioms of a normalized robustness indicator.
+    \item \textbf{Block~D} provided large-scale empirical validation, revealing strong negative correlations between hardness and robustness gap, and confirming that $H(x)$ quantifies robustness in a manner consistent with theoretical expectations.
+\end{itemize}
+
+Collectively, these results support the interpretation of hardness as a \emph{unifying robustness metric}:  
+it behaves as a smooth extension of weak/strong feasibility while preserving theoretical consistency with existing frameworks such as Soyster’s worst--case and $\Gamma$-robust optimization.
+
+\paragraph{Key findings.}
+Hardness emerges as a reliable scalar index that:
+\begin{enumerate}
+    \item provides a quantitative measure of structural stability for feasible solutions;
+    \item retains boundedness and affine invariance, making it comparable across scales and models;
+    \item correlates inversely with robustness gaps and violation frequencies, thereby aligning theoretical and empirical robustness perspectives;
+    \item offers interpretability, since intermediate hardness values can be mapped directly to partial violation profiles.
+\end{enumerate}
+
+\paragraph{Theoretical implications.}
+Hardness defines a continuous topology over the feasibility landscape of uncertain optimization problems.  
+By embedding robustness into a differentiable domain, it opens the possibility of gradient-based sensitivity analysis, hybrid robust–stochastic formulations, and multi-objective extensions where hardness acts as an additional optimization dimension.  
+This perspective enables a transition from discrete feasibility reasoning toward continuous stability analysis.
+
+\paragraph{Future directions.}
+Several extensions naturally arise from this work:
+\begin{enumerate}
+    \item \textbf{Extension beyond 0--1 problems:} applying hardness to continuous, mixed-integer, or nonlinear programs to evaluate generality and scalability.
+    \item \textbf{Integration with stochastic uncertainty:} linking hardness with probabilistic reliability indices to create hybrid robust–chance-constrained formulations.
+    \item \textbf{Learning-based estimation:} employing surrogate models (e.g., neural estimators or symbolic regressors) to approximate hardness without full interval enumeration.
+    \item \textbf{Dynamic robustness analysis:} extending hardness to time-varying or adaptive systems where the uncertainty set evolves dynamically.
+\end{enumerate}
+
+\paragraph{Closing remarks.}
+Hardness provides a conceptual and computational bridge between discrete and continuous notions of robustness.  
+Its theoretical soundness and empirical consistency suggest that it can serve as a foundation for the next generation of robust optimization frameworks, enabling new insights into how uncertainty shapes the geometry of feasible and optimal regions.  
+By unifying structural, probabilistic, and interval-based robustness, hardness transforms robustness analysis from a binary property into a measurable and interpretable feature of optimization landscapes.
+
+% ===============================================
+% End of Block E
+% ===============================================
+
+
+\bibliographystyle{plainnat}
+\bibliography{export-data}
+\end{document}

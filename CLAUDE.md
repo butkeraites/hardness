@@ -10,9 +10,10 @@ Core definition (paper Eq. `hardness`): `η(x) = Σ_j p_j ∫₀¹ Pr(α·β_j(x
 
 ## Setup & commands
 
-- Python 3.11.7 (`.python-version`). Dependencies (`requirements.txt`): `numpy==2.3.2` and `matplotlib` (the latter only used by the plotting demos, e.g. `plantation_vs_aquisition`).
-- Install: `pip install -r requirements.txt`.
-- Run a module's built-in demo: `python hardness_fechado.py` or `python hardness_com_sampling.py`. There is no test suite, linter config, or build step — each file's `if __name__ == "__main__"` block is the entry point / smoke test.
+- Python 3.11 (`.python-version`; `pyproject.toml` requires `>=3.11`). Core math dep is `numpy`; `requirements.txt` also pins `matplotlib` (used only by the plotting demos, e.g. `plantation_vs_aquisition`). The HTTP service deps (`fastapi`, `uvicorn`, `pydantic`, `redis`) are the `api` extra in `pyproject.toml` / `requirements-api.txt`.
+- Install math only: `pip install -r requirements.txt`. Install service + tests: `pip install -e ".[api,dev]"`.
+- Run a module's built-in demo: `python hardness_fechado.py` or `python hardness_com_sampling.py` — each file's `if __name__ == "__main__"` block is a smoke test.
+- Tests live in `tests/` (pytest + FastAPI `TestClient`); run `pytest -q`. They cover the service only; the math modules have no unit tests (the demos serve that role).
 
 ## The two implementations (key architecture)
 
@@ -30,6 +31,15 @@ There are **two independent ways to compute the same hardness measure** — keep
 ### Encoding constraints (important convention)
 
 Constraints are encoded in `≤ 0` form. A natural constraint like "need ≥ 200 units, where yield `v₁ ∈ [2,3]` per acre `x₁`" → `200 − (v₁·x₁ + y₁) ≤ 0` becomes coefficient intervals on the *negated* terms: `-v₁ ∈ [-3,-2]`, with `b = -200`. The `farmer_problem()` and `plantation_vs_aquisition()` functions in `hardness_fechado.py` are the worked reference examples (a 3-constraint wheat/corn/sugarcane planting problem) — copy their structure when building new instances.
+
+## HTTP service (`hardness_service/`)
+
+A FastAPI app that scores candidate solutions over HTTP, **deliberately mirroring the sibling project `sirom`** (`/Users/butkeraites/Documents/sirom`) so the two compose: sirom *produces* robust solutions, this service *scores* them, sharing the `lb_A, ub_A, lb_b, ub_b, integer_variables` problem schema. When changing the service, check sirom's `sirom/api/` first — `jobs.py`, the error type, and the app/endpoint shape are near-clones (renamed `SIROM_`→`HARDNESS_`).
+
+- **Layering**: `app.py` (endpoints + lifespan) → `service.py` (`compute_hardness` / picklable `run_hardness_job`) → `engines.py` (the only place that imports the root math modules) → root `hardness_fechado` / `hardness_com_sampling`. `schemas.py` holds Pydantic v2 models + validators/caps; `jobs.py` the async `JobManager`; `errors.py` the `HardnessError`; `examples.py` the farmer-problem sample.
+- **Two engines** (`options.engine`): `closed_form` (exact `OPUUHardness`; capped at `HARDNESS_CLOSED_FORM_MAX_VARS` vars because cost is exponential) and `sampling` (draws scenarios from the intervals → violation tensor → `compute_hardness_batch`; sampling η ≈ the *aggregated* closed-form value, not weighted).
+- **Serialization rule**: the math dicts contain numpy arrays and a heavy `details` cache. `engines.py` must `.tolist()` arrays and never surface `details`.
+- **Async jobs**: `POST /hardness` → 202 + `job_id`; poll `GET /jobs/{id}`. Executor (`process`/`thread`/`inline`) and store (`memory`/`redis`) are env-selected; tests set `HARDNESS_EXECUTOR=inline`. Run: `uvicorn hardness_service.app:app`.
 
 ## Conventions
 

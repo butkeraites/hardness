@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hardness"
+version = "0.1.0"
+description = "Hardness: a continuous robustness measure for optimization under interval uncertainty"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+]
+
+[project.optional-dependencies]
+api = [
+    "fastapi==0.136.3",
+    "uvicorn[standard]==0.48.0",
+    "pydantic==2.13.4",
+    "redis==8.0.0",
+]
+dev = [
+    "pytest",
+    "httpx",
+    "fakeredis",
+]
+viz = [
+    "matplotlib",
+]
+
+[tool.setuptools]
+# The hardness math lives in two flat modules at the repo root; the HTTP layer
+# is the hardness_service package. Expose all three so `pip install .` makes
+# `import hardness_fechado`, `import hardness_com_sampling`, and
+# `import hardness_service` work.
+py-modules = ["hardness_fechado", "hardness_com_sampling"]
+
+[tool.setuptools.packages.find]
+include = ["hardness_service*"]

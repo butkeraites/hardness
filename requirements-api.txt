@@ -1,0 +1,8 @@
+# Runtime dependencies for the hardness HTTP service (hardness_service).
+# Kept separate from requirements.txt (which carries matplotlib for the demos)
+# so the API image stays lean.
+numpy==2.3.2
+fastapi==0.136.3
+uvicorn[standard]==0.48.0
+pydantic==2.13.4
+redis==8.0.0

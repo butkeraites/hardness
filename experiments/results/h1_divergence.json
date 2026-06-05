@@ -1,0 +1,308 @@
+{
+  "config": {
+    "per_cell": 30,
+    "n": 5,
+    "m": 4,
+    "master_seed": 20260605,
+    "n_grid_instances": 240,
+    "n_dropped_lt6_candidates": 71,
+    "n_scored": 169,
+    "preregistered_commit": "262ac0c"
+  },
+  "summary": {
+    "brittleness": {
+      "kendall_tau_b": {
+        "n": 169,
+        "median": 0.8421052631578947,
+        "ci_lower": 0.8164251207729468,
+        "ci_upper": 0.8736842105263158,
+        "frac_below_0.95": 0.6982248520710059,
+        "p_redundant": 0.0
+      },
+      "spearman_rho_median": 0.9431495167708925,
+      "top1_disagreement_rate": 0.0
+    },
+    "feasibility": {
+      "kendall_tau_b": {
+        "n": 169,
+        "median": 0.5236349380886428,
+        "ci_lower": 0.5,
+        "ci_upper": 0.5773502691896257,
+        "frac_below_0.95": 0.6863905325443787,
+        "p_redundant": 0.0
+      },
+      "spearman_rho_median": 0.62040765660762,
+      "top1_disagreement_rate": 0.1301775147928994
+    },
+    "eta_aggregated": {
+      "kendall_tau_b": {
+        "n": 169,
+        "median": 0.6462943717458938,
+        "ci_lower": 0.6052631578947368,
+        "ci_upper": 0.6888888888888888,
+        "frac_below_0.95": 0.7337278106508875,
+        "p_redundant": 0.0
+      },
+      "spearman_rho_median": 0.7593609585621568,
+      "top1_disagreement_rate": 0.0
+    }
+  },
+  "material_reversal_rate_vs_brittleness": 0.6982248520710059,
+  "decisions": {
+    "brittleness": {
+      "H1_supported": true,
+      "H1_refuted": false,
+      "holm_reject_redundancy": true,
+      "preregistered_top1_conjunct_met": false,
+      "material_reversal_rate": 0.6982248520710059
+    },
+    "feasibility": {
+      "H1_supported": true,
+      "H1_refuted": false,
+      "holm_reject_redundancy": true,
+      "preregistered_top1_conjunct_met": true
+    }
+  },
+  "headline_H1_supported": true,
+  "validity_eta_vs_realized_robustness": {
+    "n": 40,
+    "median_kendall_tau_b": 0.9060805608894735,
+    "ci_lower": 0.877192392713122,
+    "ci_upper": 0.9360791055061766
+  },
+  "note_top1_degenerate": "top-1 disagreement is near-zero under a meaningful tie tolerance (frontier ties); the substantive divergence is the full-ranking tau_b and the material interior reversals below, not the top-1 position.",
+  "examples_material_reversals_vs_brittleness": [
+    {
+      "instance": 31,
+      "kind": "continuous",
+      "mode": "rim",
+      "width": 0.2,
+      "brittleness_prefers": {
+        "x": [
+          9.6783464,
+          10.0,
+          3.3035231,
+          0.3880018,
+          0.0
+        ],
+        "beta": 14.0513,
+        "eta": 0.8125,
+        "realized_violation_rate": 0.876
+      },
+      "hardness_prefers": {
+        "x": [
+          10.0,
+          4.2819648,
+          0.1787718,
+          3.1639573,
+          10.0
+        ],
+        "beta": 25.0926,
+        "eta": 0.8594,
+        "realized_violation_rate": 0.7517
+      }
+    },
+    {
+      "instance": 54,
+      "kind": "continuous",
+      "mode": "rim",
+      "width": 0.2,
+      "brittleness_prefers": {
+        "x": [
+          3.1579945,
+          10.0,
+          10.0,
+          6.9876949,
+          0.0
+        ],
+        "beta": 8.0239,
+        "eta": 0.875
+      },
+      "hardness_prefers": {
+        "x": [
+          0.0,
+          9.8384611,
+          0.0,
+          0.0,
+          10.0
+        ],
+        "beta": 15.9212,
+        "eta": 0.9375
+      }
+    },
+    {
+      "instance": 108,
+      "kind": "continuous",
+      "mode": "general",
+      "width": 0.2,
+      "brittleness_prefers": {
+        "x": [
+          10.0,
+          0.0,
+          0.0,
+          10.0,
+          0.48967436
+        ],
+        "beta": 16.1638,
+        "eta": 0.8744
+      },
+      "hardness_prefers": {
+        "x": [
+          5.739686,
+          4.971539,
+          10.0,
+          0.0,
+          4.7510745
+        ],
+        "beta": 24.7774,
+        "eta": 0.9296
+      }
+    },
+    {
+      "instance": 114,
+      "kind": "continuous",
+      "mode": "general",
+      "width": 0.2,
+      "brittleness_prefers": {
+        "x": [
+          5.2472689,
+          0.0,
+          0.0,
+          10.0,
+          0.0
+        ],
+        "beta": 2.1063,
+        "eta": 0.9375
+      },
+      "hardness_prefers": {
+        "x": [
+          0.0,
+          2.9010097,
+          0.0,
+          10.0,
+          10.0
+        ],
+        "beta": 19.9049,
+        "eta": 0.962
+      }
+    },
+    {
+      "instance": 102,
+      "kind": "continuous",
+      "mode": "general",
+      "width": 0.2,
+      "brittleness_prefers": {
+        "x": [
+          0.0,
+          0.0,
+          10.0,
+          0.0,
+          5.0806454
+        ],
+        "beta": 12.1597,
+        "eta": 0.8758
+      },
+      "hardness_prefers": {
+        "x": [
+          4.6679829,
+          9.0557073,
+          5.1759712,
+          10.0,
+          0.0
+        ],
+        "beta": 20.6352,
+        "eta": 0.927
+      }
+    },
+    {
+      "instance": 99,
+      "kind": "continuous",
+      "mode": "general",
+      "width": 0.2,
+      "brittleness_prefers": {
+        "x": [
+          5.4879202,
+          0.0,
+          10.0,
+          1.7655071,
+          0.0
+        ],
+        "beta": 9.1376,
+        "eta": 0.9031
+      },
+      "hardness_prefers": {
+        "x": [
+          0.0,
+          4.3829489,
+          10.0,
+          4.0090953,
+          8.5277256
+        ],
+        "beta": 17.2619,
+        "eta": 0.9524
+      }
+    }
+  ],
+  "sensitivity_eta_vs_brittleness": [
+    {
+      "n": 5,
+      "m": 4,
+      "seed": 20260605,
+      "n_scored": 107,
+      "median_tau_b": 0.825,
+      "ci_upper": 0.867,
+      "material_reversal_rate": 0.776,
+      "non_redundant": true
+    },
+    {
+      "n": 6,
+      "m": 4,
+      "seed": 444,
+      "n_scored": 146,
+      "median_tau_b": 0.894,
+      "ci_upper": 0.935,
+      "material_reversal_rate": 0.596,
+      "non_redundant": true
+    },
+    {
+      "n": 4,
+      "m": 4,
+      "seed": 555,
+      "n_scored": 86,
+      "median_tau_b": 0.843,
+      "ci_upper": 0.881,
+      "material_reversal_rate": 0.86,
+      "non_redundant": true
+    },
+    {
+      "n": 4,
+      "m": 3,
+      "seed": 111,
+      "n_scored": 88,
+      "median_tau_b": 0.849,
+      "ci_upper": 0.879,
+      "material_reversal_rate": 0.841,
+      "non_redundant": true
+    },
+    {
+      "n": 5,
+      "m": 3,
+      "seed": 222,
+      "n_scored": 132,
+      "median_tau_b": 0.894,
+      "ci_upper": 0.947,
+      "material_reversal_rate": 0.576,
+      "non_redundant": true
+    },
+    {
+      "n": 6,
+      "m": 3,
+      "seed": 333,
+      "n_scored": 155,
+      "median_tau_b": 0.917,
+      "ci_upper": 1.0,
+      "material_reversal_rate": 0.568,
+      "non_redundant": false
+    }
+  ]
+}

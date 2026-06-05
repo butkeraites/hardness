@@ -1,26 +1,44 @@
-# Postulate ledger (backlog E3-S15)
+# Assumption ledger (backlog E3-S15)
 
-Every `postulate` in `formal/` is a **debt**: a typed assumption that must be discharged
-(replaced by a proof, or by a lemma imported from the chosen foundation library) before the
-theorem that depends on it can be marked *fully formalized*. A theorem in E3-S09…S13 counts as
-done only when **zero** postulates appear in its dependency cone.
+**Current count of `postulate`s in `formal/`: 0.** The library is `--safe` with no axioms.
 
-CI (planned, E3-S15) greps for `postulate` and fails if any appears in the cone of a
-"fully formalized" theorem. Until the foundation (ADR 0002) is chosen and built, the interface
-postulates below are expected and tracked, not yet errors.
+## How assumptions are represented
 
-## Open postulates
+`--safe` forbids `postulate`, by design — a postulate is an unchecked axiom, the exact thing the audit
+gate exists to reject. So the real-analysis foundation is **not** postulated. It is an abstract structure:
+the record `RealsWithIntegral` in `Reals/Interface.agda`, whose fields are the carrier ℝ, its operations,
+and the order/`sup`/`∫` laws the hardness proofs consume.
 
-| Module | Name | Stands for | Discharge target | Owner |
-|---|---|---|---|---|
-| `Reals.Interface` | `ℝ`, `0ℝ`, `1ℝ`, `_+_`, `_*_`, `_≤_` | The ordered-field carrier of the reals | Provided by the foundation library chosen in ADR 0002 | — |
-| `Reals.Interface` | `≤-refl`, `≤-trans`, `+-mono-≤`, `0≤1` | Order axioms / field-order compatibility | Library lemmas (E3-S02) | — |
-| `Reals.Interface` | `sup`, `sup-mono` | Supremum over the unit box, for brittleness β | Construct + prove in E3-S02 | — |
-| `Reals.Interface` | `∫`, `∫-mono`, `∫-nonneg`, `∫-bounded-1` | Definite integral over [0,1] and its monotonicity/bounds | Construct + prove in E3-S03 (the highest-risk story) | — |
+Downstream theorems live in a module parameterised by a value of that record:
+
+```agda
+module Theorems.Bounded (R : RealsWithIntegral) where
+  open RealsWithIntegral R
+  -- η is bounded, proved using only the fields of R
+```
+
+This means every dependency on the reals/integral is an **explicit, typed hypothesis**, not a hidden
+axiom. The CI gate for this story is simply: `grep -REn "^[[:space:]]*postulate\b" formal/` returns
+nothing (matching the keyword in statement position, so prose mentions of "postulate" don't trip it).
+
+## Discharging the assumptions
+
+"Discharging" no longer means replacing a postulate; it means **constructing an instance** of
+`RealsWithIntegral` from a concrete reals development (the provider chosen in `docs/adr/0002`). A theorem
+counts as **fully formalized** once it is *applied to a real instance*, not merely proved relative to the
+abstract record.
+
+| Interface field group | Provided by | Backlog | Owner |
+|---|---|---|---|
+| `ℝ`, `0ℝ`, `1ℝ`, `_+_`, `_*_`, `_≤_`, order laws | the foundation library chosen in ADR 0002 | E3-S02 | — |
+| `sup`, `sup-mono` (supremum over the unit box, for β) | construct + prove on that carrier | E3-S02 | — |
+| `∫`, `∫-mono`, `∫-nonneg`, `∫-bounded-1` (integral over [0,1]) | construct + prove (highest-risk task) | E3-S03 | — |
 
 ## Status
 
-- **Count of open postulates:** 16 (all in `Reals.Interface`, by design — this is the scaffold).
-- **Theorems marked fully formalized:** none yet.
-- **Next:** execute ADR 0002 to pick the foundation, then begin discharging the E3-S02 (reals/sup)
-  postulates, then E3-S03 (integral).
+- **Open postulates:** 0.
+- **Instances of `RealsWithIntegral` constructed:** 0 (the abstract interface exists; no concrete reals
+  development is wired in yet).
+- **Theorems fully formalized (applied to an instance):** none yet.
+- **Next:** execute ADR 0002 to pick a provider, then build an instance — order/`sup` first (E3-S02),
+  then the integral (E3-S03).

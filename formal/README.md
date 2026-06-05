@@ -12,8 +12,8 @@ assumptions (see `POSTULATES.md`).
 | `hardness-formal.agda-lib` | E3-S01 | Library config; depends on `standard-library`, builds with `--safe`. |
 | `Everything.agda` | E3-S01 | Imports every module so one command type-checks the whole library. |
 | `Smoke.agda` | E3-S01 | Toolchain smoke test — confirms Agda + stdlib build in CI. |
-| `Reals/Interface.agda` | E3-S02/S03 | The *intended signature* of the reals + integral foundation, as tracked postulates. |
-| `POSTULATES.md` | E3-S15 | Ledger of every postulate (assumption debt) and its discharge target. |
+| `Reals/Interface.agda` | E3-S02/S03 | The reals + integral foundation as an abstract `record` (zero postulates; `--safe`). Downstream theorems are parameterised by it. |
+| `POSTULATES.md` | E3-S15 | Assumption ledger — currently zero axioms; explains the record/module-parameter design and how instances discharge it. |
 
 ## Build locally
 
@@ -29,7 +29,7 @@ A successful run prints nothing and exits 0. CI runs exactly this.
 
 ## Status
 
-This is the **foundation scaffold** (E3-S01). The reals and integral are currently *postulated*
-(`Reals/Interface.agda`) so downstream modules can be written against a stable interface while
-the foundation decision in `docs/adr/0002-agda-reals-foundation.md` is executed. Discharging those
-postulates is E3-S02 (reals/suprema) and E3-S03 (the integral — the highest-risk story).
+This is the **foundation scaffold** (E3-S01). The reals and integral are an abstract `record`
+(`Reals/Interface.agda`, zero axioms) that downstream modules take as a parameter, while the foundation
+decision in `docs/adr/0002-agda-reals-foundation.md` is executed. Providing a concrete instance of that
+record is E3-S02 (reals/suprema) and E3-S03 (the integral — the highest-risk story).

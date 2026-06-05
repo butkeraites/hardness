@@ -38,9 +38,11 @@ above are at least partly our own work regardless of provider.
 Adopt an **interface-first** strategy with a provider chosen by a timeboxed spike.
 
 1. **Interface layer (done).** `formal/Reals/Interface.agda` declares the exact signature the development
-   needs — ℝ, order, `sup`, `∫`, and their monotonicity/bound lemmas — as tracked `postulate`s. The whole
-   library is written against this interface so downstream work (E3-S04 onward) starts immediately and is
-   insulated from the provider choice. Every postulate is logged in `formal/POSTULATES.md` (E3-S15).
+   needs — ℝ, order, `sup`, `∫`, and their monotonicity/bound lemmas — as the fields of an abstract
+   `record RealsWithIntegral`. Downstream modules are *parameterised* by a value of this record, so the work
+   (E3-S04 onward) starts immediately and is insulated from the provider choice. Crucially this uses **no
+   `postulate`s**: `--safe` forbids them, and a record of typed hypotheses is both legal under `--safe` and a
+   stronger audit guarantee (zero axioms). See `formal/POSTULATES.md` (E3-S15).
 
 2. **Base layer (decided).** `agda-stdlib` (`standard-library`) is the base dependency: it provides ℕ/ℤ/ℚ
    for the toolchain smoke test and, importantly, the **exact rational arithmetic** used by the E3-S14
@@ -59,23 +61,24 @@ Adopt an **interface-first** strategy with a provider chosen by a timeboxed spik
 A **2-week spike** must, by its end:
 
 - build a chosen reals provider under `agda --safe` in CI alongside the existing `Smoke.agda`; and
-- discharge **at least the order + `sup` postulates** (E3-S02) against that provider, leaving only the
-  `∫` postulates open.
+- provide **at least the order + `sup` fields** of `RealsWithIntegral` (E3-S02) from that provider — i.e. a
+  partial instance covering everything except `∫`.
 
 - **Go (full real analysis, the stated goal):** the above succeeds → proceed to E3-S03 and build the
-  integral, discharging the `∫` postulates next.
-- **No-go (foundation infeasible in budget):** if no provider builds cleanly or the order/`sup` layer
-  cannot be discharged, the contingency is recorded here and the paper's formalization claim is scoped to
+  integral, completing the instance with the `∫` fields.
+- **No-go (foundation infeasible in budget):** if no provider builds cleanly or the order/`sup` fields
+  cannot be constructed, the contingency is recorded here and the paper's formalization claim is scoped to
   the **algebraic/combinatorial core** that does not need `∫` — boundedness (E3-S09), the Irwin–Hall
-  inclusion–exclusion CDF (E3-S05), and the monotone *ordering* results — with the analytic facts kept as
-  clearly-flagged postulates. This contingency would be its own superseding ADR.
+  inclusion–exclusion CDF (E3-S05), and the monotone *ordering* results — with the analytic facts left as
+  the still-abstract record fields and flagged as such. This contingency would be its own superseding ADR.
 
 ## Consequences
 
 - Downstream Agda work is unblocked today: modules compile against `Reals/Interface.agda` while the
   provider question is settled.
-- The postulate ledger makes the exact remaining assumption-debt auditable at a glance, and the CI gate
-  (E3-S15) prevents a theorem from silently depending on an undischarged analytic axiom.
+- The assumption ledger makes the exact remaining hypotheses auditable at a glance, and the CI gate
+  (E3-S15, `grep` for `postulate`) keeps the library axiom-free — a theorem can only depend on the analytic
+  facts by taking the record as an explicit parameter, never silently.
 - Choosing a provider pins an Agda/stdlib version; the spike may require bumping the versions in
   `.github/workflows/ci.yml` and `REPRODUCE.md`. That bump is expected and tracked.
 - Building the integral ourselves is real risk; isolating it behind the interface means a slip there does

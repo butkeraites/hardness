@@ -25,16 +25,18 @@ open import Reals.Interface
 -- order ⊤ → ⊤ → ⊤ is total and degenerate.
 trivialR : RealsWithIntegral
 trivialR = record
-  { ℝ           = ⊤
-  ; _≤_         = λ _ _ → ⊤
-  ; 0ℝ          = tt
-  ; 1ℝ          = tt
-  ; _+_         = λ _ _ → tt
-  ; _*_         = λ _ _ → tt
-  ; ≤-refl      = tt
-  ; ≤-trans     = λ _ _ → tt
-  ; +-mono-≤    = λ _ _ → tt
-  ; 0≤1         = tt
+  { orderedField = record
+      { ℝ        = ⊤
+      ; _≤_      = λ _ _ → ⊤
+      ; 0ℝ       = tt
+      ; 1ℝ       = tt
+      ; _+_      = λ _ _ → tt
+      ; _*_      = λ _ _ → tt
+      ; ≤-refl   = tt
+      ; ≤-trans  = λ _ _ → tt
+      ; +-mono-≤ = λ _ _ → tt
+      ; 0≤1      = tt
+      }
   ; sup         = λ _ → tt
   ; sup-mono    = λ _ → tt
   ; ∫           = λ _ → tt

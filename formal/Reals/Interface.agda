@@ -19,14 +19,13 @@
 
 module Reals.Interface where
 
--- | A real ordered field equipped with the two analytic operations the hardness
---   measure needs: a supremum (for brittleness β, the worst-case violation) and a
---   definite integral over [0,1] (the brittleness-normalised CDF integral that is η).
-record RealsWithIntegral : Set₁ where
+-- | The ordered-field carrier and its order laws (E3-S02). This is the
+--   *algebraic* layer: everything the hardness theory needs that does NOT depend
+--   on completeness or analysis. It is genuinely constructible over a concrete
+--   number system, so it is split out as its own record — a concrete instance is
+--   `Reals.Rational.ratOF`, built from agda-stdlib's exact rationals ℚ.
+record OrderedField : Set₁ where
   field
-    ----------------------------------------------------------------------
-    -- Ordered field carrier (E3-S02)
-    ----------------------------------------------------------------------
     ℝ        : Set
     _≤_      : ℝ → ℝ → Set
     0ℝ 1ℝ    : ℝ
@@ -37,6 +36,19 @@ record RealsWithIntegral : Set₁ where
     +-mono-≤ : ∀ {a b c d} → a ≤ b → c ≤ d → (a + c) ≤ (b + d)
     0≤1      : 0ℝ ≤ 1ℝ
 
+-- | A real ordered field equipped with the two analytic operations the hardness
+--   measure needs: a supremum (for brittleness β, the worst-case violation) and a
+--   definite integral over [0,1] (the brittleness-normalised CDF integral that is η).
+--
+--   It is layered on top of `OrderedField`: providing a `RealsWithIntegral` means
+--   supplying an `OrderedField` plus the analytic fields. The algebraic half is
+--   already dischargeable (see `Reals.Rational`); the analytic half (`sup`, `∫`)
+--   is the remaining, completeness-dependent work (E3-S03, ADR 0002).
+record RealsWithIntegral : Set₁ where
+  field
+    orderedField : OrderedField
+  open OrderedField orderedField public
+  field
     ----------------------------------------------------------------------
     -- Supremum over the unit box (E3-S02): defines brittleness β,
     -- the worst-case constraint violation over the uncertainty set.

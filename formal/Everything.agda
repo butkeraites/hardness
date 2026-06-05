@@ -10,3 +10,4 @@ import Smoke
 import Reals.Interface
 import Hardness.Bounded
 import Reals.Trivial
+import Reals.Rational

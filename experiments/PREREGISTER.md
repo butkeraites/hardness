@@ -11,10 +11,19 @@ back into this file.
   (kind × mode × width). Everything seeded; the master seed is registered in `REPRODUCE.md`.
 - **Candidate solutions per instance.** A fixed, seeded set spanning the robustness spectrum:
   a **protection-level spectrum** (CBC solves of the worst-case counterpart interpolated from the
-  nominal data to the Soyster worst case at `L = 9` levels) plus `R = 15` **random points** drawn in
-  the variable box `[0, U]^n` (rounded for integer/binary kinds). Deduplicated. The claim concerns
-  *feasible* solutions, so only solutions that are **at least weakly feasible** are kept; instances
-  left with **< 6 distinct feasible candidates are dropped** (count logged).
+  nominal data to the Soyster worst case at `L = 9` levels) plus **`R = 15` feasible
+  vertices** obtained by maximizing random objective directions over the nominal constraints
+  (rounded for integer/binary kinds). Deduplicated. The claim concerns *feasible* solutions, so only
+  solutions that are **at least weakly feasible** are kept; instances left with **< 6 distinct
+  feasible candidates are dropped** (count logged).
+
+  > **Amendment 2026-06-05 (pre-run, after a 32-instance pilot).** The original protocol drew `R`
+  > random points in the variable box `[0,U]^n`; the pilot showed these are almost always infeasible
+  > (≈50 % of instances dropped, leaving only the robustness-gradient spectrum, which is unrepresentative
+  > of the feasible region). Replaced with feasible-vertex sampling (maximize a random objective over
+  > the nominal constraints — each result is nominal-feasible, hence weakly feasible). **Decision
+  > thresholds and metrics are unchanged**; only the feasible-sampling method changed. The pilot's
+  > numeric results are discarded; the run below is fresh.
 - **Ranking direction.** Within each instance, solutions are ranked by *robustness*: η descending,
   brittleness ascending, weak/strong label descending, realized violation rate ascending — so a
   perfect agreement yields Kendall `τ_b = +1`.

@@ -51,6 +51,10 @@ A FastAPI app that scores candidate solutions over HTTP, **deliberately mirrorin
 - **Serialization rule**: the math dicts contain numpy arrays and a heavy `details` cache. `engines.py` must `.tolist()` arrays and never surface `details`.
 - **Async jobs**: `POST /hardness` → 202 + `job_id`; poll `GET /jobs/{id}`. Executor (`process`/`thread`/`inline`) and store (`memory`/`redis`) are env-selected; tests set `HARDNESS_EXECUTOR=inline`. Run: `uvicorn hardness_service.app:app`.
 
+## Baseline scorers (`baselines/`)
+
+Epic **E4**: every competitor robustness measure the paper positions against, behind **one interface** so the E6 experiment harness ranks them uniformly alongside hardness. `__init__.py` defines `Problem` (the shared `lb_A, ub_A, lb_b, ub_b, integer_variables` interval-LP schema — `Problem.from_schema(payload)` ingests a sirom/`hardness_service` body directly), a `Scorer` (a `name`, a `higher_is_better` direction, and `score(problem, x) -> dict` whose dict always carries a scalar `"value"` for ranking), a `REGISTRY`, and `score(problem, x)` which runs all registered scorers. Each scorer module self-registers (imported at the bottom of `__init__.py`). Shared geometry: `Problem.violation_bounds(x)` returns per-constraint `(inf_g, sup_g)` worst/best-case violations — the same `sup_v g_j = Σ max(lb_A·x, ub_A·x) − lb_b` that `hardness_fechado` uses for β. Implemented so far: `brittleness.py` (E4-S01, aggregated worst-case Σ max(0,β̂_j), lower=robust), `feasibility.py` (E4-S05 weak/strong/infeasible label, 2/1/0), `hardness.py` (wraps the closed-form weighted+aggregated η as scorers). Still to add (E4-S02..S04): NVDIC, RRF, chance-ε, bw. Tests: `tests/test_baselines.py` (conformance + farmer-instance goldens).
+
 ## Formal verification (`formal/`)
 
 A machine-checked Agda formalization of η and its §4 properties (backlog **Epic E3**). The green `agda --safe` build is the audit artifact for the theory.

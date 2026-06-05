@@ -36,10 +36,11 @@ experiments = [
 
 [tool.setuptools]
 # The hardness math lives in two flat modules at the repo root; the HTTP layer
-# is the hardness_service package. Expose all three so `pip install .` makes
-# `import hardness_fechado`, `import hardness_com_sampling`, and
-# `import hardness_service` work.
+# is the hardness_service package and the E4 robustness scorers are the baselines
+# package. Expose all of them so `pip install .` makes `import hardness_fechado`,
+# `import hardness_com_sampling`, `import hardness_service`, and `import baselines`
+# work.
 py-modules = ["hardness_fechado", "hardness_com_sampling"]
 
 [tool.setuptools.packages.find]
-include = ["hardness_service*"]
+include = ["hardness_service*", "baselines*"]

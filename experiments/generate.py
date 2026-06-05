@@ -101,13 +101,17 @@ def generate_instance(n: int, m: int, density: float, width: float, mode: str,
         solutions.append({"label": "midpoint", "x": mid.tolist()})
 
     integer_vars = list(range(n)) if kind != "continuous" else []
+    # Round to 6 decimals so the stored data (and its hash) is stable across platforms:
+    # numpy's Generator is not guaranteed bit-identical across architectures for
+    # uniform/random, but those differences are sub-ULP and vanish under this rounding.
+    rnd = lambda a: np.round(a, 6)
     problem = {
-        "lb_A": lb_A.tolist(), "ub_A": ub_A.tolist(),
-        "lb_b": lb_b.tolist(), "ub_b": ub_b.tolist(),
+        "lb_A": rnd(lb_A).tolist(), "ub_A": rnd(ub_A).tolist(),
+        "lb_b": rnd(lb_b).tolist(), "ub_b": rnd(ub_b).tolist(),
         "integer_variables": integer_vars,
     }
     meta = {"n": n, "m": m, "density": density, "width": width, "mode": mode,
-            "kind": kind, "seed": seed, "objective": c.tolist()}
+            "kind": kind, "seed": seed, "objective": rnd(c).tolist()}
     return {"problem": problem, "solutions": solutions, "meta": meta, "hash": instance_hash(problem)}
 
 

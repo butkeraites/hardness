@@ -27,6 +27,7 @@
 \newtheorem{lemma}{Lemma}
 \newtheorem{corollary}{Corollary}
 \newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
 \newtheorem{proof}{Proof}
 
 
@@ -1881,38 +1882,159 @@ H(x)=\frac{1}{m}\sum_{j=1}^{m}\frac{1}{\beta_j(x)}
 \]
 where $F_{Z_j}$ is the cumulative distribution of $Z_j(x,\nu)$.
 
+\paragraph{Conventions.}
+Throughout this subsection we take the brittleness in its non-negative form
+$\beta_j(x)=\bigl(\sup_{\nu\in\mathcal V} g_j(x,\nu)\bigr)^+$, so that $\beta_j(x)\ge 0$ and
+$\beta_j(x)=0$ exactly when constraint $j$ is satisfied for every $\nu\in\mathcal V$ (strong
+feasibility). We write the per-constraint hardness and its aggregate as
+\[
+\eta_j(x)=
+\begin{cases}
+1,&\beta_j(x)=0,\\[2pt]
+\dfrac{1}{\beta_j(x)}\displaystyle\int_0^{\beta_j(x)}F_{Z_j}(t)\,dt,&\beta_j(x)>0,
+\end{cases}
+\qquad
+H(x)=\sum_{j=1}^m p_j\,\eta_j(x),
+\]
+with weights $p_j\ge0$, $\sum_j p_j=1$ (the uniform choice $p_j=1/m$ recovers the Block~B form).
+The following identity is the analytical workhorse for all the properties below.
+
+\begin{lemma}[Mean-violation identity]
+\label{lem:mvi}
+Fix a feasible $x$ and a constraint $j$ with $\beta_j(x)>0$, and write $Z_j=Z_j(x,\cdot)$, so that
+$Z_j\le\beta_j(x)$ almost surely. Then
+\[
+\eta_j(x)=\int_0^1 F_{Z_j}\!\bigl(\alpha\,\beta_j(x)\bigr)\,d\alpha
+=1-\frac{\mathbb{E}[Z_j^+]}{\beta_j(x)} .
+\]
+Consequently $H(x)=\sum_j p_j\bigl(1-\mathbb{E}[Z_j^+]/\beta_j\bigr)$, and the aggregated hardness
+satisfies $H(x)=1-\mathbb{E}[S]/B$ with $S=\sum_j Z_j^+$ and $B=\sum_j\beta_j(x)$.
+\end{lemma}
+
+\begin{proof}
+The change of variables $t=\alpha\beta_j$ gives the first equality. Writing
+$F_{Z_j}(t)=\mathbb{E}[\mathbf 1\{Z_j\le t\}]$ and applying Fubini (the integrand is bounded),
+$\eta_j=\mathbb{E}\!\int_0^1\mathbf 1\{\alpha\beta_j\ge Z_j\}\,d\alpha$. Since $\beta_j>0$ and
+$Z_j\le\beta_j$, the inner integral equals $1-Z_j^+/\beta_j$; taking expectations yields the second
+equality. The aggregate form applies the same computation to $S\ge0$, whose essential supremum is
+$\sum_j\beta_j=B$.
+\end{proof}
+
 \paragraph{Theoretical properties.}
-From this formulation, several properties of $H(x)$ follow directly:
+We now state the analytical properties of $H$ as numbered propositions. Proofs are concise
+applications of Lemma~\ref{lem:mvi}; full proofs and a numerical cross-check of every closed form
+against the exact and Monte-Carlo implementations are provided in the supplementary material.
 
-\begin{itemize}
-    \item \textbf{Boundedness:} $0\le H(x)\le1$ for all feasible $x$. 
-    $H(x)=1$ if and only if $x$ is strongly feasible, and $H(x)=0$ if $x$ violates all scenarios.
+\begin{proposition}[Boundedness]
+\label{prop:bounded}
+For every feasible $x$, $0\le H(x)\le 1$, in both the weighted and the aggregated form.
+\end{proposition}
+\begin{proof}
+If $\beta_j>0$ then $0\le\mathbb{E}[Z_j^+]\le\beta_j$, so by Lemma~\ref{lem:mvi}
+$\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j\in[0,1]$; if $\beta_j=0$ then $\eta_j=1$. As $H$ is a convex
+combination of the $\eta_j$ (the $p_j$ form a simplex), $H\in[0,1]$. The aggregated form is the same
+identity applied to $S$, using $0\le\mathbb{E}[S]\le B$.
+\end{proof}
 
-    \item \textbf{Monotonicity in uncertainty width:} 
-    If $\mathcal{V}_1\subset\mathcal{V}_2$, then $H_{\delta_1}(x)\ge H_{\delta_2}(x)$.
-    Hardness thus decreases as the uncertainty range expands, confirming the trends observed in Block~B.
+\begin{proposition}[Recovery of feasibility classes]
+\label{prop:recovery}
+$H(x)=1$ if and only if $x$ is strongly feasible (every positively-weighted constraint is satisfied
+for all $\nu\in\mathcal V$). Under genuine interval uncertainty $H(x)>0$; the value $0$ is the
+infimum of $H$, attained only in the limit where each positively-weighted violation concentrates at
+its worst case $\beta_j$.
+\end{proposition}
+\begin{proof}
+For $\beta_j>0$, Lemma~\ref{lem:mvi} gives $\eta_j=1\iff\mathbb{E}[Z_j^+]=0\iff Z_j\le0$ a.s., which
+contradicts $\sup Z_j=\beta_j>0$; hence $\eta_j=1$ forces $\beta_j=0$ (strong feasibility). A convex
+combination equals $1$ iff each positively-weighted term does. Likewise $\eta_j=0\iff\mathbb{E}[Z_j^+]=\beta_j\iff Z_j=\beta_j$
+a.s.; for a non-degenerate $Z_j$ this holds only in the limit, so $H>0$ and $0$ is the infimum.
+\end{proof}
 
-    \item \textbf{Affine invariance:} 
-    For any positive affine transformation $\tilde g_j(x,\nu)=a_j g_j(x,\nu)+b_j$ with $a_j>0$,
-    we have $H(x;\tilde g)=H(x;g)$, ensuring comparability across models with different units or scales.
+\begin{proposition}[Monotonicity in uncertainty width]
+\label{prop:monotone}
+Consider a centered enlargement of the interval box that fixes the coefficient midpoints and scales
+all half-widths by a factor $s\ge0$, so that $\mathcal V(s_1)\subseteq\mathcal V(s_2)$ for
+$s_1\le s_2$. Let $\mu_j=\mathbb{E}[Z_j]$ be the nominal (midpoint) violation. Then, on the range
+where $\beta_j(s)>0$,
+\[
+\mathrm{sign}\frac{d}{ds}\,\eta_j(s)=-\,\mathrm{sign}(\mu_j).
+\]
+In particular, if every positively-weighted constraint is nominally feasible ($\mu_j\le0$), then
+$H$ is non-increasing in $s$: \emph{enlarging the uncertainty set does not increase hardness}. The
+direction reverses for nominally infeasible constraints ($\mu_j>0$).
+\end{proposition}
+\begin{proof}
+Write $Z_j(s)=\mu_j+sD$ with $D$ the mean-zero fluctuation, $H_j=\sup D>0$, so $\beta_j(s)=\mu_j+sH_j$
+and, by Lemma~\ref{lem:mvi}, $\eta_j=1-\varphi(s)/\beta_j(s)$ with $\varphi(s)=\mathbb{E}[(\mu_j+sD)^+]$.
+Differentiating, $\mathrm{sign}\,\eta_j'(s)$ is the sign of $H_j\varphi(s)-\beta_j(s)\varphi'(s)$,
+which a short computation reduces to $-\mu_j\,\mathbb{E}\bigl[(D-H_j)\mathbf 1\{\mu_j+sD>0\}\bigr]$.
+Since $D\le H_j$ pointwise, the expectation is $\le0$, giving $\mathrm{sign}\,\eta_j'=-\mathrm{sign}(\mu_j)$.
+\end{proof}
 
-    \item \textbf{Continuity:} 
-    If $g_j(x,\nu)$ depends continuously on $\nu$, then $H(x)$ varies continuously with respect to 
-    perturbations in the uncertainty set or coefficients, behaving as a stable robustness indicator.
-\end{itemize}
+\begin{remark}
+The hypothesis $\mu_j\le0$ is essential, not cosmetic: for a nominally infeasible constraint the
+nominal point is already violated, and \emph{adding} uncertainty creates feasible realizations,
+raising $\eta_j$. A bare set inclusion $\mathcal V_1\subset\mathcal V_2$ is therefore insufficient
+for $H_2\le H_1$ without this condition.
+\end{remark}
+
+\begin{proposition}[Affine invariance]
+\label{prop:affine}
+$H$ is invariant under positive scalings of the constraint data and under positive rescalings of
+the decision variables: the weighted form under independent per-constraint scalings
+$(\,\underline a_{j\cdot},\overline a_{j\cdot},\underline b_j,\overline b_j)\mapsto\lambda_j(\cdot)$,
+$\lambda_j>0$, and the aggregated form under a uniform scaling $\lambda_j\equiv\lambda>0$. It is
+\emph{not} invariant under translations $Z_j\mapsto Z_j+c$.
+\end{proposition}
+\begin{proof}
+Under $Z_j\mapsto\lambda Z_j$ with $\lambda>0$, both $\beta_j\mapsto\lambda\beta_j$ and
+$\mathbb{E}[Z_j^+]\mapsto\lambda\mathbb{E}[Z_j^+]$, so $\eta_j$ is unchanged by Lemma~\ref{lem:mvi};
+variable rescaling $x_i\mapsto\gamma_ix_i$, $a_{ji}\mapsto a_{ji}/\gamma_i$ ($\gamma_i>0$) leaves
+each $Z_j$ identical. For the aggregate, a uniform $\lambda$ sends $(S,B)\mapsto(\lambda S,\lambda B)$
+and leaves $1-\mathbb{E}[S]/B$ fixed, whereas non-uniform scalings re-weight $S$ and change it. A
+translation sends $\eta_j\mapsto 1-\mathbb{E}[(Z_j+c)^+]/(\beta_j+c)\ne\eta_j$.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:affine} sharpens the naive expectation that $H$ is invariant under every
+positive affine map $\tilde g_j=a_jg_j+b_j$: only the multiplicative part ($a_j>0$) is a symmetry.
+The additive shift $b_j$ moves the feasible set and necessarily changes a feasibility measure --- the
+brittleness normalization buys scale invariance precisely, not translation invariance.
+\end{remark}
+
+\begin{proposition}[Continuity]
+\label{prop:continuity}
+The maps $(x,\text{interval endpoints})\mapsto\beta_j(x)$ and $\mapsto\mathbb{E}[Z_j^+]$ are
+continuous; hence $H$ is continuous on $\{\beta_j(x)>0\}$ and extends continuously, with value $1$,
+across the strong-feasibility boundary $\{\beta_j(x)=0\}$ at every point where the lower endpoint of
+the support of $Z_j$ stays strictly negative. The only discontinuities are the degenerate
+configurations in which a constraint carries no effective uncertainty and is exactly tight
+($Z_j\equiv0$).
+\end{proposition}
+\begin{proof}
+$\beta_j$ is a maximum of affine functions of the data, hence continuous; $\mathbb{E}[Z_j^+]=\int_0^{\beta_j}(1-F_{Z_j}(t))\,dt$
+is a parametric integral with jointly continuous integrand (the piecewise-polynomial CDF of
+Theorem~\ref{thm:FS}) and continuous upper limit, hence continuous. On $\{\beta_j>0\}$,
+$\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j$ is a ratio of continuous functions with nonzero denominator. At
+a boundary point with negative lower support endpoint, $\mathbb{E}[Z_j^+]/\beta_j\to0$ as
+$\beta_j\downarrow0$, so $\eta_j\to1$. The remaining case --- vanishing support at an exactly tight
+constraint --- is approach-dependent, the sole locus of discontinuity.
+\end{proof}
 
 \paragraph{Relation to feasibility classes.}
-Hardness generalizes the dichotomy between weak and strong feasibility:
+Propositions~\ref{prop:bounded} and~\ref{prop:recovery} together show that hardness generalizes the
+dichotomy between weak and strong feasibility into a continuous spectrum:
 \[
 H(x)=
 \begin{cases}
-1, & \text{if $x$ is strongly feasible,}\\[4pt]
-h, & \text{if $x$ is weakly feasible with partial violations, } 0<h<1,\\[4pt]
-0, & \text{if $x$ is infeasible under all scenarios.}
+1, & \text{$x$ strongly feasible (every constraint satisfied for all $\nu\in\mathcal V$),}\\[4pt]
+h\in(0,1), & \text{$x$ weakly feasible, with partial violations,}\\[4pt]
+\to 0, & \text{in the limit of rigid infeasibility (violations pinned at $\beta_j$).}
 \end{cases}
 \]
-Thus, $H(x)$ introduces a continuous spectrum between categorical classes,
-quantifying the degree of structural stability of each feasible solution.
+Thus, $H(x)$ refines the categorical classes, quantifying the degree of structural stability of each
+feasible solution; by Proposition~\ref{prop:recovery} the extreme value $1$ is attained on the
+strongly feasible set while $0$ is approached but not attained under genuine uncertainty.
 
 \paragraph{Analytical interpretation.}
 These properties demonstrate that $H(x)$ functions as a normalized robustness potential.

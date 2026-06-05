@@ -43,4 +43,4 @@ experiments = [
 py-modules = ["hardness_fechado", "hardness_com_sampling"]
 
 [tool.setuptools.packages.find]
-include = ["hardness_service*", "baselines*"]
+include = ["hardness_service*", "baselines*", "experiments*"]

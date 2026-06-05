@@ -37,8 +37,15 @@ abstract record.
 ## Status
 
 - **Open postulates:** 0.
-- **Instances of `RealsWithIntegral` constructed:** 0 (the abstract interface exists; no concrete reals
-  development is wired in yet).
-- **Theorems fully formalized (applied to an instance):** none yet.
-- **Next:** execute ADR 0002 to pick a provider, then build an instance — order/`sup` first (E3-S02),
-  then the integral (E3-S03).
+- **Downstream theorems against the interface:** 1 — `Hardness.Bounded.η-bounded` (`η F β ∈ [0,1]`,
+  the abstract skeleton of Proposition 1 / E3-S09), parameterised by the record, postulate-free.
+- **Instances of `RealsWithIntegral` constructed:** 1, but **degenerate** — `Reals.Trivial.trivialR`
+  (one-point `⊤` model), a consistency/instantiation *witness*, not a meaningful reals development. No
+  agda-unimath/Bishop instance yet.
+- **Theorems fully formalized (applied to a *meaningful* instance):** none yet (the `⊤` witness is
+  degenerate; see ADR 0002 spike log).
+- **Spike finding:** the `sup`/`∫` laws are too weak — the trivial model satisfies all of them, so the
+  interface under-specifies the analytic operators. E3-S02/S03 must add pinning laws (`∫ (const 1ℝ) ≡ 1ℝ`,
+  positivity, `sup` least-upper-bound) and a non-triviality axiom (`0ℝ ≢ 1ℝ`).
+- **Next:** strengthen the interface per the finding, then execute the provider build (agda-unimath/Bishop)
+  to construct order/`sup` from a real carrier (E3-S02), then the integral (E3-S03).

@@ -72,10 +72,36 @@ A **2-week spike** must, by its end:
   inclusion–exclusion CDF (E3-S05), and the monotone *ordering* results — with the analytic facts left as
   the still-abstract record fields and flagged as such. This contingency would be its own superseding ADR.
 
+### Spike log (E3-S01)
+
+**2026-06-05 — mechanism verified; provider build still open; interface under-specification found.**
+A first slice of the spike landed and type-checks green under `agda --safe` in CI:
+
+- `formal/Hardness/Bounded.agda` — the **first downstream theorem** written against the abstract record
+  (`η F β ∈ [0,1]` from the integral laws; the abstract skeleton of Proposition 1 / E3-S09). Confirms
+  theorems can be written and checked against the interface, parameterised and postulate-free.
+- `formal/Reals/Trivial.agda` — the **first concrete instance** (one-point `⊤` model), with
+  `Hardness.Bounded` applied to it. Confirms the "construct an instance, apply the theorem" wiring works
+  end to end.
+
+This validates the **interface-first mechanism** (the core bet of this ADR). Two findings:
+
+1. **The `sup`/`∫` laws are too weak — interface fix required before the real instance.** The trivial
+   model satisfies *every* current law, because a constant operator passes `∫-mono`/`∫-nonneg`/`∫-bounded-1`
+   and `sup-mono` (they are all weak inequalities). So the interface as written does not yet pin down the
+   integral or supremum. Before constructing the agda-unimath/Bishop instance, E3-S02/S03 must add
+   **pinning laws** — e.g. `∫` of the constant `1ℝ` equals `1ℝ`, `∫` strictly positive on strictly
+   positive integrands, `sup` an *upper bound* and a *least* one — and a **non-triviality axiom**
+   (`0ℝ ≢ 1ℝ`, or an apartness) to exclude collapse models. Tracked as a refinement of E3-S02/S03.
+2. **Provider build remains the open go/no-go item.** This slice used only `agda-stdlib`; it does **not**
+   yet build `agda-unimath`/Bishop reals, nor construct the order + `sup` fields from a *meaningful* carrier
+   (the `⊤` witness is degenerate by design). That — the actual provider spike — is the next step and the
+   real go/no-go gate. Status: **mechanism GO; provider PENDING.**
+
 ## Consequences
 
 - Downstream Agda work is unblocked today: modules compile against `Reals/Interface.agda` while the
-  provider question is settled.
+  provider question is settled — now demonstrated, not just asserted (see Spike log).
 - The assumption ledger makes the exact remaining hypotheses auditable at a glance, and the CI gate
   (E3-S15, `grep` for `postulate`) keeps the library axiom-free — a theorem can only depend on the analytic
   facts by taking the record as an explicit parameter, never silently.

@@ -12,7 +12,7 @@ Notation is locked to `../main.tex` §3 and to `hardness_fechado.py` (see `00-mo
 | `00-model.md` | E2-S01 | Model, objects, assumptions (A1)–(A5), β, η | E3-S06/S08 | draft |
 | `01-boundedness.md` | E2-S02 | $\eta(\vec{x})\in[0,1]$ (weighted & aggregated) | E3-S09 | draft |
 | `02-recovery.md` | E2-S03 | Limits: η=1 ⟺ strongly feasible; η→0 infimum. Mean-violation identity (MVI) | E3-S10 | draft |
-| `03-monotonicity.md` | E2-S04 | Width-monotonicity with sign condition: η↓ iff nominal feasible, reverses otherwise | E3-S11 | draft |
+| `03-monotonicity.md` | E2-S04 | Width-monotonicity — **weighted engine only**, η↓ iff nominal feasible (reverses otherwise); aggregated engine is **not** monotone | E3-S11 | draft |
 | `04-affine.md` | E2-S05 | η invariant under positive scaling & variable rescaling; NOT translation; aggregated needs *uniform* scaling | E3-S12 | draft |
 | `05-continuity.md` | E2-S06 | η continuous off the degenerate set $D_j$ (zero-width & exactly tight); β=0 boundary characterized by sign of $L_j$ | E3-S13 | draft |
 | `06-irwin-hall.md` | E2-S07 | Generalized Irwin–Hall CDF + $\int_0^T F$ via inclusion–exclusion | E3-S05 | draft |
@@ -26,7 +26,10 @@ Notation is locked to `../main.tex` §3 and to `hardness_fechado.py` (see `00-mo
 > **Corrections logged for the paper.** Two informal §4 claims are sharpened by these proofs and
 > must carry their hypotheses in `main.tex`:
 > - `03-monotonicity.md`: "$\mathcal V_1\subset\mathcal V_2\Rightarrow\eta_2\le\eta_1$" holds **only**
->   for nominally feasible solutions; it reverses when the midpoint violates.
+>   for the **weighted** engine and **only** for nominally feasible solutions (it reverses when the
+>   midpoint violates). The **aggregated** engine is *not* width-monotone at all — a ratio of sums,
+>   $\approx40\%$ of nominally-feasible instances violate it (caught by a 2026-06-05 adversarial audit;
+>   CI had been testing only the weighted single-constraint path).
 > - `04-affine.md`: η is invariant under *scalings*, **not** translations; aggregated-η needs
 >   *uniform* scaling. Any unqualified "affine invariance" claim is false.
 > - `05-continuity.md`: continuity holds off a degenerate corner $D_j$ (zero-width, exactly-tight

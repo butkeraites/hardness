@@ -89,24 +89,43 @@ feasible ($\mu_j\le0$), each $\eta_j$ is non-increasing, so $\eta$ is non-increa
 $\mathcal V(s_1)\subseteq\mathcal V(s_2)\Rightarrow\eta(s_2)\le\eta(s_1)$. Mixed signs give no
 unconditional direction (the reversal is real, not an artifact).
 
-**Aggregated.** $\eta(s)=\frac1{B(s)}\int_0^{B(s)}F_{S(s)}$ with $B(s)=\sum_j\beta_j(s)$. The same
-sign condition governs term-wise; a fully rigorous aggregated proof uses the convolution
-structure of `07-aggregated.md` and is deferred until that lemma lands (tracked as a follow-up to
-E2-S08).
+**Aggregated — monotonicity is FALSE in general.** The aggregated functional is, by the aggregate
+mean-violation identity (`07-aggregated.md`),
+$$\eta_{\mathrm{agg}}(s)=1-\frac{\mathbb{E}[S(s)]}{B(s)}=1-\frac{\sum_j\mathbb{E}[Z_j(s)^+]}{\sum_j\beta_j(s)},$$
+a **ratio of sums**, *not* a convex combination of the per-constraint ratios $\eta_j$. Term-wise
+monotonicity therefore does **not** transfer: $\sum_j\mathbb{E}[Z_j^+]/\sum_j\beta_j$ is a
+$\beta_j(s)$-weighted average of the ratios $\mathbb{E}[Z_j^+]/\beta_j$, and as $s$ grows the
+weights $\beta_j(s)=\mu_j+sH_j$ shift at different rates $H_j$; that re-weighting can move the
+aggregate the opposite way from every component. Consequently $\eta_{\mathrm{agg}}$ is **not
+monotone in width even when every $\mu_j\le0$**: it can dip and then rise.
+
+> **Counterexample (reproduced numerically).** Over nominally-feasible ($\mu_j\le0$)
+> multi-constraint instances under centered enlargement, $\approx40\%$ violate aggregated
+> monotonicity (`check_proofs.py::check_monotonicity_aggregated`); e.g. a 2-variable, 3-constraint
+> instance gives $\eta_{\mathrm{agg}}(s)=1.00,0.94,0.91,0.89,\mathbf{0.90},0.915,0.919,\dots$ — a clear
+> minimum followed by an increase. So **width-monotonicity is a property of the *weighted* engine
+> only**; the aggregated engine does not have it, and the paper must not claim it does.
 
 ## Numerical corroboration
 
-`check_proofs.py` (`check_monotonicity`) sweeps $s$ for both signs of $\mu$ and asserts the
-predicted monotonicity direction on the farmer constraints and random instances:
-nominally-feasible → η non-increasing; nominally-infeasible → η non-decreasing.
+`check_proofs.py` checks both engines:
+- `check_monotonicity` — the **weighted** engine: $\operatorname{sign}\eta_j' = -\operatorname{sign}\mu_j$
+  on single constraints, and $H=\sum_j p_j\eta_j$ non-increasing on nominally-feasible
+  multi-constraint instances (the theorem above);
+- `check_monotonicity_aggregated` — confirms the **aggregated** engine is *not* monotone
+  (counterexamples exist among nominally-feasible instances), locking in the negative result so a
+  future "fix" to the engine is not mistaken for a bug.
 
 ## Notes for referee (E2-S10)
 
-- **This corrects the informal backlog claim.** "$\mathcal V_1\subset\mathcal V_2\Rightarrow\eta_2\le\eta_1$"
-  is true **only on the nominally-feasible region** ($\mu_j\le0$ for the relevant constraints).
-  The paper §4 statement must carry this hypothesis; without it the claim is false (numerically
-  and by the proof, the sign flips). This is the kind of gap the E2-before-E3 sequencing exists
-  to catch.
+- **This corrects the informal backlog claim, twice.** "$\mathcal V_1\subset\mathcal V_2\Rightarrow\eta_2\le\eta_1$"
+  is true **only (a) for the weighted engine and (b) on the nominally-feasible region**
+  ($\mu_j\le0$). It fails on both counts otherwise: the sign flips for $\mu_j>0$, and the
+  **aggregated engine is not monotone at all** (ratio of sums; $\approx40\%$ empirical violation
+  even with all $\mu_j\le0$, §"Aggregation"). The paper §4 statement must (i) scope to the weighted
+  engine and (ii) carry the $\mu_j\le0$ hypothesis. An adversarial audit (2026-06-05) caught the
+  aggregated case being silently assumed monotone while CI only tested the weighted single-constraint
+  path — exactly the gap the E2-before-E3 sequencing and the verify-everything discipline exist to catch.
 - The proof needs only: (i) MVI, (ii) $\sup D=H$, (iii) differentiation under the expectation.
   For E3-S11 the cleaner mechanizable route may be a **coupling / stochastic-dominance** argument
   (couple $Z_j(s_1)$ and $Z_j(s_2)$ on the same uniforms) rather than differentiation, since the

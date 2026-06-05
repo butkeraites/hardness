@@ -45,10 +45,19 @@ def test_mean_violation_identity(rng):
     assert checks.check_identity(rng, trials=40, N=50_000, tol=8e-3) < 8e-3
 
 
-def test_width_monotonicity_sign(rng):
-    """sign(d eta / d width) = -sign(nominal violation) on every instance (03-monotonicity.md)."""
-    n_ok, n_total = checks.check_monotonicity(rng)
-    assert n_ok == n_total
+def test_width_monotonicity_weighted(rng):
+    """Weighted engine: sign(d eta/d width) = -sign(mu) per constraint, and H non-increasing on
+    nominally-feasible multi-constraint instances (03-monotonicity.md Proposition 3)."""
+    n_ok, n_total, n_multi = checks.check_monotonicity(rng)
+    assert n_ok == n_total and n_multi > 0
+
+
+def test_width_monotonicity_aggregated_is_false(rng):
+    """Regression for the audit finding: the AGGREGATED engine is NOT monotone in width even when
+    every mu_j <= 0 (03-monotonicity.md Remark). Locks in the negative result so CI reflects reality
+    rather than the old weighted-only false-green."""
+    tested, violations, _ = checks.check_monotonicity_aggregated(rng)
+    assert tested > 0 and violations > 0
 
 
 def test_affine_invariance(rng):

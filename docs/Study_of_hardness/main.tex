@@ -1960,9 +1960,10 @@ where $\beta_j(s)>0$,
 \[
 \mathrm{sign}\frac{d}{ds}\,\eta_j(s)=-\,\mathrm{sign}(\mu_j).
 \]
-In particular, if every positively-weighted constraint is nominally feasible ($\mu_j\le0$), then
-$H$ is non-increasing in $s$: \emph{enlarging the uncertainty set does not increase hardness}. The
-direction reverses for nominally infeasible constraints ($\mu_j>0$).
+In particular, if every positively-weighted constraint is nominally feasible ($\mu_j\le0$), then the
+\emph{weighted} hardness $H=\sum_j p_j\eta_j(\vec x)$ is non-increasing in $s$: \emph{enlarging the
+uncertainty set does not increase the weighted hardness}. The direction reverses for nominally
+infeasible constraints ($\mu_j>0$).
 \end{proposition}
 \begin{proof}
 Write $Z_j(s)=\mu_j+sD$ with $D$ the mean-zero fluctuation, $H_j=\sup D>0$, so $\beta_j(s)=\mu_j+sH_j$
@@ -1977,6 +1978,17 @@ The hypothesis $\mu_j\le0$ is essential, not cosmetic: for a nominally infeasibl
 nominal point is already violated, and \emph{adding} uncertainty creates feasible realizations,
 raising $\eta_j$. A bare set inclusion $\mathcal V_1\subset\mathcal V_2$ is therefore insufficient
 for $H_2\le H_1$ without this condition.
+\end{remark}
+
+\begin{remark}[Monotonicity is a weighted-engine property only]
+Proposition~\ref{prop:monotone} is specific to the weighted hardness $H=\sum_j p_j\eta_j$. The
+\emph{aggregated} hardness $\tfrac1B\int_0^B F_S=1-\mathbb{E}[S]/B$ with $S=\sum_jZ_j^+$,
+$B=\sum_j\beta_j$ is \emph{not} monotone in the uncertainty width, even when every $\mu_j\le0$:
+it is a ratio of sums, $1-\bigl(\sum_j\mathbb{E}[Z_j^+]\bigr)/\bigl(\sum_j\beta_j\bigr)$, in which the
+weights $\beta_j(s)=\mu_j+sH_j$ shift at different rates as $s$ grows, so the aggregate can move
+opposite to every component. Numerically, $\approx40\%$ of nominally-feasible multi-constraint
+instances exhibit a non-monotone aggregated hardness (a dip followed by a rise). Width-monotonicity
+should therefore be claimed for the weighted engine only.
 \end{remark}
 
 \begin{proposition}[Affine invariance]

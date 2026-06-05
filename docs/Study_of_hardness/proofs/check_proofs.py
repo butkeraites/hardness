@@ -151,7 +151,59 @@ def check_monotonicity(rng, tol=1e-9):
             ok = all(etas[i + 1] >= etas[i] - tol for i in range(len(etas) - 1))
         cases.append(ok)
         assert ok, f"monotonicity direction violated at mu={mu}: {np.round(etas,4)}"
-    return sum(cases), len(cases)
+
+    # Weighted MULTI-constraint: H = sum p_j eta_j must be non-increasing when every mu_j <= 0
+    # (the actual Proposition 3 statement -- the single-constraint loop alone gave false assurance).
+    n_multi = 0
+    for _ in range(120):
+        n = rng.integers(1, 4); m = rng.integers(2, 4)
+        x = rng.uniform(0.1, 4, size=n)
+        cs = [_centered_spec(rng, n) for _ in range(m)]
+        if any(float(c[0] @ x - c[2]) > 0 for c in cs):  # require all mu_j <= 0
+            continue
+        n_multi += 1
+        w = np.ones(m) / m
+        hs = [OPUUHardness(_build_centered(cs, s), weights=w).hardness(x, mode="weighted")["eta"]
+              for s in np.linspace(0.05, 8, 25)]
+        assert all(hs[i + 1] <= hs[i] + 1e-9 for i in range(len(hs) - 1)), \
+            f"weighted multi-constraint H not non-increasing: {np.round(hs, 4)}"
+    return sum(cases), len(cases), n_multi
+
+
+def _centered_spec(rng, n):
+    """A constraint specified by interval midpoints + half-widths (for centered enlargement)."""
+    return (rng.uniform(-2, 2, size=n), rng.uniform(0.1, 1.0, size=n),  # center_a, half_a
+            float(rng.uniform(-3, 3)), float(rng.uniform(0.1, 1.0)))     # center_b, half_b
+
+
+def _build_centered(specs, s):
+    return [LPIntervalConstraint(ca - s * ha, ca + s * ha, cb - s * hb, cb + s * hb)
+            for (ca, ha, cb, hb) in specs]
+
+
+def check_monotonicity_aggregated(rng, trials=400):
+    """Proposition 03 (Remark): the AGGREGATED engine is NOT monotone in width, even when every
+    mu_j <= 0. Confirms counterexamples exist (locks in the negative result so CI reflects reality
+    and a future engine change is not mistaken for a fix)."""
+    tested = violations = 0
+    example = None
+    for _ in range(trials):
+        n = rng.integers(1, 4); m = rng.integers(2, 4)
+        x = rng.uniform(0.1, 4, size=n)
+        cs = [_centered_spec(rng, n) for _ in range(m)]
+        if any(float(c[0] @ x - c[2]) > 0 for c in cs):  # all nominally feasible mu_j <= 0
+            continue
+        tested += 1
+        ea = [OPUUHardness(_build_centered(cs, s)).hardness(x, mode="aggregated")["eta"]
+              for s in np.linspace(0.05, 8, 25)]
+        if any(ea[i + 1] > ea[i] + 1e-9 for i in range(len(ea) - 1)):
+            violations += 1
+            if example is None:
+                example = [round(v, 3) for v in ea[:8]]
+    # The negative result: among nominally-feasible instances, aggregated monotonicity MUST fail
+    # on a non-trivial fraction. If this assertion ever fails, the engine/definition changed.
+    assert violations > 0, "expected aggregated-engine non-monotonicity but found none"
+    return tested, violations, example
 
 
 def _rand_constraints(rng, n, m):
@@ -277,7 +329,8 @@ def main():
     mc = check_ih_vs_montecarlo(rng)
     lo, hi = check_boundedness(rng)
     mvi = check_identity(rng)
-    nmono, tmono = check_monotonicity(rng)
+    nmono, tmono, nmulti = check_monotonicity(rng)
+    agg_tested, agg_viol, agg_ex = check_monotonicity_aggregated(rng)
     a_s, a_v, a_u = check_affine(rng)
     c_pert, c_fixed, c_prop = check_continuity(rng)
     agg = check_aggregated(rng)
@@ -288,7 +341,10 @@ def main():
     print(f"  (IH-F)   vs Monte-Carlo  max abs err = {mc:.2e}")
     print(f"  boundedness eta range observed       = [{lo:.4f}, {hi:.4f}] (must be within [0,1])")
     print(f"  (MVI) eta=1-E[Z+]/beta   max abs err = {mvi:.2e}")
-    print(f"  monotonicity direction   {nmono}/{tmono} instances match sign(-mu)")
+    print(f"  monotonicity (weighted)  {nmono}/{tmono} single match sign(-mu); "
+          f"{nmulti} multi-constraint nominally-feasible all non-increasing")
+    print(f"  monotonicity (aggregated) NON-monotone as expected: {agg_viol}/{agg_tested} "
+          f"nominally-feasible instances violate (e.g. {agg_ex})")
     print(f"  affine invariance        scale={a_s:.1e} var={a_v:.1e} uniform={a_u:.1e} (all ~0)")
     print(f"  continuity               beta>0 jump={c_pert:.1e}; L<0 boundary eta={c_fixed:.4f}->1; "
           f"degenerate collapse eta={c_prop:.4f} (=0.75, !=1 => discontinuity)")

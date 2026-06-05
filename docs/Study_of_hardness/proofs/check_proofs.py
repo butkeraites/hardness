@@ -26,6 +26,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from hardness_fechado import GeneralizedUniformSum, LPIntervalConstraint, OPUUHardness  # noqa: E402
+from hardness_com_sampling import compute_hardness_from_violations  # noqa: E402
 
 
 def ih_F(l, r, t):
@@ -227,6 +228,49 @@ def check_continuity(rng, tol=1e-9):
     return worst, etas_fixed[-1], etas_prop[-1]
 
 
+def _sample_violations(rng, cons, x, N):
+    """(N, m) matrix g_{kj} = sum_i a_ji x_i - b_j by sampling each interval uniformly."""
+    cols = []
+    for c in cons:
+        n = c.a_lo.size
+        A = np.column_stack([rng.uniform(c.a_lo[i], c.a_hi[i], size=N) for i in range(n)])
+        cols.append(A @ x - rng.uniform(c.b_lo, c.b_hi, size=N))
+    return np.column_stack(cols)
+
+
+def check_aggregated(rng, trials=40, N=400_000, tol=4e-3):
+    """Theorem 07: closed-form aggregated eta == 1 - E[S]/B (aggregate MVI) on m>=2 instances."""
+    worst = 0.0
+    for _ in range(trials):
+        n = rng.integers(1, 4); m = rng.integers(2, 4)
+        x = rng.uniform(0.1, 4, size=n)
+        cons = _rand_constraints(rng, n, m)
+        eta = OPUUHardness(cons).hardness(x, mode="aggregated")["eta"]
+        V = _sample_violations(rng, cons, x, N)
+        S = np.maximum(V, 0.0).sum(axis=1)
+        B = sum(max(float(c.a_hi @ x - c.b_lo), 0.0) for c in cons)
+        mvi = 1.0 if B == 0.0 else 1.0 - S.mean() / B
+        worst = max(worst, abs(eta - mvi))
+    assert worst < tol, f"aggregated eta vs 1-E[S]/B off by {worst}"
+    return worst
+
+
+def check_mc_consistency(rng, tol=2e-2):
+    """Theorem 08: sampling estimator -> closed-form aggregated eta as N grows."""
+    n, m = 2, 3
+    x = rng.uniform(0.5, 3, size=n)
+    cons = _rand_constraints(rng, n, m)
+    eta_cf = OPUUHardness(cons).hardness(x, mode="aggregated")["eta"]
+    errs = []
+    for N in (2_000, 20_000, 200_000):
+        V = _sample_violations(rng, cons, x, N)
+        eta_hat = float(np.asarray(compute_hardness_from_violations(V)["hardness"]).item())
+        errs.append(abs(eta_hat - eta_cf))
+    # error should shrink with N and be small at the largest N
+    assert errs[-1] < tol, f"sampling eta not converging to closed form: {errs} (cf={eta_cf})"
+    return eta_cf, errs
+
+
 def main():
     rng = np.random.default_rng(20260605)
     eF, eInt = check_irwin_hall(rng)
@@ -236,6 +280,8 @@ def main():
     nmono, tmono = check_monotonicity(rng)
     a_s, a_v, a_u = check_affine(rng)
     c_pert, c_fixed, c_prop = check_continuity(rng)
+    agg = check_aggregated(rng)
+    eta_cf, mc_errs = check_mc_consistency(rng)
     print("E2 proof cross-checks — all passed")
     print(f"  (IH-F)   vs code         max abs err = {eF:.2e}")
     print(f"  (IH-int) vs code         max abs err = {eInt:.2e}")
@@ -246,6 +292,9 @@ def main():
     print(f"  affine invariance        scale={a_s:.1e} var={a_v:.1e} uniform={a_u:.1e} (all ~0)")
     print(f"  continuity               beta>0 jump={c_pert:.1e}; L<0 boundary eta={c_fixed:.4f}->1; "
           f"degenerate collapse eta={c_prop:.4f} (=0.75, !=1 => discontinuity)")
+    print(f"  aggregated eta=1-E[S]/B  max abs err = {agg:.2e}")
+    print(f"  MC consistency           eta_cf={eta_cf:.4f}, |eta_hat-eta_cf| over N=[2e3,2e4,2e5] = "
+          f"[{', '.join(f'{e:.1e}' for e in mc_errs)}]")
 
 
 if __name__ == "__main__":

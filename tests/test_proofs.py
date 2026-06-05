@@ -61,3 +61,14 @@ def test_continuity_and_boundary(rng):
     """eta continuous on beta>0; L<0 boundary -> 1; degenerate collapse -> 3/4 (05-continuity.md)."""
     jump, eta_fixed, eta_prop = checks.check_continuity(rng)
     assert jump < 1e-1 and eta_fixed > 0.999 and abs(eta_prop - 0.75) < 1e-9
+
+
+def test_aggregated_cdf(rng):
+    """Aggregated closed form equals 1 - E[S]/B on m>=2 instances (07-aggregated.md)."""
+    assert checks.check_aggregated(rng, trials=12, N=120_000, tol=6e-3) < 6e-3
+
+
+def test_mc_consistency(rng):
+    """Sampling estimator converges to the closed-form aggregated eta (08-mc-consistency.md)."""
+    eta_cf, errs = checks.check_mc_consistency(rng)
+    assert errs[-1] < 2e-2 and errs[-1] <= errs[0] + 1e-9

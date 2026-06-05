@@ -66,6 +66,7 @@ A machine-checked Agda formalization of η and its §4 properties (backlog **Epi
 - The live, interactive backlog (one Obsidian note per story, with a Bases board) is the **canonical tracker** and lives in the user's Obsidian vault at `~/Documents/my-brain/Academia/Hardness Backlog/`, *not* in this repo. `BACKLOG.md` here is its source of truth; if you change one, reconcile the other.
 - **`docs/adr/`** — Architecture Decision Records (Nygard format); open one per load-bearing choice. **`REPRODUCE.md`** — pinned toolchain versions + (eventually) the seed registry. **`.github/workflows/ci.yml`** — the three gates above.
 - **`docs/Papers/`** — PDFs of the related work the paper positions against (robust/interval-LP literature); reference material for the §2 positioning, not part of any build. Untracked by git (kept local).
+- **`docs/Study_of_hardness/proofs/`** — Epic **E2**: the human-readable proofs of the §4 properties (the source of truth that the Agda E3 mechanizes). Each `NN-name.md` maps to a backlog story (E2-S01…S09) and names its E3 counterpart. `check_proofs.py` asserts every closed form a proof claims matches `hardness_fechado.py`/`hardness_com_sampling.py`; it is gated by `tests/test_proofs.py`. The **mean-violation identity** `η_j = 1 − E[Z_j⁺]/β_j` (and aggregate `η = 1 − E[S]/B`) proven in `02-recovery.md`/`07-aggregated.md` is the load-bearing lemma — reuse it before re-deriving from the CDF integral.
 
 ## Conventions
 

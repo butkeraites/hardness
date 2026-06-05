@@ -16,6 +16,8 @@ Notation is locked to `../main.tex` §3 and to `hardness_fechado.py` (see `00-mo
 | `04-affine.md` | E2-S05 | η invariant under positive scaling & variable rescaling; NOT translation; aggregated needs *uniform* scaling | E3-S12 | draft |
 | `05-continuity.md` | E2-S06 | η continuous off the degenerate set $D_j$ (zero-width & exactly tight); β=0 boundary characterized by sign of $L_j$ | E3-S13 | draft |
 | `06-irwin-hall.md` | E2-S07 | Generalized Irwin–Hall CDF + $\int_0^T F$ via inclusion–exclusion | E3-S05 | draft |
+| `07-aggregated.md` | E2-S08 | Exact CDF of $S=\sum_j Z_j^+$ via nested inclusion–exclusion; $\int_0^B F_S$; aggregate MVI | E3-S07 | draft |
+| `08-mc-consistency.md` | E2-S09 | Sampling estimator → η a.s. (Glivenko–Cantelli); $\sqrt N$ CLT for the bootstrap; sample-max caveat | — | draft |
 
 > **Load-bearing reformulation.** `02-recovery.md` Lemma 0 proves the *mean-violation identity*
 > $\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j$, which drives both recovery and monotonicity. Worth lifting
@@ -32,8 +34,12 @@ Notation is locked to `../main.tex` §3 and to `hardness_fechado.py` (see `00-mo
 >
 > Exactly the kind of gap the E2-before-E3 sequencing exists to surface.
 
-**Not yet written** (remaining E2 stories): `07-aggregated.md` (E2-S08, aggregated CDF of
-$S=\sum_j Z_j^+$), `08-mc-consistency.md` (E2-S09, Monte-Carlo estimator).
+**All nine single-property/derivation proofs (E2-S01–S09) are drafted.** Remaining E2 work is the
+**internal referee pass (E2-S10)** — a co-author who did not write each proof signs the table below.
+
+> **Recurring tool.** The mean-violation identity $\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j$ and its
+> aggregate form $\eta=1-\mathbb{E}[S]/B$ (`02-recovery.md`, `07-aggregated.md`) drive six of the nine
+> proofs and the sampling estimator. Strong candidate to headline §4 of the paper.
 
 ## Numeric cross-checks
 
@@ -62,3 +68,5 @@ resolved or logged inline under the proof's "Notes for referee".
 | `04-affine.md` | — | — | pending | — |
 | `05-continuity.md` | — | — | pending | — |
 | `06-irwin-hall.md` | — | — | pending | — |
+| `07-aggregated.md` | — | — | pending | — |
+| `08-mc-consistency.md` | — | — | pending | — |

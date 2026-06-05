@@ -1921,9 +1921,10 @@ $\sum_j\beta_j=B$.
 \end{proof}
 
 \paragraph{Theoretical properties.}
-We now state the analytical properties of $H$ as numbered propositions. Proofs are concise
-applications of Lemma~\ref{lem:mvi}; full proofs and a numerical cross-check of every closed form
-against the exact and Monte-Carlo implementations are provided in the supplementary material.
+We now state the analytical properties of $H$ as numbered propositions. The proofs below are concise
+applications of Lemma~\ref{lem:mvi}; their full versions are given in Appendix~\ref{app:proofs}, and a
+numerical cross-check of every closed form against the exact and Monte-Carlo implementations is
+described in Appendix~\ref{app:repro}.
 
 \begin{proposition}[Boundedness]
 \label{prop:bounded}
@@ -2271,6 +2272,145 @@ By unifying structural, probabilistic, and interval-based robustness, hardness t
 % ===============================================
 % End of Block E
 % ===============================================
+
+
+\appendix
+
+\section{Full proofs of the analytical properties}
+\label{app:proofs}
+
+This appendix gives the complete proofs of the mean-violation identity (Lemma~\ref{lem:mvi}) and
+Propositions~\ref{prop:bounded}--\ref{prop:continuity}, expanding the in-text sketches of
+\S\ref{sec:blockC}. Throughout, $x$ is a fixed feasible solution, $Z_j=Z_j(x,\cdot)$ is the random
+violation of constraint $j$ under $\nu\sim\mathrm{Unif}(\mathcal V)$ (uniform, independent
+coefficients), $\beta_j=\bigl(\sup_{\nu}Z_j\bigr)^+$ is the non-negative brittleness, and
+$\eta_j$, $H$ are as in \S\ref{sec:blockC}.
+
+\paragraph{Preliminaries.}
+We use three facts about the violation $Z_j$, all consequences of the generalized Irwin--Hall
+structure of \S\ref{sec:closedform} and Theorem~\ref{thm:FS}. (P1) The supremum
+$\sup_\nu Z_j=\sum_i\overline a_{ji}x_i-\underline b_j$ is attained on the (compact) box, so when it
+is positive $Z_j\le\beta_j$ almost surely with equality only at a single corner; hence
+$\beta_j=\operatorname{ess\,sup}Z_j$. (P2) When $\beta_j>0$, $Z_j$ has a piecewise-polynomial density
+that is strictly positive on a left neighbourhood of $\beta_j$; in particular $\Pr(Z_j>0)>0$ and the
+CDF $F_{Z_j}$ is continuous and strictly increasing across the support. (P3) $F_{Z_j}$ is Lipschitz
+on $[0,\beta_j]$ (its density is bounded), with Lipschitz constant $\Lambda_j=\sup f_{Z_j}<\infty$.
+
+\subsection{Mean-violation identity (Lemma~\ref{lem:mvi})}
+By the change of variables $t=\alpha\beta_j$ ($\beta_j>0$),
+$\eta_j=\frac1{\beta_j}\int_0^{\beta_j}F_{Z_j}(t)\,dt=\int_0^1 F_{Z_j}(\alpha\beta_j)\,d\alpha$.
+Writing $F_{Z_j}(t)=\mathbb{E}[\mathbf 1\{Z_j\le t\}]$ and exchanging the (bounded) integrand with the
+expectation by Fubini--Tonelli,
+\[
+\eta_j=\mathbb{E}\!\left[\int_0^1\mathbf 1\{\alpha\beta_j\ge Z_j\}\,d\alpha\right].
+\]
+For a fixed realization with $\beta_j>0$ the inner integral is $\int_0^1\mathbf 1\{\alpha\ge Z_j/\beta_j\}\,d\alpha$;
+since $Z_j\le\beta_j$ (P1) we have $Z_j/\beta_j\le1$, so it equals $1$ if $Z_j\le0$ and $1-Z_j/\beta_j$
+if $0<Z_j\le\beta_j$ --- in both cases $1-Z_j^+/\beta_j$. Taking expectations gives
+$\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j$. Applying the same computation to $S=\sum_jZ_j^+\ge0$, whose
+essential supremum is $B=\sum_j\beta_j$, yields $H=1-\mathbb{E}[S]/B$ in the aggregated form.
+\hfill$\square$
+
+\subsection{Boundedness (Proposition~\ref{prop:bounded})}
+If $\beta_j>0$ then $0\le Z_j^+\le\beta_j$ gives $0\le\mathbb{E}[Z_j^+]\le\beta_j$, so
+$\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j\in[0,1]$ by Lemma~\ref{lem:mvi}; if $\beta_j=0$ then $\eta_j:=1$.
+Since $p_j\ge0$ and $\sum_jp_j=1$, $H=\sum_jp_j\eta_j$ is a convex combination of numbers in $[0,1]$,
+hence $H\in[0,1]$. The aggregated form is the identity applied to $S$, using $0\le\mathbb{E}[S]\le B$.
+\hfill$\square$
+
+\subsection{Recovery of feasibility classes (Proposition~\ref{prop:recovery})}
+For $\beta_j>0$, Lemma~\ref{lem:mvi} gives $\eta_j=1\iff\mathbb{E}[Z_j^+]=0\iff Z_j\le0$ a.s. By (P2),
+$\beta_j>0$ forces $\Pr(Z_j>0)>0$, so $\mathbb{E}[Z_j^+]>0$ and $\eta_j<1$; hence $\eta_j=1$ implies
+$\beta_j=0$, i.e. constraint $j$ is satisfied for all $\nu\in\mathcal V$ (strong feasibility). A convex
+combination over the simplex equals $1$ iff every positively-weighted term equals $1$, which proves
+the $H=1$ characterization. For the lower extreme, $\eta_j=0\iff\mathbb{E}[Z_j^+]=\beta_j\iff Z_j=\beta_j$
+a.s. (using $0\le\beta_j-Z_j^+$ and $Z_j\le\beta_j$); for a non-degenerate $Z_j$ this never holds
+exactly, so $\eta_j>0$ and $H>0$, while $H\to0$ as the law of each positively-weighted $Z_j$
+concentrates at its worst case $\beta_j$. Thus $0$ is the infimum, approached but not attained under
+genuine interval uncertainty.
+\hfill$\square$
+
+\subsection{Monotonicity in uncertainty width (Proposition~\ref{prop:monotone})}
+Under the centered enlargement, $Z_j(s)=\mu_j+sD$ where $\mu_j=\mathbb{E}[Z_j]$ is the (constant)
+midpoint violation and $D$ is the mean-zero fluctuation with $H_j:=\sup D>0$; thus $\beta_j(s)=\mu_j+sH_j$
+on the range $\beta_j(s)>0$. By Lemma~\ref{lem:mvi}, $\eta_j(s)=1-g(s)$ with
+$g(s)=\varphi(s)/\beta_j(s)$ and $\varphi(s)=\mathbb{E}[(\mu_j+sD)^+]$. Differentiating under the
+expectation (dominated convergence; $|D|$ bounded), $\varphi'(s)=\mathbb{E}[D\,\mathbf 1\{\mu_j+sD>0\}]$,
+and
+\[
+g'(s)=\frac{\varphi'(s)\beta_j(s)-\varphi(s)H_j}{\beta_j(s)^2}.
+\]
+Writing $\mathbf 1=\mathbf 1\{\mu_j+sD>0\}$ and $(\mu_j+sD)^+=(\mu_j+sD)\mathbf 1$, the numerator
+expands and the terms in $sH_j\,\mathbb{E}[D\mathbf 1]$ cancel, leaving
+\[
+\varphi'(s)\beta_j(s)-\varphi(s)H_j=\mu_j\,\mathbb{E}\!\bigl[(D-H_j)\mathbf 1\bigr].
+\]
+Since $D\le H_j$ pointwise, $\mathbb{E}[(D-H_j)\mathbf 1]\le0$, so
+$\operatorname{sign} g'(s)=\operatorname{sign}(\mu_j)$ and $\operatorname{sign}\eta_j'(s)=-\operatorname{sign}(\mu_j)$.
+Hence $\mu_j\le0$ gives $\eta_j$ non-increasing in $s$, and summing over the simplex, $H$ non-increasing;
+$\mu_j>0$ reverses the sign. The single geometric input is $D\le\sup D=H_j$: the worst case anchors the
+top of the support.
+\hfill$\square$
+
+\subsection{Affine invariance (Proposition~\ref{prop:affine})}
+\emph{Positive scaling.} Under $Z_j\mapsto\lambda Z_j$ with $\lambda>0$ (every coefficient interval of
+constraint $j$ scaled by $\lambda$), the orientation of each interval is preserved, so
+$\beta_j\mapsto\lambda\beta_j$ and $\mathbb{E}[(\lambda Z_j)^+]=\lambda\mathbb{E}[Z_j^+]$; by
+Lemma~\ref{lem:mvi} $\eta_j\mapsto1-\lambda\mathbb{E}[Z_j^+]/(\lambda\beta_j)=\eta_j$. With the fixed
+weights this gives weighted invariance under independent $\lambda_j>0$.
+\emph{Variable rescaling.} For $\gamma_i>0$, the map $x_i\mapsto\gamma_ix_i$,
+$a_{ji}\mapsto a_{ji}/\gamma_i$ leaves every product $a_{ji}x_i$ and hence every $Z_j$ identical as a
+random variable, so $H$ is unchanged in both modes.
+\emph{Aggregated form.} A uniform $\lambda>0$ sends $(S,B)\mapsto(\lambda S,\lambda B)$ and leaves
+$1-\mathbb{E}[S]/B$ fixed; a non-uniform scaling changes the relative magnitudes inside $S$ and moves
+the value.
+\emph{Translation.} Under $Z_j\mapsto Z_j+c$, $\beta_j\mapsto\beta_j+c$ but
+$\mathbb{E}[(Z_j+c)^+]\ne\mathbb{E}[Z_j^+]+c$ in general (the kink at $0$ shifts relative to the law),
+so $\eta_j\mapsto1-\mathbb{E}[(Z_j+c)^+]/(\beta_j+c)\ne\eta_j$. Only the multiplicative part is a
+symmetry.
+\hfill$\square$
+
+\subsection{Continuity (Proposition~\ref{prop:continuity})}
+Let $\theta=(x,\underline a,\overline a,\underline b,\overline b)$.
+\emph{Step 1 ($\beta_j$ continuous).} $\widehat\beta_j(\theta)=\sum_i\overline a_{ji}x_i-\underline b_j$
+is bilinear, hence continuous, and $\beta_j=\max\{\widehat\beta_j,0\}$ is continuous.
+\emph{Step 2 ($\mathbb{E}[Z_j^+]$ continuous).} Using $Z_j\le\widehat\beta_j$,
+$\mathbb{E}[Z_j^+]=\int_0^{\widehat\beta_j^+}\!\bigl(1-F_{Z_j}(t)\bigr)\,dt$. The integrand is jointly
+continuous in $(t,\theta)$ (the breakpoints $\tau_{j,J}$ and the normalizers $R_j$ of
+Theorem~\ref{thm:FS} depend continuously on $\theta$) and the upper limit is continuous (Step 1);
+continuity of a parametric integral with continuous integrand and limits gives continuity of
+$\mathbb{E}[Z_j^+]$ on $\Theta$, including across $\{\widehat\beta_j=0\}$ where it tends to $0$.
+\emph{Step 3 (the ratio).} On $\{\beta_j>0\}$, $\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j$ is a ratio of
+continuous functions with nonzero denominator, hence continuous; on $\{\widehat\beta_j<0\}$,
+$\eta_j\equiv1$.
+\emph{Step 4 (boundary).} At a boundary point with $\widehat\beta_j=0$ and lower support endpoint
+$L_j<0$, the mean-value theorem gives
+$\mathbb{E}[Z_j^+]/\beta_j=\frac1{\beta_j}\int_0^{\beta_j}(1-F_{Z_j})\to1-F_{Z_j}(0^+)=0$ as
+$\beta_j\downarrow0$ (because $L_j<0$ forces $F_{Z_j}(0)\to1$), so $\eta_j\to1$, matching the
+convention. The exception is the totally degenerate corner $\widehat\beta_j=L_j=0$, where $Z_j\equiv0$;
+there the limit is approach-dependent --- e.g. along $Z_j\sim U[-c\beta_j,\beta_j]$ one gets
+$\eta_j\equiv1-\tfrac1{2(c+1)}\ne1$ --- and continuity fails only on this measure-zero set.
+\hfill$\square$
+
+\section{Reproducibility}
+\label{app:repro}
+
+Every quantitative claim in this paper is backed by a re-runnable artifact in the companion
+repository. The build is guarded by three continuous-integration gates that must all pass on every
+revision: (i) a machine-checked \texttt{agda --safe} type-check of the formalization, (ii) the Python
+test suite, and (iii) the \texttt{lualatex} build of this manuscript. Pinned toolchain versions and
+the master seed registry are listed in \texttt{REPRODUCE.md}.
+
+The closed forms underlying \S\ref{sec:blockC} are cross-checked numerically against the two
+independent implementations --- the exact calculator and the Monte-Carlo estimator, which share no
+code. The harness (\texttt{proofs/check\_proofs.py}, gated by \texttt{tests/test\_proofs.py}) verifies,
+to floating-point or Monte-Carlo tolerance: the generalized Irwin--Hall CDF and its integral; the
+mean-violation identity of Lemma~\ref{lem:mvi}; boundedness (Proposition~\ref{prop:bounded}); the
+monotonicity sign law (Proposition~\ref{prop:monotone}); the scaling/translation behaviour of affine
+invariance (Proposition~\ref{prop:affine}); the continuity boundary and its degenerate exception
+(Proposition~\ref{prop:continuity}); the aggregated CDF of $S$ (Theorem~\ref{thm:FS}); and convergence
+of the Monte-Carlo estimator to the closed form. Each property thus has both a proof
+(Appendix~\ref{app:proofs}) and an executable check.
 
 
 \bibliographystyle{plainnat}

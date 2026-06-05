@@ -153,6 +153,80 @@ def check_monotonicity(rng, tol=1e-9):
     return sum(cases), len(cases)
 
 
+def _rand_constraints(rng, n, m):
+    cons = []
+    for _ in range(m):
+        a_lo = rng.uniform(-3, 1, size=n); a_hi = a_lo + rng.uniform(0.1, 3, size=n)
+        b_lo = rng.uniform(-5, 5); b_hi = b_lo + rng.uniform(0.1, 3)
+        cons.append(LPIntervalConstraint(a_lo, a_hi, b_lo, b_hi))
+    return cons
+
+
+def check_affine(rng, trials=60, tol=1e-9):
+    """Proposition 04: scaling/variable-rescale invariant; translation / non-uniform not."""
+    inv_scale = inv_var = inv_uni = 0.0
+    broke_trans = broke_nonuni = 0.0  # track the LARGEST change: a counterexample suffices
+    for _ in range(trials):
+        n = rng.integers(1, 4); m = rng.integers(2, 4)
+        x = rng.uniform(0.1, 4, size=n)
+        cons = _rand_constraints(rng, n, m)
+        w = rng.dirichlet(np.ones(m))
+        calc = OPUUHardness(cons, weights=w)
+        eta_w = calc.hardness(x, mode="weighted")["eta"]
+        eta_a = calc.hardness(x, mode="aggregated")["eta"]
+        lam = rng.uniform(0.2, 5, size=m)
+        cons_s = [LPIntervalConstraint(c.a_lo * lam[j], c.a_hi * lam[j], c.b_lo * lam[j], c.b_hi * lam[j])
+                  for j, c in enumerate(cons)]
+        # (a) weighted invariant under per-constraint scaling
+        eta_ws = OPUUHardness(cons_s, weights=w).hardness(x, mode="weighted")["eta"]
+        inv_scale = max(inv_scale, abs(eta_ws - eta_w))
+        # (b) variable rescaling invariant (x_i*g, a/g)
+        g = rng.uniform(0.3, 3, size=n)
+        cons_v = [LPIntervalConstraint(c.a_lo / g, c.a_hi / g, c.b_lo, c.b_hi) for c in cons]
+        inv_var = max(inv_var, abs(OPUUHardness(cons_v, weights=w).hardness(x * g, mode="weighted")["eta"] - eta_w))
+        # (c) aggregated invariant under uniform scaling, NOT under non-uniform
+        lu = rng.uniform(0.2, 5)
+        cons_u = [LPIntervalConstraint(c.a_lo * lu, c.a_hi * lu, c.b_lo * lu, c.b_hi * lu) for c in cons]
+        inv_uni = max(inv_uni, abs(OPUUHardness(cons_u).hardness(x, mode="aggregated")["eta"] - eta_a))
+        broke_nonuni = max(broke_nonuni, abs(OPUUHardness(cons_s).hardness(x, mode="aggregated")["eta"] - eta_a))
+        # (d) translation NOT invariant
+        cons_t = [LPIntervalConstraint(c.a_lo, c.a_hi, c.b_lo - 2.0, c.b_hi - 2.0) for c in cons]
+        broke_trans = max(broke_trans, abs(OPUUHardness(cons_t, weights=w).hardness(x, mode="weighted")["eta"] - eta_w))
+    assert inv_scale < tol, f"per-constraint scaling not invariant: {inv_scale}"
+    assert inv_var < tol, f"variable rescaling not invariant: {inv_var}"
+    assert inv_uni < tol, f"uniform scaling not invariant: {inv_uni}"
+    assert broke_trans > 1e-3, "translation unexpectedly invariant (no counterexample found)"
+    assert broke_nonuni > 1e-4, "non-uniform aggregated scaling unexpectedly invariant (no counterexample)"
+    return inv_scale, inv_var, inv_uni
+
+
+def _eta_single(a_lo, a_hi, b):
+    c = LPIntervalConstraint(np.array([a_lo]), np.array([a_hi]), b, b)
+    return OPUUHardness([c], weights=np.array([1.0])).hardness(np.array([1.0]), mode="weighted")["eta"]
+
+
+def check_continuity(rng, tol=1e-9):
+    """Proposition 05: continuity on beta>0; boundary L<0 -> eta->1; proportional collapse -> const<1."""
+    # (1) continuity on beta>0: small data perturbation -> small eta change
+    n, m = 3, 3
+    x = rng.uniform(0.5, 4, size=n)
+    cons = _rand_constraints(rng, n, m)
+    calc = OPUUHardness(cons, weights=np.ones(m) / m)
+    base = calc.hardness(x, mode="weighted")["eta"]
+    worst = 0.0
+    for eps in (1e-3, 1e-4, 1e-5):
+        cons_p = [LPIntervalConstraint(c.a_lo + eps, c.a_hi + eps, c.b_lo, c.b_hi) for c in cons]
+        worst = max(worst, abs(OPUUHardness(cons_p, weights=np.ones(m) / m).hardness(x, mode="weighted")["eta"] - base))
+    assert worst < 1e-1, f"eta not continuous on beta>0: jump {worst}"
+    # (2) L<0 fixed, beta->0  => eta->1
+    etas_fixed = [_eta_single(-1.0, beta, 0.0) for beta in (0.1, 0.01, 1e-3, 1e-4)]
+    assert etas_fixed[-1] > 0.999 and all(etas_fixed[i] < etas_fixed[i + 1] for i in range(len(etas_fixed) - 1)), etas_fixed
+    # (3) proportional collapse [-beta,beta]: eta == 3/4 for all beta (limit != 1)
+    etas_prop = [_eta_single(-beta, beta, 0.0) for beta in (0.5, 0.1, 1e-3)]
+    assert max(abs(e - 0.75) for e in etas_prop) < 1e-9, etas_prop
+    return worst, etas_fixed[-1], etas_prop[-1]
+
+
 def main():
     rng = np.random.default_rng(20260605)
     eF, eInt = check_irwin_hall(rng)
@@ -160,6 +234,8 @@ def main():
     lo, hi = check_boundedness(rng)
     mvi = check_identity(rng)
     nmono, tmono = check_monotonicity(rng)
+    a_s, a_v, a_u = check_affine(rng)
+    c_pert, c_fixed, c_prop = check_continuity(rng)
     print("E2 proof cross-checks — all passed")
     print(f"  (IH-F)   vs code         max abs err = {eF:.2e}")
     print(f"  (IH-int) vs code         max abs err = {eInt:.2e}")
@@ -167,6 +243,9 @@ def main():
     print(f"  boundedness eta range observed       = [{lo:.4f}, {hi:.4f}] (must be within [0,1])")
     print(f"  (MVI) eta=1-E[Z+]/beta   max abs err = {mvi:.2e}")
     print(f"  monotonicity direction   {nmono}/{tmono} instances match sign(-mu)")
+    print(f"  affine invariance        scale={a_s:.1e} var={a_v:.1e} uniform={a_u:.1e} (all ~0)")
+    print(f"  continuity               beta>0 jump={c_pert:.1e}; L<0 boundary eta={c_fixed:.4f}->1; "
+          f"degenerate collapse eta={c_prop:.4f} (=0.75, !=1 => discontinuity)")
 
 
 if __name__ == "__main__":

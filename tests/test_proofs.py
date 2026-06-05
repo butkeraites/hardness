@@ -49,3 +49,15 @@ def test_width_monotonicity_sign(rng):
     """sign(d eta / d width) = -sign(nominal violation) on every instance (03-monotonicity.md)."""
     n_ok, n_total = checks.check_monotonicity(rng)
     assert n_ok == n_total
+
+
+def test_affine_invariance(rng):
+    """Scaling & variable-rescale preserve eta; translation & non-uniform do not (04-affine.md)."""
+    inv_scale, inv_var, inv_uni = checks.check_affine(rng)
+    assert inv_scale < 1e-9 and inv_var < 1e-9 and inv_uni < 1e-9
+
+
+def test_continuity_and_boundary(rng):
+    """eta continuous on beta>0; L<0 boundary -> 1; degenerate collapse -> 3/4 (05-continuity.md)."""
+    jump, eta_fixed, eta_prop = checks.check_continuity(rng)
+    assert jump < 1e-1 and eta_fixed > 0.999 and abs(eta_prop - 0.75) < 1e-9

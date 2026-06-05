@@ -1,0 +1,90 @@
+# 2. Agda foundation for the real-analysis formalization
+
+- **Status:** Accepted (foundation strategy); provider selection pending the spike below
+- **Date:** 2026-06-05
+- **Deciders:** Butkeraites, Salles Neto, Lodwick
+- **Backlog:** E3-S01 (the go/no-go gate for Epic E3)
+
+## Context
+
+Epic E3 mechanizes the hardness measure η and its §4 properties in Agda. Unlike a typical formalization,
+η is genuinely analytic: it needs
+
+1. an ordered-field of **reals** ℝ with comparison and basic algebra;
+2. a **supremum** of a continuous function over a box (brittleness β = worst-case violation, E3-S02);
+3. a **definite integral** `∫₀¹` with linearity, monotonicity, and 0/1 bounds (the brittleness-normalized
+   CDF integral that *is* η, E3-S03); and
+4. **continuity** arguments in the data (E3-S06 / E3-S13).
+
+Agda's analysis ecosystem is thinner and less centralized than Lean's `mathlib`. The single biggest risk
+in the whole program is that a usable definite integral may not exist off the shelf and must be built.
+This ADR fixes the *strategy* and defines the go/no-go that unblocks the rest of E3.
+
+### Options considered
+
+| Option | Reals? | Integral? | Maturity / maintenance | Notes |
+|---|---|---|---|---|
+| **agda-stdlib only** | No reals (has ℕ, ℤ, ℚ) | No | Very mature, actively maintained | Not viable as the analytic foundation. **Kept as the base layer** for the toolchain and the ℚ-valued code bridge (E3-S14), where the Python closed form is exact over rationals. |
+| **Bishop-style constructive reals** (Z. Murray, *Constructive Analysis in the Agda Proof Assistant*, arXiv:2205.08354) | Yes (Bishop reals, Cauchy-complete, sequences/series) | Partial / not a general definite integral | Research artifact; maintenance/version-tracking uncertain | Closest purpose-built constructive-analysis dev in plain Agda; strong reference even if not adopted wholesale. |
+| **agda-unimath** (UniMath community) | Yes (Cauchy/Dedekind reals; active real-analysis work incl. monotone maps on closed intervals) | Not a Riemann/Lebesgue ∫ yet (as of 2026) | Large, actively maintained, curated | Univalent foundations; heavier import surface and its own Agda-version cadence. Primary candidate for the reals + order + sup layer. |
+| **Cubical Agda + `agda/cubical`** | Reals constructible via Cauchy completion / HITs | No standard ∫ | Maintained, experimental | Buys univalence/HITs we do not obviously need; adds build complexity. |
+| **TypeTopology** (Escardó et al.) | Reals/analysis fragments | No general ∫ | Maintained | Useful reference for constructive order/continuity. |
+
+Across every option, a general definite integral over [0,1] is **not** available off the shelf; (2)–(4)
+above are at least partly our own work regardless of provider.
+
+## Decision
+
+Adopt an **interface-first** strategy with a provider chosen by a timeboxed spike.
+
+1. **Interface layer (done).** `formal/Reals/Interface.agda` declares the exact signature the development
+   needs — ℝ, order, `sup`, `∫`, and their monotonicity/bound lemmas — as tracked `postulate`s. The whole
+   library is written against this interface so downstream work (E3-S04 onward) starts immediately and is
+   insulated from the provider choice. Every postulate is logged in `formal/POSTULATES.md` (E3-S15).
+
+2. **Base layer (decided).** `agda-stdlib` (`standard-library`) is the base dependency: it provides ℕ/ℤ/ℚ
+   for the toolchain smoke test and, importantly, the **exact rational arithmetic** used by the E3-S14
+   bridge to the Python closed form.
+
+3. **Provider for reals + sup (recommended, to confirm in spike).** Target **agda-unimath** for the ℝ,
+   order, and supremum layer (E3-S02), on the strength of its active maintenance and existing real-analysis
+   content; keep Murray's Bishop reals as the fallback provider and as a correctness reference.
+
+4. **Integral (build).** Because no provider ships a usable `∫₀¹`, we **construct a constructive definite
+   integral** over [0,1] on the chosen reals (E3-S03), proving the linearity/monotonicity/bound lemmas the
+   η proofs consume. This is accepted as the program's highest-risk task.
+
+### Go / no-go (E3-S01 acceptance)
+
+A **2-week spike** must, by its end:
+
+- build a chosen reals provider under `agda --safe` in CI alongside the existing `Smoke.agda`; and
+- discharge **at least the order + `sup` postulates** (E3-S02) against that provider, leaving only the
+  `∫` postulates open.
+
+- **Go (full real analysis, the stated goal):** the above succeeds → proceed to E3-S03 and build the
+  integral, discharging the `∫` postulates next.
+- **No-go (foundation infeasible in budget):** if no provider builds cleanly or the order/`sup` layer
+  cannot be discharged, the contingency is recorded here and the paper's formalization claim is scoped to
+  the **algebraic/combinatorial core** that does not need `∫` — boundedness (E3-S09), the Irwin–Hall
+  inclusion–exclusion CDF (E3-S05), and the monotone *ordering* results — with the analytic facts kept as
+  clearly-flagged postulates. This contingency would be its own superseding ADR.
+
+## Consequences
+
+- Downstream Agda work is unblocked today: modules compile against `Reals/Interface.agda` while the
+  provider question is settled.
+- The postulate ledger makes the exact remaining assumption-debt auditable at a glance, and the CI gate
+  (E3-S15) prevents a theorem from silently depending on an undischarged analytic axiom.
+- Choosing a provider pins an Agda/stdlib version; the spike may require bumping the versions in
+  `.github/workflows/ci.yml` and `REPRODUCE.md`. That bump is expected and tracked.
+- Building the integral ourselves is real risk; isolating it behind the interface means a slip there does
+  not block the combinatorial theorems (E3-S05, E3-S09), preserving partial, auditable progress.
+
+## References
+
+- Z. Murray, *Constructive Analysis in the Agda Proof Assistant*, arXiv:2205.08354 — https://arxiv.org/abs/2205.08354
+- agda-unimath — https://github.com/UniMath/agda-unimath/ and https://unimath.github.io/agda-unimath/
+- `agda/cubical` — https://github.com/agda/cubical
+- M. Escardó, *HoTT/UF in Agda* (TypeTopology) — https://martinescardo.github.io/HoTT-UF-in-Agda-Lecture-Notes/
+- agda-stdlib — https://github.com/agda/agda-stdlib

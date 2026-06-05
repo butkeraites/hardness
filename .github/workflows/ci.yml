@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Three gates (backlog E0-S01). A red job blocks merge:
+#   1. agda   — `agda --safe` type-checks the formal/ library (the proof backbone)
+#   2. python — pytest for the service + math modules
+#   3. paper  — lualatex build of the manuscript
+
+jobs:
+  agda:
+    name: Agda --safe typecheck (formal/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Agda + standard-library
+        uses: wenkokke/setup-agda@v2
+        with:
+          agda-version: '2.6.4.3'
+          agda-stdlib-version: 'recommended'
+          agda-defaults: |
+            standard-library
+
+      - name: Type-check the whole library
+        working-directory: formal
+        run: agda Everything.agda
+
+  python:
+    name: pytest
+    runs-on: ubuntu-latest
+    env:
+      HARDNESS_EXECUTOR: inline
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install (service + dev extras)
+        run: pip install -e ".[api,dev]"
+
+      - name: Run tests
+        run: pytest -q
+
+  paper:
+    name: Build paper (lualatex)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build main.tex with lualatex
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: docs/Study_of_hardness
+          latexmk_use_lualatex: true

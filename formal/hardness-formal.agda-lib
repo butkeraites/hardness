@@ -1,0 +1,4 @@
+name: hardness-formal
+include: .
+depend: standard-library
+flags: --safe

@@ -45,5 +45,11 @@ experiment toolchain (`pip install -e ".[experiments]"` — PuLP/CBC + SciPy).
 
 ## Seed registry
 
-_Empty until the experiment harness lands (E5-S01 / E6-S00). Each experiment will register its master
-seed here so every figure and table is regenerable._
+Each experiment registers its master seed here so every figure and table is regenerable.
+
+| Artifact | Master seed | Notes |
+|---|---|---|
+| Instance grid (`experiments/generate.py`) | `20260605` | `generate_grid()` default; `experiments/data/manifest.json` is the committed hash lock. `python experiments/generate.py --check` re-derives and verifies. |
+
+The generated `experiments/data/instances.json` is git-ignored (regenerable from the master seed via
+`python experiments/generate.py`); the manifest of per-instance hashes is committed.

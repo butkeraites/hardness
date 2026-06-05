@@ -14,6 +14,16 @@ Core definition (paper Eq. `hardness`): `η(x) = Σ_j p_j ∫₀¹ Pr(α·β_j(x
 - Install math only: `pip install -r requirements.txt`. Install service + tests: `pip install -e ".[api,dev]"`.
 - Run a module's built-in demo: `python hardness_fechado.py` or `python hardness_com_sampling.py` — each file's `if __name__ == "__main__"` block is a smoke test.
 - Tests live in `tests/` (pytest + FastAPI `TestClient`); run `pytest -q`. They cover the service only; the math modules have no unit tests (the demos serve that role).
+- Agda proofs live in `formal/`; typecheck with `cd formal && agda Everything.agda` (needs Agda 2.6.4.3 + agda-stdlib registered as `standard-library`).
+- **Run the three CI gates locally before pushing** (they mirror `.github/workflows/ci.yml` exactly — see `REPRODUCE.md` for pinned versions):
+
+  ```sh
+  cd formal && agda Everything.agda                       # gate 1: Agda --safe typecheck
+  HARDNESS_EXECUTOR=inline pytest -q                       # gate 2: tests
+  (cd docs/Study_of_hardness && latexmk -lualatex main.tex)  # gate 3: paper build
+  ```
+
+  Prefer fixing a red gate locally over discovering it in CI. The `agda` job is `--safe`, so **`postulate` is forbidden** — model assumptions as record fields / module parameters, not axioms (see `formal/`).
 
 ## The two implementations (key architecture)
 
@@ -40,6 +50,22 @@ A FastAPI app that scores candidate solutions over HTTP, **deliberately mirrorin
 - **Two engines** (`options.engine`): `closed_form` (exact `OPUUHardness`; capped at `HARDNESS_CLOSED_FORM_MAX_VARS` vars because cost is exponential) and `sampling` (draws scenarios from the intervals → violation tensor → `compute_hardness_batch`; sampling η ≈ the *aggregated* closed-form value, not weighted).
 - **Serialization rule**: the math dicts contain numpy arrays and a heavy `details` cache. `engines.py` must `.tolist()` arrays and never surface `details`.
 - **Async jobs**: `POST /hardness` → 202 + `job_id`; poll `GET /jobs/{id}`. Executor (`process`/`thread`/`inline`) and store (`memory`/`redis`) are env-selected; tests set `HARDNESS_EXECUTOR=inline`. Run: `uvicorn hardness_service.app:app`.
+
+## Formal verification (`formal/`)
+
+A machine-checked Agda formalization of η and its §4 properties (backlog **Epic E3**). The green `agda --safe` build is the audit artifact for the theory.
+
+- **`hardness-formal.agda-lib`** — library config; `depend: standard-library`, `flags: --safe`. **`Everything.agda`** imports every module so one command checks the whole library; add an `import` line for each new module.
+- **`Reals/Interface.agda`** — the real-analysis foundation as an abstract `record RealsWithIntegral` (carrier ℝ, order, `sup` for brittleness β, `∫₀¹` for η, plus the monotonicity/bound laws). It uses **no `postulate`s** (forbidden by `--safe`); downstream theorems are written in a module *parameterised* by this record (`module … (R : RealsWithIntegral) where open RealsWithIntegral R`). "Providing the foundation" (E3-S02/S03) = constructing a concrete *instance* of this record.
+- **`POSTULATES.md`** — assumption ledger; target state is zero axioms. CI gate (E3-S15, planned): `grep -REn "^[[:space:]]*postulate\b" formal/` must be empty.
+- **`Smoke.agda`** — toolchain check only. The provider decision (agda-unimath vs. Bishop reals vs. building the integral) is `docs/adr/0002-agda-reals-foundation.md`.
+
+## Planning & process docs
+
+- **`docs/Study_of_hardness/PAPER_PLAN.md`** — the publication plan (contribution, positioning vs. NVDIC/RRF/bw-robustness, paper §1–8 structure, experiment hypotheses H1–H6). **`BACKLOG.md`** — the execution backlog: 8 epics / 58 stories with acceptance criteria + audit artifacts, derived from the plan.
+- The live, interactive backlog (one Obsidian note per story, with a Bases board) is the **canonical tracker** and lives in the user's Obsidian vault at `~/Documents/my-brain/Academia/Hardness Backlog/`, *not* in this repo. `BACKLOG.md` here is its source of truth; if you change one, reconcile the other.
+- **`docs/adr/`** — Architecture Decision Records (Nygard format); open one per load-bearing choice. **`REPRODUCE.md`** — pinned toolchain versions + (eventually) the seed registry. **`.github/workflows/ci.yml`** — the three gates above.
+- **`docs/Papers/`** — PDFs of the related work the paper positions against (robust/interval-LP literature); reference material for the §2 positioning, not part of any build. Untracked by git (kept local).
 
 ## Conventions
 

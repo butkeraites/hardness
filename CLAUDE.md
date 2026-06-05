@@ -13,7 +13,7 @@ Core definition (paper Eq. `hardness`): `η(x) = Σ_j p_j ∫₀¹ Pr(α·β_j(x
 - Python 3.11 (`.python-version`; `pyproject.toml` requires `>=3.11`). Core math dep is `numpy`; `requirements.txt` also pins `matplotlib` (used only by the plotting demos, e.g. `plantation_vs_aquisition`). The HTTP service deps (`fastapi`, `uvicorn`, `pydantic`, `redis`) are the `api` extra in `pyproject.toml` / `requirements-api.txt`.
 - Install math only: `pip install -r requirements.txt`. Install service + tests: `pip install -e ".[api,dev]"`.
 - Run a module's built-in demo: `python hardness_fechado.py` or `python hardness_com_sampling.py` — each file's `if __name__ == "__main__"` block is a smoke test.
-- Tests live in `tests/` (pytest + FastAPI `TestClient`); run `pytest -q`. They cover the service only; the math modules have no unit tests (the demos serve that role).
+- Tests live in `tests/` (pytest + FastAPI `TestClient`); run `pytest -q`. `test_api.py` covers the service; `test_proofs.py` is the **E2-proof gate** — it runs `docs/Study_of_hardness/proofs/check_proofs.py`, asserting the closed forms the proofs claim (Irwin–Hall CDF, boundedness, the mean-violation identity, width-monotonicity sign) actually match `hardness_fechado.py`. The math modules still have no *direct* unit tests beyond this (the demos serve that role).
 - Agda proofs live in `formal/`; typecheck with `cd formal && agda Everything.agda` (needs Agda 2.6.4.3 + agda-stdlib registered as `standard-library`).
 - **Run the three CI gates locally before pushing** (they mirror `.github/workflows/ci.yml` exactly — see `REPRODUCE.md` for pinned versions):
 

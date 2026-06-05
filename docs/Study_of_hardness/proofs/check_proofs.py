@@ -8,6 +8,8 @@ Each proof in this directory asserts that its stated formula matches
   * (IH-int)— the integral of that CDF,        vs. GeneralizedUniformSum.integral_F_0_T
   * (IH-F) vs. an independent Monte-Carlo estimate of Pr(Y <= t)
   * boundedness eta in [0,1] (weighted & aggregated) on random + farmer instances
+  * (MVI)   — mean-violation identity eta_j = 1 - E[Z^+]/beta (02-recovery Lemma 0)
+  * monotonicity direction vs. uncertainty width, by sign of nominal violation (03-monotonicity)
 
 Run from the repo root:  python docs/Study_of_hardness/proofs/check_proofs.py
 Exit code 0 = all proofs agree with the code within tolerance.
@@ -107,16 +109,64 @@ def check_boundedness(rng, trials=300, tol=1e-9):
     return worst_lo, worst_hi
 
 
+def check_identity(rng, trials=400, N=300_000, tol=5e-3):
+    """(MVI): eta_j = 1 - E[Z_j^+]/beta_j for a single constraint (02-recovery Lemma 0)."""
+    worst = 0.0
+    for _ in range(trials):
+        n = rng.integers(1, 4)
+        x = rng.uniform(0, 5, size=n)
+        a_lo = rng.uniform(-3, 1, size=n); a_hi = a_lo + rng.uniform(0, 3, size=n)
+        b_lo = rng.uniform(-5, 5); b_hi = b_lo + rng.uniform(0, 3)
+        calc = OPUUHardness([LPIntervalConstraint(a_lo, a_hi, b_lo, b_hi)], weights=np.array([1.0]))
+        eta = calc.hardness(x, mode="weighted")["eta"]
+        beta = max(float(a_hi @ x - b_lo), 0.0)
+        A = np.column_stack([rng.uniform(a_lo[i], a_hi[i], size=N) for i in range(n)])
+        Z = A @ x - rng.uniform(b_lo, b_hi, size=N)
+        ident = 1.0 if beta == 0.0 else 1.0 - np.mean(np.maximum(Z, 0.0)) / beta
+        worst = max(worst, abs(ident - eta))
+    assert worst < tol, f"(MVI) off by {worst}"
+    return worst
+
+
+def check_monotonicity(rng, tol=1e-9):
+    """Proposition 03: sign(d eta / d width) = -sign(nominal violation mu). Both branches."""
+    def eta_of_s(center_a, half_a, x, center_b, half_b, s):
+        c = LPIntervalConstraint(center_a - s * half_a, center_a + s * half_a,
+                                 center_b - s * half_b, center_b + s * half_b)
+        return OPUUHardness([c], weights=np.array([1.0])).hardness(x, mode="weighted")["eta"]
+
+    cases = []
+    for _ in range(40):
+        n = rng.integers(1, 4)
+        x = rng.uniform(0.1, 4, size=n)
+        center_a = rng.uniform(-2, 2, size=n); half_a = rng.uniform(0.1, 1.0, size=n)
+        center_b = rng.uniform(-3, 3); half_b = rng.uniform(0.1, 1.0)
+        mu = float(center_a @ x - center_b)
+        ss = np.linspace(0.05, 8, 25)
+        etas = [eta_of_s(center_a, half_a, x, center_b, half_b, s) for s in ss]
+        if mu <= 0:  # nominal feasible -> eta non-increasing
+            ok = all(etas[i + 1] <= etas[i] + tol for i in range(len(etas) - 1))
+        else:        # nominal infeasible -> eta non-decreasing
+            ok = all(etas[i + 1] >= etas[i] - tol for i in range(len(etas) - 1))
+        cases.append(ok)
+        assert ok, f"monotonicity direction violated at mu={mu}: {np.round(etas,4)}"
+    return sum(cases), len(cases)
+
+
 def main():
     rng = np.random.default_rng(20260605)
     eF, eInt = check_irwin_hall(rng)
     mc = check_ih_vs_montecarlo(rng)
     lo, hi = check_boundedness(rng)
+    mvi = check_identity(rng)
+    nmono, tmono = check_monotonicity(rng)
     print("E2 proof cross-checks — all passed")
     print(f"  (IH-F)   vs code         max abs err = {eF:.2e}")
     print(f"  (IH-int) vs code         max abs err = {eInt:.2e}")
     print(f"  (IH-F)   vs Monte-Carlo  max abs err = {mc:.2e}")
     print(f"  boundedness eta range observed       = [{lo:.4f}, {hi:.4f}] (must be within [0,1])")
+    print(f"  (MVI) eta=1-E[Z+]/beta   max abs err = {mvi:.2e}")
+    print(f"  monotonicity direction   {nmono}/{tmono} instances match sign(-mu)")
 
 
 if __name__ == "__main__":

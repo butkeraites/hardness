@@ -11,11 +11,16 @@ environment — these versions match it.
 | Python | 3.11 | math modules + `hardness_service` |
 | Install | `pip install -e ".[api,dev]"` | tests need the `api` + `dev` extras |
 | Solver | CBC via PuLP (added with E4/E5) | LP/MIP side of the experiments |
-| Agda | 2.6.4.3 | `formal/` typecheck |
-| agda-stdlib | recommended for Agda 2.6.4.3 | `formal/` (`depend: standard-library`) |
+| Agda | 2.6.4.3 (CI gate) | `formal/` typecheck |
+| agda-stdlib | recommended for Agda 2.6.4.3 (= v2.0) | `formal/` (`depend: standard-library`) |
 | LaTeX | TeX Live (lualatex) | `docs/Study_of_hardness/main.tex` |
 
-> The Agda/stdlib versions may be bumped when the reals provider is chosen (see
+> **CI is the audit gate** and pins Agda 2.6.4.3 (via `wenkokke/setup-agda`, which tops out at
+> 2.7.0.1). Local development has additionally been verified on **Agda 2.8.0 + stdlib v2.4**
+> (`brew install agda`; stdlib registered in `~/.agda/libraries`). The `formal/` code is deliberately
+> kept within the **common stdlib API subset** so both toolchains accept it — the rational lemmas it
+> uses (`≤-refl`, `≤-trans`, `+-mono-≤`, `nonNegative⁻¹`) have identical signatures in stdlib 2.0, 2.1.1
+> and 2.4. The Agda/stdlib pins may be bumped when the analytic reals provider is chosen (see
 > `docs/adr/0002-agda-reals-foundation.md`); update this table and the CI workflow together.
 
 ## Reproduce locally

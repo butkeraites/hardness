@@ -98,6 +98,29 @@ This validates the **interface-first mechanism** (the core bet of this ADR). Two
    (the `⊤` witness is degenerate by design). That — the actual provider spike — is the next step and the
    real go/no-go gate. Status: **mechanism GO; provider PENDING.**
 
+**2026-06-05 (cont.) — algebraic layer discharged against a real provider (stdlib ℚ).**
+Local Agda was installed (Homebrew 2.8.0 + stdlib v2.4) so the formal work is no longer CI-iterated
+blind. With it, the interface was **layered** and the algebraic half discharged against a meaningful
+carrier:
+
+- `Reals/Interface.agda` now splits into `OrderedField` (carrier, order, field ops, order laws — the
+  completeness-*independent* layer) and `RealsWithIntegral`, which nests an `OrderedField` and adds the
+  analytic `sup`/`∫` fields. The `RealsWithIntegral` surface is unchanged (`open OrderedField … public`),
+  so downstream theorems need no edit.
+- `Reals/Rational.agda` — **`ratOF : OrderedField` built from `Data.Rational`** (ℝ = ℚ, exact arithmetic,
+  genuine decidable total order). Every law is a stdlib lemma; `--safe`, zero postulates. Non-degenerate
+  (`0ℚ ≢ 1ℚ`), unlike the `⊤` witness. Green under the CI Agda 2.6.4.3 gate.
+
+So the **order + field fields of E3-S02 are now discharged from a real number system**, not assumed.
+What remains of the original go/no-go: `sup` and `∫` (the analytic layer). Note `sup : (ℝ → ℝ) → ℝ`
+over *arbitrary* functions is not constructible even on a complete reals — a further interface
+refinement (sup of a *bounded/located* family; the pinning laws from finding 1) is needed before the
+analytic instance. Status: **algebraic layer GO (ℚ); analytic layer (sup/∫) PENDING the interface
+refinement + a complete-reals/integration provider.**
+
+Toolchain note: CI's `setup-agda` tops out at Agda 2.7.0.1, so CI stays on 2.6.4.3 while local dev runs
+2.8.0; the `formal/` code is kept within the common stdlib API subset (see `REPRODUCE.md`).
+
 ## Consequences
 
 - Downstream Agda work is unblocked today: modules compile against `Reals/Interface.agda` while the

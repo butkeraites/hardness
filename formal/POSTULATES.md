@@ -39,13 +39,17 @@ abstract record.
 - **Open postulates:** 0.
 - **Downstream theorems against the interface:** 1 — `Hardness.Bounded.η-bounded` (`η F β ∈ [0,1]`,
   the abstract skeleton of Proposition 1 / E3-S09), parameterised by the record, postulate-free.
-- **Instances of `RealsWithIntegral` constructed:** 1, but **degenerate** — `Reals.Trivial.trivialR`
-  (one-point `⊤` model), a consistency/instantiation *witness*, not a meaningful reals development. No
-  agda-unimath/Bishop instance yet.
-- **Theorems fully formalized (applied to a *meaningful* instance):** none yet (the `⊤` witness is
-  degenerate; see ADR 0002 spike log).
-- **Spike finding:** the `sup`/`∫` laws are too weak — the trivial model satisfies all of them, so the
-  interface under-specifies the analytic operators. E3-S02/S03 must add pinning laws (`∫ (const 1ℝ) ≡ 1ℝ`,
-  positivity, `sup` least-upper-bound) and a non-triviality axiom (`0ℝ ≢ 1ℝ`).
-- **Next:** strengthen the interface per the finding, then execute the provider build (agda-unimath/Bishop)
-  to construct order/`sup` from a real carrier (E3-S02), then the integral (E3-S03).
+- **Interface is now layered:** `OrderedField` (algebraic) + `RealsWithIntegral` (adds `sup`/`∫`).
+- **`OrderedField` instances constructed:** 1 **meaningful** — `Reals.Rational.ratOF`, ℝ = ℚ from
+  agda-stdlib (exact arithmetic, genuine decidable order, `0ℚ ≢ 1ℚ`). The order + field fields of E3-S02
+  are now **discharged against a real provider**, not assumed. All laws are stdlib lemmas; zero postulates.
+- **`RealsWithIntegral` instances constructed:** 1, **degenerate** — `Reals.Trivial.trivialR` (one-point
+  `⊤` model), a consistency/instantiation witness only. No `sup`/`∫` from a real carrier yet.
+- **Theorems fully formalized (applied to a *meaningful* `RealsWithIntegral`):** none yet — the analytic
+  layer (`sup`, `∫`) still has only the degenerate witness.
+- **Open finding:** the `sup`/`∫` laws are too weak (the trivial model satisfies all of them) AND
+  `sup : (ℝ → ℝ) → ℝ` over arbitrary functions is not constructible even on complete reals. Before the
+  analytic instance, the interface needs pinning laws (`∫ (const 1ℝ) ≡ 1ℝ`, positivity, `sup`
+  least-upper-bound) and a restriction of `sup` to a bounded/located family.
+- **Next:** refine the analytic interface per the finding, then build a complete-reals + integration
+  provider (agda-unimath/Bishop, ADR 0002) to construct `sup`/`∫` on top of an `OrderedField` like `ratOF`.

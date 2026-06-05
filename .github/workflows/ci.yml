@@ -15,8 +15,10 @@ jobs:
     name: Agda --safe typecheck (formal/)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
+      # NOTE: setup-agda has no Node-24 release yet (latest is v2, Oct 2024);
+      # it will still emit the Node-20 deprecation warning until upstream ships one.
       - name: Set up Agda + standard-library
         uses: wenkokke/setup-agda@v2
         with:
@@ -35,10 +37,10 @@ jobs:
     env:
       HARDNESS_EXECUTOR: inline
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
@@ -52,7 +54,7 @@ jobs:
     name: Build paper (lualatex)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Build main.tex with lualatex
         uses: xu-cheng/latex-action@v3

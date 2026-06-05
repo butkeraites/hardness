@@ -26,6 +26,13 @@ dev = [
 viz = [
     "matplotlib",
 ]
+# Experiment harness (E4 baselines, E5 generator/sampler/ground-truth, E6 campaign):
+# PuLP bundles the CBC MILP solver; scipy supplies the statistics (bootstrap, rank
+# correlations) the ground-truth and H1-H6 analyses use.
+experiments = [
+    "pulp==3.3.2",
+    "scipy==1.17.1",
+]
 
 [tool.setuptools]
 # The hardness math lives in two flat modules at the repo root; the HTTP layer

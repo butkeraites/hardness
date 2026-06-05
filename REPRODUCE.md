@@ -10,7 +10,7 @@ environment — these versions match it.
 |---|---|---|
 | Python | 3.11 | math modules + `hardness_service` |
 | Install | `pip install -e ".[api,dev]"` | tests need the `api` + `dev` extras |
-| Solver | CBC via PuLP (added with E4/E5) | LP/MIP side of the experiments |
+| Solver | PuLP 3.3.2 (bundles CBC) + SciPy 1.17.1 | LP/MIP + statistics for the experiments (`experiments` extra) |
 | Agda | 2.6.4.3 (CI gate) | `formal/` typecheck |
 | agda-stdlib | recommended for Agda 2.6.4.3 (= v2.0) | `formal/` (`depend: standard-library`) |
 | LaTeX | TeX Live (lualatex) | `docs/Study_of_hardness/main.tex` |
@@ -26,6 +26,9 @@ environment — these versions match it.
 ## Reproduce locally
 
 ```sh
+# 0. Repro-check — re-derive one deterministic result and diff vs committed goldens
+make repro-check                           # or: python experiments/repro_check.py
+
 # 1. Proofs
 cd formal && agda Everything.agda          # exits 0, prints nothing
 
@@ -36,6 +39,9 @@ HARDNESS_EXECUTOR=inline pytest -q
 # 3. Paper
 cd docs/Study_of_hardness && latexmk -lualatex main.tex
 ```
+
+`make ci` runs all four (repro-check, test, agda, paper); `make install-experiments` adds the
+experiment toolchain (`pip install -e ".[experiments]"` — PuLP/CBC + SciPy).
 
 ## Seed registry
 

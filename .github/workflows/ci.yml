@@ -47,6 +47,9 @@ jobs:
       - name: Install (service + dev extras)
         run: pip install -e ".[api,dev]"
 
+      - name: Reproducibility check (E0-S03)
+        run: python experiments/repro_check.py
+
       - name: Run tests
         run: pytest -q
 

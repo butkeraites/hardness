@@ -1,0 +1,4 @@
+# Experiment harness deps (E4 baselines, E5 generator/ground-truth, E6 campaign).
+# Mirrors the `experiments` extra in pyproject.toml. PuLP bundles the CBC MILP solver.
+pulp==3.3.2
+scipy==1.17.1

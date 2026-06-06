@@ -150,3 +150,5 @@ def score(
 from . import brittleness as brittleness  # noqa: E402,F401
 from . import feasibility as feasibility  # noqa: E402,F401
 from . import hardness as hardness  # noqa: E402,F401
+from . import nvdic as nvdic  # noqa: E402,F401
+from . import rrf as rrf  # noqa: E402,F401

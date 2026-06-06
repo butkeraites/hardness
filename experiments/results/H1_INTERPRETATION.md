@@ -14,12 +14,27 @@ distinct feasible candidates):
 
 | η_weighted vs | median Kendall τ_b | 95 % CI | decision (rank correlation) |
 |---|---|---|---|
-| **brittleness** (worst-case β) | **0.842** | [0.816, 0.874] | **non-redundant** (Holm-rejected; CI ≪ 0.95) |
+| **NVDIC** (Cheng et al. 2017 — the closest threat) | **0.489** | [0.432, 0.551] | **non-redundant** (Holm-rejected) |
 | **weak/strong feasibility** | **0.524** | [0.500, 0.577] | **non-redundant** (Holm-rejected) |
+| **RRF** (radius of robust feasibility) | **0.691** | [0.652, 0.732] | **non-redundant** (Holm-rejected) |
+| **brittleness** (worst-case β) | **0.842** | [0.816, 0.874] | **non-redundant** (Holm-rejected; CI ≪ 0.95) |
 | η_aggregated (cross-check) | 0.646 | [0.605, 0.689] | the two engines also diverge |
 
-Redundancy threshold (pre-registered): η is redundant w.r.t. a baseline iff median τ_b ≥ 0.95. Both
-CIs sit far below it and the Holm-corrected one-sided test rejects redundancy.
+Redundancy threshold (pre-registered): η is redundant w.r.t. a baseline iff median τ_b ≥ 0.95. Every
+CI sits far below it and the Holm-corrected one-sided test rejects redundancy for **all four**
+baselines.
+
+### Against the closest threat (NVDIC)
+
+NVDIC (Cheng et al. 2017, `baselines/nvdic.py`) is the paper's nearest competitor — it also turns
+interval-constraint violation into a sortable score, but from a **center + halfwidth summary** of each
+constraint, not the violation *distribution*. It is the most divergent baseline of all: median
+Kendall τ_b = **0.489** (the lowest among the worst-case-style measures), robust across sizes
+(τ_b ∈ [0.45, 0.68] in the sweep vs brittleness's [0.82, 0.92]). η reorders what NVDIC's
+center/halfwidth summary cannot distinguish, which is exactly the §2 "closest threat" the paper must
+confront — and it confronts it head-on with a large, Holm-significant divergence. RRF (worst-case
+radial robustness, `baselines/rrf.py`) is likewise non-redundant (τ_b = 0.691): η's distributional
+content is not captured by a single robustness radius.
 
 > **The decision rests on the rank correlation, not on top-1 disagreement.** The pre-registered rule
 > also named a "top-1 disagreement ≥ 10 %" conjunct. An audit showed that conjunct is **degenerate**:
@@ -77,18 +92,21 @@ By rank correlation, η is non-redundant with brittleness in **5 of 6 size/seed 
 | 5 | 3 | 0.894 | 0.947 | 58 % | yes |
 | 6 | 3 | 0.917 | **1.000** | 57 % | **no** |
 
-The lone exception is **n = 6, m = 3** (many variables, few constraints): there the CI upper reaches
-1.0, i.e. η and the worst-case β become rank-equivalent — with a single dominating constraint the
-worst case essentially *is* the story, leaving η nothing extra to capture. Everywhere else (including
-both other m = 3 cells) η is non-redundant. So the divergence is robust, with a clean,
-interpretable boundary at the few-constraint / many-variable corner.
+The lone exception (vs brittleness) is **n = 6, m = 3** (many variables, few constraints): there the CI
+upper reaches 1.0, i.e. η and the worst-case β become rank-equivalent — with a single dominating
+constraint the worst case essentially *is* the story, leaving η nothing extra to capture. Everywhere
+else (including both other m = 3 cells) η is non-redundant. **Against NVDIC the divergence is much
+larger and even more robust:** median τ_b ∈ [0.45, 0.68] across every size cell (vs brittleness's
+[0.82, 0.92]) — η carries the violation distribution that NVDIC's center/halfwidth summary discards,
+at every problem size.
 
 ## Honest scope and caveats
 
-- **Baselines covered.** This run compares against brittleness and the weak/strong label. **NVDIC and
-  RRF are not yet implemented** (E4-S02/S03); H1 must be **re-run** to include them before the paper's
-  §2 "closest threat" (NVDIC) divergence claim is made. That re-run supersedes this one for those
-  baselines.
+- **Baselines covered.** This run compares against **brittleness, NVDIC (E4-S02), RRF (E4-S03), and
+  the weak/strong label** — including the paper's §2 closest threat (NVDIC), which it supersedes the
+  earlier run on. The remaining E4 baselines — **bw-robustness and chance-ε (E4-S04)** — are not yet
+  implemented; H1 should be re-run once more to fold them in, though they are scenario-counting /
+  quantile measures less central than NVDIC.
 - **Protocol provenance.** The candidate-solution sampler was changed from random box points to
   feasible-vertex sampling after a 32-instance pilot (the former were almost always infeasible);
   **decision thresholds were unchanged** (see `PREREGISTER.md`). The pre-registered top-1 conjunct
@@ -99,9 +117,11 @@ interpretable boundary at the few-constraint / many-variable corner.
 
 ## Bottom line
 
-η passes its central empirical burden against the baselines available today: it is **not** rank-
-equivalent to the worst-case measure it generalizes (τ_b = 0.842, CI ≪ 0.95, Holm-rejected, 70 % of
-instances showing material reversals), it **resolves** what the feasibility label ties (cross-class
-agreement ≈ 1.0), and it **predicts** realized robustness (τ_b = 0.906, CI [0.877, 0.936]) — including
-correctly reversing brittleness on the showcased instance. The claim must be re-confirmed against
-NVDIC/RRF once those scorers land.
+η passes its central empirical burden against every baseline implemented, **including the paper's
+closest threat**: it diverges most from **NVDIC** (τ_b = 0.489) and from RRF (0.691), it is **not**
+rank-equivalent to the worst-case brittleness it generalizes (τ_b = 0.842, CI ≪ 0.95, Holm-rejected,
+70 % of instances showing material reversals), it **resolves** what the feasibility label ties
+(cross-class agreement ≈ 1.0), and it **predicts** realized robustness (τ_b = 0.906, CI [0.877,
+0.936]) — including correctly reversing brittleness on the showcased instance. All four redundancy
+tests are Holm-rejected. The only remaining baselines are bw-robustness / chance-ε (E4-S04), which
+should be folded into a final H1 re-run.

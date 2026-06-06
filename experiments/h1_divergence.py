@@ -78,15 +78,19 @@ def _candidate_solutions(problem: Problem, c: np.ndarray, kind: str, seed: int) 
 
 def _robustness_scores(problem: Problem, solutions: List[List[float]]) -> Dict[str, np.ndarray]:
     """Per-solution robustness, sign-aligned so higher == more robust for every measure."""
-    eta_w, eta_a, neg_brit, feas = [], [], [], []
+    eta_w, eta_a, neg_brit, feas, neg_nvdic, rrf = [], [], [], [], [], []
+    names = ["hardness_weighted", "hardness_aggregated", "brittleness", "feasibility", "nvdic", "rrf"]
     for x in solutions:
-        r = score(problem, x, ["hardness_weighted", "hardness_aggregated", "brittleness", "feasibility"])
+        r = score(problem, x, names)
         eta_w.append(r["hardness_weighted"]["value"])
         eta_a.append(r["hardness_aggregated"]["value"])
         neg_brit.append(-r["brittleness"]["value"])     # lower brittleness == more robust
         feas.append(r["feasibility"]["value"])
+        neg_nvdic.append(-r["nvdic"]["value"])          # lower NVDIC == more robust
+        rrf.append(r["rrf"]["value"])                   # higher RRF == more robust
     return {"eta_weighted": np.array(eta_w), "eta_aggregated": np.array(eta_a),
-            "brittleness": np.array(neg_brit), "feasibility": np.array(feas)}
+            "brittleness": np.array(neg_brit), "feasibility": np.array(feas),
+            "nvdic": np.array(neg_nvdic), "rrf": np.array(rrf)}
 
 
 def _per_instance(scores: Dict[str, np.ndarray], baseline: str) -> Tuple[float, float, bool]:
@@ -154,7 +158,7 @@ def run_h1(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
                          widths=(0.05, 0.20), per_cell=per_cell)
     grid = [g for g in grid if "case_study" not in g["meta"]]   # exclude the farmer case study
 
-    targets = ["brittleness", "feasibility"]
+    targets = ["brittleness", "nvdic", "rrf", "feasibility"]
     crosscheck = ["eta_aggregated"]
     cols = targets + crosscheck
     tau = {c: [] for c in cols}
@@ -282,10 +286,12 @@ def sensitivity(per_cell: int = 20) -> List[Dict[str, Any]]:
                        (111, 4, 3), (222, 5, 3), (333, 6, 3)]:
         r = run_h1(per_cell=per_cell, n=n, m=m, master_seed=seed, gt_subset=0)
         b = r["summary"]["brittleness"]["kendall_tau_b"]
+        nv = r["summary"]["nvdic"]["kendall_tau_b"]
         rows.append({"n": n, "m": m, "seed": seed, "n_scored": r["config"]["n_scored"],
-                     "median_tau_b": round(b["median"], 3), "ci_upper": round(b["ci_upper"], 3),
-                     "material_reversal_rate": round(r["material_reversal_rate_vs_brittleness"], 3),
-                     "non_redundant": r["decisions"]["brittleness"]["H1_supported"]})
+                     "brittleness_median_tau_b": round(b["median"], 3), "brittleness_ci_upper": round(b["ci_upper"], 3),
+                     "nvdic_median_tau_b": round(nv["median"], 3), "nvdic_ci_upper": round(nv["ci_upper"], 3),
+                     "non_redundant_brittleness": r["decisions"]["brittleness"]["H1_supported"],
+                     "non_redundant_nvdic": r["decisions"]["nvdic"]["H1_supported"]})
     return rows
 
 

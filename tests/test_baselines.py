@@ -83,6 +83,41 @@ def test_hardness_wrapper_matches_closed_form(farmer):
     assert res["hardness_aggregated"]["value"] == pytest.approx(0.7209302325581395)
 
 
+def test_nvdic_matches_hand_computed():
+    """NVDIC reproduces values hand-derived from Cheng et al. (2017) eq. 4 (E4-S02 AC).
+
+    One constraint a·x <= b, x=[1]: a in [1,3] -> LHS a·x in [1,3], g^c=2, g^w=1.
+    """
+    # violated, equal widths: b in [0,2] -> b^c=1, b^w=1; g^c=2>b^c=1 (case 3)
+    #   NVD^c = (2-1)/(|2|+|1|) = 1/3 ; NVD^w = |1-1|/(1+1) = 0
+    p1 = Problem(lb_A=[[1.0]], ub_A=[[3.0]], lb_b=[0.0], ub_b=[2.0])
+    r1 = score(p1, [1.0])["nvdic"]
+    assert r1["total_nvdic_center"] == pytest.approx(1.0 / 3.0)
+    assert r1["total_nvdic_width"] == pytest.approx(0.0)
+    # violated, unequal widths: LHS a in [0,4] -> g^c=2, g^w=2; b in [0.5,1.5] -> b^c=1, b^w=0.5
+    #   NVD^c=(2-1)/3=1/3 ; NVD^w=|2-0.5|/(2+0.5)=0.6
+    p2 = Problem(lb_A=[[0.0]], ub_A=[[4.0]], lb_b=[0.5], ub_b=[1.5])
+    r2 = score(p2, [1.0])["nvdic"]
+    assert r2["total_nvdic_center"] == pytest.approx(1.0 / 3.0)
+    assert r2["total_nvdic_width"] == pytest.approx(0.6)
+    # satisfied center (g^c<b^c) -> NVDIC <0,0>
+    p3 = Problem(lb_A=[[1.0]], ub_A=[[3.0]], lb_b=[4.0], ub_b=[6.0])  # g^c=2 < b^c=5
+    r3 = score(p3, [1.0])["nvdic"]
+    assert r3["total_nvdic_center"] == pytest.approx(0.0)
+    assert r3["feasible_nvdic"] is True
+
+
+def test_rrf_radius():
+    """RRF = largest uncertainty scale keeping strong feasibility (E4-S03)."""
+    # nominal strictly feasible, single constraint: a in [1,1] (no A uncertainty), x=1, b in [3,5]
+    #   mu = 1 - 4 = -3 ; H = 0 + 1 = 1 ; RRF = 3 (>1 -> strongly feasible at s=1)
+    p = Problem(lb_A=[[1.0]], ub_A=[[1.0]], lb_b=[3.0], ub_b=[5.0])
+    assert score(p, [1.0])["rrf"]["radius"] == pytest.approx(3.0)
+    # nominal infeasible (midpoint violates) -> RRF = 0
+    p2 = Problem(lb_A=[[1.0]], ub_A=[[1.0]], lb_b=[-2.0], ub_b=[0.0])  # mu = 1-(-1)=2 >0
+    assert score(p2, [1.0])["rrf"]["radius"] == pytest.approx(0.0)
+
+
 def test_from_schema_accepts_extra_keys():
     """from_schema ignores service/sirom-only keys (solutions, options, objective)."""
     payload = dict(FARMER, solutions=[{"x": FARMER_X}], options={"engine": "closed_form"},

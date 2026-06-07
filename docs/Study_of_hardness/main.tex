@@ -39,34 +39,46 @@
 \maketitle
 
 \begin{abstract}
-This study introduces the concept of \emph{hardness} as a continuous and theoretically grounded measure of robustness for optimization problems under interval uncertainty. 
-While traditional frameworks classify feasible solutions as either weakly or strongly feasible, such dichotomy fails to quantify how resistant each solution is to uncertainty. 
-Hardness bridges this gap by integrating constraint-level brittleness into a single normalized scalar, capturing the degree of structural stability of feasible solutions.
-
-We define hardness for linear programs under interval uncertainty, derive a closed form for it via a
-generalized Irwin--Hall expansion, and establish its analytical properties: boundedness, recovery of
-the weak/strong feasibility classes, monotonicity in the uncertainty width, affine invariance, and
-continuity. A pre-registered computational study then shows that hardness is not redundant with
-established robustness measures---including the closest prior measure, NVDIC---ordering solutions
-differently while tracking their realized out-of-sample robustness.
-
-Collectively, these results establish hardness as a stable, interpretable, and scalable robustness indicator that extends beyond categorical feasibility. 
-It enables quantitative robustness analysis, offers new perspectives for hybrid robust–stochastic formulations, and provides a foundation for continuous robustness optimization in uncertain environments.
+Robust optimization under interval uncertainty classifies a solution as weakly or strongly feasible,
+but this binary view does not say \emph{how} resistant a feasible solution is to the uncertainty, and
+worst-case measures collapse the whole picture into a single adverse scenario. We introduce
+\emph{hardness}, a continuous robustness measure in $[0,1]$ for linear programs under interval
+uncertainty: for each candidate solution it aggregates per-constraint brittleness---the worst-case
+violation---into a normalized index that integrates the \emph{entire distribution} of the constraint
+violation over the uncertainty set, not merely its worst case. For the interval-LP family hardness
+admits a closed form through a generalized Irwin--Hall expansion, so it is computed exactly, without
+sampling. We prove that hardness is bounded, recovers the weak/strong feasibility classes in the
+limit, is monotone in the uncertainty width, is invariant under positive affine rescalings, and is
+continuous in the data; the proofs are machine-checked in a companion formalization. A pre-registered
+computational study then shows that hardness is not redundant with established robustness measures: it
+orders solutions differently from the worst-case brittleness, the radius of robust feasibility, and a
+chance-constraint quantile, and most sharply from the closest prior measure, NVDIC, while tracking
+solutions' realized out-of-sample robustness and resolving distinctions the binary feasibility label
+cannot. All instances, scorers, and the pre-registered analysis plan are released for reproduction.
 \end{abstract}
 
 
 \section{Introduction}
 
-Uncertainty is an inherent aspect of many optimization problems, where input data (costs, coefficients, demands, etc.) cannot be known with certainty. In such situations, robust optimization seeks solutions that perform well under all (or most) possible realizations of the uncertain parameters. Unlike stochastic optimization, which assumes a probability distribution on parameters, robust optimization makes no probabilistic assumptions – instead it considers a set (often bounded) of possible values for each parameter and aims to “hedge” against the worst outcomes. As robustness is a multifaceted concept --- a robust solution should ideally be 
-``as good as possible on a majority of scenarios and never be too bad'' --- 
-as emphasized by \citep{Roy2010}, this idea has given rise to various robustness criteria and modeling paradigms.
+Uncertainty is intrinsic to optimization: costs, technological coefficients, and right-hand sides are
+rarely known exactly. Robust optimization addresses this by seeking solutions that perform well across
+a whole set of possible data realizations rather than at a single nominal point, and---unlike
+stochastic optimization---it does so without committing to a probability distribution on the
+parameters. Because robustness is multifaceted---a robust solution should be ``as good as possible on
+a majority of scenarios and never be too bad'' \citep{Roy2010}---the literature offers many criteria,
+yet most reduce a solution's standing under uncertainty to a single number: a worst case, a
+center-and-halfwidth summary, or a quantile.
 
-Two common uncertainty models in the literature are the \textbf{interval model} – 
-where each data coefficient can vary independently within a given lower and upper bound – 
-and the \textbf{discrete scenario set} model – where a finite explicit list of possible scenarios is defined \citep{Kouvelis1997}. 
-The interval uncertainty approach (also called \emph{interval programming}) is appealing due to its simplicity: 
-it requires only bounds on data, constructing a hyper-rectangle of uncertainty, and thus is widely used 
-in robust linear and discrete optimization problems \citep{Hladik2012,Garajova2025}. 
+Two uncertainty models dominate: the \textbf{discrete scenario set}, a finite explicit list of data
+realizations \citep{Kouvelis1997}, and the \textbf{interval model}, in which each coefficient varies
+independently within a lower and upper bound, forming a hyper-rectangle of uncertainty. The interval
+model is especially common in robust linear and discrete optimization because it requires only bounds
+on the data \citep{Hladik2012,Garajova2025}. For interval data, the standard verdict on a feasible
+solution is the \emph{weak/strong feasibility} dichotomy: a solution is strongly feasible if it
+satisfies every realization in the set and weakly feasible if it satisfies at least one. This label is
+informative but coarse---it does not say \emph{how} resistant a feasible solution is to the
+uncertainty, and the worst-case measures that sharpen it collapse the entire distribution of
+constraint violations into the single most adverse scenario, which can be overly conservative.
 This paper introduces \emph{hardness}, a continuous, normalized $[0,1]$ robustness measure for linear
 programs under interval uncertainty that, for each candidate solution, integrates the entire
 distribution of the constraint violation over the uncertainty set rather than summarizing it by a
@@ -1204,7 +1216,7 @@ recovers exactly the formula \eqref{eq:FS-closed}.
 
 
 
-\subsection{Discussion}
+\subsection{Summary of the closed-form computation}
 
 This analytical formulation highlights three key aspects:
 \begin{enumerate}
@@ -1213,239 +1225,6 @@ This analytical formulation highlights three key aspects:
     \item For multiple constraints, convolution yields higher-degree polynomials, but the formulation remains exact and can be computed deterministically without resorting to sampling.
 \end{enumerate}
 
-\subsubsection*{Discussion Example: Farmer's Problem}
-
-To illustrate the practical use of the proposed framework, we consider the classical ``farmer's problem.'' In this model, the farmer must decide how to allocate land among three crops --- wheat, corn, and sugarcane --- while satisfying cattle feed requirements, meeting a minimum sugarcane production, and maximizing profit. 
-
-\paragraph{Decision variables.}
-Let $x_1, x_2, x_3$ denote the acres allocated to wheat, corn, and sugarcane, respectively. Additional variables $y_1$ and $y_2$ represent tons of wheat and corn purchased on the market to supplement cattle feed. The variables $s_1$ and $s_2$ denote surplus production of wheat and corn that can be sold after meeting feed requirements. Finally, $eca$ represents the excess sugarcane production above the mandatory 6000 tons.
-
-\paragraph{Constraints.}
-The model includes several groups of constraints:
-\begin{itemize}
-    \item \textit{Feed requirements:} Wheat and corn must supply at least 200 and 240 tons of feed, respectively. This leads to the balance equations
-    \[
-    s_1 = 2.5x_1 + y_1 - 200, \quad s_1 \geq 0, \qquad
-    s_2 = 3.0x_2 + y_2 - 240, \quad s_2 \geq 0.
-    \]
-    \item \textit{Minimum sugarcane production:} At least 6000 tons of sugarcane must be produced. With an average yield of 20 tons/acre, this gives
-    \[
-    20x_3 \geq 6000, \qquad eca = 20x_3 - 6000, \quad eca \geq 0.
-    \]
-    \item \textit{Land availability:} The total cultivated area cannot exceed the 500 available acres:
-    \[
-    x_1+x_2+x_3 \leq 500.
-    \]
-    \item \textit{Non-negativity:} All variables must be non-negative:
-    \[
-    x_1,x_2,x_3,y_1,y_2 \geq 0.
-    \]
-\end{itemize}
-
-\paragraph{Objective function.}
-The profit consists of revenues from selling surplus production minus the costs of planting and purchasing. Wheat and corn surpluses are sold at \$170/ton and \$150/ton, respectively. Sugarcane has a two-tiered price: the first 6000 tons are sold at \$36/ton, while any excess ($eca$) is sold at \$10/ton. Planting costs are \$150/acre for wheat, \$230/acre for corn, and \$260/acre for sugarcane, while purchase prices are \$238/ton for wheat and \$210/ton for corn. The resulting objective function is
-\[
-\max\ z 
-= 170\,s_1 + 150\,s_2 + 36\cdot 20\,x_3 - 26\,eca 
-- 150\,x_1 - 230\,x_2 - 260\,x_3 - 238\,y_1 - 210\,y_2.
-\]
-
-This deterministic formulation highlights the main trade-offs faced by the farmer: allocating land among competing crops, deciding between purchasing feed versus producing it, and balancing sugarcane production to meet the mandatory threshold while managing excess at a reduced price. It serves as a clear starting point before extending the model to interval uncertainty and applying the hardness measure for robustness analysis.
-
-
-Mathematically, the deterministic model can be expressed as \[ \max\ z = 170\,s_1 + 150\,s_2 + 36\cdot 20\,x_3 - 26\,eca - 150\,x_1 - 230\,x_2 - 260\,x_3 - 238\,y_1 - 210\,y_2, \] subject to \[ \begin{aligned} & s_1 = 2.5x_1 + y_1 - 200, \quad s_1 \ge 0,\\ & s_2 = 3.0x_2 + y_2 - 240, \quad s_2 \ge 0,\\ & 20x_3 \ge 6000, \quad eca = 20x_3 - 6000, \quad eca \ge 0,\\ & x_1+x_2+x_3 \le 500, \\ & x_1,x_2,x_3,y_1,y_2 \ge 0. \end{aligned} \]
-
-We assume yields per acre are uncertain within intervals derived from pessimistic, average, and optimistic scenarios:
-\[
-v_{1} \in [2,3]\ \text{t/acre (wheat)}, \quad
-v_{2} \in [2.4,3.6]\ \text{t/acre (corn)}, \quad
-v_{3} \in [16,24]\ \text{t/acre (sugarcane)}.
-\]
-
-\paragraph{Step 1: Constraint violations.}
-Each feasibility condition can be written in the form $Z_j(\vec{x},\vec{v}) \leq 0$, where for example
-\[
-Z_1(\vec{x},\vec{v}) = 200 - (v_1 x_1 + y_1), \quad
-Z_2(\vec{x},\vec{v}) = 240 - (v_2 x_2 + y_2), \quad
-Z_3(\vec{x},\vec{v}) = 6000 - v_3 x_3.
-\]
-
-\paragraph{Step 2: Brittleness.}
-For each constraint, the worst-case violation is obtained by evaluating yields at the unfavorable extremes:
-\[
-\beta(\vec{x})_1 = 200 - (3x_1+y_1), \quad
-\beta(\vec{x})_2 = 240 - (3.6x_2+y_2), \quad
-\beta(\vec{x})_3 = 6000 - 24x_3.
-\]
-These values quantify the maximum shortfall possible for a given allocation $\vec{x}$.
-
-\paragraph{Step 3: Distribution of violations.}
-Since yields are modeled as independent uniforms over their intervals, each 
-constraint violation $Z_j(\vec{x},\vec{v})$ is a linear transformation of one 
-or more uniform random variables. Its cumulative distribution 
-$F_{Z_j}(t) = \Pr(Z_j \leq t)$ can therefore be characterized explicitly, 
-reducing to a simple uniform law when a single uncertain parameter is involved, 
-and to a generalized Irwin--Hall distribution when multiple independent uniforms 
-are summed.
-
-
-\textit{Example 1 (Single variable).}  
-Consider the wheat feed constraint with allocation $x_1 = 100$ acres and no purchases 
-($y_1=0$). The violation is
-\[
-Z_1 = 200 - v_1 \cdot 100, \quad v_1 \sim U[2,3].
-\]
-Thus $Z_1 \sim U[-100,0]$ because the transformation is linear. 
-Its CDF is
-\[
-F_{Z_1}(t) = 
-\begin{cases}
-0, & t < -100, \\
-\dfrac{t+100}{100}, & -100 \leq t \leq 0, \\
-1, & t > 0.
-\end{cases}
-\]
-In this case, $\Pr(Z_1 \leq 0)=1$, but the distribution 
-captures how likely the constraint is to be close to its critical violation value.
-
-
-\textit{Example 2 (Two variables).}  
-Now consider the corn feed constraint with $x_2=50$ acres and $y_2=30$ tons. 
-The violation is
-\[
-Z_2 = 240 - (v_2\cdot 50 + 30), \quad v_2 \sim U[2.4,3.6].
-\]
-Here $Z_2 \sim U[20, 110]$ with mean 65. The CDF is
-\[
-F_{Z_2}(t) = 
-\begin{cases}
-0, & t < 20, \\
-\dfrac{t-20}{90}, & 20 \leq t \leq 110, \\
-1, & t > 110.
-\end{cases}
-\]
-This provides a direct way to plug $F_{Z_2}$ into the hardness expression.
-
-
-\textit{Example 3 (Generalized Irwin--Hall, explicit CDF for $x_3=300$).}
-Model the sugarcane yield per acre as the average of three independent scenario
-variables
-\[
-v_{31}\sim U[16,18],\qquad
-v_{32}\sim U[18,21],\qquad
-v_{33}\sim U[21,24],
-\]
-and fix $x_3=300$. Let $S:=v_{31}+v_{32}+v_{33}$. Then
-\[
-Z_3 \;=\; 6000 - \frac{x_3}{3}\,S \;=\; 6000 - 100\,S.
-\]
-Since $S$ is a sum of three independent uniforms with distinct ranges,
-it follows a generalized Irwin--Hall law with
-\[
-L \;=\; 16+18+21 \;=\; 55,\qquad
-(r_1,r_2,r_3)=(2,3,3),\qquad S\in[55,63].
-\]
-The inclusion--exclusion form of the CDF of $S$ (for $K=3$) specializes to
-\[
-F_S(s)
-=\frac{1}{3!\,r_1r_2r_3}
-\sum_{J\subseteq\{1,2,3\}}(-1)^{|J|}\Big[s-55-\!\!\sum_{k\in J}r_k\Big]_+^{3}\]
-\[=\frac{1}{108}\Big(
-[s{-}55]_+^3 - [s{-}57]_+^3 - 2[s{-}58]_+^3 + 2[s{-}60]_+^3 + [s{-}61]_+^3 - [s{-}63]_+^3
-\Big).
-\]
-Because $Z_3=6000-100\,S$ is an affine, strictly decreasing transform of $S$,
-\[
-F_{Z_3}(t)=\Pr(Z_3\le t)=\Pr\!\Big(S\ge \frac{6000-t}{100}\Big)
-=1-F_S\!\Big(s_0(t)\Big),\qquad s_0(t):=60-\frac{t}{100}.
-\]
-It is convenient to set
-\[
-\phi(t)\;:=\; s_0(t)-55 \;=\; 5-\frac{t}{100},
-\]
-so that the breakpoints of $F_S$ at $s\in\{55,57,58,60,61,63\}$ map to
-\[
-t\in\{500,\,300,\,200,\,0,\,-100,\,-300\}.
-\]
-Hence $Z_3$ has support $[-300,\,500]$ and $F_{Z_3}$ is piecewise cubic on these
-intervals. Writing only the positive--part terms that are active on each interval,
-we obtain the explicit form
-\[
-F_{Z_3}(t)=
-\begin{cases}
-0, & t < -300,\\[4pt]
-\displaystyle
-1-\frac{1}{108}\Big(\phi^3-(\phi-2)^3-2(\phi-3)^3+2(\phi-5)^3+(\phi-6)^3\Big),
-& -300 \le t < -100,\\[10pt]
-\displaystyle
-1-\frac{1}{108}\Big(\phi^3-(\phi-2)^3-2(\phi-3)^3+2(\phi-5)^3\Big),
-& -100 \le t < 0,\\[10pt]
-\displaystyle
-1-\frac{1}{108}\Big(\phi^3-(\phi-2)^3-2(\phi-3)^3\Big),
-& 0 \le t < 200,\\[10pt]
-\displaystyle
-1-\frac{1}{108}\Big(\phi^3-(\phi-2)^3\Big),
-& 200 \le t < 300,\\[10pt]
-\displaystyle
-1-\frac{1}{108}\,\phi^3,
-& 300 \le t < 500,\\[8pt]
-1, & t \ge 500,
-\end{cases}
-\]
-where $\phi=\phi(t)=5-\frac{t}{100}$. See Figure \ref{fig:f_z3} for a clear representation of the CDF of $S$.
-
-\begin{figure}
-    \centering
-    \includegraphics[width=\linewidth]{img/F_Z3_plot.png}
-    \caption{Plot of $F_{Z_3}(t)$ for $t\in [-350,550]$.}
-    \label{fig:f_z3}
-\end{figure}
-
-These examples show how, depending on the crop and the uncertainty 
-representation, the violation distribution ranges from a simple uniform to 
-a generalized Irwin--Hall form. In all cases, the availability of a closed-form 
-$F_{Z_j}(t)$ is the key enabler for computing hardness analytically.
-
-
-\paragraph{Step 4: Hardness measure.}
-The hardness of solution $\vec{x}$ is obtained by integrating these distributions:
-\[
-\eta(\vec{x}) = \sum_{j=1}^m p_j \cdot \frac{1}{\beta(\vec{x})_j}
-\int_0^{\beta(\vec{x})_j} F_{Z_j}(t)\,dt,
-\]
-where $p_j$ encodes the relative importance of each constraint. This scalar value summarizes how well $\vec{x}$ protects against yield uncertainty, balancing worst-case feasibility (through $\beta(\vec{x})$) and the probability distribution of violations.
-
-\textit{Worst-case violation (brittleness) for $x_3=300$.}
-Since $S\in[55,63]$, we have
-\[
-\sup Z_3=6000-100\cdot 55=500 \quad\Rightarrow\quad \beta_3(\vec x)=\max\{\sup Z_3,0\}=500.
-\]
-Therefore, the sugarcane contribution to hardness is
-\[
-\eta_3(\vec x)\;=\;\frac{1}{500}\Bigg(
-\int_{0}^{200}\!F_{Z_3}(t)\,dt
-+\int_{200}^{300}\!F_{Z_3}(t)\,dt
-+\int_{300}^{500}\!F_{Z_3}(t)\,dt
-\Bigg) \approx 0.76,
-\]
-which is a finite sum of antiderivatives of cubic polynomials in $\phi(t)=5-t/100$.
-(Each integral is closed form; e.g., $\int \phi^3\,dt$ reduces to a quartic in $t$,
-since $\phi(t)$ is affine.)
-
-\paragraph{Remarks.}
-\begin{itemize}
-\item The intervals $[-300,-100),[-100,0),[0,200),[200,300),[300,500)$ are the images,
-via $t\mapsto s_0(t)$, of the Irwin--Hall breakpoints of $S$; inside each, $F_{Z_3}$
-is a cubic polynomial (no positive parts active/deactivating).
-\item The same construction applies to any $x_3$: only the affine map
-$t\mapsto s_0(t)$ and the resulting breakpoints change.
-\item Plugging $\eta_3(\vec x)$ into $\eta(\vec x)=\sum_j p_j\eta_j(\vec x)$ produces
-the overall hardness for the farmer’s plan, with $p_j$ reflecting the decision
-maker’s priorities across constraints.
-\item In practice, this procedure allows us to compare different cropping strategies not only by their expected profit but also by their robustness. Solutions with similar profit can be distinguished according to their hardness: a higher value indicates greater protection across the range of uncertain yields. The farmer’s problem thus provides a simple yet effective example to show how hardness can be operationalized in linear programming models with interval uncertainty.
-\end{itemize}
-
-In the next section, we illustrate how hardness complements recent classifications in 0–1 interval linear programming.
 
 \section{Analytical properties}
 \label{sec:blockC}
@@ -2266,9 +2045,247 @@ that guide the solver efficiently toward the optimum.
 Hence, hardness serves not only as a robustness metric but also as an empirical proxy
 for computational difficulty.
 
-Having connected hardness to measurable indicators of algorithmic effort,
-we now address the central empirical question---whether hardness is non-redundant
-with existing robustness measures---before synthesizing the results across all blocks.
+Having connected hardness to realized robustness, to the feasibility label, and to measurable
+indicators of algorithmic effort, we close the study by working the measure end to end on a single
+interpretable instance.
+
+\subsection{A worked case study: the farmer's problem}
+\label{sec:farmer}
+
+To close the computational study, we work the hardness measure end to end on a single
+interpretable instance---the classical farmer's land-allocation problem---showing how the closed
+form of \S\ref{sec:closedform} is evaluated by hand and how the resulting value is read.
+
+In this model, the farmer must decide how to allocate land among three crops --- wheat, corn, and sugarcane --- while satisfying cattle feed requirements, meeting a minimum sugarcane production, and maximizing profit. 
+
+\paragraph{Decision variables.}
+Let $x_1, x_2, x_3$ denote the acres allocated to wheat, corn, and sugarcane, respectively. Additional variables $y_1$ and $y_2$ represent tons of wheat and corn purchased on the market to supplement cattle feed. The variables $s_1$ and $s_2$ denote surplus production of wheat and corn that can be sold after meeting feed requirements. Finally, $eca$ represents the excess sugarcane production above the mandatory 6000 tons.
+
+\paragraph{Constraints.}
+The model includes several groups of constraints:
+\begin{itemize}
+    \item \textit{Feed requirements:} Wheat and corn must supply at least 200 and 240 tons of feed, respectively. This leads to the balance equations
+    \[
+    s_1 = 2.5x_1 + y_1 - 200, \quad s_1 \geq 0, \qquad
+    s_2 = 3.0x_2 + y_2 - 240, \quad s_2 \geq 0.
+    \]
+    \item \textit{Minimum sugarcane production:} At least 6000 tons of sugarcane must be produced. With an average yield of 20 tons/acre, this gives
+    \[
+    20x_3 \geq 6000, \qquad eca = 20x_3 - 6000, \quad eca \geq 0.
+    \]
+    \item \textit{Land availability:} The total cultivated area cannot exceed the 500 available acres:
+    \[
+    x_1+x_2+x_3 \leq 500.
+    \]
+    \item \textit{Non-negativity:} All variables must be non-negative:
+    \[
+    x_1,x_2,x_3,y_1,y_2 \geq 0.
+    \]
+\end{itemize}
+
+\paragraph{Objective function.}
+The profit consists of revenues from selling surplus production minus the costs of planting and purchasing. Wheat and corn surpluses are sold at \$170/ton and \$150/ton, respectively. Sugarcane has a two-tiered price: the first 6000 tons are sold at \$36/ton, while any excess ($eca$) is sold at \$10/ton. Planting costs are \$150/acre for wheat, \$230/acre for corn, and \$260/acre for sugarcane, while purchase prices are \$238/ton for wheat and \$210/ton for corn. The resulting objective function is
+\[
+\max\ z 
+= 170\,s_1 + 150\,s_2 + 36\cdot 20\,x_3 - 26\,eca 
+- 150\,x_1 - 230\,x_2 - 260\,x_3 - 238\,y_1 - 210\,y_2.
+\]
+
+This deterministic formulation highlights the main trade-offs faced by the farmer: allocating land among competing crops, deciding between purchasing feed versus producing it, and balancing sugarcane production to meet the mandatory threshold while managing excess at a reduced price. It serves as a clear starting point before extending the model to interval uncertainty and applying the hardness measure for robustness analysis.
+
+
+Mathematically, the deterministic model can be expressed as \[ \max\ z = 170\,s_1 + 150\,s_2 + 36\cdot 20\,x_3 - 26\,eca - 150\,x_1 - 230\,x_2 - 260\,x_3 - 238\,y_1 - 210\,y_2, \] subject to \[ \begin{aligned} & s_1 = 2.5x_1 + y_1 - 200, \quad s_1 \ge 0,\\ & s_2 = 3.0x_2 + y_2 - 240, \quad s_2 \ge 0,\\ & 20x_3 \ge 6000, \quad eca = 20x_3 - 6000, \quad eca \ge 0,\\ & x_1+x_2+x_3 \le 500, \\ & x_1,x_2,x_3,y_1,y_2 \ge 0. \end{aligned} \]
+
+We assume yields per acre are uncertain within intervals derived from pessimistic, average, and optimistic scenarios:
+\[
+v_{1} \in [2,3]\ \text{t/acre (wheat)}, \quad
+v_{2} \in [2.4,3.6]\ \text{t/acre (corn)}, \quad
+v_{3} \in [16,24]\ \text{t/acre (sugarcane)}.
+\]
+
+\paragraph{Step 1: Constraint violations.}
+Each feasibility condition can be written in the form $Z_j(\vec{x},\vec{v}) \leq 0$, where for example
+\[
+Z_1(\vec{x},\vec{v}) = 200 - (v_1 x_1 + y_1), \quad
+Z_2(\vec{x},\vec{v}) = 240 - (v_2 x_2 + y_2), \quad
+Z_3(\vec{x},\vec{v}) = 6000 - v_3 x_3.
+\]
+
+\paragraph{Step 2: Brittleness.}
+For each constraint, the worst-case violation is obtained by evaluating yields at the unfavorable extremes:
+\[
+\beta(\vec{x})_1 = 200 - (3x_1+y_1), \quad
+\beta(\vec{x})_2 = 240 - (3.6x_2+y_2), \quad
+\beta(\vec{x})_3 = 6000 - 24x_3.
+\]
+These values quantify the maximum shortfall possible for a given allocation $\vec{x}$.
+
+\paragraph{Step 3: Distribution of violations.}
+Since yields are modeled as independent uniforms over their intervals, each 
+constraint violation $Z_j(\vec{x},\vec{v})$ is a linear transformation of one 
+or more uniform random variables. Its cumulative distribution 
+$F_{Z_j}(t) = \Pr(Z_j \leq t)$ can therefore be characterized explicitly, 
+reducing to a simple uniform law when a single uncertain parameter is involved, 
+and to a generalized Irwin--Hall distribution when multiple independent uniforms 
+are summed.
+
+
+\textit{Example 1 (Single variable).}  
+Consider the wheat feed constraint with allocation $x_1 = 100$ acres and no purchases 
+($y_1=0$). The violation is
+\[
+Z_1 = 200 - v_1 \cdot 100, \quad v_1 \sim U[2,3].
+\]
+Thus $Z_1 \sim U[-100,0]$ because the transformation is linear. 
+Its CDF is
+\[
+F_{Z_1}(t) = 
+\begin{cases}
+0, & t < -100, \\
+\dfrac{t+100}{100}, & -100 \leq t \leq 0, \\
+1, & t > 0.
+\end{cases}
+\]
+In this case, $\Pr(Z_1 \leq 0)=1$, but the distribution 
+captures how likely the constraint is to be close to its critical violation value.
+
+
+\textit{Example 2 (Two variables).}  
+Now consider the corn feed constraint with $x_2=50$ acres and $y_2=30$ tons. 
+The violation is
+\[
+Z_2 = 240 - (v_2\cdot 50 + 30), \quad v_2 \sim U[2.4,3.6].
+\]
+Here $Z_2 \sim U[20, 110]$ with mean 65. The CDF is
+\[
+F_{Z_2}(t) = 
+\begin{cases}
+0, & t < 20, \\
+\dfrac{t-20}{90}, & 20 \leq t \leq 110, \\
+1, & t > 110.
+\end{cases}
+\]
+This provides a direct way to plug $F_{Z_2}$ into the hardness expression.
+
+
+\textit{Example 3 (Generalized Irwin--Hall, explicit CDF for $x_3=300$).}
+Model the sugarcane yield per acre as the average of three independent scenario
+variables
+\[
+v_{31}\sim U[16,18],\qquad
+v_{32}\sim U[18,21],\qquad
+v_{33}\sim U[21,24],
+\]
+and fix $x_3=300$. Let $S:=v_{31}+v_{32}+v_{33}$. Then
+\[
+Z_3 \;=\; 6000 - \frac{x_3}{3}\,S \;=\; 6000 - 100\,S.
+\]
+Since $S$ is a sum of three independent uniforms with distinct ranges,
+it follows a generalized Irwin--Hall law with
+\[
+L \;=\; 16+18+21 \;=\; 55,\qquad
+(r_1,r_2,r_3)=(2,3,3),\qquad S\in[55,63].
+\]
+The inclusion--exclusion form of the CDF of $S$ (for $K=3$) specializes to
+\[
+F_S(s)
+=\frac{1}{3!\,r_1r_2r_3}
+\sum_{J\subseteq\{1,2,3\}}(-1)^{|J|}\Big[s-55-\!\!\sum_{k\in J}r_k\Big]_+^{3}\]
+\[=\frac{1}{108}\Big(
+[s{-}55]_+^3 - [s{-}57]_+^3 - 2[s{-}58]_+^3 + 2[s{-}60]_+^3 + [s{-}61]_+^3 - [s{-}63]_+^3
+\Big).
+\]
+Because $Z_3=6000-100\,S$ is an affine, strictly decreasing transform of $S$,
+\[
+F_{Z_3}(t)=\Pr(Z_3\le t)=\Pr\!\Big(S\ge \frac{6000-t}{100}\Big)
+=1-F_S\!\Big(s_0(t)\Big),\qquad s_0(t):=60-\frac{t}{100}.
+\]
+It is convenient to set
+\[
+\phi(t)\;:=\; s_0(t)-55 \;=\; 5-\frac{t}{100},
+\]
+so that the breakpoints of $F_S$ at $s\in\{55,57,58,60,61,63\}$ map to
+\[
+t\in\{500,\,300,\,200,\,0,\,-100,\,-300\}.
+\]
+Hence $Z_3$ has support $[-300,\,500]$ and $F_{Z_3}$ is piecewise cubic on these
+intervals. Writing only the positive--part terms that are active on each interval,
+we obtain the explicit form
+\[
+F_{Z_3}(t)=
+\begin{cases}
+0, & t < -300,\\[4pt]
+\displaystyle
+1-\frac{1}{108}\Big(\phi^3-(\phi-2)^3-2(\phi-3)^3+2(\phi-5)^3+(\phi-6)^3\Big),
+& -300 \le t < -100,\\[10pt]
+\displaystyle
+1-\frac{1}{108}\Big(\phi^3-(\phi-2)^3-2(\phi-3)^3+2(\phi-5)^3\Big),
+& -100 \le t < 0,\\[10pt]
+\displaystyle
+1-\frac{1}{108}\Big(\phi^3-(\phi-2)^3-2(\phi-3)^3\Big),
+& 0 \le t < 200,\\[10pt]
+\displaystyle
+1-\frac{1}{108}\Big(\phi^3-(\phi-2)^3\Big),
+& 200 \le t < 300,\\[10pt]
+\displaystyle
+1-\frac{1}{108}\,\phi^3,
+& 300 \le t < 500,\\[8pt]
+1, & t \ge 500,
+\end{cases}
+\]
+where $\phi=\phi(t)=5-\frac{t}{100}$. See Figure \ref{fig:f_z3} for a clear representation of the CDF of $S$.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{img/F_Z3_plot.png}
+    \caption{Plot of $F_{Z_3}(t)$ for $t\in [-350,550]$.}
+    \label{fig:f_z3}
+\end{figure}
+
+These examples show how, depending on the crop and the uncertainty 
+representation, the violation distribution ranges from a simple uniform to 
+a generalized Irwin--Hall form. In all cases, the availability of a closed-form 
+$F_{Z_j}(t)$ is the key enabler for computing hardness analytically.
+
+
+\paragraph{Step 4: Hardness measure.}
+The hardness of solution $\vec{x}$ is obtained by integrating these distributions:
+\[
+\eta(\vec{x}) = \sum_{j=1}^m p_j \cdot \frac{1}{\beta(\vec{x})_j}
+\int_0^{\beta(\vec{x})_j} F_{Z_j}(t)\,dt,
+\]
+where $p_j$ encodes the relative importance of each constraint. This scalar value summarizes how well $\vec{x}$ protects against yield uncertainty, balancing worst-case feasibility (through $\beta(\vec{x})$) and the probability distribution of violations.
+
+\textit{Worst-case violation (brittleness) for $x_3=300$.}
+Since $S\in[55,63]$, we have
+\[
+\sup Z_3=6000-100\cdot 55=500 \quad\Rightarrow\quad \beta_3(\vec x)=\max\{\sup Z_3,0\}=500.
+\]
+Therefore, the sugarcane contribution to hardness is
+\[
+\eta_3(\vec x)\;=\;\frac{1}{500}\Bigg(
+\int_{0}^{200}\!F_{Z_3}(t)\,dt
++\int_{200}^{300}\!F_{Z_3}(t)\,dt
++\int_{300}^{500}\!F_{Z_3}(t)\,dt
+\Bigg) \approx 0.76,
+\]
+which is a finite sum of antiderivatives of cubic polynomials in $\phi(t)=5-t/100$.
+(Each integral is closed form; e.g., $\int \phi^3\,dt$ reduces to a quartic in $t$,
+since $\phi(t)$ is affine.)
+
+\paragraph{Remarks.}
+\begin{itemize}
+\item The intervals $[-300,-100),[-100,0),[0,200),[200,300),[300,500)$ are the images,
+via $t\mapsto s_0(t)$, of the Irwin--Hall breakpoints of $S$; inside each, $F_{Z_3}$
+is a cubic polynomial (no positive parts active/deactivating).
+\item The same construction applies to any $x_3$: only the affine map
+$t\mapsto s_0(t)$ and the resulting breakpoints change.
+\item Plugging $\eta_3(\vec x)$ into $\eta(\vec x)=\sum_j p_j\eta_j(\vec x)$ produces
+the overall hardness for the farmer’s plan, with $p_j$ reflecting the decision
+maker’s priorities across constraints.
+\item In practice, this procedure allows us to compare different cropping strategies not only by their expected profit but also by their robustness. Solutions with similar profit can be distinguished according to their hardness: a higher value indicates greater protection across the range of uncertain yields. The farmer’s problem thus provides a simple yet effective example to show how hardness can be operationalized in linear programming models with interval uncertainty.
+\end{itemize}
+
 
 \section{Discussion and limitations}
 \label{sec:discussion}

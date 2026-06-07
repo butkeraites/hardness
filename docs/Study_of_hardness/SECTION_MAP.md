@@ -60,13 +60,27 @@ Block E into §7 + §8; add a concise numbered contributions list to §1.
   `\S\ref` pointers), future tense converted to present, and the auto-generated provenance / banner
   comments stripped.
 
+**Done (§1/abstract rewrite + farmer relocation, E1-S02):**
+- **Abstract rewritten** — de-blocked, ~200-word gap→measure→properties→evidence→reproduction arc
+  (binary feasibility / worst-case over-conservatism gap → η + Irwin–Hall closed form → five proven
+  properties, machine-checked → pre-registered non-redundancy vs all six baselines, NVDIC sharpest,
+  tracks realized out-of-sample robustness → release). No block jargon.
+- **§1 opening sharpened** — leads with the gap (weak/strong dichotomy is coarse; worst-case collapses
+  the violation distribution to one adverse scenario) before the hardness claim; all four motivating
+  citations (Roy2010, Kouvelis1997, Hladik2012, Garajova2025) retained; contributions list + roadmap
+  unchanged.
+- **Farmer case study relocated** — moved from the old §4 `\subsection{Discussion}` to close §6 as
+  `\subsection{A worked case study: the farmer's problem}` (`\label{sec:farmer}`), after "Computational
+  behavior and runtime correlation" and before §7. `fig:f_z3` (+ its `\ref`) moved intact; redundant
+  opening sentence trimmed; new lead-in added. The §4 subsection was renamed to "Summary of the
+  closed-form computation" (the 3-point analytical summary stays in §4), and the stale "In the next
+  section … 0–1 interval linear programming" transition plus the stale runtime→divergence forward
+  pointer were removed. Build: 53 pages, 0 undefined refs, floats unchanged (11 fig / 3 tab / 3 alg).
+
 **Still deferred to follow-on E1 stories (recorded so nothing is lost):**
-- **§1 full rewrite + abstract polish** (E1-S02) and the farmer case study relocation to §6.
 - **Finer §4 dedup** — the support-of-$Z_j$ fact (stated ~4×), the "normalized average of CDF values"
   paragraph (2×), and the reproduction-methodology / instance-generation / output-list duplicates.
-- **E1-S02** — full §1 rewrite (lead sentence, polished contributions, abstract).
-- **Lead-with-H1 reorder inside §6**, farmer case study to §6 close, `alg:blockB`→§4, baseline
-  definitions→§2 (done if low-risk; otherwise deferred).
+- **`alg:blockB`→§4, baseline definitions→§2** (done if low-risk; otherwise deferred).
 - **Cut pass** — comment banners, block-narrative sentences, padding "intuition" paragraphs, the
   measure-theory tutorial; tense fix (future→present); the `fig:blockC-hardness-vs-gamma`
   caption/body contradiction.

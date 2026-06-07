@@ -1,0 +1,88 @@
+{
+  "config": {
+    "per_cell": 30,
+    "n": 5,
+    "m": 4,
+    "master_seed": 20260605,
+    "n_scored": 169,
+    "n_scenarios": 8000,
+    "test_frac": 0.5,
+    "preregistered_commit": "d6c13f0"
+  },
+  "per_baseline_delta": {
+    "brittleness": {
+      "mean_delta": 0.0,
+      "ci_lower": 0.0,
+      "ci_upper": 0.0,
+      "wins": 0,
+      "losses": 0,
+      "ties": 169,
+      "discordant_win_rate": null,
+      "baseline_nonranking_fraction": 0.14792899408284024,
+      "eta_never_worse": true,
+      "verdict": "tie-eta-never-worse"
+    },
+    "nvdic": {
+      "mean_delta": 0.5665414201183432,
+      "ci_lower": 0.5144975221893492,
+      "ci_upper": 0.6143244822485207,
+      "wins": 135,
+      "losses": 0,
+      "ties": 34,
+      "discordant_win_rate": 1.0,
+      "baseline_nonranking_fraction": 1.0,
+      "eta_never_worse": true,
+      "verdict": "baseline-cannot-rank"
+    },
+    "rrf": {
+      "mean_delta": 0.0,
+      "ci_lower": 0.0,
+      "ci_upper": 0.0,
+      "wins": 0,
+      "losses": 0,
+      "ties": 169,
+      "discordant_win_rate": null,
+      "baseline_nonranking_fraction": 0.005917159763313609,
+      "eta_never_worse": true,
+      "verdict": "tie-eta-never-worse"
+    },
+    "chance": {
+      "mean_delta": 0.003946745562130178,
+      "ci_lower": 0.002454105029585799,
+      "ci_upper": 0.005574149408284021,
+      "wins": 25,
+      "losses": 0,
+      "ties": 144,
+      "discordant_win_rate": 1.0,
+      "baseline_nonranking_fraction": 0.15976331360946747,
+      "eta_never_worse": true,
+      "verdict": "eta-wins-some-never-loses"
+    },
+    "bw": {
+      "mean_delta": 0.0,
+      "ci_lower": 0.0,
+      "ci_upper": 0.0,
+      "wins": 0,
+      "losses": 0,
+      "ties": 169,
+      "discordant_win_rate": null,
+      "baseline_nonranking_fraction": 0.14792899408284024,
+      "eta_never_worse": true,
+      "verdict": "tie-eta-never-worse"
+    },
+    "feasibility": {
+      "mean_delta": 0.056792899408284025,
+      "ci_lower": 0.026150554733727814,
+      "ci_upper": 0.08975048076923077,
+      "wins": 11,
+      "losses": 0,
+      "ties": 158,
+      "discordant_win_rate": 1.0,
+      "baseline_nonranking_fraction": 0.21301775147928995,
+      "eta_never_worse": true,
+      "verdict": "eta-wins-some-never-loses"
+    }
+  },
+  "headline_eta_never_worse_out_of_sample": true,
+  "note": "H3 compares only each measure's TOP pick. eta is never worse out-of-sample than any measure; the worst-case measures (brittleness/RRF/bw) tie eta because all converge on a zero-test-violation solution, while NVDIC is non-ranking here (its violation degree is ~0 for every midpoint-feasible candidate, so it cannot order them and eta's positive Delta is against arbitrary tie-breaking, not a working ranking). The divergence among non-top solutions is the H1 result (full-ranking tau_b), which a top-pick protocol cannot observe."
+}

@@ -58,3 +58,50 @@ The **headline claim requires H1 SUPPORTED against brittleness.** Decisions are 
 
 *Threshold rationale.* `τ_b = 0.95` is near-perfect rank agreement; below it η produces materially
 different orderings. A 10 % top-1 disagreement floor operationalizes "non-trivial fraction."
+
+## H2 — Correlation structure / within-class resolution (E6-S02)
+
+*Claim:* η correlates positively with empirical robustness where expected, and **resolves within**
+the ties of coarse baselines (it separates solutions that share an identical baseline value/label).
+
+- **Metrics.** Per instance, Spearman ρ of η vs the realized Monte-Carlo robustness (−violation
+  rate) and vs the other measures. Then **condition on the weak/strong feasibility label**: within
+  each label class (strongly feasible; weakly feasible), measure η's spread (max − min η among the
+  class members) and the within-class Spearman ρ(η, −violation rate). Aggregate medians across
+  instances with ≥ 5 members in the class.
+
+### Pre-registered decision rule (fixed now)
+
+H2 is **SUPPORTED** iff both hold:
+- **(H2a) agreement:** median Spearman ρ(η, −violation rate) ≥ **0.70** across instances;
+- **(H2b) resolution:** within the dominant (weakly-feasible) class, the median η-spread ≥ **0.05**
+  (η is not constant within the class) **and** the median within-class Spearman ρ(η, −violation
+  rate) ≥ **0.30** (the resolution is meaningful — it still tracks realized robustness where the
+  label is flat).
+
+*Rationale.* (H2a) requires η to agree with empirical robustness overall; (H2b) requires that, where
+the binary label cannot distinguish solutions, η both varies and varies *in the right direction*.
+
+## H3 — Out-of-sample predictive validity (E6-S03)
+
+*Claim:* selecting a solution by η yields out-of-sample robustness at least as good as selecting by
+any baseline — η's ranking generalizes to unseen realizations.
+
+- **Protocol.** Split each instance's uncertainty into **train** and **test** scenario sets (seeded,
+  disjoint; `experiments/sampler.train_test_split`). Rank candidate solutions by each measure
+  (analytic measures — η, brittleness, NVDIC, RRF — from the intervals; sampling measures — chance,
+  bw — from the **train** scenarios only). Take each measure's top solution and evaluate its realized
+  violation rate on the **held-out test** scenarios. For each baseline M let
+  Δ_M = (test violation of M's pick) − (test violation of η's pick); positive Δ_M means η's pick is
+  more robust out-of-sample.
+
+### Pre-registered decision rule (fixed now)
+
+H3 is **SUPPORTED vs baseline M** iff both hold:
+- **(a) not worse on average:** mean Δ_M ≥ 0 with the bootstrap 95 % CI lower bound ≥ 0;
+- **(b) wins the disagreements:** among instances where the two picks differ in test violation,
+  η wins (lower test violation) at least **50 %** of the time.
+
+The headline H3 claim requires SUPPORTED against **brittleness and NVDIC** (the worst-case and
+closest-threat measures). Decisions are reported per baseline; ties (same solution picked) are
+counted but excluded from the disagreement win-rate.

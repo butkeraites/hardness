@@ -1478,7 +1478,7 @@ feasibility). We write the per-constraint hardness and its aggregate as
 \qquad
 \eta(x)=\sum_{j=1}^m p_j\,\eta_j(x),
 \]
-with weights $p_j\ge0$, $\sum_j p_j=1$ (the uniform choice $p_j=1/m$ recovers the Block~B form).
+with weights $p_j\ge0$, $\sum_j p_j=1$ (the uniform choice $p_j=1/m$ recovers the uniform-weight form).
 The following identity is the analytical workhorse for all the properties below.
 
 \begin{lemma}[Mean-violation identity]
@@ -1652,42 +1652,99 @@ The framework developed in this paper, by contrast, assigns to each candidate so
 In particular, hardness can distinguish between weak solutions that are ``almost strong'' and those that are highly fragile, and also discriminate among strong solutions according to their relative safety margins. 
 Thus, hardness provides a natural \emph{refinement} of the dichotomous classification of Garajová et al., acting as a bridge between qualitative classes and quantitative robustness assessment.
 
-\subsection{Experimental Design}
+\subsection{Overview}
 
-In order to demonstrate the complementary role of hardness in $0$--$1$ interval linear programming, we propose the following set of computational experiments. 
-All instances will be solved using a standard MIP solver to identify weakly and strongly feasible solutions, together with their best and worst optimal values, following the methodology of \cite{Garajova2025}. 
-Then, for each solution obtained, we compute hardness $\eta(x)$ using the closed-form formulas developed in Section~\ref{sec:closedform}, without any sampling.
+We evaluate hardness on seeded interval-LP instances generated across a grid of size, density, and
+uncertainty width (continuous and $0$--$1$ variables; uncertain right-hand side and uncertain matrix).
+Candidate solutions are scored by hardness---computed in closed form (\S\ref{sec:closedform}, without
+sampling)---and by a panel of baseline robustness measures, and are judged against a Monte-Carlo
+ground truth. We lead with the central non-redundancy result (\S\ref{sec:divergence}), then examine
+the correlation of hardness with classical indices (\S\ref{sec:blockC-comparison}), its estimation and
+behavior across the design grid (\S\ref{sec:blockB}), the reproduction of the feasibility
+classification it refines (\S\ref{sec:blockA}), and its computational behavior (\S\ref{sec:blockD}).
+All instances are solved with the CBC solver to identify weakly and strongly feasible solutions and
+their best/worst optimal values, following \cite{Garajova2025}.
 
-\paragraph{Block A: Reproduction of 0--1 Results.}
-We first reproduce the main results of \cite{Garajova2025} on synthetic instances of varying dimension and uncertainty width. 
-This validates the weak/strong feasibility classification, the interval of optimal values, and the exact image of attainable values. 
+\subsection{Non-redundancy of hardness: a divergence experiment}
+\label{sec:divergence}
 
-\paragraph{Block B: Injection of Hardness.}
-Next, we compute $\eta(x)$ for all candidate solutions. 
-Hypothesis: among weak solutions, hardness separates near-strong from fragile solutions; among strong solutions, hardness still captures distinct safety margins. 
-Results will be presented as scatter plots of $\eta(x)$ against empirical violation rates, as well as rankings of solutions by hardness.
+The defining claim for a new robustness measure is that it is \emph{not} a relabeling of an
+existing one: it must order solutions differently from established measures on a non-trivial
+fraction of instances, and those differences must be interpretable. We test this directly
+(hypothesis H1) against the robustness measures closest to ours.
 
-\paragraph{Block C: Equality-to-Inequality Transformation.}
-We test the invariance property of Garajová et al. under the replacement $Cx=d \mapsto \{Cx\leq d, Cx\geq d\}$. 
-While the sets of weakly feasible solutions and attainable optimal values remain unchanged, we examine whether hardness scores are also preserved when the distribution over uncertainty respects the same dependencies. 
-This experiment validates that hardness behaves coherently with the structural invariances of $0$--$1$ interval LP.
+\paragraph{Protocol.}
+The decision thresholds were fixed in a pre-registered analysis plan \emph{before} the experiment
+was run. We generate seeded interval-LP instances over a grid of size, density and uncertainty
+width (continuous and $0$--$1$ variables; uncertain right-hand side and uncertain matrix modes),
+with at least $30$ instances per cell. For each instance we build a spectrum of feasible candidate
+solutions---a worst-case (Soyster) protection-level family solved with CBC, together with feasible
+vertices of the nominal polytope---and rank them by hardness $\eta$ and by each baseline. For every
+instance we compute Kendall's $\tau_b$ between the $\eta$-ranking and each baseline ranking; a
+baseline is declared \emph{redundant} with $\eta$ iff the median $\tau_b$ across instances is at
+least $0.95$. We report the median and a bootstrap $95\%$ confidence interval and correct for
+multiple comparisons across baselines with the Holm procedure. The baselines are: the worst-case
+brittleness $\beta$; the NVDIC of \citet{Cheng2017} (the closest existing measure); the
+bw-robustness of \citet{Roy2010, Gabrel2013}; a radius of robust feasibility; a chance-constraint
+single quantile; and the weak/strong feasibility label.
 
-\paragraph{Block D: Rim vs. General Case.}
-We compare the \emph{rim} case (uncertain right-hand side with fixed matrix) and the \emph{general} case (uncertain matrix as well). 
-Hypothesis: hardness values exhibit less dispersion among weak solutions in the rim case, while in the general case hardness discriminates more strongly between them.
+\paragraph{Result: hardness is non-redundant with every baseline.}
+Table~\ref{tab:h1} reports the divergence on the primary configuration ($n=5$, $m=4$; $169$ scored
+instances). Every median $\tau_b$ lies far below the $0.95$ redundancy threshold and the
+Holm-corrected test rejects redundancy in every case. The divergence is largest against NVDIC
+($\tau_b=0.49$)---the measure built, like ours, from interval-constraint violation, but from a
+center/halfwidth summary rather than the violation distribution---directly confronting the closest
+prior measure. Even the chance-constraint quantile, the nearest of all (it too reads the violation
+distribution, but at a single quantile), sits at $0.82$.
 
-\paragraph{Block E: Comparison with Classical Robust Criteria.}
-We contrast hardness with the min--max and min--max regret criteria. 
-While both are widely used, they require solving adversarial optimization problems for each candidate solution. 
-By contrast, hardness is computed in closed form, at significantly lower computational cost. 
-We measure correlation of $\eta(x)$ with worst-case objective values and maximum regret, highlighting complementary insights.
+\begin{table}[H]
+\centering
+\caption{Rank divergence of hardness from each baseline (median Kendall $\tau_b$ across instances;
+$95\%$ bootstrap CI). A baseline is redundant with $\eta$ iff median $\tau_b \ge 0.95$; all are
+rejected (Holm-corrected). Lower $\tau_b$ = more divergent.}
+\label{tab:h1}
+\begin{tabular}{lcc}
+\hline
+$\eta$ vs.\ baseline & median $\tau_b$ & $95\%$ CI \\
+\hline
+NVDIC \citep{Cheng2017} (closest threat) & $0.49$ & $[0.43,\,0.55]$ \\
+weak/strong feasibility label            & $0.52$ & $[0.50,\,0.58]$ \\
+bw-robustness \citep{Roy2010,Gabrel2013} & $0.62$ & $[0.59,\,0.66]$ \\
+radius of robust feasibility             & $0.69$ & $[0.65,\,0.73]$ \\
+chance-constraint quantile ($\varepsilon=0.05$) & $0.82$ & $[0.80,\,0.86]$ \\
+worst-case brittleness $\beta$           & $0.84$ & $[0.82,\,0.87]$ \\
+\hline
+\end{tabular}
+\end{table}
 
-\paragraph{Block F: Sensitivity and Scalability.}
-Finally, we explore the sensitivity of hardness to the width of uncertainty intervals and to different aggregation weights across constraints. 
-We also test scalability by increasing problem dimension ($n$ up to 100) and uncertainty levels. 
-Since hardness is based on analytical formulas for sums of uniforms and their convolutions, its computation is lightweight compared to MILP solving.
+\paragraph{The divergence is interpretable.}
+On $70\%$ of instances $\eta$ and the worst-case brittleness exhibit a \emph{material} pairwise
+reversal. A representative case: brittleness prefers a solution with worst-case violation
+$\beta=14.1$, while hardness prefers one with the larger worst case $\beta=25.1$. An independent
+Monte-Carlo evaluation confirms hardness is right---the solution $\eta$ prefers is violated in only
+$75\%$ of sampled scenarios versus $88\%$ for the one brittleness prefers. Its single worst case is
+larger, but its \emph{distribution} of violation is more favorable, and $\eta$, integrating the whole
+distribution, captures this where a worst-case bound cannot.
 
-\subsection{Block A: Reproduction of 0--1 Interval Linear Programming Results}
+\paragraph{Hardness tracks realized robustness.}
+The divergence is not noise: $\eta$ orders solutions the way the empirical robustness does. Against
+the Monte-Carlo realized violation rate (the ground truth), the median Kendall $\tau_b$ is $0.91$
+($95\%$ CI $[0.88,\,0.94]$). Against the three-valued feasibility label ($\tau_b=0.52$), $\eta$ agrees
+with the label wherever it discriminates (it ranks every strongly-feasible solution above every
+weakly-feasible one) while resolving the solutions the label ties---so the low correlation is
+within-class resolution, not disagreement.
+
+\paragraph{Scope.}
+The non-redundancy is robust across instance sizes (median $\tau_b$ against NVDIC stays in
+$[0.45,0.68]$; against brittleness in $[0.82,0.92]$); the lone near-redundancy with the worst-case
+$\beta$ arises only for many-variable, few-constraint instances, where a single binding constraint
+makes the worst case the whole story. The headline rests on the full-ranking correlation rather than
+on top-ranked-solution agreement, which is uninformative here because near the feasible frontier many
+solutions are near-perfect. The experiment, its pre-registered plan, and all numerical results are
+released with the reproducibility artifacts.
+
+
+\subsection{Reproduction of the interval-LP feasibility classification}
 \label{sec:blockA}
 
 The first set of experiments aims to reproduce the core results of Garajová, Hladík and Rada (2025) in order to establish a benchmark for comparison with hardness. 
@@ -1695,7 +1752,7 @@ Their framework for $0$--$1$ linear programs with interval uncertainty introduce
 In this block we verify these results on synthetic instances, creating a foundation for subsequent integration with hardness.
 
 \paragraph{Objectives.}
-The experiments in Block A pursue three objectives:
+The reproduction experiments pursue three objectives:
 \begin{enumerate}
     \item Identify the sets of weakly and strongly feasible solutions, following the feasibility tests proposed in \cite{Garajova2025}.
     \item Compute the best and worst optimal values, which bound the range of possible outcomes across all realizations of the uncertain coefficients.
@@ -1719,21 +1776,21 @@ For each generated instance, we proceed as follows:
 \end{enumerate}
 
 \paragraph{Output.}
-The outcomes of Block A will be summarized in tables reporting:
+The reproduction outcomes are summarized in tables reporting:
 \begin{itemize}
     \item The cardinalities of the weakly and strongly feasible sets.
     \item The computed best and worst optimal values.
     \item The structure (number of intervals, gaps) of the set of attainable optimal values.
     \item Computational time required for each step.
 \end{itemize}
-These results will serve as the baseline upon which Block B and subsequent experiments will integrate hardness as a continuous robustness score.
+These results serve as the baseline on which the subsequent experiments integrate hardness as a continuous robustness score.
 
 \subsubsection{Implementation details}
 
-To operationalize Block A, we designed a computational pipeline capable of generating instances, testing weak and strong feasibility, and determining best and worst optimal values. The implementation is structured to ensure reproducibility and scalability.
+To operationalize the reproduction, we designed a computational pipeline capable of generating instances, testing weak and strong feasibility, and determining best and worst optimal values. The implementation is structured to ensure reproducibility and scalability.
 
 \paragraph{Programming environment.}
-All experiments will be carried out in Python 3.11, using a standard scientific stack. 
+All experiments are carried out in Python 3.11, using a standard scientific stack. 
 We adopt the \texttt{CBC} solver (Coin-or branch and cut) as the default backend, accessed through the \texttt{PuLP} interface. 
 CBC is open-source and freely available under the EPL license, making it suitable for unrestricted reproducibility of our experiments. 
 Alternative solvers such as SCIP or Gurobi may be used for comparison in academic settings, but are not required for the core results.
@@ -1783,11 +1840,11 @@ For each instance, the implementation records:
 All outputs are stored in structured CSV files and aggregated into summary tables and figures.
 
 \paragraph{Reproducibility.}
-The pipeline is packaged with configuration files specifying instance parameters, solver options, and random seeds. This ensures that all experiments can be reproduced exactly and extended seamlessly in Block B, where hardness values will be integrated.
+The pipeline is packaged with configuration files specifying instance parameters, solver options, and random seeds. This ensures that all experiments can be reproduced exactly and extended seamlessly to the hardness analysis that follows.
 
 
 \begin{algorithm}[H]
-\caption{Pipeline for Block A: Reproduction of 0--1 Interval LP Results}
+\caption{Pipeline for the reproduction experiment}
 \label{alg:blockA}
 \begin{algorithmic}[1]
 \REQUIRE Number of variables $n$, number of constraints $m$, sparsity parameter $p$, uncertainty width $\delta$, random seed $s$
@@ -1826,16 +1883,13 @@ The pipeline is packaged with configuration files specifying instance parameters
 
 The full experimental procedure is summarized in Algorithm~\ref{alg:blockA}.
 The next section reports the empirical results obtained from this pipeline,
-providing the quantitative baseline for integrating hardness in Block~B.
+providing the quantitative baseline for the hardness analysis that follows.
 
-% ===============================================
-% Results for Block A (auto-generated 2025-10-05 18:17)
-% ===============================================
 
-\subsubsection{Results for Block A: Reproduction of 0--1 Interval LP Results}
+\subsubsection{Reproduction results}
 \label{sec:results-blockA}
 
-The experiments conducted for Block~A reproduce the main results of \cite{Garajova2025} 
+The reproduction experiments below reproduce the main results of \cite{Garajova2025} 
 on 0--1 linear programs under interval uncertainty.
 We tested synthetic instances with varying $n$, $m$, sparsity, and uncertainty widths ($\delta$),
 using the CBC solver via PuLP.
@@ -1845,7 +1899,7 @@ Table~\ref{tab:blockA-summary} reports aggregated statistics across uncertainty 
 
 \begin{table}[H]
 \centering
-\caption{Aggregate results for Block~A.}
+\caption{Aggregate results for the reproduction experiment.}
 \label{tab:blockA-summary}
 \scriptsize
 \begin{tabular}{cccccccc}
@@ -1891,18 +1945,15 @@ As expected, increasing $\delta$ widens the range of optimal values and increase
 
 Across all configurations, weak feasibility dominates as uncertainty increases, 
 strong feasibility decreases, and the feasible objective range expands.
-These results confirm the reproducibility of the theoretical findings and set the stage for the Hardness metric in Block~B.
+These results confirm the reproducibility of the theoretical findings and set the stage for the hardness measure.
 
-% ===============================================
-% End of Block A
-% ===============================================
 
-\subsection{Block B: Estimation and Integration of Hardness}
+\subsection{Estimating hardness across the design grid}
 \label{sec:blockB}
 
 The second experimental block extends the dichotomous framework of weak and strong feasibility into a continuous, analytically grounded measure of robustness. 
-While Block~A reproduced the categorical classifications of Garajová, Hladík, and Rada~(2025), such binary outcomes do not quantify \emph{how resistant} a feasible solution is to uncertainty. 
-Block~B introduces the concept of \emph{hardness} as a scalar descriptor of structural stability under interval perturbations, bridging discrete feasibility classes and continuous robustness analysis.
+While the reproduction experiment confirmed the categorical classifications of Garajová, Hladík, and Rada~(2025), such binary outcomes do not quantify \emph{how resistant} a feasible solution is to uncertainty. 
+We treat \emph{hardness} as a scalar descriptor of structural stability under interval perturbations, bridging discrete feasibility classes and continuous robustness analysis.
 
 For each feasible solution generated above we compute the hardness $\eta(\vec x)\in[0,1]$ defined in
 \S\ref{sec:measure} (Eq.~\eqref{hardness_lp}) via the closed form of \S\ref{sec:closedform}; higher
@@ -1911,24 +1962,24 @@ ones.
 
 \subsubsection{Practical Estimation Algorithm}
 
-To make $\eta(x)$ computable for all candidate solutions generated in Block~A,
+To make $\eta(x)$ computable for all candidate solutions generated above,
 we employ closed-form expressions for $F_{Z_j}$ derived from generalized Irwin--Hall distributions. 
 This enables symbolic or numerical integration without relying on Monte Carlo sampling,
 yielding exact or high-precision scalar hardness values.
 
 The complete computational procedure is summarized in Algorithm~\ref{alg:blockB}. 
-It receives as input the feasible solutions from Block~A and their associated interval data,
+It receives as input the feasible solutions and their associated interval data,
 and outputs a consolidated dataset including hardness scores, feasibility labels,
 and corresponding optimal bounds.
 
 \begin{algorithm}[H]
-\caption{Pipeline for Block~B: Estimation and Integration of Hardness}
+\caption{Pipeline for hardness estimation}
 \label{alg:blockB}
 \begin{algorithmic}[1]
-\REQUIRE Feasible solutions $\mathcal{X}$ from Block~A; interval data $(A^L,A^U,b^L,b^U)$; integration parameters; weights $p_j$
+\REQUIRE Feasible solutions $\mathcal{X}$; interval data $(A^L,A^U,b^L,b^U)$; integration parameters; weights $p_j$
 \ENSURE Hardness values $\eta(x)$ for all $x \in \mathcal{X}$; merged dataset with feasibility, optimal values, and hardness scores
 
-\STATE Load feasible solutions $\mathcal{X}$ and their weak/strong classifications from Block~A
+\STATE Load feasible solutions $\mathcal{X}$ and their weak/strong classifications
 \STATE Load interval bounds $(A^L,A^U,b^L,b^U)$ defining the uncertainty set $\mathcal{U}$
 
 \FOR{each solution $x \in \mathcal{X}$}
@@ -1942,16 +1993,16 @@ and corresponding optimal bounds.
     \STATE Record $(x, \eta(x), \text{feasibility type}, \text{best/worst values})$ to output table
 \ENDFOR
 
-\STATE Merge hardness results with Block~A dataset
+\STATE Merge hardness results with the instance dataset
 \STATE Compute summary statistics (mean, variance, correlations with robustness gap)
 \STATE Generate figures (scatter plots and histograms of $\eta(x)$ by feasibility class and $\delta$)
 \STATE Store consolidated dataset and figures for inclusion in the final analysis
 \end{algorithmic}
 \end{algorithm}
 
-\subsubsection{Integration with Block A Results}
+\subsubsection{Integration with the reproduced instances}
 
-Once hardness values are computed, they are merged with the outputs of Block~A. 
+Once hardness values are computed, they are merged with the instance dataset. 
 For each solution, the resulting dataset includes:
 \begin{itemize}
   \item its feasibility label (weak or strong),
@@ -1964,14 +2015,11 @@ This integration enables a unified view of structural and numerical robustness.
 Scatter plots of $\eta(x)$ against violation frequency show how hardness discriminates among solutions within the same feasibility class,
 while histograms across uncertainty levels $\delta$ illustrate the transition from brittle to robust regimes.
 
-% ===============================================
-% Results for Block B (auto-generated 2025-10-05)
-% ===============================================
 
 \subsubsection{Results and Interpretation}
 \label{sec:results-blockB}
 
-Following the reproduction of weak and strong feasibility results in Block~A,
+Following the reproduction of weak and strong feasibility results above,
 we extend the analysis by computing the hardness $\eta(x)$ for all feasible solutions,
 quantifying robustness on a continuous scale. 
 
@@ -1979,11 +2027,11 @@ quantifying robustness on a continuous scale.
 Table~\ref{tab:blockB-summary} reports mean and standard deviation of hardness across
 uncertainty levels~$\delta$, sparsity levels, and problem types (RIM vs.~general). 
 Hardness decreases monotonically as~$\delta$ grows, mirroring the widening robustness gap
-observed in Block~A. This confirms that~$\eta(x)$ captures sensitivity to parameter variation.
+observed in the reproduction experiment. This confirms that~$\eta(x)$ captures sensitivity to parameter variation.
 
 \begin{table}[H]
 \centering
-\caption{Aggregate results for Block~B.}
+\caption{Aggregate results of hardness across the design grid.}
 \label{tab:blockB-summary}
 \scriptsize
 \begin{tabular}{cccccccc}
@@ -2088,19 +2136,19 @@ reformulation of existing robustness indices, but an orthogonal descriptor
 of intrinsic problem sensitivity.
 
 
-The results of Block~C complete the analytical foundation of hardness,
+The analytical properties complete the analytical foundation of hardness,
 demonstrating its boundedness, monotonicity, and invariance properties,
 as well as its empirical distinction from existing robustness indices.
-In Block~D, we proceed to validate these theoretical and empirical insights
+We now validate these theoretical and empirical insights
 through large-scale computational experiments, exploring hardness as
 a predictive descriptor of problem difficulty and algorithmic performance
 across diverse uncertainty structures.
 
-\subsection{Block D: Computational Complexity and Empirical Correlation of Hardness}
+\subsection{Computational behavior and runtime correlation}
 \label{sec:blockD}
 
-Having established the theoretical and analytical properties of hardness in Block~C,
-Block~D investigates its \emph{computational implications}.
+Having established the analytical properties of hardness (\S\ref{sec:blockC}),
+We investigate its \emph{computational implications}.
 While the previous blocks demonstrated that $\eta(x)$ behaves as a continuous robustness measure,
 this section examines whether hardness also reflects the inherent difficulty of optimization problems,
 serving as a potential predictor of solver performance and structural complexity.
@@ -2112,11 +2160,11 @@ high sensitivity to perturbations.
 If the measure $\eta(x)$ truly captures structural stability,
 then lower values of hardness should correlate with longer solver runtimes,
 larger search trees, or increased relaxation gaps.
-Block~D explores this hypothesis empirically, using the same instance generation
-protocol introduced in Block~A and the hardness values computed in Block~B.
+We explore this hypothesis empirically, using the same instance generation
+protocol used above and the computed hardness values.
 
 \paragraph{Objectives.}
-The analysis in Block~D pursues three complementary goals:
+The analysis pursues three complementary goals:
 \begin{enumerate}
     \item Quantify the relationship between $\eta(x)$ and computational indicators
           such as solver time, branch-and-bound node count, and relaxation gap.
@@ -2133,7 +2181,7 @@ For every feasible solution $x$, we record:
     \item the total solver runtime~$T(x)$,
     \item the number of branch-and-bound nodes explored~$N(x)$,
     \item the gap between continuous relaxation and integer optimum~$G(x)$,
-    \item and its corresponding hardness~$\eta(x)$ (from Block~B).
+    \item and its corresponding hardness~$\eta(x)$.
 \end{itemize}
 A correlation analysis is then performed across all instances,
 followed by regression and clustering to examine non-linear trends.
@@ -2149,7 +2197,7 @@ solves each using CBC, extracts computational metrics,
 and correlates them with the precomputed hardness values.
 
 \begin{algorithm}[H]
-\caption{Pipeline for Block~D: Empirical Correlation of Hardness with Computational Complexity}
+\caption{Pipeline for the runtime-correlation experiment}
 \label{alg:blockD}
 \begin{algorithmic}[1]
 \REQUIRE Instance set $\mathcal{I}$ with hardness values~$\eta(x)$; CBC solver configuration; statistical parameters
@@ -2158,7 +2206,7 @@ and correlates them with the precomputed hardness values.
 \FOR{each instance $i \in \mathcal{I}$}
     \STATE Solve instance~$i$ with CBC, recording total runtime~$T_i$,
            node count~$N_i$, and relaxation gap~$G_i$
-    \STATE Retrieve hardness~$\eta_i$ from Block~B dataset
+    \STATE Retrieve hardness~$\eta_i$ from the dataset
     \STATE Store tuple $(\eta_i, T_i, N_i, G_i, \delta_i, n_i, m_i, \text{sparsity}_i)$
 \ENDFOR
 
@@ -2221,84 +2269,6 @@ for computational difficulty.
 Having connected hardness to measurable indicators of algorithmic effort,
 we now address the central empirical question---whether hardness is non-redundant
 with existing robustness measures---before synthesizing the results across all blocks.
-
-\subsection{Non-redundancy of hardness: a divergence experiment}
-\label{sec:divergence}
-
-The defining claim for a new robustness measure is that it is \emph{not} a relabeling of an
-existing one: it must order solutions differently from established measures on a non-trivial
-fraction of instances, and those differences must be interpretable. We test this directly
-(hypothesis H1) against the robustness measures closest to ours.
-
-\paragraph{Protocol.}
-The decision thresholds were fixed in a pre-registered analysis plan \emph{before} the experiment
-was run. We generate seeded interval-LP instances over a grid of size, density and uncertainty
-width (continuous and $0$--$1$ variables; uncertain right-hand side and uncertain matrix modes),
-with at least $30$ instances per cell. For each instance we build a spectrum of feasible candidate
-solutions---a worst-case (Soyster) protection-level family solved with CBC, together with feasible
-vertices of the nominal polytope---and rank them by hardness $\eta$ and by each baseline. For every
-instance we compute Kendall's $\tau_b$ between the $\eta$-ranking and each baseline ranking; a
-baseline is declared \emph{redundant} with $\eta$ iff the median $\tau_b$ across instances is at
-least $0.95$. We report the median and a bootstrap $95\%$ confidence interval and correct for
-multiple comparisons across baselines with the Holm procedure. The baselines are: the worst-case
-brittleness $\beta$; the NVDIC of \citet{Cheng2017} (the closest existing measure); the
-bw-robustness of \citet{Roy2010, Gabrel2013}; a radius of robust feasibility; a chance-constraint
-single quantile; and the weak/strong feasibility label.
-
-\paragraph{Result: hardness is non-redundant with every baseline.}
-Table~\ref{tab:h1} reports the divergence on the primary configuration ($n=5$, $m=4$; $169$ scored
-instances). Every median $\tau_b$ lies far below the $0.95$ redundancy threshold and the
-Holm-corrected test rejects redundancy in every case. The divergence is largest against NVDIC
-($\tau_b=0.49$)---the measure built, like ours, from interval-constraint violation, but from a
-center/halfwidth summary rather than the violation distribution---directly confronting the closest
-prior measure. Even the chance-constraint quantile, the nearest of all (it too reads the violation
-distribution, but at a single quantile), sits at $0.82$.
-
-\begin{table}[H]
-\centering
-\caption{Rank divergence of hardness from each baseline (median Kendall $\tau_b$ across instances;
-$95\%$ bootstrap CI). A baseline is redundant with $\eta$ iff median $\tau_b \ge 0.95$; all are
-rejected (Holm-corrected). Lower $\tau_b$ = more divergent.}
-\label{tab:h1}
-\begin{tabular}{lcc}
-\hline
-$\eta$ vs.\ baseline & median $\tau_b$ & $95\%$ CI \\
-\hline
-NVDIC \citep{Cheng2017} (closest threat) & $0.49$ & $[0.43,\,0.55]$ \\
-weak/strong feasibility label            & $0.52$ & $[0.50,\,0.58]$ \\
-bw-robustness \citep{Roy2010,Gabrel2013} & $0.62$ & $[0.59,\,0.66]$ \\
-radius of robust feasibility             & $0.69$ & $[0.65,\,0.73]$ \\
-chance-constraint quantile ($\varepsilon=0.05$) & $0.82$ & $[0.80,\,0.86]$ \\
-worst-case brittleness $\beta$           & $0.84$ & $[0.82,\,0.87]$ \\
-\hline
-\end{tabular}
-\end{table}
-
-\paragraph{The divergence is interpretable.}
-On $70\%$ of instances $\eta$ and the worst-case brittleness exhibit a \emph{material} pairwise
-reversal. A representative case: brittleness prefers a solution with worst-case violation
-$\beta=14.1$, while hardness prefers one with the larger worst case $\beta=25.1$. An independent
-Monte-Carlo evaluation confirms hardness is right---the solution $\eta$ prefers is violated in only
-$75\%$ of sampled scenarios versus $88\%$ for the one brittleness prefers. Its single worst case is
-larger, but its \emph{distribution} of violation is more favorable, and $\eta$, integrating the whole
-distribution, captures this where a worst-case bound cannot.
-
-\paragraph{Hardness tracks realized robustness.}
-The divergence is not noise: $\eta$ orders solutions the way the empirical robustness does. Against
-the Monte-Carlo realized violation rate (the ground truth), the median Kendall $\tau_b$ is $0.91$
-($95\%$ CI $[0.88,\,0.94]$). Against the three-valued feasibility label ($\tau_b=0.52$), $\eta$ agrees
-with the label wherever it discriminates (it ranks every strongly-feasible solution above every
-weakly-feasible one) while resolving the solutions the label ties---so the low correlation is
-within-class resolution, not disagreement.
-
-\paragraph{Scope.}
-The non-redundancy is robust across instance sizes (median $\tau_b$ against NVDIC stays in
-$[0.45,0.68]$; against brittleness in $[0.82,0.92]$); the lone near-redundancy with the worst-case
-$\beta$ arises only for many-variable, few-constraint instances, where a single binding constraint
-makes the worst case the whole story. The headline rests on the full-ranking correlation rather than
-on top-ranked-solution agreement, which is uninformative here because near the feasible frontier many
-solutions are near-perfect. The experiment, its pre-registered plan, and all numerical results are
-released with the reproducibility artifacts.
 
 \section{Discussion and limitations}
 \label{sec:discussion}
@@ -2371,9 +2341,6 @@ Hardness provides a conceptual and computational bridge between discrete and con
 Its theoretical soundness and empirical consistency suggest that it can serve as a foundation for the next generation of robust optimization frameworks, enabling new insights into how uncertainty shapes the geometry of feasible and optimal regions.  
 By unifying structural, probabilistic, and interval-based robustness, hardness transforms robustness analysis from a binary property into a measurable and interpretable feature of optimization landscapes.
 
-% ===============================================
-% End of Block E
-% ===============================================
 
 
 \appendix

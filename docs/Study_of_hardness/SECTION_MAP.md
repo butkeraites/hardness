@@ -52,10 +52,18 @@ Block E into §7 + §8; add a concise numbered contributions list to §1.
   and §6 (Block B "Conceptual Definition") replaced with `\eqref{hardness_lp}` pointers to the single
   canonical definition in §3; the two brittleness-interpretation paragraphs in §4 merged.
 
+**Done (lead-with-H1 + §6 cut/tense pass):**
+- §6 now **leads with the H1 divergence result** (Overview → non-redundancy → reproduction →
+  estimation → comparative → computational behavior); the stale future-tense "Experimental Design"
+  preview of Blocks A–F was replaced by a present-tense overview.
+- **All "Block A–E/F" prose references removed** (renamed subsection titles, descriptive prose, or
+  `\S\ref` pointers), future tense converted to present, and the auto-generated provenance / banner
+  comments stripped.
+
 **Still deferred to follow-on E1 stories (recorded so nothing is lost):**
+- **§1 full rewrite + abstract polish** (E1-S02) and the farmer case study relocation to §6.
 - **Finer §4 dedup** — the support-of-$Z_j$ fact (stated ~4×), the "normalized average of CDF values"
-  paragraph (2×), and the Block-A methodology triplication / instance-generation / output-list
-  duplicates.
+  paragraph (2×), and the reproduction-methodology / instance-generation / output-list duplicates.
 - **E1-S02** — full §1 rewrite (lead sentence, polished contributions, abstract).
 - **Lead-with-H1 reorder inside §6**, farmer case study to §6 close, `alg:blockB`→§4, baseline
   definitions→§2 (done if low-risk; otherwise deferred).

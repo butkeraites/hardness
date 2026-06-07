@@ -1,0 +1,75 @@
+# Section map: Block A–E → §1–8 restructure (E1-S01)
+
+Maps the old block structure of `main.tex` onto the EJOR/C&OR §1–8 arc of `PAPER_PLAN.md` §3.
+Derived from a parallel inventory of every region of the manuscript (one reader per region) plus the
+plan. The **content checklist** at the bottom is the audit guarantee: every listed label / float /
+result must still exist (and resolve) after the restructure.
+
+## Target structure
+
+| § | Title | Built from |
+|---|---|---|
+| 1 | Introduction | current Introduction motivation (L60–71) + a **new numbered contributions list** + roadmap |
+| 2 | Background and related work | the survey moved out of §1: foundations, weak/strong feasibility, the four robustness measures, complexity survey, and the NVDIC/bw/RRF/price-of-robustness positioning paragraph |
+| 3 | The hardness measure | "Preliminaries and Framework" (OPUU, brittleness, hardness, interval-LP) |
+| 4 | Closed-form computation and complexity | "Analytical Formulation of Hardness" (worst-case β, violation distribution, Irwin–Hall CDF, aggregated CDF `thm:FS`, complexity) |
+| 5 | Analytical properties | Block C **theory half**: `lem:mvi` + Propositions `prop:bounded/recovery/monotone/affine/continuity` + remarks — moved to precede the computational study |
+| 6 | Computational study | the experiments, **led by the H1 divergence result** (`sec:divergence`), then Γ-orthogonality, then Blocks B/A/D, then the farmer case study |
+| 7 | Discussion and limitations | Block E "theoretical implications" + the demoted runtime-proxy thesis |
+| 8 | Conclusion and future work | condensed Block E |
+| App. A | Full proofs (`app:proofs`) | unchanged |
+| App. B | Reproducibility (`app:repro`) | unchanged |
+
+## §4 / §5 ordering — decision
+
+`PAPER_PLAN.md` §3 lists §4 = properties, §5 = computation. We instead use **§4 = closed-form
+computation, §5 = analytical properties** (computation first). Rationale: the property proofs (e.g.
+continuity) reference `thm:FS`, which lives in the closed-form section — computation-first keeps that a
+backward reference, matches the existing content order (closed form already follows the definitions),
+and minimizes block moves. Both orderings satisfy the hard constraint that **properties precede the
+computational study (§6)**. Flagged for author reconciliation; if the plan's order is preferred, swap
+§4↔§5 (the continuity proof's `\ref{thm:FS}` then becomes a resolvable forward reference).
+
+## Label preservation (critical — these have inbound `\ref`s)
+
+Keep verbatim even as titles drop "Block": `sec:closedform`, `sec:blockC`, `sec:divergence`,
+`sec:blockE`, `thm:FS`, all `eq:*`/`fig:*`/`tab:*`/`alg:*`/`prop:*`/`lem:*`. `sec:hardness-01lp` is
+re-used as the §6 label (no other inbound refs found).
+
+## Scope: executed now vs deferred
+
+**Executed now — the structural §1–8 arc (content-preserving, build-green):**
+re-level Preliminaries→§3 and Analytical Formulation→§4; split §1 into §1 + §2; carve Block C theory
+into a standalone §5 before the experiments; rename the experiments section to §6 and re-level
+Blocks A/B/D + divergence + Γ-comparison to subsections (titles drop "Block", labels kept); split
+Block E into §7 + §8; add a concise numbered contributions list to §1.
+
+**Deferred to follow-on E1 stories (recorded so nothing is lost):**
+- **E1-S04 dedup pass** — one canonical β (§3.2) and η (§3.3) definition with `\eqref` pointers
+  elsewhere (currently restated in Block B/C); merge the duplicated inclusion–exclusion, support,
+  instance-generation, and Block-A output paragraphs.
+- **Notation unification** — standardize `H(x)` → `η(x)` and `1/m` → weighted `p_j` across Blocks B–E.
+- **E1-S02** — full §1 rewrite (lead sentence, polished contributions, abstract).
+- **Lead-with-H1 reorder inside §6**, farmer case study to §6 close, `alg:blockB`→§4, baseline
+  definitions→§2 (done if low-risk; otherwise deferred).
+- **Cut pass** — comment banners, block-narrative sentences, padding "intuition" paragraphs, the
+  measure-theory tutorial; tense fix (future→present); the `fig:blockC-hardness-vs-gamma`
+  caption/body contradiction.
+- Verify `figures_blockD/*.pdf` assets and the 40 % aggregated-non-monotonicity statistic have repro
+  backing before they headline §6.
+
+## Content checklist (must survive + resolve after the restructure)
+
+Equations: `opt1`, `hardness`, `opt2`, `hardness_lp`, `cdf_irwinhall`, `eq:hpos`, `eq:FS-closed`
+(+ add `eq:eta-weighted-closed`). Theorem `thm:FS` + proof. Lemma `lem:mvi`; Propositions
+`prop:bounded/recovery/monotone/affine/continuity` (+ proofs in App. A). Figures `fig:cdf_geom`,
+`fig:pdf_triangle`, `fig:pdf_trapezoid`, `fig:f_z3`, `fig:blockA-gap-vs-delta`,
+`fig:blockA-std-boxplot`, `fig:blockB-hardness-delta`, `fig:blockB-scatter`,
+`fig:blockC-hardness-vs-gamma`, `fig:blockD-runtime`, `fig:blockD-correlation`. Tables
+`tab:blockA-summary`, `tab:blockB-summary`, `tab:h1`. Algorithms `alg:blockA`, `alg:blockB`,
+`alg:blockD`. Section labels `sec:closedform`, `sec:blockC`, `sec:divergence`, `sec:blockE`,
+`sec:blockA/results-blockA/blockB/results-blockB/blockC-comparison/blockD/blockD-pipeline/blockD-results`.
+Appendices `app:proofs`, `app:repro` + the `\defi{OPUU}` environment. Numeric results: `tab:h1`
+(NVDIC 0.49 … brittleness 0.84), realized-robustness τ_b 0.91, farmer η₃≈0.76. Forward ref
+`\ref{sec:divergence}` (§1) and `\ref{thm:FS}` (continuity proof) remain resolvable. All citations
+retained.

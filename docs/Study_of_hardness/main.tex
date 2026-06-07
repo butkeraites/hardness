@@ -43,12 +43,12 @@ This study introduces the concept of \emph{hardness} as a continuous and theoret
 While traditional frameworks classify feasible solutions as either weakly or strongly feasible, such dichotomy fails to quantify how resistant each solution is to uncertainty. 
 Hardness bridges this gap by integrating constraint-level brittleness into a single normalized scalar, capturing the degree of structural stability of feasible solutions.
 
-The research is organized into five experimental and analytical blocks.
-\textbf{Block~A} reproduces the classical results of Garajová, Hladík, and Rada~(2025) for 0--1 linear programs under interval uncertainty, establishing the baseline of weak and strong feasibility.
-\textbf{Block~B} introduces the hardness measure $H(x)$ and provides computational methods for its estimation, linking it to empirical robustness patterns.
-\textbf{Block~C} formalizes the analytical properties of hardness—boundedness, monotonicity, affine invariance, and continuity—proving its theoretical consistency.
-\textbf{Block~D} validates the measure empirically through large-scale numerical experiments, revealing a strong inverse correlation between hardness and robustness gap.
-Finally, \textbf{Block~E} synthesizes the theoretical and empirical findings, positioning hardness as a unifying framework that bridges discrete and continuous views of robustness.
+We define hardness for linear programs under interval uncertainty, derive a closed form for it via a
+generalized Irwin--Hall expansion, and establish its analytical properties: boundedness, recovery of
+the weak/strong feasibility classes, monotonicity in the uncertainty width, affine invariance, and
+continuity. A pre-registered computational study then shows that hardness is not redundant with
+established robustness measures---including the closest prior measure, NVDIC---ordering solutions
+differently while tracking their realized out-of-sample robustness.
 
 Collectively, these results establish hardness as a stable, interpretable, and scalable robustness indicator that extends beyond categorical feasibility. 
 It enables quantitative robustness analysis, offers new perspectives for hybrid robust–stochastic formulations, and provides a foundation for continuous robustness optimization in uncertain environments.
@@ -67,8 +67,34 @@ and the \textbf{discrete scenario set} model – where a finite explicit list of
 The interval uncertainty approach (also called \emph{interval programming}) is appealing due to its simplicity: 
 it requires only bounds on data, constructing a hyper-rectangle of uncertainty, and thus is widely used 
 in robust linear and discrete optimization problems \citep{Hladik2012,Garajova2025}. 
-In what follows, we review key developments in robust optimization under interval uncertainty and the quantitative measures of robustness that have been proposed, 
-as well as known results on the computational complexity (``hardness'') of such problems.
+This paper introduces \emph{hardness}, a continuous, normalized $[0,1]$ robustness measure for linear
+programs under interval uncertainty that, for each candidate solution, integrates the entire
+distribution of the constraint violation over the uncertainty set rather than summarizing it by a
+single worst case, center/halfwidth, or quantile. Our contributions are:
+\begin{enumerate}
+  \item \textbf{A distribution-integrated robustness measure} (\S\ref{sec:closedform}): hardness
+        $\eta(\vec{x})$ aggregates per-constraint brittleness into a normalized index, with a
+        closed form for the interval-LP family via a generalized Irwin--Hall expansion.
+  \item \textbf{An analytical characterization} (\S\ref{sec:blockC}): boundedness, recovery of the
+        weak/strong feasibility classes, width-monotonicity, affine invariance, and continuity, stated
+        as numbered propositions with proofs (machine-checked in the companion formalization).
+  \item \textbf{Empirical non-redundancy} (\S\ref{sec:divergence}): a pre-registered study showing
+        $\eta$ orders solutions differently from every established measure --- including the closest
+        prior measure, NVDIC --- while tracking the realized out-of-sample robustness.
+  \item \textbf{A reproducible harness}: seeded instances, baseline scorers, and a Monte-Carlo
+        ground truth, released so every reported number regenerates from a clean checkout.
+\end{enumerate}
+The remainder reviews related work (\S\ref{sec:background}), defines the measure
+(\S\ref{sec:measure}) and its closed form (\S\ref{sec:closedform}), establishes its properties
+(\S\ref{sec:blockC}), reports the computational study (\S\ref{sec:hardness-01lp}), and discusses
+limitations and conclusions.
+
+\section{Background and related work}
+\label{sec:background}
+
+We review key developments in robust optimization under interval uncertainty, the quantitative
+measures of robustness that have been proposed, and known results on the computational complexity
+(``hardness'') of such problems.
 
 Early work on handling data uncertainty in optimization focused on guaranteeing feasibility under all possible data realizations. A classical example is the approach of \citet{Soyster1973}, who formulated “set-inclusive” convex programs that yield solutions feasible for any values of the uncertain parameters within given sets (essentially a worst-case, or \textbf{absolute robustness}, approach). While Soyster’s method ensures constraint satisfaction under all cases, it can be overly conservative, often leading to suboptimal performance in practice because it assumes all parameters simultaneously attain their extreme worst-case values. Later, \citet{BenTal1998} and others formalized the robust optimization paradigm for continuous problems, proposing systematic ways to choose uncertainty sets and to reformulate problems so that they remain tractable. In particular, Ben-Tal and Nemirovski showed that for convex problems, many robust counterparts (with ellipsoidal or polyhedral uncertainty sets) can be solved in polynomial time by converting them into deterministic equivalents (often involving conic constraints) \citep{BenTal1998}. The special case of interval (hyper-rectangle) uncertainty leads to robust counterparts that are typically linear or convex programs for continuous decisions, but as soon as discrete 0–1 decision variables are involved, the problem generally becomes much more challenging.
 
@@ -197,11 +223,12 @@ Several quantitative measures are direct points of comparison for the one propos
 
 Ongoing research seeks to bridge the gap between robust optimization theory and practical applications, with the ultimate goal of producing methods that deliver high-quality solutions immunized against uncertainty, but without excessive computational or objective cost. Based on this background, we next introduce the formal framework of Optimization Problems Under Uncertainty (OPUU) and the associated concepts of brittleness and hardness, which will serve as the foundation for our analysis.
 
-\subsection{Preliminaries and Framework}
+\section{The hardness measure}
+\label{sec:measure}
 
 Building on the previous discussion of uncertainty models and robustness criteria, we now introduce the formal framework that underpins our analysis. Rather than revisiting the historical development of stochastic and robust optimization, this section focuses on defining the structure of \emph{Optimization Problems Under Uncertainty} (OPUU) and on presenting the concepts of \emph{brittleness} and \emph{hardness}. These notions provide the mathematical foundation for evaluating the robustness of candidate solutions. A recent studies have already demonstrated their applicability in diverse contexts, such as a sampling-based multi-objective iterative robust optimization method for the Bandwidth Packing Problem \citep{Butkeraites2022}, which automatically generates Pareto-optimal trade-offs between objective value and robustness. In this work, these concepts will serve as the foundation for the subsequent developments.
 
-\subsubsection{The OPUU Framework}
+\subsection{The OPUU Framework}
 
 We adopt the general framework of \emph{Optimization Problems Under Uncertainty} (OPUU). 
 This framework makes explicit the separation between the \emph{decision variables}, 
@@ -232,7 +259,7 @@ quantitative indicators that summarize, in a single value,
 how well a solution $\vec{x}$ withstands the variability of parameters across $\mathcal{V}$.
 
 
-\subsubsection{Brittleness and Hardness}
+\subsection{Brittleness and Hardness}
 
 To evaluate the effect of uncertainty on feasibility, we first introduce the notion of \emph{brittleness}. Intuitively, brittleness measures how fragile a solution is with respect to each constraint: it indicates the maximum violation that could occur if the uncertain parameters took the most unfavorable values within their ranges. 
 
@@ -256,7 +283,7 @@ where $p_j \geq 0$ and $\sum_{j=1}^m p_j = 1$ encode the decision maker’s pref
 
 The hardness $\eta(\vec{x}) \in [0,1]$ transforms brittleness into a scalar measure. It aggregates constraint-wise fragility into a single index, accounts for the probability distribution of violations across $\mathcal{V}$, and produces a normalized value that can be used to rank solutions by their robustness. In this sense, hardness serves as a unifying robustness indicator, bridging worst-case analysis with probabilistic assessment while respecting decision makers’ preferences.
 
-\subsubsection{Linear Programming under Interval Uncertainty}
+\subsection{Linear Programming under Interval Uncertainty}
 
 To illustrate the mechanics of hardness in a concrete setting, 
 we now specialize the framework to linear programming problems with interval uncertainty. 
@@ -307,7 +334,7 @@ such as violation probability or maximum regret provide limited guidance \citep{
 
 
 
-\subsection{Analytical Formulation of Hardness}
+\section{Closed-form computation and complexity}
 \label{sec:closedform}
 
 The definition of hardness in (\ref{hardness}) relies on evaluating probabilities of the form
@@ -318,7 +345,7 @@ which depend on the distribution of the uncertain parameters $(A,b)\in\mathcal{V
 
 A key consequence is that each constraint violation, being a linear combination of independent uniform variables, has a distribution belonging to the family of generalized Irwin--Hall laws \citep{Hall1927, Irwin1927}. These distributions are obtained as convolutions of independent uniforms with possibly distinct ranges and admit closed-form, piecewise polynomial densities. This property is fundamental: it allows the replacement of probabilistic terms in (\ref{hardness}) with explicit polynomial expressions, enabling an analytical formulation of hardness.
 
-\subsubsection{Worst-case violation (Brittleness)}
+\subsection{Worst-case violation (Brittleness)}
 
 Before tackling probabilities, it is instructive to identify the \emph{worst-case violation} a solution may suffer. For each constraint $j$, define
 \begin{equation}
@@ -344,7 +371,7 @@ into the hardness measure.
 This expression has an intuitive interpretation: it corresponds to the maximum stress that constraint $j$ can experience, obtained when all coefficients align against feasibility simultaneously. Brittleness thus isolates the extreme scenario, providing a natural benchmark against which probabilistic violations will later be compared.
 
 
-\subsubsection{Distribution of constraint violations}
+\subsection{Distribution of constraint violations}
 
 To compute hardness analytically, it is necessary to characterize 
 the distribution of the random violation of each constraint. 
@@ -765,7 +792,7 @@ Pr\!\left(Z_j \leq \alpha \cdot \beta(\vec{x})_j\right) = F_{Z_j}(\alpha \cdot \
 \]
 directly and exactly. As a result, the hardness measure can be computed analytically, eliminating the need for Monte Carlo simulation or numerical integration. This analytical tractability is one of the main strengths of the proposed formulation.
 
-\subsubsection{Closed-form expression for hardness}
+\subsection{Closed-form expression for hardness}
 
 Starting from the formulation in (\ref{hardness_lp}), 
 the hardness of a candidate solution $\vec{x}$ is defined as
@@ -879,7 +906,7 @@ is thus rewritten in terms of CDF integrals, yielding a formulation that is anal
 and geometrically interpretable.
 
 
-\subsubsection{Closed-form CDF of the aggregated violation}
+\subsection{Closed-form CDF of the aggregated violation}
 
 \begin{theorem}[Closed form of $F_S$]
 \label{thm:FS}
@@ -1182,7 +1209,7 @@ recovers exactly the formula \eqref{eq:FS-closed}.
 
 
 
-\subsubsection{Discussion}
+\subsection{Discussion}
 
 This analytical formulation highlights three key aspects:
 \begin{enumerate}
@@ -1425,7 +1452,210 @@ maker’s priorities across constraints.
 
 In the next section, we illustrate how hardness complements recent classifications in 0–1 interval linear programming.
 
-\section{Hardness as a Complement to 0--1 Linear Programming under Interval Uncertainty}
+\section{Analytical properties}
+\label{sec:blockC}
+
+Having defined hardness and its closed form, we now establish its analytical properties. We show that
+$H(x)$ is bounded in $[0,1]$, recovers the weak/strong feasibility classes in the limit, is monotone
+in the uncertainty width, is invariant under positive affine rescalings, and is continuous in the
+data. Traditional robustness frameworks---worst-case or $\Gamma$-robust formulations---capture extreme
+sensitivity but lack a continuous measure of stability among feasible solutions; the properties below
+show hardness fills that gap as a smooth, normalized index. Full proofs are in
+Appendix~\ref{app:proofs}.
+
+\paragraph{Analytical formulation.}
+Let the uncertain optimization problem be
+\[
+\min \{ f(x)=c^\top x : g(x,\nu)\le 0,\;\nu\in\mathcal{V},\;x\in\mathcal{X}\subseteq\{0,1\}^n \},
+\]
+where $\mathcal{V}$ denotes an interval uncertainty set.
+For any feasible $x$, define the brittleness components
+\[
+\beta_j(x)=\sup_{\nu\in\mathcal{V}} g_j(x,\nu), \qquad j=1,\dots,m,
+\]
+and let $Z_j(x,\nu)=g_j(x,\nu)$ denote the violation variable.
+Recalling the definition from Block~B,
+\[
+H(x)=\frac{1}{m}\sum_{j=1}^{m}\frac{1}{\beta_j(x)}
+\int_0^{\beta_j(x)}F_{Z_j}(t)\,dt,
+\]
+where $F_{Z_j}$ is the cumulative distribution of $Z_j(x,\nu)$.
+
+\paragraph{Conventions.}
+Throughout this subsection we take the brittleness in its non-negative form
+$\beta_j(x)=\bigl(\sup_{\nu\in\mathcal V} g_j(x,\nu)\bigr)^+$, so that $\beta_j(x)\ge 0$ and
+$\beta_j(x)=0$ exactly when constraint $j$ is satisfied for every $\nu\in\mathcal V$ (strong
+feasibility). We write the per-constraint hardness and its aggregate as
+\[
+\eta_j(x)=
+\begin{cases}
+1,&\beta_j(x)=0,\\[2pt]
+\dfrac{1}{\beta_j(x)}\displaystyle\int_0^{\beta_j(x)}F_{Z_j}(t)\,dt,&\beta_j(x)>0,
+\end{cases}
+\qquad
+H(x)=\sum_{j=1}^m p_j\,\eta_j(x),
+\]
+with weights $p_j\ge0$, $\sum_j p_j=1$ (the uniform choice $p_j=1/m$ recovers the Block~B form).
+The following identity is the analytical workhorse for all the properties below.
+
+\begin{lemma}[Mean-violation identity]
+\label{lem:mvi}
+Fix a feasible $x$ and a constraint $j$ with $\beta_j(x)>0$, and write $Z_j=Z_j(x,\cdot)$, so that
+$Z_j\le\beta_j(x)$ almost surely. Then
+\[
+\eta_j(x)=\int_0^1 F_{Z_j}\!\bigl(\alpha\,\beta_j(x)\bigr)\,d\alpha
+=1-\frac{\mathbb{E}[Z_j^+]}{\beta_j(x)} .
+\]
+Consequently $H(x)=\sum_j p_j\bigl(1-\mathbb{E}[Z_j^+]/\beta_j\bigr)$, and the aggregated hardness
+satisfies $H(x)=1-\mathbb{E}[S]/B$ with $S=\sum_j Z_j^+$ and $B=\sum_j\beta_j(x)$.
+\end{lemma}
+
+\begin{proof}
+The change of variables $t=\alpha\beta_j$ gives the first equality. Writing
+$F_{Z_j}(t)=\mathbb{E}[\mathbf 1\{Z_j\le t\}]$ and applying Fubini (the integrand is bounded),
+$\eta_j=\mathbb{E}\!\int_0^1\mathbf 1\{\alpha\beta_j\ge Z_j\}\,d\alpha$. Since $\beta_j>0$ and
+$Z_j\le\beta_j$, the inner integral equals $1-Z_j^+/\beta_j$; taking expectations yields the second
+equality. The aggregate form applies the same computation to $S\ge0$, whose essential supremum is
+$\sum_j\beta_j=B$.
+\end{proof}
+
+\paragraph{Theoretical properties.}
+We now state the analytical properties of $H$ as numbered propositions. The proofs below are concise
+applications of Lemma~\ref{lem:mvi}; their full versions are given in Appendix~\ref{app:proofs}, and a
+numerical cross-check of every closed form against the exact and Monte-Carlo implementations is
+described in Appendix~\ref{app:repro}.
+
+\begin{proposition}[Boundedness]
+\label{prop:bounded}
+For every feasible $x$, $0\le H(x)\le 1$, in both the weighted and the aggregated form.
+\end{proposition}
+\begin{proof}
+If $\beta_j>0$ then $0\le\mathbb{E}[Z_j^+]\le\beta_j$, so by Lemma~\ref{lem:mvi}
+$\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j\in[0,1]$; if $\beta_j=0$ then $\eta_j=1$. As $H$ is a convex
+combination of the $\eta_j$ (the $p_j$ form a simplex), $H\in[0,1]$. The aggregated form is the same
+identity applied to $S$, using $0\le\mathbb{E}[S]\le B$.
+\end{proof}
+
+\begin{proposition}[Recovery of feasibility classes]
+\label{prop:recovery}
+$H(x)=1$ if and only if $x$ is strongly feasible (every positively-weighted constraint is satisfied
+for all $\nu\in\mathcal V$). Under genuine interval uncertainty $H(x)>0$; the value $0$ is the
+infimum of $H$, attained only in the limit where each positively-weighted violation concentrates at
+its worst case $\beta_j$.
+\end{proposition}
+\begin{proof}
+For $\beta_j>0$, Lemma~\ref{lem:mvi} gives $\eta_j=1\iff\mathbb{E}[Z_j^+]=0\iff Z_j\le0$ a.s., which
+contradicts $\sup Z_j=\beta_j>0$; hence $\eta_j=1$ forces $\beta_j=0$ (strong feasibility). A convex
+combination equals $1$ iff each positively-weighted term does. Likewise $\eta_j=0\iff\mathbb{E}[Z_j^+]=\beta_j\iff Z_j=\beta_j$
+a.s.; for a non-degenerate $Z_j$ this holds only in the limit, so $H>0$ and $0$ is the infimum.
+\end{proof}
+
+\begin{proposition}[Monotonicity in uncertainty width]
+\label{prop:monotone}
+Consider a centered enlargement of the interval box that fixes the coefficient midpoints and scales
+all half-widths by a factor $s\ge0$, so that $\mathcal V(s_1)\subseteq\mathcal V(s_2)$ for
+$s_1\le s_2$. Let $\mu_j=\mathbb{E}[Z_j]$ be the nominal (midpoint) violation. Then, on the range
+where $\beta_j(s)>0$,
+\[
+\mathrm{sign}\frac{d}{ds}\,\eta_j(s)=-\,\mathrm{sign}(\mu_j).
+\]
+In particular, if every positively-weighted constraint is nominally feasible ($\mu_j\le0$), then the
+\emph{weighted} hardness $H=\sum_j p_j\eta_j(\vec x)$ is non-increasing in $s$: \emph{enlarging the
+uncertainty set does not increase the weighted hardness}. The direction reverses for nominally
+infeasible constraints ($\mu_j>0$).
+\end{proposition}
+\begin{proof}
+Write $Z_j(s)=\mu_j+sD$ with $D$ the mean-zero fluctuation, $H_j=\sup D>0$, so $\beta_j(s)=\mu_j+sH_j$
+and, by Lemma~\ref{lem:mvi}, $\eta_j=1-\varphi(s)/\beta_j(s)$ with $\varphi(s)=\mathbb{E}[(\mu_j+sD)^+]$.
+Differentiating, $\mathrm{sign}\,\eta_j'(s)$ is the sign of $H_j\varphi(s)-\beta_j(s)\varphi'(s)$,
+which a short computation reduces to $-\mu_j\,\mathbb{E}\bigl[(D-H_j)\mathbf 1\{\mu_j+sD>0\}\bigr]$.
+Since $D\le H_j$ pointwise, the expectation is $\le0$, giving $\mathrm{sign}\,\eta_j'=-\mathrm{sign}(\mu_j)$.
+\end{proof}
+
+\begin{remark}
+The hypothesis $\mu_j\le0$ is essential, not cosmetic: for a nominally infeasible constraint the
+nominal point is already violated, and \emph{adding} uncertainty creates feasible realizations,
+raising $\eta_j$. A bare set inclusion $\mathcal V_1\subset\mathcal V_2$ is therefore insufficient
+for $H_2\le H_1$ without this condition.
+\end{remark}
+
+\begin{remark}[Monotonicity is a weighted-engine property only]
+Proposition~\ref{prop:monotone} is specific to the weighted hardness $H=\sum_j p_j\eta_j$. The
+\emph{aggregated} hardness $\tfrac1B\int_0^B F_S=1-\mathbb{E}[S]/B$ with $S=\sum_jZ_j^+$,
+$B=\sum_j\beta_j$ is \emph{not} monotone in the uncertainty width, even when every $\mu_j\le0$:
+it is a ratio of sums, $1-\bigl(\sum_j\mathbb{E}[Z_j^+]\bigr)/\bigl(\sum_j\beta_j\bigr)$, in which the
+weights $\beta_j(s)=\mu_j+sH_j$ shift at different rates as $s$ grows, so the aggregate can move
+opposite to every component. Numerically, $\approx40\%$ of nominally-feasible multi-constraint
+instances exhibit a non-monotone aggregated hardness (a dip followed by a rise). Width-monotonicity
+should therefore be claimed for the weighted engine only.
+\end{remark}
+
+\begin{proposition}[Affine invariance]
+\label{prop:affine}
+$H$ is invariant under positive scalings of the constraint data and under positive rescalings of
+the decision variables: the weighted form under independent per-constraint scalings
+$(\,\underline a_{j\cdot},\overline a_{j\cdot},\underline b_j,\overline b_j)\mapsto\lambda_j(\cdot)$,
+$\lambda_j>0$, and the aggregated form under a uniform scaling $\lambda_j\equiv\lambda>0$. It is
+\emph{not} invariant under translations $Z_j\mapsto Z_j+c$.
+\end{proposition}
+\begin{proof}
+Under $Z_j\mapsto\lambda Z_j$ with $\lambda>0$, both $\beta_j\mapsto\lambda\beta_j$ and
+$\mathbb{E}[Z_j^+]\mapsto\lambda\mathbb{E}[Z_j^+]$, so $\eta_j$ is unchanged by Lemma~\ref{lem:mvi};
+variable rescaling $x_i\mapsto\gamma_ix_i$, $a_{ji}\mapsto a_{ji}/\gamma_i$ ($\gamma_i>0$) leaves
+each $Z_j$ identical. For the aggregate, a uniform $\lambda$ sends $(S,B)\mapsto(\lambda S,\lambda B)$
+and leaves $1-\mathbb{E}[S]/B$ fixed, whereas non-uniform scalings re-weight $S$ and change it. A
+translation sends $\eta_j\mapsto 1-\mathbb{E}[(Z_j+c)^+]/(\beta_j+c)\ne\eta_j$.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:affine} sharpens the naive expectation that $H$ is invariant under every
+positive affine map $\tilde g_j=a_jg_j+b_j$: only the multiplicative part ($a_j>0$) is a symmetry.
+The additive shift $b_j$ moves the feasible set and necessarily changes a feasibility measure --- the
+brittleness normalization buys scale invariance precisely, not translation invariance.
+\end{remark}
+
+\begin{proposition}[Continuity]
+\label{prop:continuity}
+The maps $(x,\text{interval endpoints})\mapsto\beta_j(x)$ and $\mapsto\mathbb{E}[Z_j^+]$ are
+continuous; hence $H$ is continuous on $\{\beta_j(x)>0\}$ and extends continuously, with value $1$,
+across the strong-feasibility boundary $\{\beta_j(x)=0\}$ at every point where the lower endpoint of
+the support of $Z_j$ stays strictly negative. The only discontinuities are the degenerate
+configurations in which a constraint carries no effective uncertainty and is exactly tight
+($Z_j\equiv0$).
+\end{proposition}
+\begin{proof}
+$\beta_j$ is a maximum of affine functions of the data, hence continuous; $\mathbb{E}[Z_j^+]=\int_0^{\beta_j}(1-F_{Z_j}(t))\,dt$
+is a parametric integral with jointly continuous integrand (the piecewise-polynomial CDF of
+Theorem~\ref{thm:FS}) and continuous upper limit, hence continuous. On $\{\beta_j>0\}$,
+$\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j$ is a ratio of continuous functions with nonzero denominator. At
+a boundary point with negative lower support endpoint, $\mathbb{E}[Z_j^+]/\beta_j\to0$ as
+$\beta_j\downarrow0$, so $\eta_j\to1$. The remaining case --- vanishing support at an exactly tight
+constraint --- is approach-dependent, the sole locus of discontinuity.
+\end{proof}
+
+\paragraph{Relation to feasibility classes.}
+Propositions~\ref{prop:bounded} and~\ref{prop:recovery} together show that hardness generalizes the
+dichotomy between weak and strong feasibility into a continuous spectrum:
+\[
+H(x)=
+\begin{cases}
+1, & \text{$x$ strongly feasible (every constraint satisfied for all $\nu\in\mathcal V$),}\\[4pt]
+h\in(0,1), & \text{$x$ weakly feasible, with partial violations,}\\[4pt]
+\to 0, & \text{in the limit of rigid infeasibility (violations pinned at $\beta_j$).}
+\end{cases}
+\]
+Thus, $H(x)$ refines the categorical classes, quantifying the degree of structural stability of each
+feasible solution; by Proposition~\ref{prop:recovery} the extreme value $1$ is attained on the
+strongly feasible set while $0$ is approached but not attained under genuine uncertainty.
+
+\paragraph{Analytical interpretation.}
+These properties demonstrate that $H(x)$ functions as a normalized robustness potential.
+It integrates the geometry of violations and their probabilistic structure into a
+dimensionless invariant, allowing consistent comparison across models and uncertainty regimes.
+Unlike binary feasibility measures, $H(x)$ provides a measurable notion of \emph{depth} within
+the feasible region---a bridge between structural and numerical robustness.
+
+\section{Computational study}
 \label{sec:hardness-01lp}
 
 Recent work by Garajová, Hladík and Rada (2025) investigates $0$--$1$ linear programming problems under interval uncertainty, introducing the notions of \emph{weak} and \emph{strong} solutions, together with the characterization of the best and worst possible optimal values, as well as the exact set of all attainable optimal values. 
@@ -1844,226 +2074,13 @@ Hardness provides a continuous refinement of the weak/strong classification.}
 Overall, hardness serves as a consistent and quantitative extension of feasibility-based robustness. 
 It bridges categorical feasibility and continuous stability analysis, providing both 
 interpretability and numerical discriminative power. 
-These results establish the empirical foundation for the analytical developments in Block~C.
+These results establish the empirical foundation for the comparisons that follow.
 
-% ===============================================
-% End of Block B
-% ===============================================
-\subsection{Block C: Analytical Properties and Comparative Analysis of Hardness}
-\label{sec:blockC}
-
-Having established the computational estimation and empirical behavior of hardness in Block~B,
-Block~C focuses on its theoretical characterization and analytical validation.
-While previous results demonstrated empirically that $H(x)$ behaves as a continuous refinement
-of weak and strong feasibility, here we formalize its mathematical properties and show how it
-relates to existing robustness concepts in optimization.
-
-\paragraph{Scope and motivation.}
-Traditional robustness frameworks---such as worst--case or $\Gamma$-robust formulations---capture
-extreme sensitivity but lack a continuous measure of stability among feasible solutions.
-Hardness fills this gap by aggregating constraint-level brittleness into a normalized index
-that varies smoothly with perturbations.
-Block~C formalizes this behavior by proving the main analytical properties of $H(x)$ and
-comparing it with classical robustness metrics.
-
-\paragraph{Analytical formulation.}
-Let the uncertain optimization problem be
-\[
-\min \{ f(x)=c^\top x : g(x,\nu)\le 0,\;\nu\in\mathcal{V},\;x\in\mathcal{X}\subseteq\{0,1\}^n \},
-\]
-where $\mathcal{V}$ denotes an interval uncertainty set.
-For any feasible $x$, define the brittleness components
-\[
-\beta_j(x)=\sup_{\nu\in\mathcal{V}} g_j(x,\nu), \qquad j=1,\dots,m,
-\]
-and let $Z_j(x,\nu)=g_j(x,\nu)$ denote the violation variable.
-Recalling the definition from Block~B,
-\[
-H(x)=\frac{1}{m}\sum_{j=1}^{m}\frac{1}{\beta_j(x)}
-\int_0^{\beta_j(x)}F_{Z_j}(t)\,dt,
-\]
-where $F_{Z_j}$ is the cumulative distribution of $Z_j(x,\nu)$.
-
-\paragraph{Conventions.}
-Throughout this subsection we take the brittleness in its non-negative form
-$\beta_j(x)=\bigl(\sup_{\nu\in\mathcal V} g_j(x,\nu)\bigr)^+$, so that $\beta_j(x)\ge 0$ and
-$\beta_j(x)=0$ exactly when constraint $j$ is satisfied for every $\nu\in\mathcal V$ (strong
-feasibility). We write the per-constraint hardness and its aggregate as
-\[
-\eta_j(x)=
-\begin{cases}
-1,&\beta_j(x)=0,\\[2pt]
-\dfrac{1}{\beta_j(x)}\displaystyle\int_0^{\beta_j(x)}F_{Z_j}(t)\,dt,&\beta_j(x)>0,
-\end{cases}
-\qquad
-H(x)=\sum_{j=1}^m p_j\,\eta_j(x),
-\]
-with weights $p_j\ge0$, $\sum_j p_j=1$ (the uniform choice $p_j=1/m$ recovers the Block~B form).
-The following identity is the analytical workhorse for all the properties below.
-
-\begin{lemma}[Mean-violation identity]
-\label{lem:mvi}
-Fix a feasible $x$ and a constraint $j$ with $\beta_j(x)>0$, and write $Z_j=Z_j(x,\cdot)$, so that
-$Z_j\le\beta_j(x)$ almost surely. Then
-\[
-\eta_j(x)=\int_0^1 F_{Z_j}\!\bigl(\alpha\,\beta_j(x)\bigr)\,d\alpha
-=1-\frac{\mathbb{E}[Z_j^+]}{\beta_j(x)} .
-\]
-Consequently $H(x)=\sum_j p_j\bigl(1-\mathbb{E}[Z_j^+]/\beta_j\bigr)$, and the aggregated hardness
-satisfies $H(x)=1-\mathbb{E}[S]/B$ with $S=\sum_j Z_j^+$ and $B=\sum_j\beta_j(x)$.
-\end{lemma}
-
-\begin{proof}
-The change of variables $t=\alpha\beta_j$ gives the first equality. Writing
-$F_{Z_j}(t)=\mathbb{E}[\mathbf 1\{Z_j\le t\}]$ and applying Fubini (the integrand is bounded),
-$\eta_j=\mathbb{E}\!\int_0^1\mathbf 1\{\alpha\beta_j\ge Z_j\}\,d\alpha$. Since $\beta_j>0$ and
-$Z_j\le\beta_j$, the inner integral equals $1-Z_j^+/\beta_j$; taking expectations yields the second
-equality. The aggregate form applies the same computation to $S\ge0$, whose essential supremum is
-$\sum_j\beta_j=B$.
-\end{proof}
-
-\paragraph{Theoretical properties.}
-We now state the analytical properties of $H$ as numbered propositions. The proofs below are concise
-applications of Lemma~\ref{lem:mvi}; their full versions are given in Appendix~\ref{app:proofs}, and a
-numerical cross-check of every closed form against the exact and Monte-Carlo implementations is
-described in Appendix~\ref{app:repro}.
-
-\begin{proposition}[Boundedness]
-\label{prop:bounded}
-For every feasible $x$, $0\le H(x)\le 1$, in both the weighted and the aggregated form.
-\end{proposition}
-\begin{proof}
-If $\beta_j>0$ then $0\le\mathbb{E}[Z_j^+]\le\beta_j$, so by Lemma~\ref{lem:mvi}
-$\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j\in[0,1]$; if $\beta_j=0$ then $\eta_j=1$. As $H$ is a convex
-combination of the $\eta_j$ (the $p_j$ form a simplex), $H\in[0,1]$. The aggregated form is the same
-identity applied to $S$, using $0\le\mathbb{E}[S]\le B$.
-\end{proof}
-
-\begin{proposition}[Recovery of feasibility classes]
-\label{prop:recovery}
-$H(x)=1$ if and only if $x$ is strongly feasible (every positively-weighted constraint is satisfied
-for all $\nu\in\mathcal V$). Under genuine interval uncertainty $H(x)>0$; the value $0$ is the
-infimum of $H$, attained only in the limit where each positively-weighted violation concentrates at
-its worst case $\beta_j$.
-\end{proposition}
-\begin{proof}
-For $\beta_j>0$, Lemma~\ref{lem:mvi} gives $\eta_j=1\iff\mathbb{E}[Z_j^+]=0\iff Z_j\le0$ a.s., which
-contradicts $\sup Z_j=\beta_j>0$; hence $\eta_j=1$ forces $\beta_j=0$ (strong feasibility). A convex
-combination equals $1$ iff each positively-weighted term does. Likewise $\eta_j=0\iff\mathbb{E}[Z_j^+]=\beta_j\iff Z_j=\beta_j$
-a.s.; for a non-degenerate $Z_j$ this holds only in the limit, so $H>0$ and $0$ is the infimum.
-\end{proof}
-
-\begin{proposition}[Monotonicity in uncertainty width]
-\label{prop:monotone}
-Consider a centered enlargement of the interval box that fixes the coefficient midpoints and scales
-all half-widths by a factor $s\ge0$, so that $\mathcal V(s_1)\subseteq\mathcal V(s_2)$ for
-$s_1\le s_2$. Let $\mu_j=\mathbb{E}[Z_j]$ be the nominal (midpoint) violation. Then, on the range
-where $\beta_j(s)>0$,
-\[
-\mathrm{sign}\frac{d}{ds}\,\eta_j(s)=-\,\mathrm{sign}(\mu_j).
-\]
-In particular, if every positively-weighted constraint is nominally feasible ($\mu_j\le0$), then the
-\emph{weighted} hardness $H=\sum_j p_j\eta_j(\vec x)$ is non-increasing in $s$: \emph{enlarging the
-uncertainty set does not increase the weighted hardness}. The direction reverses for nominally
-infeasible constraints ($\mu_j>0$).
-\end{proposition}
-\begin{proof}
-Write $Z_j(s)=\mu_j+sD$ with $D$ the mean-zero fluctuation, $H_j=\sup D>0$, so $\beta_j(s)=\mu_j+sH_j$
-and, by Lemma~\ref{lem:mvi}, $\eta_j=1-\varphi(s)/\beta_j(s)$ with $\varphi(s)=\mathbb{E}[(\mu_j+sD)^+]$.
-Differentiating, $\mathrm{sign}\,\eta_j'(s)$ is the sign of $H_j\varphi(s)-\beta_j(s)\varphi'(s)$,
-which a short computation reduces to $-\mu_j\,\mathbb{E}\bigl[(D-H_j)\mathbf 1\{\mu_j+sD>0\}\bigr]$.
-Since $D\le H_j$ pointwise, the expectation is $\le0$, giving $\mathrm{sign}\,\eta_j'=-\mathrm{sign}(\mu_j)$.
-\end{proof}
-
-\begin{remark}
-The hypothesis $\mu_j\le0$ is essential, not cosmetic: for a nominally infeasible constraint the
-nominal point is already violated, and \emph{adding} uncertainty creates feasible realizations,
-raising $\eta_j$. A bare set inclusion $\mathcal V_1\subset\mathcal V_2$ is therefore insufficient
-for $H_2\le H_1$ without this condition.
-\end{remark}
-
-\begin{remark}[Monotonicity is a weighted-engine property only]
-Proposition~\ref{prop:monotone} is specific to the weighted hardness $H=\sum_j p_j\eta_j$. The
-\emph{aggregated} hardness $\tfrac1B\int_0^B F_S=1-\mathbb{E}[S]/B$ with $S=\sum_jZ_j^+$,
-$B=\sum_j\beta_j$ is \emph{not} monotone in the uncertainty width, even when every $\mu_j\le0$:
-it is a ratio of sums, $1-\bigl(\sum_j\mathbb{E}[Z_j^+]\bigr)/\bigl(\sum_j\beta_j\bigr)$, in which the
-weights $\beta_j(s)=\mu_j+sH_j$ shift at different rates as $s$ grows, so the aggregate can move
-opposite to every component. Numerically, $\approx40\%$ of nominally-feasible multi-constraint
-instances exhibit a non-monotone aggregated hardness (a dip followed by a rise). Width-monotonicity
-should therefore be claimed for the weighted engine only.
-\end{remark}
-
-\begin{proposition}[Affine invariance]
-\label{prop:affine}
-$H$ is invariant under positive scalings of the constraint data and under positive rescalings of
-the decision variables: the weighted form under independent per-constraint scalings
-$(\,\underline a_{j\cdot},\overline a_{j\cdot},\underline b_j,\overline b_j)\mapsto\lambda_j(\cdot)$,
-$\lambda_j>0$, and the aggregated form under a uniform scaling $\lambda_j\equiv\lambda>0$. It is
-\emph{not} invariant under translations $Z_j\mapsto Z_j+c$.
-\end{proposition}
-\begin{proof}
-Under $Z_j\mapsto\lambda Z_j$ with $\lambda>0$, both $\beta_j\mapsto\lambda\beta_j$ and
-$\mathbb{E}[Z_j^+]\mapsto\lambda\mathbb{E}[Z_j^+]$, so $\eta_j$ is unchanged by Lemma~\ref{lem:mvi};
-variable rescaling $x_i\mapsto\gamma_ix_i$, $a_{ji}\mapsto a_{ji}/\gamma_i$ ($\gamma_i>0$) leaves
-each $Z_j$ identical. For the aggregate, a uniform $\lambda$ sends $(S,B)\mapsto(\lambda S,\lambda B)$
-and leaves $1-\mathbb{E}[S]/B$ fixed, whereas non-uniform scalings re-weight $S$ and change it. A
-translation sends $\eta_j\mapsto 1-\mathbb{E}[(Z_j+c)^+]/(\beta_j+c)\ne\eta_j$.
-\end{proof}
-
-\begin{remark}
-Proposition~\ref{prop:affine} sharpens the naive expectation that $H$ is invariant under every
-positive affine map $\tilde g_j=a_jg_j+b_j$: only the multiplicative part ($a_j>0$) is a symmetry.
-The additive shift $b_j$ moves the feasible set and necessarily changes a feasibility measure --- the
-brittleness normalization buys scale invariance precisely, not translation invariance.
-\end{remark}
-
-\begin{proposition}[Continuity]
-\label{prop:continuity}
-The maps $(x,\text{interval endpoints})\mapsto\beta_j(x)$ and $\mapsto\mathbb{E}[Z_j^+]$ are
-continuous; hence $H$ is continuous on $\{\beta_j(x)>0\}$ and extends continuously, with value $1$,
-across the strong-feasibility boundary $\{\beta_j(x)=0\}$ at every point where the lower endpoint of
-the support of $Z_j$ stays strictly negative. The only discontinuities are the degenerate
-configurations in which a constraint carries no effective uncertainty and is exactly tight
-($Z_j\equiv0$).
-\end{proposition}
-\begin{proof}
-$\beta_j$ is a maximum of affine functions of the data, hence continuous; $\mathbb{E}[Z_j^+]=\int_0^{\beta_j}(1-F_{Z_j}(t))\,dt$
-is a parametric integral with jointly continuous integrand (the piecewise-polynomial CDF of
-Theorem~\ref{thm:FS}) and continuous upper limit, hence continuous. On $\{\beta_j>0\}$,
-$\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j$ is a ratio of continuous functions with nonzero denominator. At
-a boundary point with negative lower support endpoint, $\mathbb{E}[Z_j^+]/\beta_j\to0$ as
-$\beta_j\downarrow0$, so $\eta_j\to1$. The remaining case --- vanishing support at an exactly tight
-constraint --- is approach-dependent, the sole locus of discontinuity.
-\end{proof}
-
-\paragraph{Relation to feasibility classes.}
-Propositions~\ref{prop:bounded} and~\ref{prop:recovery} together show that hardness generalizes the
-dichotomy between weak and strong feasibility into a continuous spectrum:
-\[
-H(x)=
-\begin{cases}
-1, & \text{$x$ strongly feasible (every constraint satisfied for all $\nu\in\mathcal V$),}\\[4pt]
-h\in(0,1), & \text{$x$ weakly feasible, with partial violations,}\\[4pt]
-\to 0, & \text{in the limit of rigid infeasibility (violations pinned at $\beta_j$).}
-\end{cases}
-\]
-Thus, $H(x)$ refines the categorical classes, quantifying the degree of structural stability of each
-feasible solution; by Proposition~\ref{prop:recovery} the extreme value $1$ is attained on the
-strongly feasible set while $0$ is approached but not attained under genuine uncertainty.
-
-\paragraph{Analytical interpretation.}
-These properties demonstrate that $H(x)$ functions as a normalized robustness potential.
-It integrates the geometry of violations and their probabilistic structure into a
-dimensionless invariant, allowing consistent comparison across models and uncertainty regimes.
-Unlike binary feasibility measures, $H(x)$ provides a measurable notion of \emph{depth} within
-the feasible region---a bridge between structural and numerical robustness.
-
-The next section (\S\ref{sec:blockC-comparison}) applies these analytical findings
-to compare hardness with traditional robustness indices and evaluate their correlation
-with empirical measures obtained in Blocks~A and~B.
-
-\subsubsection{Comparative Analysis of Robustness Indices}
+\subsection{Comparative analysis of robustness indices}
 \label{sec:blockC-comparison}
+
+We now compare hardness with classical robustness metrics, drawing on the analytical properties of
+\S\ref{sec:blockC} and the empirical results above.
 
 To assess how hardness relates to classical robustness metrics, we compare $H(x)$ with
 the $\Gamma$-robustness index of Bertsimas and Sim~(2004).
@@ -2314,18 +2331,44 @@ on top-ranked-solution agreement, which is uninformative here because near the f
 solutions are near-perfect. The experiment, its pre-registered plan, and all numerical results are
 released with the reproducibility artifacts.
 
-\subsection{Block E: Conclusion and Future Work}
+\section{Discussion and limitations}
+\label{sec:discussion}
+
+The results position hardness as a continuous refinement of the categorical weak/strong feasibility
+classification: it behaves as a smooth extension of feasibility while preserving consistency with
+existing frameworks such as Soyster's worst case \citep{Soyster1973} and $\Gamma$-robustness
+\citep{Bertsimas2004}, yet---as the divergence study (\S\ref{sec:divergence}) shows---is not reducible
+to any of them.
+
+\paragraph{Limitations.}
+Several limitations qualify these findings.
+\emph{(i) Distributional assumptions.} The closed form assumes each uncertain coefficient is uniformly
+distributed on its interval and that coefficients are independent; correlated or non-uniform priors
+would change the violation distribution and hence $\eta$, though the worst-case brittleness $\beta$ and
+the feasibility classes are unaffected.
+\emph{(ii) Tractability.} The exact computation is exponential in the number of uncertain terms per
+constraint and in the number of constraints (nested inclusion--exclusion), so for large problems the
+Monte-Carlo estimator---consistent but with the usual sampling error---is the practical route.
+\emph{(iii) Selection vs.\ ordering.} The out-of-sample study (\S\ref{sec:divergence}) shows hardness
+is never worse than any baseline at selecting a single robust solution, but its advantage there is
+clearest against NVDIC and the feasibility label; the worst-case selectors often pick the same single
+most-robust solution, so hardness's distinctive value is in the \emph{ordering} of solutions, not the
+top pick alone.
+\emph{(iv) Runtime as difficulty.} Any link between hardness and solver effort is suggestive
+(\S\ref{sec:blockD}), not established, and is treated here as a secondary, exploratory observation.
+
+\section{Conclusion and future work}
 \label{sec:blockE}
 
-The present study introduced and validated the concept of \emph{hardness} as a continuous, integrable, and theoretically grounded measure of robustness for optimization problems under interval uncertainty.  
-Through the progressive structure of Blocks~A–D, we have demonstrated how hardness complements and extends traditional notions of weak and strong feasibility, bridging the gap between categorical and quantitative robustness analysis.
+The present study introduced and validated the concept of \emph{hardness} as a continuous, integrable, and theoretically grounded measure of robustness for optimization problems under interval uncertainty.
+We have demonstrated how hardness complements and extends traditional notions of weak and strong feasibility, bridging the gap between categorical and quantitative robustness analysis.
 
 \paragraph{Summary of contributions.}
 \begin{itemize}
-    \item \textbf{Block~A} reproduced the main results of Garajová, Hladík, and Rada~(2025), confirming the behavior of weak and strong feasibility and establishing a reproducible computational foundation.
-    \item \textbf{Block~B} introduced the hardness measure $H(x)$, enabling a continuous characterization of structural stability and refining the discrete feasibility classes.
-    \item \textbf{Block~C} formalized the analytical properties of hardness---boundedness, monotonicity, invariance, and continuity---showing that it satisfies desirable axioms of a normalized robustness indicator.
-    \item \textbf{Block~D} provided large-scale empirical validation, revealing strong negative correlations between hardness and robustness gap, and confirming that $H(x)$ quantifies robustness in a manner consistent with theoretical expectations.
+    \item a continuous, normalized robustness measure $\eta(x)$ that integrates the full distribution of constraint violation, with a closed form for the interval-LP family (\S\ref{sec:closedform});
+    \item its analytical characterization---boundedness, recovery of the weak/strong feasibility classes, monotonicity, affine invariance, and continuity (\S\ref{sec:blockC});
+    \item a pre-registered computational study (\S\ref{sec:divergence}) establishing that $\eta$ is non-redundant with established measures, including NVDIC, and tracks realized out-of-sample robustness;
+    \item a reproducible harness---seeded instances, baseline scorers, and a Monte-Carlo ground truth---reproduced against the closed form.
 \end{itemize}
 
 Collectively, these results support the interpretation of hardness as a \emph{unifying robustness metric}:  

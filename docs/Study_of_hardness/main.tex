@@ -358,17 +358,12 @@ and the lower bound of the right-hand side $b_j$. Therefore,
 \beta(\vec{x})_j = \sum_{i=1}^n \overline{a}_{ji}x_i - \underline{b}_j.
 \end{equation}
 
-It is worth emphasizing that brittleness isolates the most adverse configuration of the
-uncertain parameters. In practical terms, one can think of $\beta(\vec{x})_j$ as the
-``guaranteed slack'' a solution must withstand in constraint $j$: if $\beta(\vec{x})_j$ is
-large, then the constraint is fragile because a large violation is possible under some
-realization. Conversely, a small $\beta(\vec{x})_j$ indicates that even under the most
-pessimistic data choices, the constraint is relatively stable. This worst-case benchmark
-will serve as the scaling factor when integrating probabilistic violation information
-into the hardness measure.
-
-
-This expression has an intuitive interpretation: it corresponds to the maximum stress that constraint $j$ can experience, obtained when all coefficients align against feasibility simultaneously. Brittleness thus isolates the extreme scenario, providing a natural benchmark against which probabilistic violations will later be compared.
+Brittleness isolates the most adverse configuration of the uncertain parameters --- the maximum
+stress constraint $j$ can experience when all coefficients align against feasibility. A large
+$\beta(\vec{x})_j$ means the constraint is fragile (a large violation is possible under some
+realization); a small one means it is stable even under the most pessimistic data. This worst-case
+benchmark serves as the scaling factor when the probabilistic violation information is integrated into
+the hardness measure.
 
 
 \subsection{Distribution of constraint violations}
@@ -1456,30 +1451,18 @@ In the next section, we illustrate how hardness complements recent classificatio
 \label{sec:blockC}
 
 Having defined hardness and its closed form, we now establish its analytical properties. We show that
-$H(x)$ is bounded in $[0,1]$, recovers the weak/strong feasibility classes in the limit, is monotone
+$\eta(x)$ is bounded in $[0,1]$, recovers the weak/strong feasibility classes in the limit, is monotone
 in the uncertainty width, is invariant under positive affine rescalings, and is continuous in the
 data. Traditional robustness frameworks---worst-case or $\Gamma$-robust formulations---capture extreme
 sensitivity but lack a continuous measure of stability among feasible solutions; the properties below
 show hardness fills that gap as a smooth, normalized index. Full proofs are in
 Appendix~\ref{app:proofs}.
 
-\paragraph{Analytical formulation.}
-Let the uncertain optimization problem be
-\[
-\min \{ f(x)=c^\top x : g(x,\nu)\le 0,\;\nu\in\mathcal{V},\;x\in\mathcal{X}\subseteq\{0,1\}^n \},
-\]
-where $\mathcal{V}$ denotes an interval uncertainty set.
-For any feasible $x$, define the brittleness components
-\[
-\beta_j(x)=\sup_{\nu\in\mathcal{V}} g_j(x,\nu), \qquad j=1,\dots,m,
-\]
-and let $Z_j(x,\nu)=g_j(x,\nu)$ denote the violation variable.
-Recalling the definition from Block~B,
-\[
-H(x)=\frac{1}{m}\sum_{j=1}^{m}\frac{1}{\beta_j(x)}
-\int_0^{\beta_j(x)}F_{Z_j}(t)\,dt,
-\]
-where $F_{Z_j}$ is the cumulative distribution of $Z_j(x,\nu)$.
+\paragraph{Setup.}
+We use the interval-LP model and the hardness measure as defined in \S\ref{sec:measure} and its
+closed form in \S\ref{sec:closedform}: $Z_j(\vec x,\nu)=g_j(\vec x,\nu)$ is the violation of constraint
+$j$, $\beta_j(\vec x)$ its worst case (the brittleness), $F_{Z_j}$ its CDF, and $\eta(\vec x)$ the
+brittleness-normalised integral of that CDF (Eq.~\eqref{hardness_lp}).
 
 \paragraph{Conventions.}
 Throughout this subsection we take the brittleness in its non-negative form
@@ -1493,7 +1476,7 @@ feasibility). We write the per-constraint hardness and its aggregate as
 \dfrac{1}{\beta_j(x)}\displaystyle\int_0^{\beta_j(x)}F_{Z_j}(t)\,dt,&\beta_j(x)>0,
 \end{cases}
 \qquad
-H(x)=\sum_{j=1}^m p_j\,\eta_j(x),
+\eta(x)=\sum_{j=1}^m p_j\,\eta_j(x),
 \]
 with weights $p_j\ge0$, $\sum_j p_j=1$ (the uniform choice $p_j=1/m$ recovers the Block~B form).
 The following identity is the analytical workhorse for all the properties below.
@@ -1506,8 +1489,8 @@ $Z_j\le\beta_j(x)$ almost surely. Then
 \eta_j(x)=\int_0^1 F_{Z_j}\!\bigl(\alpha\,\beta_j(x)\bigr)\,d\alpha
 =1-\frac{\mathbb{E}[Z_j^+]}{\beta_j(x)} .
 \]
-Consequently $H(x)=\sum_j p_j\bigl(1-\mathbb{E}[Z_j^+]/\beta_j\bigr)$, and the aggregated hardness
-satisfies $H(x)=1-\mathbb{E}[S]/B$ with $S=\sum_j Z_j^+$ and $B=\sum_j\beta_j(x)$.
+Consequently $\eta(x)=\sum_j p_j\bigl(1-\mathbb{E}[Z_j^+]/\beta_j\bigr)$, and the aggregated hardness
+satisfies $\eta(x)=1-\mathbb{E}[S]/B$ with $S=\sum_j Z_j^+$ and $B=\sum_j\beta_j(x)$.
 \end{lemma}
 
 \begin{proof}
@@ -1520,27 +1503,27 @@ $\sum_j\beta_j=B$.
 \end{proof}
 
 \paragraph{Theoretical properties.}
-We now state the analytical properties of $H$ as numbered propositions. The proofs below are concise
+We now state the analytical properties of $\eta$ as numbered propositions. The proofs below are concise
 applications of Lemma~\ref{lem:mvi}; their full versions are given in Appendix~\ref{app:proofs}, and a
 numerical cross-check of every closed form against the exact and Monte-Carlo implementations is
 described in Appendix~\ref{app:repro}.
 
 \begin{proposition}[Boundedness]
 \label{prop:bounded}
-For every feasible $x$, $0\le H(x)\le 1$, in both the weighted and the aggregated form.
+For every feasible $x$, $0\le \eta(x)\le 1$, in both the weighted and the aggregated form.
 \end{proposition}
 \begin{proof}
 If $\beta_j>0$ then $0\le\mathbb{E}[Z_j^+]\le\beta_j$, so by Lemma~\ref{lem:mvi}
-$\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j\in[0,1]$; if $\beta_j=0$ then $\eta_j=1$. As $H$ is a convex
+$\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j\in[0,1]$; if $\beta_j=0$ then $\eta_j=1$. As $\eta$ is a convex
 combination of the $\eta_j$ (the $p_j$ form a simplex), $H\in[0,1]$. The aggregated form is the same
 identity applied to $S$, using $0\le\mathbb{E}[S]\le B$.
 \end{proof}
 
 \begin{proposition}[Recovery of feasibility classes]
 \label{prop:recovery}
-$H(x)=1$ if and only if $x$ is strongly feasible (every positively-weighted constraint is satisfied
-for all $\nu\in\mathcal V$). Under genuine interval uncertainty $H(x)>0$; the value $0$ is the
-infimum of $H$, attained only in the limit where each positively-weighted violation concentrates at
+$\eta(x)=1$ if and only if $x$ is strongly feasible (every positively-weighted constraint is satisfied
+for all $\nu\in\mathcal V$). Under genuine interval uncertainty $\eta(x)>0$; the value $0$ is the
+infimum of $\eta$, attained only in the limit where each positively-weighted violation concentrates at
 its worst case $\beta_j$.
 \end{proposition}
 \begin{proof}
@@ -1592,7 +1575,7 @@ should therefore be claimed for the weighted engine only.
 
 \begin{proposition}[Affine invariance]
 \label{prop:affine}
-$H$ is invariant under positive scalings of the constraint data and under positive rescalings of
+$\eta$ is invariant under positive scalings of the constraint data and under positive rescalings of
 the decision variables: the weighted form under independent per-constraint scalings
 $(\,\underline a_{j\cdot},\overline a_{j\cdot},\underline b_j,\overline b_j)\mapsto\lambda_j(\cdot)$,
 $\lambda_j>0$, and the aggregated form under a uniform scaling $\lambda_j\equiv\lambda>0$. It is
@@ -1608,7 +1591,7 @@ translation sends $\eta_j\mapsto 1-\mathbb{E}[(Z_j+c)^+]/(\beta_j+c)\ne\eta_j$.
 \end{proof}
 
 \begin{remark}
-Proposition~\ref{prop:affine} sharpens the naive expectation that $H$ is invariant under every
+Proposition~\ref{prop:affine} sharpens the naive expectation that $\eta$ is invariant under every
 positive affine map $\tilde g_j=a_jg_j+b_j$: only the multiplicative part ($a_j>0$) is a symmetry.
 The additive shift $b_j$ moves the feasible set and necessarily changes a feasibility measure --- the
 brittleness normalization buys scale invariance precisely, not translation invariance.
@@ -1617,7 +1600,7 @@ brittleness normalization buys scale invariance precisely, not translation invar
 \begin{proposition}[Continuity]
 \label{prop:continuity}
 The maps $(x,\text{interval endpoints})\mapsto\beta_j(x)$ and $\mapsto\mathbb{E}[Z_j^+]$ are
-continuous; hence $H$ is continuous on $\{\beta_j(x)>0\}$ and extends continuously, with value $1$,
+continuous; hence $\eta$ is continuous on $\{\beta_j(x)>0\}$ and extends continuously, with value $1$,
 across the strong-feasibility boundary $\{\beta_j(x)=0\}$ at every point where the lower endpoint of
 the support of $Z_j$ stays strictly negative. The only discontinuities are the degenerate
 configurations in which a constraint carries no effective uncertainty and is exactly tight
@@ -1637,22 +1620,22 @@ constraint --- is approach-dependent, the sole locus of discontinuity.
 Propositions~\ref{prop:bounded} and~\ref{prop:recovery} together show that hardness generalizes the
 dichotomy between weak and strong feasibility into a continuous spectrum:
 \[
-H(x)=
+\eta(x)=
 \begin{cases}
 1, & \text{$x$ strongly feasible (every constraint satisfied for all $\nu\in\mathcal V$),}\\[4pt]
 h\in(0,1), & \text{$x$ weakly feasible, with partial violations,}\\[4pt]
 \to 0, & \text{in the limit of rigid infeasibility (violations pinned at $\beta_j$).}
 \end{cases}
 \]
-Thus, $H(x)$ refines the categorical classes, quantifying the degree of structural stability of each
+Thus, $\eta(x)$ refines the categorical classes, quantifying the degree of structural stability of each
 feasible solution; by Proposition~\ref{prop:recovery} the extreme value $1$ is attained on the
 strongly feasible set while $0$ is approached but not attained under genuine uncertainty.
 
 \paragraph{Analytical interpretation.}
-These properties demonstrate that $H(x)$ functions as a normalized robustness potential.
+These properties demonstrate that $\eta(x)$ functions as a normalized robustness potential.
 It integrates the geometry of violations and their probabilistic structure into a
 dimensionless invariant, allowing consistent comparison across models and uncertainty regimes.
-Unlike binary feasibility measures, $H(x)$ provides a measurable notion of \emph{depth} within
+Unlike binary feasibility measures, $\eta(x)$ provides a measurable notion of \emph{depth} within
 the feasible region---a bridge between structural and numerical robustness.
 
 \section{Computational study}
@@ -1921,28 +1904,14 @@ The second experimental block extends the dichotomous framework of weak and stro
 While Block~A reproduced the categorical classifications of Garajová, Hladík, and Rada~(2025), such binary outcomes do not quantify \emph{how resistant} a feasible solution is to uncertainty. 
 Block~B introduces the concept of \emph{hardness} as a scalar descriptor of structural stability under interval perturbations, bridging discrete feasibility classes and continuous robustness analysis.
 
-\subsubsection{Conceptual Definition of Hardness}
-
-Consider a $0$--$1$ linear program under interval uncertainty:
-\[
-\min \{ c^{\top}x : A(\nu)x \le b(\nu), \, x \in \{0,1\}^n, \, \nu \in \mathcal{V}\}.
-\]
-For any feasible solution $x$, the \emph{hardness} is defined as
-\[
-H(x) = \frac{1}{m} \sum_{j=1}^m
-\frac{1}{\beta_j(x)}
-\int_0^{\beta_j(x)} F_{Z_j}(t)\, dt,
-\]
-where $\beta_j(x)$ denotes the \emph{brittleness} (the maximum attainable violation of constraint~$j$) and
-$F_{Z_j}$ is the cumulative distribution function of the random violation
-$Z_j(x,\nu) = a_{j\cdot}(\nu)x - b_j(\nu)$ induced by the uncertain coefficients.
-The resulting measure, bounded in $[0,1]$, increases with robustness:
-$H(x)=1$ indicates perfect stability (no possible violation),
-whereas smaller values correspond to fragile or highly sensitive configurations.
+For each feasible solution generated above we compute the hardness $\eta(\vec x)\in[0,1]$ defined in
+\S\ref{sec:measure} (Eq.~\eqref{hardness_lp}) via the closed form of \S\ref{sec:closedform}; higher
+$\eta$ means more robust, with $\eta=1$ for strongly feasible solutions and smaller values for fragile
+ones.
 
 \subsubsection{Practical Estimation Algorithm}
 
-To make $H(x)$ computable for all candidate solutions generated in Block~A,
+To make $\eta(x)$ computable for all candidate solutions generated in Block~A,
 we employ closed-form expressions for $F_{Z_j}$ derived from generalized Irwin--Hall distributions. 
 This enables symbolic or numerical integration without relying on Monte Carlo sampling,
 yielding exact or high-precision scalar hardness values.
@@ -1957,7 +1926,7 @@ and corresponding optimal bounds.
 \label{alg:blockB}
 \begin{algorithmic}[1]
 \REQUIRE Feasible solutions $\mathcal{X}$ from Block~A; interval data $(A^L,A^U,b^L,b^U)$; integration parameters; weights $p_j$
-\ENSURE Hardness values $H(x)$ for all $x \in \mathcal{X}$; merged dataset with feasibility, optimal values, and hardness scores
+\ENSURE Hardness values $\eta(x)$ for all $x \in \mathcal{X}$; merged dataset with feasibility, optimal values, and hardness scores
 
 \STATE Load feasible solutions $\mathcal{X}$ and their weak/strong classifications from Block~A
 \STATE Load interval bounds $(A^L,A^U,b^L,b^U)$ defining the uncertainty set $\mathcal{U}$
@@ -1969,13 +1938,13 @@ and corresponding optimal bounds.
         \STATE Compute cumulative distribution $F_{Z_j}(t)$ via generalized Irwin--Hall formulation
         \STATE Evaluate $\eta_j(x) = \frac{1}{\beta_j(x)} \int_0^{\beta_j(x)} F_{Z_j}(t)\, dt$
     \ENDFOR
-    \STATE Aggregate hardness $H(x) = \frac{1}{m} \sum_{j=1}^{m} p_j \, \eta_j(x)$
-    \STATE Record $(x, H(x), \text{feasibility type}, \text{best/worst values})$ to output table
+    \STATE Aggregate hardness $\eta(x) = \sum_{j=1}^{m} p_j \, \eta_j(x)$ (uniform $p_j=1/m$ by default)
+    \STATE Record $(x, \eta(x), \text{feasibility type}, \text{best/worst values})$ to output table
 \ENDFOR
 
 \STATE Merge hardness results with Block~A dataset
 \STATE Compute summary statistics (mean, variance, correlations with robustness gap)
-\STATE Generate figures (scatter plots and histograms of $H(x)$ by feasibility class and $\delta$)
+\STATE Generate figures (scatter plots and histograms of $\eta(x)$ by feasibility class and $\delta$)
 \STATE Store consolidated dataset and figures for inclusion in the final analysis
 \end{algorithmic}
 \end{algorithm}
@@ -1987,12 +1956,12 @@ For each solution, the resulting dataset includes:
 \begin{itemize}
   \item its feasibility label (weak or strong),
   \item best and worst objective values,
-  \item hardness $H(x)$,
+  \item hardness $\eta(x)$,
   \item robustness gap and empirical violation rate.
 \end{itemize}
 
 This integration enables a unified view of structural and numerical robustness.
-Scatter plots of $H(x)$ against violation frequency show how hardness discriminates among solutions within the same feasibility class,
+Scatter plots of $\eta(x)$ against violation frequency show how hardness discriminates among solutions within the same feasibility class,
 while histograms across uncertainty levels $\delta$ illustrate the transition from brittle to robust regimes.
 
 % ===============================================
@@ -2003,14 +1972,14 @@ while histograms across uncertainty levels $\delta$ illustrate the transition fr
 \label{sec:results-blockB}
 
 Following the reproduction of weak and strong feasibility results in Block~A,
-we extend the analysis by computing the hardness $H(x)$ for all feasible solutions,
+we extend the analysis by computing the hardness $\eta(x)$ for all feasible solutions,
 quantifying robustness on a continuous scale. 
 
 \paragraph{Aggregate results.}
 Table~\ref{tab:blockB-summary} reports mean and standard deviation of hardness across
 uncertainty levels~$\delta$, sparsity levels, and problem types (RIM vs.~general). 
 Hardness decreases monotonically as~$\delta$ grows, mirroring the widening robustness gap
-observed in Block~A. This confirms that~$H(x)$ captures sensitivity to parameter variation.
+observed in Block~A. This confirms that~$\eta(x)$ captures sensitivity to parameter variation.
 
 \begin{table}[H]
 \centering
@@ -2019,7 +1988,7 @@ observed in Block~A. This confirms that~$H(x)$ captures sensitivity to parameter
 \scriptsize
 \begin{tabular}{cccccccc}
 \hline
-$\delta$ & Sparsity & RIM & Mean $H(x)$ & Std $H(x)$ & Mean Gap & Weak Feas. & Strong Feas. \\
+$\delta$ & Sparsity & RIM & Mean $\eta(x)$ & Std $\eta(x)$ & Mean Gap & Weak Feas. & Strong Feas. \\
 \hline
 0.05 & 0.30 & No & 0.673 & 0.372 & 0.150 & 1.00 & 1.00 \\
 0.05 & 0.30 & Yes & 0.680 & 0.364 & 0.150 & 1.00 & 1.00 \\
@@ -2042,7 +2011,7 @@ $\delta$ & Sparsity & RIM & Mean $H(x)$ & Std $H(x)$ & Mean Gap & Weak Feas. & S
 \end{table}
 
 \paragraph{Behavior with uncertainty width.}
-Figure~\ref{fig:blockB-hardness-delta} shows that the average hardness $H(x)$
+Figure~\ref{fig:blockB-hardness-delta} shows that the average hardness $\eta(x)$
 decreases consistently with the uncertainty width~$\delta$, 
 reflecting the increasing sensitivity of feasible solutions to perturbations.
 Minor nonmonotonic fluctuations arise from instance heterogeneity and sampling variance.
@@ -2050,23 +2019,23 @@ Minor nonmonotonic fluctuations arise from instance heterogeneity and sampling v
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.6\textwidth]{figures_blockB/hardness_vs_delta.pdf}
-\caption{Average hardness $H(x)$ as a function of uncertainty width~$\delta$. 
+\caption{Average hardness $\eta(x)$ as a function of uncertainty width~$\delta$. 
 Hardness decreases as interval width grows, reflecting loss of structural stability.}
 \label{fig:blockB-hardness-delta}
 \end{figure}
 
 \paragraph{Hardness versus robustness gap.}
-Figure~\ref{fig:blockB-scatter} depicts the relationship between~$H(x)$ and the robustness gap
+Figure~\ref{fig:blockB-scatter} depicts the relationship between~$\eta(x)$ and the robustness gap
 (worst--best objective difference). A clear negative trend emerges:
-solutions with smaller~$H(x)$ display wider objective variability across realizations.
-Strongly feasible solutions cluster near~$H(x)\approx1$, 
+solutions with smaller~$\eta(x)$ display wider objective variability across realizations.
+Strongly feasible solutions cluster near~$\eta(x)\approx1$, 
 while weakly feasible ones form a continuum that distinguishes nearly strong
 from highly fragile configurations.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.65\textwidth]{figures_blockB/hardness_vs_gap.pdf}
-\caption{Scatter plot of hardness $H(x)$ versus robustness gap (worst--best objective difference). 
+\caption{Scatter plot of hardness $\eta(x)$ versus robustness gap (worst--best objective difference). 
 Hardness provides a continuous refinement of the weak/strong classification.}
 \label{fig:blockB-scatter}
 \end{figure}
@@ -2082,7 +2051,7 @@ These results establish the empirical foundation for the comparisons that follow
 We now compare hardness with classical robustness metrics, drawing on the analytical properties of
 \S\ref{sec:blockC} and the empirical results above.
 
-To assess how hardness relates to classical robustness metrics, we compare $H(x)$ with
+To assess how hardness relates to classical robustness metrics, we compare $\eta(x)$ with
 the $\Gamma$-robustness index of Bertsimas and Sim~(2004).
 The $\Gamma$-robust formulation measures protection against up to $\Gamma$ simultaneous
 coefficient deviations, while hardness provides a continuous indicator of structural
@@ -2092,14 +2061,14 @@ stability under interval uncertainty.
 For each feasible solution $x$, we compute its relative $\Gamma$-robust margin
 $\rho'_{\Gamma}(x)$, representing the proportion of nominal slack preserved under
 uncertainty.
-Figure~\ref{fig:blockC-hardness-vs-gamma} plots $H(x)$ against $\rho'_{\Gamma}(x)$
+Figure~\ref{fig:blockC-hardness-vs-gamma} plots $\eta(x)$ against $\rho'_{\Gamma}(x)$
 for several values of~$\gamma$, each controlling the protection level in the
 Bertsimas--Sim model.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.7\textwidth]{figures_blockC/hardness_vs_gamma.pdf}
-\caption{Relationship between hardness $H(x)$ and $\Gamma$-robust protection
+\caption{Relationship between hardness $\eta(x)$ and $\Gamma$-robust protection
 (Bertsimas--Sim formulation). Each color represents a different protection level~$\gamma$. 
 The weak linear dependence indicates that hardness and $\Gamma$-robustness
 capture complementary aspects of stability.}
@@ -2107,14 +2076,14 @@ capture complementary aspects of stability.}
 \end{figure}
 
 \paragraph{Interpretation.}
-The scatter plot indicates no apparent correlation between hardness~$H(x)$
+The scatter plot indicates no apparent correlation between hardness~$\eta(x)$
 and the $\Gamma$-robust protection ratio~$\rho'_{\Gamma}(x)$.
 This lack of statistical dependence suggests that hardness and $\Gamma$-robustness
 quantify fundamentally distinct aspects of stability.
 Whereas the Bertsimas--Sim model captures discrete, worst--case combinatorial
 protection against parameter deviations, hardness measures the continuous
 structural resilience of feasible solutions under interval uncertainty.
-The absence of alignment between the two confirms that $H(x)$ is not a redundant
+The absence of alignment between the two confirms that $\eta(x)$ is not a redundant
 reformulation of existing robustness indices, but an orthogonal descriptor
 of intrinsic problem sensitivity.
 
@@ -2132,7 +2101,7 @@ across diverse uncertainty structures.
 
 Having established the theoretical and analytical properties of hardness in Block~C,
 Block~D investigates its \emph{computational implications}.
-While the previous blocks demonstrated that $H(x)$ behaves as a continuous robustness measure,
+While the previous blocks demonstrated that $\eta(x)$ behaves as a continuous robustness measure,
 this section examines whether hardness also reflects the inherent difficulty of optimization problems,
 serving as a potential predictor of solver performance and structural complexity.
 
@@ -2140,7 +2109,7 @@ serving as a potential predictor of solver performance and structural complexity
 In optimization under uncertainty, computational hardness often emerges from
 ill-conditioned feasible regions, degenerate constraint interactions, and
 high sensitivity to perturbations.
-If the measure $H(x)$ truly captures structural stability,
+If the measure $\eta(x)$ truly captures structural stability,
 then lower values of hardness should correlate with longer solver runtimes,
 larger search trees, or increased relaxation gaps.
 Block~D explores this hypothesis empirically, using the same instance generation
@@ -2149,7 +2118,7 @@ protocol introduced in Block~A and the hardness values computed in Block~B.
 \paragraph{Objectives.}
 The analysis in Block~D pursues three complementary goals:
 \begin{enumerate}
-    \item Quantify the relationship between $H(x)$ and computational indicators
+    \item Quantify the relationship between $\eta(x)$ and computational indicators
           such as solver time, branch-and-bound node count, and relaxation gap.
     \item Evaluate whether hardness can serve as a continuous predictor of problem difficulty,
           distinguishing “easy” from “hard” instances beyond traditional parameters like $n$ and~$m$.
@@ -2164,7 +2133,7 @@ For every feasible solution $x$, we record:
     \item the total solver runtime~$T(x)$,
     \item the number of branch-and-bound nodes explored~$N(x)$,
     \item the gap between continuous relaxation and integer optimum~$G(x)$,
-    \item and its corresponding hardness~$H(x)$ (from Block~B).
+    \item and its corresponding hardness~$\eta(x)$ (from Block~B).
 \end{itemize}
 A correlation analysis is then performed across all instances,
 followed by regression and clustering to examine non-linear trends.
@@ -2183,23 +2152,23 @@ and correlates them with the precomputed hardness values.
 \caption{Pipeline for Block~D: Empirical Correlation of Hardness with Computational Complexity}
 \label{alg:blockD}
 \begin{algorithmic}[1]
-\REQUIRE Instance set $\mathcal{I}$ with hardness values~$H(x)$; CBC solver configuration; statistical parameters
+\REQUIRE Instance set $\mathcal{I}$ with hardness values~$\eta(x)$; CBC solver configuration; statistical parameters
 \ENSURE Correlation and regression analysis between hardness and computational effort
 
 \FOR{each instance $i \in \mathcal{I}$}
     \STATE Solve instance~$i$ with CBC, recording total runtime~$T_i$,
            node count~$N_i$, and relaxation gap~$G_i$
-    \STATE Retrieve hardness~$H_i$ from Block~B dataset
-    \STATE Store tuple $(H_i, T_i, N_i, G_i, \delta_i, n_i, m_i, \text{sparsity}_i)$
+    \STATE Retrieve hardness~$\eta_i$ from Block~B dataset
+    \STATE Store tuple $(\eta_i, T_i, N_i, G_i, \delta_i, n_i, m_i, \text{sparsity}_i)$
 \ENDFOR
 
 \STATE Compute pairwise Pearson and Spearman correlations between hardness and all complexity indicators
-\STATE Fit regression models (linear and log-log) to predict $T$, $N$, and $G$ as functions of~$H$
+\STATE Fit regression models (linear and log-log) to predict $T$, $N$, and $G$ as functions of~$\eta$
 \STATE Apply hierarchical clustering on instances using $(H, T, N, G)$ to detect latent groups
 \STATE Generate figures:
     \begin{itemize}
-        \item Scatter plot of runtime vs.\ hardness ($T$~vs.~$H$)
-        \item Scatter plot of node count vs.\ hardness ($N$~vs.~$H$)
+        \item Scatter plot of runtime vs.\ hardness ($T$~vs.~$\eta$)
+        \item Scatter plot of node count vs.\ hardness ($N$~vs.~$\eta$)
         \item Heatmap of correlation coefficients across indicators
     \end{itemize}
 \STATE Summarize results and store all tables and figures for inclusion in the article
@@ -2210,19 +2179,19 @@ and correlates them with the precomputed hardness values.
 \label{sec:blockD-results}
 
 The empirical results show a clear trend:
-instances with low hardness values $H(x)\!\le\!0.4$ tend to require longer solver runtimes
+instances with low hardness values $\eta(x)\!\le\!0.4$ tend to require longer solver runtimes
 and deeper search trees.
-Conversely, when $H(x)\!\approx\!1$, CBC typically converges rapidly,
+Conversely, when $\eta(x)\!\approx\!1$, CBC typically converges rapidly,
 indicating that structurally stable instances correspond to easier optimization landscapes.
 
-Figure~\ref{fig:blockD-runtime} illustrates this relationship by plotting solver time against~$H(x)$.
+Figure~\ref{fig:blockD-runtime} illustrates this relationship by plotting solver time against~$\eta(x)$.
 The trend follows a negative exponential pattern,
 suggesting that small reductions in hardness can disproportionately increase computational cost.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.6\textwidth]{figures_blockD/runtime_vs_hardness_rel.pdf}
-\caption{Solver runtime as a function of hardness~$H(x)$.
+\caption{Solver runtime as a function of hardness~$\eta(x)$.
 Lower hardness values correspond to longer runtimes and larger search trees.}
 \label{fig:blockD-runtime}
 \end{figure}
@@ -2242,9 +2211,9 @@ dimension of computational complexity.
 
 \paragraph{Interpretation.}
 The findings confirm that hardness correlates inversely with computational effort:
-more brittle configurations (low~$H(x)$) correspond to combinatorially difficult regions,
+more brittle configurations (low~$\eta(x)$) correspond to combinatorially difficult regions,
 where small parameter shifts can change the optimal basis or solution path.
-In contrast, instances with high~$H(x)$ tend to be well-structured, with stable feasible regions
+In contrast, instances with high~$\eta(x)$ tend to be well-structured, with stable feasible regions
 that guide the solver efficiently toward the optimum.
 Hence, hardness serves not only as a robustness metric but also as an empirical proxy
 for computational difficulty.
@@ -2417,7 +2386,7 @@ Propositions~\ref{prop:bounded}--\ref{prop:continuity}, expanding the in-text sk
 \S\ref{sec:blockC}. Throughout, $x$ is a fixed feasible solution, $Z_j=Z_j(x,\cdot)$ is the random
 violation of constraint $j$ under $\nu\sim\mathrm{Unif}(\mathcal V)$ (uniform, independent
 coefficients), $\beta_j=\bigl(\sup_{\nu}Z_j\bigr)^+$ is the non-negative brittleness, and
-$\eta_j$, $H$ are as in \S\ref{sec:blockC}.
+$\eta_j$, $\eta$ are as in \S\ref{sec:blockC}.
 
 \paragraph{Preliminaries.}
 We use three facts about the violation $Z_j$, all consequences of the generalized Irwin--Hall
@@ -2480,7 +2449,7 @@ expands and the terms in $sH_j\,\mathbb{E}[D\mathbf 1]$ cancel, leaving
 \]
 Since $D\le H_j$ pointwise, $\mathbb{E}[(D-H_j)\mathbf 1]\le0$, so
 $\operatorname{sign} g'(s)=\operatorname{sign}(\mu_j)$ and $\operatorname{sign}\eta_j'(s)=-\operatorname{sign}(\mu_j)$.
-Hence $\mu_j\le0$ gives $\eta_j$ non-increasing in $s$, and summing over the simplex, $H$ non-increasing;
+Hence $\mu_j\le0$ gives $\eta_j$ non-increasing in $s$, and summing over the simplex, $\eta$ non-increasing;
 $\mu_j>0$ reverses the sign. The single geometric input is $D\le\sup D=H_j$: the worst case anchors the
 top of the support.
 \hfill$\square$
@@ -2493,7 +2462,7 @@ Lemma~\ref{lem:mvi} $\eta_j\mapsto1-\lambda\mathbb{E}[Z_j^+]/(\lambda\beta_j)=\e
 weights this gives weighted invariance under independent $\lambda_j>0$.
 \emph{Variable rescaling.} For $\gamma_i>0$, the map $x_i\mapsto\gamma_ix_i$,
 $a_{ji}\mapsto a_{ji}/\gamma_i$ leaves every product $a_{ji}x_i$ and hence every $Z_j$ identical as a
-random variable, so $H$ is unchanged in both modes.
+random variable, so $\eta$ is unchanged in both modes.
 \emph{Aggregated form.} A uniform $\lambda>0$ sends $(S,B)\mapsto(\lambda S,\lambda B)$ and leaves
 $1-\mathbb{E}[S]/B$ fixed; a non-uniform scaling changes the relative magnitudes inside $S$ and moves
 the value.

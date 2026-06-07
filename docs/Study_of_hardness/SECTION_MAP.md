@@ -44,11 +44,18 @@ into a standalone §5 before the experiments; rename the experiments section to 
 Blocks A/B/D + divergence + Γ-comparison to subsections (titles drop "Block", labels kept); split
 Block E into §7 + §8; add a concise numbered contributions list to §1.
 
-**Deferred to follow-on E1 stories (recorded so nothing is lost):**
-- **E1-S04 dedup pass** — one canonical β (§3.2) and η (§3.3) definition with `\eqref` pointers
-  elsewhere (currently restated in Block B/C); merge the duplicated inclusion–exclusion, support,
-  instance-generation, and Block-A output paragraphs.
-- **Notation unification** — standardize `H(x)` → `η(x)` and `1/m` → weighted `p_j` across Blocks B–E.
+**Done (notation + definition dedup pass, commit after the restructure):**
+- **Notation unified** — `H(x)`→`η(x)` (47×), `H_i`→`η_i`, bare `$H$`→`$\eta$` across the former
+  Blocks (the monotonicity-proof `H_j = sup D` is a different quantity and was preserved); `1/m`
+  reconciled to the weighted `Σ_j p_j η_j` form everywhere (uniform `p_j=1/m` as the stated default).
+- **Definitions de-duplicated** — the η/β/interval-LP restatements in §5 ("Analytical formulation")
+  and §6 (Block B "Conceptual Definition") replaced with `\eqref{hardness_lp}` pointers to the single
+  canonical definition in §3; the two brittleness-interpretation paragraphs in §4 merged.
+
+**Still deferred to follow-on E1 stories (recorded so nothing is lost):**
+- **Finer §4 dedup** — the support-of-$Z_j$ fact (stated ~4×), the "normalized average of CDF values"
+  paragraph (2×), and the Block-A methodology triplication / instance-generation / output-list
+  duplicates.
 - **E1-S02** — full §1 rewrite (lead sentence, polished contributions, abstract).
 - **Lead-with-H1 reorder inside §6**, farmer case study to §6 close, `alg:blockB`→§4, baseline
   definitions→§2 (done if low-risk; otherwise deferred).

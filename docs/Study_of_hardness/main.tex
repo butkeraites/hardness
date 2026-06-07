@@ -191,7 +191,9 @@ leveraging their connection to multi-objective optimization \citep{Aissi2009}. I
 
 The literature on robust 0--1 optimization under interval uncertainty is both rich and continually expanding. Foundational works have established the main robustness criteria (such as absolute worst-case optimization and regret minimization) and have examined their properties, advantages, and drawbacks. Interval uncertainty models, in particular, have been widely studied: from the early approaches ensuring feasibility under all parameter variations \citep{Soyster1973}, to more recent studies that provide detailed characterizations of solution behavior as data range over intervals \citep{Garajova2025}. 
 
-Quantitative measures of robustness offer complementary perspectives on how to evaluate performance under uncertainty --- whether by emphasizing worst-case guarantees, balancing trade-offs across scenarios, or assessing the stability and flexibility of candidate solutions. These measures are accompanied by significant algorithmic challenges: while certain robust problems can be reformulated and solved efficiently in continuous domains, many others enter NP-hard territory, requiring the use of specialized algorithms, heuristics, or approximation techniques. 
+Quantitative measures of robustness offer complementary perspectives on how to evaluate performance under uncertainty --- whether by emphasizing worst-case guarantees, balancing trade-offs across scenarios, or assessing the stability and flexibility of candidate solutions. These measures are accompanied by significant algorithmic challenges: while certain robust problems can be reformulated and solved efficiently in continuous domains, many others enter NP-hard territory, requiring the use of specialized algorithms, heuristics, or approximation techniques.
+
+Several quantitative measures are direct points of comparison for the one proposed here. Closest is the \emph{normalized violation degree of interval constraint} (NVDIC) of \citet{Cheng2017}, which---like our measure---turns interval-constraint violation into a $[0,1]$ score used to sort candidate designs, but builds it from the \emph{center and halfwidth} of each interval constraint function rather than from the distribution of the violation across the uncertainty set. The \emph{bw-robustness} criterion of \citet{Roy2010}, formalized for optimization by \citet{Gabrel2013}, counts the scenarios in which a solution meets a target value~$b$ subject to a guaranteed worst-case floor~$w$; the radius of robust feasibility measures the largest uncertainty a solution can absorb while remaining feasible; and the price-of-robustness model of \citet{Bertsimas2004} trades objective cost against a budget of protected coefficients. Each reads a single facet of the uncertainty---a center/halfwidth summary, a scenario count, a feasibility radius, or a worst-case budget---whereas the hardness measure introduced below integrates the entire distribution of the constraint violation. Section~\ref{sec:divergence} reports a pre-registered divergence experiment confirming that hardness is rank-equivalent to none of them.
 
 Ongoing research seeks to bridge the gap between robust optimization theory and practical applications, with the ultimate goal of producing methods that deliver high-quality solutions immunized against uncertainty, but without excessive computational or objective cost. Based on this background, we next introduce the formal framework of Optimization Problems Under Uncertainty (OPUU) and the associated concepts of brittleness and hardness, which will serve as the foundation for our analysis.
 
@@ -2231,10 +2233,86 @@ Hence, hardness serves not only as a robustness metric but also as an empirical 
 for computational difficulty.
 
 Having connected hardness to measurable indicators of algorithmic effort,
-the next and final section synthesizes the results across all blocks.
-It interprets hardness as a unifying metric that bridges robustness,
-stability, and complexity---a continuous measure that quantifies not only
-how feasible a solution is under uncertainty, but also how difficult it is to compute.
+we now address the central empirical question---whether hardness is non-redundant
+with existing robustness measures---before synthesizing the results across all blocks.
+
+\subsection{Non-redundancy of hardness: a divergence experiment}
+\label{sec:divergence}
+
+The defining claim for a new robustness measure is that it is \emph{not} a relabeling of an
+existing one: it must order solutions differently from established measures on a non-trivial
+fraction of instances, and those differences must be interpretable. We test this directly
+(hypothesis H1) against the robustness measures closest to ours.
+
+\paragraph{Protocol.}
+The decision thresholds were fixed in a pre-registered analysis plan \emph{before} the experiment
+was run. We generate seeded interval-LP instances over a grid of size, density and uncertainty
+width (continuous and $0$--$1$ variables; uncertain right-hand side and uncertain matrix modes),
+with at least $30$ instances per cell. For each instance we build a spectrum of feasible candidate
+solutions---a worst-case (Soyster) protection-level family solved with CBC, together with feasible
+vertices of the nominal polytope---and rank them by hardness $\eta$ and by each baseline. For every
+instance we compute Kendall's $\tau_b$ between the $\eta$-ranking and each baseline ranking; a
+baseline is declared \emph{redundant} with $\eta$ iff the median $\tau_b$ across instances is at
+least $0.95$. We report the median and a bootstrap $95\%$ confidence interval and correct for
+multiple comparisons across baselines with the Holm procedure. The baselines are: the worst-case
+brittleness $\beta$; the NVDIC of \citet{Cheng2017} (the closest existing measure); the
+bw-robustness of \citet{Roy2010, Gabrel2013}; a radius of robust feasibility; a chance-constraint
+single quantile; and the weak/strong feasibility label.
+
+\paragraph{Result: hardness is non-redundant with every baseline.}
+Table~\ref{tab:h1} reports the divergence on the primary configuration ($n=5$, $m=4$; $169$ scored
+instances). Every median $\tau_b$ lies far below the $0.95$ redundancy threshold and the
+Holm-corrected test rejects redundancy in every case. The divergence is largest against NVDIC
+($\tau_b=0.49$)---the measure built, like ours, from interval-constraint violation, but from a
+center/halfwidth summary rather than the violation distribution---directly confronting the closest
+prior measure. Even the chance-constraint quantile, the nearest of all (it too reads the violation
+distribution, but at a single quantile), sits at $0.82$.
+
+\begin{table}[H]
+\centering
+\caption{Rank divergence of hardness from each baseline (median Kendall $\tau_b$ across instances;
+$95\%$ bootstrap CI). A baseline is redundant with $\eta$ iff median $\tau_b \ge 0.95$; all are
+rejected (Holm-corrected). Lower $\tau_b$ = more divergent.}
+\label{tab:h1}
+\begin{tabular}{lcc}
+\hline
+$\eta$ vs.\ baseline & median $\tau_b$ & $95\%$ CI \\
+\hline
+NVDIC \citep{Cheng2017} (closest threat) & $0.49$ & $[0.43,\,0.55]$ \\
+weak/strong feasibility label            & $0.52$ & $[0.50,\,0.58]$ \\
+bw-robustness \citep{Roy2010,Gabrel2013} & $0.62$ & $[0.59,\,0.66]$ \\
+radius of robust feasibility             & $0.69$ & $[0.65,\,0.73]$ \\
+chance-constraint quantile ($\varepsilon=0.05$) & $0.82$ & $[0.80,\,0.86]$ \\
+worst-case brittleness $\beta$           & $0.84$ & $[0.82,\,0.87]$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{The divergence is interpretable.}
+On $70\%$ of instances $\eta$ and the worst-case brittleness exhibit a \emph{material} pairwise
+reversal. A representative case: brittleness prefers a solution with worst-case violation
+$\beta=14.1$, while hardness prefers one with the larger worst case $\beta=25.1$. An independent
+Monte-Carlo evaluation confirms hardness is right---the solution $\eta$ prefers is violated in only
+$75\%$ of sampled scenarios versus $88\%$ for the one brittleness prefers. Its single worst case is
+larger, but its \emph{distribution} of violation is more favorable, and $\eta$, integrating the whole
+distribution, captures this where a worst-case bound cannot.
+
+\paragraph{Hardness tracks realized robustness.}
+The divergence is not noise: $\eta$ orders solutions the way the empirical robustness does. Against
+the Monte-Carlo realized violation rate (the ground truth), the median Kendall $\tau_b$ is $0.91$
+($95\%$ CI $[0.88,\,0.94]$). Against the three-valued feasibility label ($\tau_b=0.52$), $\eta$ agrees
+with the label wherever it discriminates (it ranks every strongly-feasible solution above every
+weakly-feasible one) while resolving the solutions the label ties---so the low correlation is
+within-class resolution, not disagreement.
+
+\paragraph{Scope.}
+The non-redundancy is robust across instance sizes (median $\tau_b$ against NVDIC stays in
+$[0.45,0.68]$; against brittleness in $[0.82,0.92]$); the lone near-redundancy with the worst-case
+$\beta$ arises only for many-variable, few-constraint instances, where a single binding constraint
+makes the worst case the whole story. The headline rests on the full-ranking correlation rather than
+on top-ranked-solution agreement, which is uninformative here because near the feasible frontier many
+solutions are near-perfect. The experiment, its pre-registered plan, and all numerical results are
+released with the reproducibility artifacts.
 
 \subsection{Block E: Conclusion and Future Work}
 \label{sec:blockE}

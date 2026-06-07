@@ -41,7 +41,7 @@ def rrf(problem: Problem, x: np.ndarray) -> Dict[str, Any]:
         radius = 0.0                       # nominal point already violates a constraint
     else:
         # every mu_j < 0; radius limited by the first constraint to reach beta_hat = 0
-        ratios = np.where(H > 0.0, -mu / H, np.inf)
+        ratios = np.divide(-mu, H, out=np.full_like(mu, np.inf, dtype=float), where=H > 0.0)
         radius = float(np.min(ratios))
     return {
         "value": radius,                   # higher = more robust

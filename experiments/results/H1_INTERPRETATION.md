@@ -16,13 +16,17 @@ distinct feasible candidates):
 |---|---|---|---|
 | **NVDIC** (Cheng et al. 2017 — the closest threat) | **0.489** | [0.432, 0.551] | **non-redundant** (Holm-rejected) |
 | **weak/strong feasibility** | **0.524** | [0.500, 0.577] | **non-redundant** (Holm-rejected) |
+| **bw-robustness** (Roy 2010 / Gabrel 2013) | **0.623** | [0.591, 0.657] | **non-redundant** (Holm-rejected) |
 | **RRF** (radius of robust feasibility) | **0.691** | [0.652, 0.732] | **non-redundant** (Holm-rejected) |
+| **chance-ε** (single (1−ε)-quantile, ε=0.05) | **0.818** | [0.798, 0.857] | **non-redundant** (Holm-rejected) |
 | **brittleness** (worst-case β) | **0.842** | [0.816, 0.874] | **non-redundant** (Holm-rejected; CI ≪ 0.95) |
 | η_aggregated (cross-check) | 0.646 | [0.605, 0.689] | the two engines also diverge |
 
 Redundancy threshold (pre-registered): η is redundant w.r.t. a baseline iff median τ_b ≥ 0.95. Every
-CI sits far below it and the Holm-corrected one-sided test rejects redundancy for **all four**
-baselines.
+CI sits far below it and the Holm-corrected one-sided test rejects redundancy for **all six**
+baselines — the complete E4 set. NVDIC (the paper's closest threat) is the most divergent (0.489);
+even chance-ε, the nearest of all (it too reads the violation distribution, but at a single quantile),
+sits at 0.818, comfortably below the threshold.
 
 ### Against the closest threat (NVDIC)
 
@@ -102,11 +106,9 @@ at every problem size.
 
 ## Honest scope and caveats
 
-- **Baselines covered.** This run compares against **brittleness, NVDIC (E4-S02), RRF (E4-S03), and
-  the weak/strong label** — including the paper's §2 closest threat (NVDIC), which it supersedes the
-  earlier run on. The remaining E4 baselines — **bw-robustness and chance-ε (E4-S04)** — are not yet
-  implemented; H1 should be re-run once more to fold them in, though they are scenario-counting /
-  quantile measures less central than NVDIC.
+- **Baselines covered.** This run compares against the **complete E4 baseline set**: brittleness
+  (E4-S01), the weak/strong label (E4-S05), NVDIC (E4-S02, the §2 closest threat), RRF (E4-S03), and
+  bw-robustness + chance-ε (E4-S04). η is non-redundant with every one. No baseline is outstanding.
 - **Protocol provenance.** The candidate-solution sampler was changed from random box points to
   feasible-vertex sampling after a 32-instance pilot (the former were almost always infeasible);
   **decision thresholds were unchanged** (see `PREREGISTER.md`). The pre-registered top-1 conjunct
@@ -122,6 +124,6 @@ closest threat**: it diverges most from **NVDIC** (τ_b = 0.489) and from RRF (0
 rank-equivalent to the worst-case brittleness it generalizes (τ_b = 0.842, CI ≪ 0.95, Holm-rejected,
 70 % of instances showing material reversals), it **resolves** what the feasibility label ties
 (cross-class agreement ≈ 1.0), and it **predicts** realized robustness (τ_b = 0.906, CI [0.877,
-0.936]) — including correctly reversing brittleness on the showcased instance. All four redundancy
-tests are Holm-rejected. The only remaining baselines are bw-robustness / chance-ε (E4-S04), which
-should be folded into a final H1 re-run.
+0.936]) — including correctly reversing brittleness on the showcased instance. **All six redundancy
+tests are Holm-rejected against the complete E4 baseline set**, so H1's central claim is now
+established against every implemented competitor, the paper's closest threat (NVDIC) included.

@@ -78,19 +78,22 @@ def _candidate_solutions(problem: Problem, c: np.ndarray, kind: str, seed: int) 
 
 def _robustness_scores(problem: Problem, solutions: List[List[float]]) -> Dict[str, np.ndarray]:
     """Per-solution robustness, sign-aligned so higher == more robust for every measure."""
-    eta_w, eta_a, neg_brit, feas, neg_nvdic, rrf = [], [], [], [], [], []
-    names = ["hardness_weighted", "hardness_aggregated", "brittleness", "feasibility", "nvdic", "rrf"]
+    cols: Dict[str, list] = {k: [] for k in
+                             ("eta_weighted", "eta_aggregated", "brittleness", "feasibility",
+                              "nvdic", "rrf", "chance", "bw")}
+    names = ["hardness_weighted", "hardness_aggregated", "brittleness", "feasibility",
+             "nvdic", "rrf", "chance", "bw"]
     for x in solutions:
         r = score(problem, x, names)
-        eta_w.append(r["hardness_weighted"]["value"])
-        eta_a.append(r["hardness_aggregated"]["value"])
-        neg_brit.append(-r["brittleness"]["value"])     # lower brittleness == more robust
-        feas.append(r["feasibility"]["value"])
-        neg_nvdic.append(-r["nvdic"]["value"])          # lower NVDIC == more robust
-        rrf.append(r["rrf"]["value"])                   # higher RRF == more robust
-    return {"eta_weighted": np.array(eta_w), "eta_aggregated": np.array(eta_a),
-            "brittleness": np.array(neg_brit), "feasibility": np.array(feas),
-            "nvdic": np.array(neg_nvdic), "rrf": np.array(rrf)}
+        cols["eta_weighted"].append(r["hardness_weighted"]["value"])
+        cols["eta_aggregated"].append(r["hardness_aggregated"]["value"])
+        cols["brittleness"].append(-r["brittleness"]["value"])   # lower brittleness == more robust
+        cols["feasibility"].append(r["feasibility"]["value"])
+        cols["nvdic"].append(-r["nvdic"]["value"])               # lower NVDIC == more robust
+        cols["rrf"].append(r["rrf"]["value"])                    # higher RRF == more robust
+        cols["chance"].append(-r["chance"]["value"])             # lower quantile == more robust
+        cols["bw"].append(r["bw"]["value"])                      # higher bw == more robust
+    return {k: np.array(v) for k, v in cols.items()}
 
 
 def _per_instance(scores: Dict[str, np.ndarray], baseline: str) -> Tuple[float, float, bool]:
@@ -158,7 +161,7 @@ def run_h1(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
                          widths=(0.05, 0.20), per_cell=per_cell)
     grid = [g for g in grid if "case_study" not in g["meta"]]   # exclude the farmer case study
 
-    targets = ["brittleness", "nvdic", "rrf", "feasibility"]
+    targets = ["nvdic", "chance", "bw", "rrf", "feasibility", "brittleness"]
     crosscheck = ["eta_aggregated"]
     cols = targets + crosscheck
     tau = {c: [] for c in cols}
@@ -278,7 +281,7 @@ def run_h1(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
     }
 
 
-def sensitivity(per_cell: int = 20) -> List[Dict[str, Any]]:
+def sensitivity(per_cell: int = 15) -> List[Dict[str, Any]]:
     """Re-run H1 across instance sizes/seeds — the non-redundancy with the worst-case brittleness
     grows with the number of constraints, so the headline decision is reported as size-dependent."""
     rows = []

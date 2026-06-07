@@ -118,6 +118,40 @@ def test_rrf_radius():
     assert score(p2, [1.0])["rrf"]["radius"] == pytest.approx(0.0)
 
 
+def test_chance_quantiles():
+    """Chance-ε reports the (1-ε)-quantile of the aggregate violation (E4-S04)."""
+    # deterministic strongly-feasible (no uncertainty): a=[1,1], x=1, b=[5,5] -> g=-4 always, S=0
+    strong = Problem(lb_A=[[1.0]], ub_A=[[1.0]], lb_b=[5.0], ub_b=[5.0])
+    rs = score(strong, [1.0])["chance"]
+    assert rs["violation_prob"] == pytest.approx(0.0)
+    assert all(rs["chance_feasible"].values())              # all quantiles <= 0
+    # partial: a in [0,2], x=1, b=[1,1] -> S=(a-1)^+ , a~U[0,2]; P(S>0)=0.5, q_0.95(S)=0.9
+    part = Problem(lb_A=[[0.0]], ub_A=[[2.0]], lb_b=[1.0], ub_b=[1.0])
+    rp = score(part, [1.0])["chance"]
+    assert rp["violation_prob"] == pytest.approx(0.5, abs=0.03)
+    assert rp["quantiles"]["0.05"] == pytest.approx(0.9, abs=0.03)   # value (ε=0.05 quantile)
+
+
+def test_bw_robustness():
+    """bw-robustness: floor-gated count of target-meeting scenarios (Roy 2010 / Gabrel 2013)."""
+    # strongly feasible -> all scenarios feasible, floor met -> bw = 1.0
+    strong = Problem(lb_A=[[1.0]], ub_A=[[1.0]], lb_b=[5.0], ub_b=[5.0])
+    assert score(strong, [1.0])["bw"]["value"] == pytest.approx(1.0)
+    # always violates by the full worst case: a=[1,1] x=1 b=[-5,-5] -> S=6 always, B=6,
+    #   worst=6 > 0.8*B=4.8 -> floor violated -> bw = 0
+    bad = Problem(lb_A=[[1.0]], ub_A=[[1.0]], lb_b=[-5.0], ub_b=[-5.0])
+    rb = score(bad, [1.0])["bw"]
+    assert rb["brittleness_B"] == pytest.approx(6.0)
+    assert rb["value"] == pytest.approx(0.0)
+
+
+def test_all_six_baselines_registered():
+    """The full E4 baseline set plus the hardness engines are registered (E4-S05)."""
+    expected = {"brittleness", "feasibility", "nvdic", "rrf", "chance", "bw",
+                "hardness_weighted", "hardness_aggregated"}
+    assert expected <= set(REGISTRY)
+
+
 def test_from_schema_accepts_extra_keys():
     """from_schema ignores service/sirom-only keys (solutions, options, objective)."""
     payload = dict(FARMER, solutions=[{"x": FARMER_X}], options={"engine": "closed_form"},

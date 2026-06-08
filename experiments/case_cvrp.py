@@ -172,12 +172,13 @@ def _summ(arr: List[float]) -> Dict[str, Any]:
             "p_redundant": float(np.mean(boot >= TAU_REDUNDANT))}
 
 
-def export_vendored(name: str, path: Path, k: int = 7, alpha: float = ALPHA_UNC) -> None:
+def export_vendored(name: str, path: Path, k: int = 7, alpha: float = ALPHA_UNC,
+                    mode: str = MODE) -> None:
     """Dump one benchmark instance as a self-contained interval-LP (no sirom needed to reload).
     Used to vendor a small instance so the CI test runs without the sibling project / network."""
-    prob, obj, iset, full_n = cvrp_problem(name, k, alpha, MODE)
+    prob, obj, iset, full_n = cvrp_problem(name, k, alpha, mode)
     payload = {"name": name, "full_customers": int(full_n), "subsample_k": int(k),
-               "alpha_demand": float(alpha), "objective": obj.tolist(),
+               "mode": mode, "alpha_demand": float(alpha), "objective": obj.tolist(),
                "integer_variables": sorted(int(i) for i in iset),
                "lb_A": prob.lb_A.tolist(), "ub_A": prob.ub_A.tolist(),
                "lb_b": prob.lb_b.tolist(), "ub_b": prob.ub_b.tolist()}
@@ -194,15 +195,19 @@ def load_vendored(path: Path):
 
 
 def run(names: Optional[List[str]] = None, k: int = K_NODES, alpha: float = ALPHA_UNC,
-        problems: Optional[list] = None) -> Dict[str, Any]:
+        mode: str = MODE, problems: Optional[list] = None) -> Dict[str, Any]:
     """Score and analyse a set of CVRP instances. By default builds them from the benchmark via
     sirom; pass ``problems`` as a list of ``(name, Problem, objective, integer_set, full_n)`` to
-    bypass sirom (e.g. vendored instances in CI)."""
+    bypass sirom (e.g. vendored instances in CI).
+
+    ``mode='demand'`` puts interval uncertainty on the right-hand side (additive); ``'travel_time'``
+    puts it on the arc coefficients in the A matrix (multiplying the route variables) — the regime in
+    which NVDIC's center/halfwidth depends on the route and can therefore rank candidates."""
     if problems is None:
         vrprep, _ = _sirom()
         if names is None:
             names = vrprep.list_instances(SLUG)
-        problems = [(nm,) + cvrp_problem(nm, k, alpha, MODE) for nm in names]
+        problems = [(nm,) + cvrp_problem(nm, k, alpha, mode) for nm in names]
     else:
         names = [p[0] for p in problems]
     tau = {t: [] for t in TARGETS}          # tau_b only over instances where the baseline can rank
@@ -268,9 +273,11 @@ def run(names: Optional[List[str]] = None, k: int = K_NODES, alpha: float = ALPH
                 "vs_realized_mean_magnitude": _summ(eta_vs_mag)}
 
     return {
-        "config": {"benchmark": SLUG, "n_instances": len(names), "n_scored": n_scored,
-                   "n_dropped_lt6": n_dropped, "subsample_k": k, "alpha_demand": alpha,
-                   "uncertainty": "interval demand (RHS-additive); eta via sampling estimator",
+        "config": {"benchmark": SLUG, "mode": mode, "n_instances": len(names), "n_scored": n_scored,
+                   "n_dropped_lt6": n_dropped, "subsample_k": k, "alpha": alpha,
+                   "uncertainty": ("interval demand on the RHS (additive)" if mode == "demand"
+                                   else "interval travel time in the A matrix (multiplies arcs)")
+                                  + "; eta via sampling estimator",
                    "hardness_scenarios": HARD_SCEN, "gt_scenarios": GT_SCEN},
         "summary_kendall_tau_b_vs_eta": summary,
         "decisions_non_redundancy": decisions,
@@ -282,40 +289,47 @@ def run(names: Optional[List[str]] = None, k: int = K_NODES, alpha: float = ALPH
     }
 
 
-def _figure(res: Dict[str, Any]) -> None:
+def _figure(by_mode: Dict[str, Dict[str, Any]]) -> None:
+    """One panel per mode; each shows the per-instance tau_b of every rankable baseline. Baselines
+    that are degenerate in a mode (e.g. NVDIC/RRF under demand uncertainty) get no box and are
+    annotated as non-ranking — the visual contrast between the two regimes."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    raw = res["_raw_tau"]
-    labels = [k for k in raw if raw[k]]            # skip baselines that never rank (empty boxes)
-    if not labels:
-        print("  (figure skipped: no rankable baselines)")
-        return
-    fig, ax = plt.subplots(figsize=(7, 4))
-    ax.boxplot([raw[k] for k in labels], tick_labels=labels, showmeans=True)
-    ax.axhline(TAU_REDUNDANT, ls="--", color="crimson", label=f"redundancy threshold {TAU_REDUNDANT}")
-    ax.set_ylabel("Kendall $\\tau_b$ vs sampling $\\eta$ (per instance)")
-    ax.set_title("Augerat CVRP: rank divergence of $\\eta$ from rankable baselines")
-    ax.legend(loc="lower left")
+    modes = list(by_mode)
+    fig, axes = plt.subplots(1, len(modes), figsize=(6.4 * len(modes), 4.2), sharey=True)
+    if len(modes) == 1:
+        axes = [axes]
+    titles = {"demand": "Demand uncertainty (RHS)", "travel_time": "Travel-time uncertainty (A)"}
+    for ax, mode in zip(axes, modes):
+        res = by_mode[mode]
+        raw = res["_raw_tau"]
+        rankable = [k for k in raw if raw[k]]
+        degenerate = [k for k in raw if not raw[k]]
+        if rankable:
+            ax.boxplot([raw[k] for k in rankable], tick_labels=rankable, showmeans=True)
+        ax.axhline(TAU_REDUNDANT, ls="--", color="crimson",
+                   label=f"redundancy threshold {TAU_REDUNDANT}")
+        if degenerate:
+            ax.text(0.5, -0.18, "non-ranking (degenerate): " + ", ".join(degenerate),
+                    transform=ax.transAxes, ha="center", fontsize=8, color="gray")
+        ax.set_title(titles.get(mode, mode))
+        ax.legend(loc="lower left", fontsize=8)
+    axes[0].set_ylabel("Kendall $\\tau_b$ vs sampling $\\eta$ (per instance)")
+    fig.suptitle("Augerat CVRP: rank divergence of $\\eta$ from each baseline, by uncertainty regime")
     fig.tight_layout()
     out = Path(__file__).resolve().parents[1] / "docs" / "Study_of_hardness" / "img" / "cvrp_tau_distribution.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=130)
+    fig.savefig(out, dpi=130, bbox_inches="tight")
     plt.close(fig)
     print(f"  figure -> {out}")
 
 
-def _main() -> int:
-    import time
-    t0 = time.time()
-    res = run()
-    RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "case_cvrp.json").write_text(json.dumps(res, indent=2) + "\n")
-
+def _print_mode(res: Dict[str, Any]) -> None:
     cfg = res["config"]
-    print(f"CVRP scaled validation on {cfg['benchmark']} "
+    print(f"\n[{cfg['mode']}] {cfg['uncertainty'].split(';')[0]} "
           f"({cfg['n_scored']}/{cfg['n_instances']} instances, k={cfg['subsample_k']}, "
-          f"alpha={cfg['alpha_demand']}):")
+          f"alpha={cfg['alpha']}):")
     for t, s in res["summary_kendall_tau_b_vs_eta"].items():
         d = res["decisions_non_redundancy"][t]
         med = "n/a" if not s["n_rankable"] else f"{s['median']:.3f}"
@@ -324,14 +338,22 @@ def _main() -> int:
               f"non-redundant={d['non_redundant']} [{d['reason']}]")
     v = res["validity_eta_vs_realized_robustness"]
     vr, vm = v["vs_realized_shortfall_rate"], v["vs_realized_mean_magnitude"]
-    print(f"  η vs realized shortfall RATE:      median τ_b={vr['median']:.3f} "
-          f"CI[{vr['ci_lower']:.3f},{vr['ci_upper']:.3f}]")
-    print(f"  η vs realized mean MAGNITUDE:      median τ_b={vm['median']:.3f} "
+    print(f"  η vs realized RATE: τ_b={vr['median']:.3f} CI[{vr['ci_lower']:.3f},{vr['ci_upper']:.3f}]"
+          f"   η vs realized MAGNITUDE: τ_b={vm['median']:.3f} "
           f"CI[{vm['ci_lower']:.3f},{vm['ci_upper']:.3f}]")
-    print(f"  HEADLINE non-redundant with brittleness AND nvdic: "
-          f"{res['headline_non_redundant_with_brittleness_and_nvdic']}")
-    _figure(res)
-    print(f"  results -> {RESULTS_DIR / 'case_cvrp.json'}  ({time.time()-t0:.0f}s)")
+
+
+def _main() -> int:
+    import time
+    t0 = time.time()
+    by_mode = {mode: run(mode=mode) for mode in ("demand", "travel_time")}
+    RESULTS_DIR.mkdir(exist_ok=True)
+    (RESULTS_DIR / "case_cvrp.json").write_text(json.dumps(by_mode, indent=2) + "\n")
+    print(f"CVRP scaled validation on {SLUG} — two uncertainty regimes")
+    for mode in by_mode:
+        _print_mode(by_mode[mode])
+    _figure(by_mode)
+    print(f"\n  results -> {RESULTS_DIR / 'case_cvrp.json'}  ({time.time()-t0:.0f}s)")
     return 0
 
 

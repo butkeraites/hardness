@@ -23,7 +23,18 @@ pytest.importorskip("scipy")  # case_microgrid uses scipy.stats
 from experiments.case_microgrid import run
 from hardness_fechado import microgrid_sizing_problem
 
-_VENDORED = Path(__file__).resolve().parents[1] / "experiments" / "data" / "cvrp_smoke.json"
+_DATA = Path(__file__).resolve().parents[1] / "experiments" / "data"
+_VENDORED = _DATA / "cvrp_smoke.json"                       # demand mode (RHS-additive)
+_VENDORED_TT = _DATA / "cvrp_smoke_traveltime.json"        # travel-time mode (A-multiplying)
+
+
+def _load_problem(path):
+    import json
+    from baselines import Problem
+    d = json.loads(path.read_text())
+    prob = Problem(lb_A=np.array(d["lb_A"]), ub_A=np.array(d["ub_A"]),
+                   lb_b=np.array(d["lb_b"]), ub_b=np.array(d["ub_b"]))
+    return prob, np.array(d["objective"], dtype=float), set(d["integer_variables"])
 
 
 @pytest.fixture(scope="module")
@@ -80,26 +91,37 @@ def test_instance_within_closed_form_envelope():
 # experiment extra installs. The full Augerat run + committed JSON is the paper artifact.
 
 @pytest.mark.skipif(not _VENDORED.exists(), reason="vendored CVRP instance not present")
-def test_cvrp_scaled_smoke():
-    pytest.importorskip("pulp")  # CVRP candidate generation needs an LP/MILP solver
+def test_cvrp_demand_mode_smoke():
+    """Demand uncertainty is RHS-additive: NVDIC is degenerate (cannot rank), η can."""
+    pytest.importorskip("pulp")
     from experiments.case_cvrp import candidate_routes, _score_pool, _tau
 
-    import json
-    from baselines import Problem
-    d = json.loads(_VENDORED.read_text())
-    prob = Problem(lb_A=np.array(d["lb_A"]), ub_A=np.array(d["ub_A"]),
-                   lb_b=np.array(d["lb_b"]), ub_b=np.array(d["ub_b"]))
-    obj = np.array(d["objective"], dtype=float)
-    iset = set(d["integer_variables"])
-
+    prob, obj, iset = _load_problem(_VENDORED)
     sols = candidate_routes(prob, obj, iset, seed=0, l_levels=5, r_random=6)
     assert len(sols) >= 6, "too few distinct feasible candidate routes"
 
     sc = _score_pool(prob, sols)
-    # eta varies across candidates (it ranks them) ...
-    assert np.ptp(sc["eta"]) > 0.0
-    # ... NVDIC is degenerate on this midpoint-feasible pool (cannot rank — the H1/H3 point) ...
-    assert np.ptp(sc["nvdic"]) == 0.0
-    # ... and eta is non-redundant with worst-case brittleness (orders differently).
+    assert np.ptp(sc["eta"]) > 0.0                 # eta ranks the candidates
+    assert np.ptp(sc["nvdic"]) == 0.0              # NVDIC degenerate here (the H1/H3 point)
     assert np.ptp(sc["brittleness"]) > 0.0
+    assert _tau(sc["eta"], sc["brittleness"]) < 0.95   # non-redundant with worst case
+
+
+@pytest.mark.skipif(not _VENDORED_TT.exists(), reason="vendored travel-time CVRP instance not present")
+def test_cvrp_travel_time_mode_smoke():
+    """Travel-time uncertainty multiplies the arc variables, so NVDIC's center/halfwidth depends on
+    the route and CAN rank — yet η is still non-redundant with it (the complement of demand mode)."""
+    pytest.importorskip("pulp")
+    from experiments.case_cvrp import candidate_routes, _score_pool, _tau
+
+    prob, obj, iset = _load_problem(_VENDORED_TT)
+    sols = candidate_routes(prob, obj, iset, seed=0, l_levels=5, r_random=6)
+    assert len(sols) >= 6
+
+    sc = _score_pool(prob, sols)
+    assert np.ptp(sc["eta"]) > 0.0
+    # the contrast with demand mode: here NVDIC is NOT degenerate -- it can rank the routes ...
+    assert np.ptp(sc["nvdic"]) > 0.0
+    # ... yet eta is non-redundant with both NVDIC (the closest threat) and brittleness.
+    assert _tau(sc["eta"], sc["nvdic"]) < 0.95
     assert _tau(sc["eta"], sc["brittleness"]) < 0.95

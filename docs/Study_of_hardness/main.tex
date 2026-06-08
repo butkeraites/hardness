@@ -2287,6 +2287,92 @@ maker’s priorities across constraints.
 \end{itemize}
 
 
+\subsection{A second case study: robust microgrid capacity sizing}
+\label{sec:microgrid}
+
+The farmer instance is deliberately small. We now apply $\eta$ to a more consequential and
+recognizable decision --- \emph{robust capacity sizing of a microgrid} under uncertain renewable
+availability --- chosen because it is exactly the regime in which the closed form is informative and
+the contrast with the worst-case and center/halfwidth indices is sharp. An operator must size a
+renewable build-out on top of a fixed firm backbone so that supply meets demand across several
+critical periods; the per-unit availability (capacity factor) of solar and wind is known only within
+forecast bands, and --- crucially for the closed form --- that uncertain availability \emph{multiplies}
+the committed capacity, so the per-constraint violation is again a sum of independent uniforms
+(Section~\ref{sec:closedform}) rather than a single additive perturbation.
+
+\paragraph{Instance.} The decision $\vec{x}=(x_s,x_w,x_d,x_b)$ is the committed capacity (MW) of
+solar, wind, diesel, and battery. Diesel and battery form an existing firm backbone (a $3$\,MW genset
+and a $1$\,MW battery), fixed across candidates and limited by emissions and space, so they cannot
+cover the peaks alone; the sizing decision is the renewable expansion. Two resource-adequacy
+constraints encode distinct stress periods with different renewable regimes,
+\[
+D_t-\big(v^{(t)}_s x_s+v^{(t)}_w x_w+x_d+x_b\big)\le 0,\qquad
+t\in\{\text{summer afternoon},\ \text{winter evening}\},
+\]
+with peak demands $D=14$ and $12$\,MW and interval capacity factors representative of day-ahead
+solar/wind forecast bands (e.g.\ the NREL WIND Toolkit and NSRDB): $v_s\in[0.10,0.35]$,
+$v_w\in[0.10,0.40]$ in the first period and $v_s\in[0,0.08]$, $v_w\in[0.25,0.60]$ in the (solar-poor)
+second. Each constraint is the negated-coefficient $\le 0$ form of Section~\ref{sec:measure}; the firm
+terms have zero width and fold into the deterministic offset.
+
+\paragraph{The decision $\eta$ changes.} Table~\ref{tab:microgrid} scores five capacity plans of
+essentially equal cost that span the allocation spectrum from solar-only to wind-only. Their realized
+robustness --- the Monte-Carlo probability of a supply shortfall and the expected total shortfall,
+estimated on an independent evaluation sample --- is the ground truth. The exact (aggregated) $\eta$
+orders the plans \emph{exactly} as their realized robustness does (Spearman $\rho=1.00$): the
+\emph{diversified} plan is the most robust. Worst-case brittleness disagrees --- it ranks the
+wind-heavy plan first (Spearman $\rho=0.70$ against realized robustness) because that plan has the
+smaller \emph{single} worst case ($\beta=5.4$ vs.\ $6.4$\,MW). But that smaller worst case is
+misleading: the diversified plan is safer where it matters, with a lower expected shortfall
+($0.58$ vs.\ $0.87$\,MW) and a lower shortfall rate ($35\%$ vs.\ $39\%$), precisely because
+diversification thins the bulk of the shortfall distribution even as it lengthens the extreme tail
+(Figure~\ref{fig:microgrid-cdf}). This is the worst-case-versus-distribution reversal of
+Section~\ref{sec:divergence}, now in a sizing decision a planner would actually make: ranking by
+$\beta$ buys a smaller catastrophe at the price of being short more often and by more on average,
+whereas $\eta$ recovers the genuinely more robust allocation. The center/halfwidth index NVDIC is
+silent here --- it assigns zero violation degree to every weakly feasible plan and so cannot order the
+three candidates that matter, exactly the blindness the divergence experiment quantified.
+
+\paragraph{The closed form is exact at this scale.} Because each constraint carries only two uncertain
+terms, the generalized Irwin--Hall expansion evaluates $\eta$ in closed form with no sampling; as an
+independent check, the closed-form aggregated value agrees with a $2\times10^{5}$-scenario Monte-Carlo
+estimate to within $4\times10^{-4}$ across all five plans. Every number in Table~\ref{tab:microgrid}
+and Figure~\ref{fig:microgrid-cdf} is produced by a committed script
+(\texttt{experiments/case\_microgrid.py}) and regenerates from a clean checkout.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Robust microgrid sizing: five equal-cost capacity plans scored by hardness ($\eta$, weighted
+and aggregated), worst-case brittleness $\beta$ (MW; lower $=$ smaller worst case), NVDIC, the
+weak/strong feasibility class, and realized Monte-Carlo robustness (shortfall rate and expected total
+shortfall $E[S]$, MW). $\eta$ orders the plans exactly as realized robustness does; $\beta$ inverts the
+top; NVDIC is zero on every weakly feasible plan. Numbers from \texttt{experiments/case\_microgrid.py}.}
+\label{tab:microgrid}
+\begin{tabular}{lcccccccc}
+\hline
+Plan & cost & $\eta_{\mathrm{wgt}}$ & $\eta_{\mathrm{agg}}$ & $\beta$ & NVDIC & class & shortfall rate & $E[S]$ \\
+\hline
+diversified & $56.2$ & $0.939$ & $\mathbf{0.911}$ & $6.4$  & $0.00$ & weak    & $\mathbf{35\%}$ & $\mathbf{0.58}$ \\
+wind-heavy  & $55.3$ & $0.920$ & $0.840$ & $\mathbf{5.4}$ & $0.00$ & weak    & $39\%$ & $0.87$ \\
+wind-only   & $55.0$ & $0.898$ & $0.796$ & $5.5$  & $0.00$ & weak    & $41\%$ & $1.13$ \\
+solar-heavy & $52.3$ & $0.655$ & $0.646$ & $11.4$ & $0.15$ & infeas. & $100\%$ & $4.04$ \\
+solar-only  & $50.5$ & $0.490$ & $0.441$ & $13.5$ & $0.35$ & infeas. & $100\%$ & $7.55$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{img/microgrid_shortfall_cdf.png}
+\caption{Empirical CDF of the total supply shortfall $S=\sum_j (g_j)_+$ over the two critical periods,
+for the diversified plan ($\eta$'s top pick) and the wind-heavy plan (brittleness' top pick).
+Diversification raises the CDF across the whole bulk (more probability of little or no shortfall, hence
+higher $\eta$) while lengthening the extreme tail (larger worst-case $\beta$, dotted lines). Worst-case
+ranking fixates on the tail; $\eta$ rewards the bulk, matching realized robustness.}
+\label{fig:microgrid-cdf}
+\end{figure}
+
 \section{Discussion and limitations}
 \label{sec:discussion}
 

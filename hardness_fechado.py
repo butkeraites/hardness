@@ -612,6 +612,73 @@ def integer_program_example():
         print("  hardness_integer rejeitou solução não inteira:", e)
 
 
+def microgrid_sizing_problem():
+    """
+    Estudo de caso: dimensionamento (*sizing*) robusto de uma microrrede sob incerteza
+    intervalar na *disponibilidade* (fator de capacidade) das fontes renováveis.
+
+    Decisão ``x = [x_s, x_w, x_d, x_b]``: capacidade (MW) de solar, eólica, diesel e
+    bateria. Diesel e bateria formam um *backbone firme já existente* (3 MW de gerador +
+    1 MW de bateria), fixo em todos os candidatos — coeficiente determinístico ``-1``, de
+    largura nula, dobrado como offset; o gerador é limitado por emissões/espaço e sozinho
+    não cobre os picos. A decisão de dimensionamento é, portanto, a *expansão renovável*
+    (solar vs. eólica vs. mistura). A disponibilidade por MW das renováveis é incerta e
+    *multiplica* a variável de decisão — a mesma estrutura "rendimento × área" do
+    ``farmer_problem`` —, o que preserva a forma fechada (soma de uniformes / Irwin–Hall
+    generalizada).
+
+    Duas restrições de *adequação de recursos* em períodos críticos distintos (regimes
+    renováveis diferentes), no formato ``≤ 0`` com coeficientes negados:
+        ``D - (v_s x_s + v_w x_w + x_d + x_b) <= 0``.
+
+    Retorna um dict com as restrições, a calculadora ``OPUUHardness``, os arranjos
+    intervalares (``lb_A/ub_A/lb_b/ub_b``) para os baselines/amostragem, planos candidatos
+    nomeados, custos e metadados. Os números foram fixados por busca (ver
+    ``experiments/case_microgrid.py``): a ordenação de η coincide exatamente com a robustez
+    realizada (Monte-Carlo) — o plano *diversificado* é o mais robusto —, ao passo que a
+    brittleness (pior caso) inverte o topo (prefere planos concentrados em eólica) e o
+    NVDIC atribui grau de violação nulo a todos os planos viáveis (não os ordena). É a
+    não-redundância de η (H1/H2) em termos de energia.
+    """
+    var_names = ["solar", "wind", "diesel", "battery"]
+    # períodos críticos de adequação: (demanda D [MW], CF solar [intervalo], CF eólica)
+    periods = [
+        dict(name="summer_afternoon_peak", D=14.0, vs=(0.10, 0.35), vw=(0.10, 0.40)),
+        dict(name="winter_evening_peak",   D=12.0, vs=(0.00, 0.08), vw=(0.25, 0.60)),
+    ]
+    constraints: List[LPIntervalConstraint] = []
+    lb_A: List[np.ndarray] = []
+    ub_A: List[np.ndarray] = []
+    lb_b: List[float] = []
+    ub_b: List[float] = []
+    for p in periods:
+        (vs_lo, vs_hi), (vw_lo, vw_hi), D = p["vs"], p["vw"], float(p["D"])
+        # CF alto ⇒ coeficiente negado mais negativo; diesel/bateria firmes (coef -1, largura 0)
+        a_lo = np.array([-vs_hi, -vw_hi, -1.0, -1.0])
+        a_hi = np.array([-vs_lo, -vw_lo, -1.0, -1.0])
+        constraints.append(LPIntervalConstraint(a_lo, a_hi, -D, -D))
+        lb_A.append(a_lo); ub_A.append(a_hi); lb_b.append(-D); ub_b.append(-D)
+
+    weights = np.array([0.5, 0.5])               # adequação igualmente importante nos dois períodos
+    calc = OPUUHardness(constraints, weights=weights)
+    cost = np.array([1.0, 1.1, 1.3, 1.6])        # capex normalizado por MW (proxy)
+    # planos candidatos (MW): mesmo backbone firme [.,.,3,1]; expansão renovável distinta,
+    # de custo aproximadamente igual (~50-56), varrendo o espectro só-solar -> só-eólica.
+    plans = {
+        "solar_only":  np.array([45.0,  0.0, 3.0, 1.0]),
+        "solar_heavy": np.array([38.0,  8.0, 3.0, 1.0]),
+        "diversified": np.array([21.0, 27.0, 3.0, 1.0]),
+        "wind_heavy":  np.array([ 8.0, 38.0, 3.0, 1.0]),
+        "wind_only":   np.array([ 0.0, 45.0, 3.0, 1.0]),
+    }
+    return dict(
+        var_names=var_names, periods=periods, constraints=constraints, calc=calc,
+        weights=weights, cost=cost, plans=plans,
+        lb_A=np.array(lb_A), ub_A=np.array(ub_A),
+        lb_b=np.array(lb_b), ub_b=np.array(ub_b),
+    )
+
+
 if __name__ == "__main__":
     # farmer_problem()
     # plantation_vs_aquisition()

@@ -1,0 +1,126 @@
+{
+  "config": {
+    "xcheck_seed": 20260607,
+    "xcheck_scenarios": 200000,
+    "eval_seed": 99991,
+    "eval_scenarios": 200000,
+    "periods": [
+      "summer_afternoon_peak",
+      "winter_evening_peak"
+    ]
+  },
+  "closed_form_vs_sampling_max_abs_delta": 0.000423,
+  "plans": {
+    "solar_only": {
+      "capacity_MW": {
+        "solar": 45.0,
+        "wind": 0.0,
+        "diesel": 3.0,
+        "battery": 1.0
+      },
+      "cost": 50.5,
+      "eta_weighted": 0.490278,
+      "eta_aggregated": 0.441152,
+      "eta_sampling": 0.440729,
+      "brittleness": 13.5,
+      "nvdic": 0.348315,
+      "rrf": 0.0,
+      "feasibility": 0,
+      "realized_violation_rate": 1.0,
+      "realized_expected_shortfall": 7.546584
+    },
+    "solar_heavy": {
+      "capacity_MW": {
+        "solar": 38.0,
+        "wind": 8.0,
+        "diesel": 3.0,
+        "battery": 1.0
+      },
+      "cost": 52.3,
+      "eta_weighted": 0.655029,
+      "eta_aggregated": 0.646168,
+      "eta_sampling": 0.645814,
+      "brittleness": 11.4,
+      "nvdic": 0.147228,
+      "rrf": 0.0,
+      "feasibility": 0,
+      "realized_violation_rate": 1.0,
+      "realized_expected_shortfall": 4.038577
+    },
+    "diversified": {
+      "capacity_MW": {
+        "solar": 21.0,
+        "wind": 27.0,
+        "diesel": 3.0,
+        "battery": 1.0
+      },
+      "cost": 56.2,
+      "eta_weighted": 0.93881,
+      "eta_aggregated": 0.911382,
+      "eta_sampling": 0.910965,
+      "brittleness": 6.45,
+      "nvdic": 0.0,
+      "rrf": 0.220974,
+      "feasibility": 1,
+      "realized_violation_rate": 0.3528,
+      "realized_expected_shortfall": 0.576258
+    },
+    "wind_heavy": {
+      "capacity_MW": {
+        "solar": 8.0,
+        "wind": 38.0,
+        "diesel": 3.0,
+        "battery": 1.0
+      },
+      "cost": 55.3,
+      "eta_weighted": 0.920024,
+      "eta_aggregated": 0.840048,
+      "eta_sampling": 0.839904,
+      "brittleness": 5.4,
+      "nvdic": 0.0,
+      "rrf": 0.19403,
+      "feasibility": 1,
+      "realized_violation_rate": 0.388725,
+      "realized_expected_shortfall": 0.872067
+    },
+    "wind_only": {
+      "capacity_MW": {
+        "solar": 0.0,
+        "wind": 45.0,
+        "diesel": 3.0,
+        "battery": 1.0
+      },
+      "cost": 55.0,
+      "eta_weighted": 0.898148,
+      "eta_aggregated": 0.796296,
+      "eta_sampling": 0.796689,
+      "brittleness": 5.5,
+      "nvdic": 0.0,
+      "rrf": 0.185185,
+      "feasibility": 1,
+      "realized_violation_rate": 0.410165,
+      "realized_expected_shortfall": 1.131017
+    }
+  },
+  "headline": {
+    "claim": "eta's ranking matches realized robustness exactly; worst-case brittleness inverts the top; NVDIC ranks none of the feasible plans",
+    "eta_best": "diversified",
+    "brittleness_best": "wind_heavy",
+    "realized_best": "diversified",
+    "eta_matches_realized": true,
+    "brittleness_mismatches_realized": true,
+    "spearman_eta_vs_realized": 1.0,
+    "spearman_brittleness_vs_realized": 0.7,
+    "nvdic_all_zero_feasible": true,
+    "reversal": {
+      "realized_best": "diversified",
+      "brittleness_best": "wind_heavy",
+      "brittleness_realized_best": 6.45,
+      "brittleness_brittleness_best": 5.4,
+      "eta_realized_best": 0.911382,
+      "eta_brittleness_best": 0.840048,
+      "shortfall_realized_best": 0.576258,
+      "shortfall_brittleness_best": 0.872067
+    }
+  }
+}

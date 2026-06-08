@@ -26,6 +26,7 @@ from hardness_fechado import microgrid_sizing_problem
 _DATA = Path(__file__).resolve().parents[1] / "experiments" / "data"
 _VENDORED = _DATA / "cvrp_smoke.json"                       # demand mode (RHS-additive)
 _VENDORED_TT = _DATA / "cvrp_smoke_traveltime.json"        # travel-time mode (A-multiplying)
+_SUITE = Path(__file__).resolve().parents[1] / "experiments" / "results" / "case_cvrp_suite.json"
 
 
 def _load_problem(path):
@@ -75,6 +76,36 @@ def test_nvdic_cannot_rank_feasible_plans(res):
     for name, r in res["plans"].items():
         if r["feasibility"] >= 1:
             assert r["nvdic"] == 0.0, name
+
+
+@pytest.mark.skipif(not _SUITE.exists(), reason="breadth suite results not present")
+def test_cvrp_breadth_pattern_holds_across_families():
+    """The committed breadth suite (results/case_cvrp_suite.json) must keep the headline pattern:
+    across families, demand-mode NVDIC is degenerate, travel-mode NVDIC can rank, and η is
+    non-redundant with brittleness throughout. Reads the JSON only (no compute / sirom)."""
+    import json
+    suite = json.loads(_SUITE.read_text())["suite"]
+    jobs = [j for j in suite if "error" not in j]
+    assert jobs, "no successful breadth jobs"
+
+    for j in jobs:
+        dm, tt = j["modes"]["demand"], j["modes"]["travel_time"]
+        tag = f"{j['slug']}@k{j['k']}"
+        # demand: NVDIC degenerate (cannot rank) ...
+        if dm["n_scored"] > 0:
+            assert dm["nvdic"]["nonranking_fraction"] == 1.0, f"{tag}: NVDIC ranked under demand"
+            # ... and η non-redundant with worst-case brittleness.
+            if dm["brittleness"]["median"] is not None:
+                assert dm["brittleness"]["median"] < 0.95, f"{tag}: η redundant w/ brittleness (demand)"
+        # travel-time: where there is a real pool, NVDIC CAN rank yet η stays non-redundant with it.
+        if tt["n_scored"] >= 4:
+            assert tt["nvdic"]["nonranking_fraction"] < 1.0, f"{tag}: NVDIC degenerate under travel-time"
+            assert tt["nvdic"]["median"] < 0.95, f"{tag}: η redundant w/ NVDIC (travel-time)"
+
+    # demand-mode NVDIC degeneracy is universal across the families that produced a pool
+    demand_jobs = [j for j in jobs if j["modes"]["demand"]["n_scored"] > 0]
+    assert all(j["modes"]["demand"]["nvdic"]["nonranking_fraction"] == 1.0 for j in demand_jobs)
+    assert len({j["slug"] for j in demand_jobs}) >= 5, "breadth should span several families"
 
 
 def test_instance_within_closed_form_envelope():

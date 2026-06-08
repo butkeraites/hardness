@@ -1,0 +1,823 @@
+{
+  "config": {
+    "alpha": 0.15,
+    "hardness_scenarios": 4000,
+    "gt_scenarios": 8000,
+    "n_jobs": 9,
+    "solve_time_limit_s": 15,
+    "metric_note": "each baseline's {median, ci_*} is the median Kendall tau_b between eta's ranking and that baseline's ranking (lower = more divergent); nonranking_fraction is the share of instances where the baseline assigns one value to all routes (cannot rank). validity_* is eta vs realized robustness (Kendall tau_b).",
+    "thin_pool_min_n": 4
+  },
+  "suite": [
+    {
+      "slug": "augerat-1995-set-a",
+      "k": 8,
+      "max_instances": 12,
+      "alpha": 0.15,
+      "modes": {
+        "demand": {
+          "n_scored": 12,
+          "brittleness": {
+            "median": 0.4708,
+            "ci_lower": 0.3529,
+            "ci_upper": 0.5441,
+            "n_rankable": 12,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": 0.343,
+            "ci_lower": 0.343,
+            "ci_upper": 0.343,
+            "n_rankable": 7,
+            "nonranking_fraction": 0.4167
+          },
+          "validity_rate": {
+            "median": 0.4963,
+            "ci_lower": 0.3769,
+            "ci_upper": 0.612
+          },
+          "validity_magnitude": {
+            "median": 0.5604,
+            "ci_lower": 0.4632,
+            "ci_upper": 0.6029
+          }
+        },
+        "travel_time": {
+          "n_scored": 5,
+          "brittleness": {
+            "median": 0.5147,
+            "ci_lower": 0.3824,
+            "ci_upper": 0.6029,
+            "n_rankable": 5,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": 0.4697,
+            "ci_lower": 0.3976,
+            "ci_upper": 0.725,
+            "n_rankable": 5,
+            "nonranking_fraction": 0.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "validity_rate": {
+            "median": 0.5588,
+            "ci_lower": 0.4797,
+            "ci_upper": 0.6765
+          },
+          "validity_magnitude": {
+            "median": 0.5588,
+            "ci_lower": 0.4412,
+            "ci_upper": 0.6176
+          }
+        }
+      }
+    },
+    {
+      "slug": "augerat-1995-set-b",
+      "k": 8,
+      "max_instances": 12,
+      "alpha": 0.15,
+      "modes": {
+        "demand": {
+          "n_scored": 12,
+          "brittleness": {
+            "median": 0.4779,
+            "ci_lower": 0.4089,
+            "ci_upper": 0.6162,
+            "n_rankable": 12,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": 0.343,
+            "ci_lower": 0.343,
+            "ci_upper": 0.343,
+            "n_rankable": 6,
+            "nonranking_fraction": 0.5
+          },
+          "validity_rate": {
+            "median": 0.4983,
+            "ci_lower": 0.3405,
+            "ci_upper": 0.5892
+          },
+          "validity_magnitude": {
+            "median": 0.5515,
+            "ci_lower": 0.4779,
+            "ci_upper": 0.6544
+          }
+        },
+        "travel_time": {
+          "n_scored": 6,
+          "brittleness": {
+            "median": 0.4779,
+            "ci_lower": 0.3971,
+            "ci_upper": 0.5378,
+            "n_rankable": 6,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": 0.4486,
+            "ci_lower": 0.3625,
+            "ci_upper": 0.5457,
+            "n_rankable": 6,
+            "nonranking_fraction": 0.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "validity_rate": {
+            "median": 0.4686,
+            "ci_lower": 0.3839,
+            "ci_upper": 0.4825
+          },
+          "validity_magnitude": {
+            "median": 0.5,
+            "ci_lower": 0.4412,
+            "ci_upper": 0.5413
+          }
+        }
+      }
+    },
+    {
+      "slug": "augerat-1995-set-p",
+      "k": 8,
+      "max_instances": 12,
+      "alpha": 0.15,
+      "modes": {
+        "demand": {
+          "n_scored": 11,
+          "brittleness": {
+            "median": 0.5441,
+            "ci_lower": 0.45,
+            "ci_upper": 0.5926,
+            "n_rankable": 11,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": 0.343,
+            "ci_lower": 0.343,
+            "ci_upper": 0.343,
+            "n_rankable": 7,
+            "nonranking_fraction": 0.3636
+          },
+          "validity_rate": {
+            "median": 0.6074,
+            "ci_lower": 0.5402,
+            "ci_upper": 0.6708
+          },
+          "validity_magnitude": {
+            "median": 0.5833,
+            "ci_lower": 0.4853,
+            "ci_upper": 0.6324
+          }
+        },
+        "travel_time": {
+          "n_scored": 10,
+          "brittleness": {
+            "median": 0.5,
+            "ci_lower": 0.3897,
+            "ci_upper": 0.5735,
+            "n_rankable": 10,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": 0.457,
+            "ci_lower": 0.4132,
+            "ci_upper": 0.5379,
+            "n_rankable": 10,
+            "nonranking_fraction": 0.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "validity_rate": {
+            "median": 0.5609,
+            "ci_lower": 0.4559,
+            "ci_upper": 0.6052
+          },
+          "validity_magnitude": {
+            "median": 0.5147,
+            "ci_lower": 0.4191,
+            "ci_upper": 0.5735
+          }
+        }
+      }
+    },
+    {
+      "slug": "christofides-et-al-1979-cmt",
+      "k": 8,
+      "max_instances": 12,
+      "alpha": 0.15,
+      "modes": {
+        "demand": {
+          "n_scored": 12,
+          "brittleness": {
+            "median": 0.536,
+            "ci_lower": 0.5028,
+            "ci_upper": 0.6,
+            "n_rankable": 12,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": 0.343,
+            "ci_lower": 0.343,
+            "ci_upper": 0.343,
+            "n_rankable": 6,
+            "nonranking_fraction": 0.5
+          },
+          "validity_rate": {
+            "median": 0.6347,
+            "ci_lower": 0.5747,
+            "ci_upper": 0.6815
+          },
+          "validity_magnitude": {
+            "median": 0.5662,
+            "ci_lower": 0.5368,
+            "ci_upper": 0.6176
+          }
+        },
+        "travel_time": {
+          "n_scored": 10,
+          "brittleness": {
+            "median": 0.5424,
+            "ci_lower": 0.4926,
+            "ci_upper": 0.6029,
+            "n_rankable": 10,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": 0.5535,
+            "ci_lower": 0.4599,
+            "ci_upper": 0.5897,
+            "n_rankable": 10,
+            "nonranking_fraction": 0.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "validity_rate": {
+            "median": 0.5056,
+            "ci_lower": 0.4631,
+            "ci_upper": 0.5535
+          },
+          "validity_magnitude": {
+            "median": 0.5809,
+            "ci_lower": 0.5441,
+            "ci_upper": 0.6103
+          }
+        }
+      }
+    },
+    {
+      "slug": "uchoa-et-al-2014",
+      "k": 8,
+      "max_instances": 10,
+      "alpha": 0.15,
+      "modes": {
+        "demand": {
+          "n_scored": 10,
+          "brittleness": {
+            "median": 0.5953,
+            "ci_lower": 0.3114,
+            "ci_upper": 0.7613,
+            "n_rankable": 10,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": 0.343,
+            "ci_lower": 0.343,
+            "ci_upper": 0.3436,
+            "n_rankable": 6,
+            "nonranking_fraction": 0.4
+          },
+          "validity_rate": {
+            "median": 0.5547,
+            "ci_lower": 0.4781,
+            "ci_upper": 0.6367
+          },
+          "validity_magnitude": {
+            "median": 0.6103,
+            "ci_lower": 0.4118,
+            "ci_upper": 0.7131
+          }
+        },
+        "travel_time": {
+          "n_scored": 4,
+          "brittleness": {
+            "median": 0.4853,
+            "ci_lower": 0.3824,
+            "ci_upper": 0.7647,
+            "n_rankable": 4,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": 0.608,
+            "ci_lower": 0.2728,
+            "ci_upper": 0.6732,
+            "n_rankable": 4,
+            "nonranking_fraction": 0.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "validity_rate": {
+            "median": 0.561,
+            "ci_lower": 0.4296,
+            "ci_upper": 0.5882
+          },
+          "validity_magnitude": {
+            "median": 0.5147,
+            "ci_lower": 0.4118,
+            "ci_upper": 0.7794
+          }
+        }
+      }
+    },
+    {
+      "slug": "golden-et-al-1998-set-1",
+      "k": 8,
+      "max_instances": 10,
+      "alpha": 0.15,
+      "modes": {
+        "demand": {
+          "n_scored": 10,
+          "brittleness": {
+            "median": 0.6158,
+            "ci_lower": 0.5218,
+            "ci_upper": 0.7717,
+            "n_rankable": 10,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": 0.343,
+            "ci_lower": 0.343,
+            "ci_upper": 0.343,
+            "n_rankable": 6,
+            "nonranking_fraction": 0.4
+          },
+          "validity_rate": {
+            "median": 0.5852,
+            "ci_lower": 0.5159,
+            "ci_upper": 0.6815
+          },
+          "validity_magnitude": {
+            "median": 0.5662,
+            "ci_lower": 0.5149,
+            "ci_upper": 0.6095
+          }
+        },
+        "travel_time": {
+          "n_scored": 1,
+          "brittleness": {
+            "median": 0.2952,
+            "ci_lower": 0.2952,
+            "ci_upper": 0.2952,
+            "n_rankable": 1,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": 0.4657,
+            "ci_lower": 0.4657,
+            "ci_upper": 0.4657,
+            "n_rankable": 1,
+            "nonranking_fraction": 0.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "validity_rate": {
+            "median": 0.4904,
+            "ci_lower": 0.4904,
+            "ci_upper": 0.4904
+          },
+          "validity_magnitude": {
+            "median": 0.4095,
+            "ci_lower": 0.4095,
+            "ci_upper": 0.4095
+          }
+        }
+      }
+    },
+    {
+      "slug": "li-et-al-2005",
+      "k": 8,
+      "max_instances": 10,
+      "alpha": 0.15,
+      "modes": {
+        "demand": {
+          "n_scored": 10,
+          "brittleness": {
+            "median": 0.6453,
+            "ci_lower": 0.5554,
+            "ci_upper": 0.7115,
+            "n_rankable": 10,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": 0.343,
+            "ci_lower": 0.343,
+            "ci_upper": 0.343,
+            "n_rankable": 10,
+            "nonranking_fraction": 0.0
+          },
+          "validity_rate": {
+            "median": 0.6071,
+            "ci_lower": 0.5826,
+            "ci_upper": 0.6618
+          },
+          "validity_magnitude": {
+            "median": 0.6029,
+            "ci_lower": 0.5294,
+            "ci_upper": 0.6765
+          }
+        },
+        "travel_time": {
+          "n_scored": 0,
+          "brittleness": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": NaN
+          },
+          "nvdic": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": NaN
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": NaN
+          },
+          "feasibility": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": NaN
+          },
+          "validity_rate": {
+            "median": NaN,
+            "ci_lower": NaN,
+            "ci_upper": NaN
+          },
+          "validity_magnitude": {
+            "median": NaN,
+            "ci_lower": NaN,
+            "ci_upper": NaN
+          }
+        }
+      }
+    },
+    {
+      "slug": "augerat-1995-set-a",
+      "k": 12,
+      "max_instances": 5,
+      "alpha": 0.15,
+      "modes": {
+        "demand": {
+          "n_scored": 5,
+          "brittleness": {
+            "median": 0.4667,
+            "ci_lower": 0.2794,
+            "ci_upper": 0.5147,
+            "n_rankable": 5,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": 0.343,
+            "ci_lower": 0.343,
+            "ci_upper": 0.343,
+            "n_rankable": 1,
+            "nonranking_fraction": 0.8
+          },
+          "validity_rate": {
+            "median": 0.6158,
+            "ci_lower": 0.578,
+            "ci_upper": 0.6981
+          },
+          "validity_magnitude": {
+            "median": 0.5588,
+            "ci_lower": 0.3382,
+            "ci_upper": 0.5735
+          }
+        },
+        "travel_time": {
+          "n_scored": 5,
+          "brittleness": {
+            "median": 0.5588,
+            "ci_lower": 0.3143,
+            "ci_upper": 0.6833,
+            "n_rankable": 5,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": 0.4287,
+            "ci_lower": 0.2437,
+            "ci_upper": 0.6508,
+            "n_rankable": 5,
+            "nonranking_fraction": 0.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "validity_rate": {
+            "median": 0.6568,
+            "ci_lower": 0.5472,
+            "ci_upper": 0.7464
+          },
+          "validity_magnitude": {
+            "median": 0.6324,
+            "ci_lower": 0.3524,
+            "ci_upper": 0.6833
+          }
+        }
+      }
+    },
+    {
+      "slug": "augerat-1995-set-b",
+      "k": 12,
+      "max_instances": 5,
+      "alpha": 0.15,
+      "modes": {
+        "demand": {
+          "n_scored": 5,
+          "brittleness": {
+            "median": 0.3971,
+            "ci_lower": 0.2,
+            "ci_upper": 0.5882,
+            "n_rankable": 5,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": 0.343,
+            "ci_lower": 0.343,
+            "ci_upper": 0.343,
+            "n_rankable": 2,
+            "nonranking_fraction": 0.6
+          },
+          "validity_rate": {
+            "median": 0.5746,
+            "ci_lower": 0.444,
+            "ci_upper": 0.6755
+          },
+          "validity_magnitude": {
+            "median": 0.5147,
+            "ci_lower": 0.1619,
+            "ci_upper": 0.6618
+          }
+        },
+        "travel_time": {
+          "n_scored": 3,
+          "brittleness": {
+            "median": 0.5735,
+            "ci_lower": 0.4412,
+            "ci_upper": 0.6029,
+            "n_rankable": 3,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": 0.5847,
+            "ci_lower": 0.4599,
+            "ci_upper": 0.7094,
+            "n_rankable": 3,
+            "nonranking_fraction": 0.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "validity_rate": {
+            "median": 0.4593,
+            "ci_lower": 0.4512,
+            "ci_upper": 0.6023
+          },
+          "validity_magnitude": {
+            "median": 0.6029,
+            "ci_lower": 0.4265,
+            "ci_upper": 0.6176
+          }
+        }
+      }
+    }
+  ]
+}

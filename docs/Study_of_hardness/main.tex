@@ -2423,15 +2423,77 @@ magnitude). So whether the threat is the worst case, or a center/halfwidth summa
 (demand) or sighted (travel time), $\eta$ supplies an ordering none of them reproduce while staying
 aligned with out-of-sample robustness.
 
-\paragraph{Scope.} This is a deliberately honest, not maximal, demonstration: a single benchmark
-family, subsampled to keep the MILP exact, in sampling mode (the aggregated closed form does not apply
-at $m\approx 100$), and --- for the travel-time regime --- on the $13$ instances with a non-degenerate
-route pool. The validity correlations ($\approx0.5$--$0.6$) are more modest than the small-instance
-study because the route pools contain many equally robust routes that tie at zero realized violation;
-the point is that $\eta$ furnishes a non-trivial, realized-robustness-aligned ordering precisely where
-the worst-case and center/halfwidth indices are flat or merely different. Every number is produced by
-a committed script (\texttt{experiments/case\_cvrp.py}) over both regimes and regenerates from a clean
-checkout.
+\paragraph{The pattern holds across the benchmark suite.} To confirm these findings are not an
+artefact of one family, we repeat the analysis across \emph{seven} VRP-REP families --- the three
+Augerat (1995) sets, Christofides et al.\ (1979), Uchoa et al.\ (2014), Golden et al.\ (1998), and
+Li et al.\ (2005) --- at $k=8$, and on two of them at the larger subsample $k=12$
+(Table~\ref{tab:cvrp-breadth}, Figure~\ref{fig:cvrp-breadth}). Three things are uniform. First, under
+demand uncertainty NVDIC and the radius of robust feasibility are \emph{degenerate on every family}
+(each assigns one value to all routes; non-ranking fraction $100\%$), so neither can order the
+candidates at all. Second, $\eta$ is non-redundant with worst-case brittleness --- the one baseline
+that does rank these routes --- in every family and both regimes: median Kendall $\tau_b$ ranges from
+$0.40$ to $0.65$ (maximum $0.65$ on Li, CI $[0.56,0.71]$), every value clearing the $0.95$ redundancy
+threshold by at least $0.30$. Third, under travel-time uncertainty NVDIC becomes able to rank, and on
+the five families with a well-populated route pool $\eta$ remains non-redundant with it (median
+$\tau_b$ between $0.43$ and $0.61$) --- the closest-threat head-to-head, replicated across families.
+Throughout, $\eta$ tracks realized robustness with positive, if moderate, validity (median
+$\tau_b\approx0.41$--$0.66$ against the realized mean shortfall).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Non-redundancy of $\eta$ across the VRP-REP benchmark suite (median Kendall $\tau_b$ of $\eta$
+versus each baseline; lower $=$ more divergent; all $\ll 0.95$). Under demand uncertainty NVDIC and the
+radius of robust feasibility are non-ranking on every family ($100\%$, no $\tau_b$), so only brittleness
+ranks; under travel-time uncertainty NVDIC ranks and $\eta$ stays non-redundant with it. $n$ is the
+number of scored routes; $^\dagger$ marks travel-time pools too thin to rely on (excluded from the
+summaries above). Numbers from \texttt{experiments/case\_cvrp.py~-{}-suite}.}
+\label{tab:cvrp-breadth}
+\begin{tabular}{l c cc ccc}
+\hline
+ & & \multicolumn{2}{c}{demand (RHS)} & \multicolumn{3}{c}{travel time (A)} \\
+Family & $k$ & $n$ & $\tau_b^{\beta}$ & $n$ & $\tau_b^{\beta}$ & $\tau_b^{\text{NVDIC}}$ \\
+\hline
+Augerat-A    & $8$  & $12$ & $0.47$ & $5$ & $0.51$ & $0.47$ \\
+Augerat-B    & $8$  & $12$ & $0.48$ & $6$ & $0.48$ & $0.45$ \\
+Augerat-P    & $8$  & $11$ & $0.54$ & $10$ & $0.50$ & $0.46$ \\
+Christofides & $8$  & $12$ & $0.54$ & $10$ & $0.54$ & $0.55$ \\
+Uchoa-2014   & $8$  & $10$ & $0.60$ & $4$ & $0.49$ & $0.61$ \\
+Golden       & $8$  & $10$ & $0.62$ & $1^{\dagger}$ & --- & --- \\
+Li-2005      & $8$  & $10$ & $0.65$ & $0^{\dagger}$ & --- & --- \\
+Augerat-A    & $12$ & $5$  & $0.47$ & $5$ & $0.56$ & $0.43$ \\
+Augerat-B    & $12$ & $5$  & $0.40$ & $3^{\dagger}$ & --- & --- \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{img/cvrp_breadth.png}
+\caption{Non-redundancy of $\eta$ across seven CVRP families ($k=8$): median Kendall $\tau_b$ of $\eta$
+versus the rankable baselines, by regime. Every bar sits far below the redundancy threshold ($0.95$).
+NVDIC and the radius of robust feasibility have no demand bar (they are degenerate under
+right-hand-side uncertainty); travel-time bars are suppressed for the two families whose travel-time
+pool is too thin ($n<4$: Golden, Li).}
+\label{fig:cvrp-breadth}
+\end{figure}
+
+\paragraph{Scope.} The demonstration is deliberately honest about what is and is not shown. The
+non-redundancy that is a genuine \emph{rank divergence} is the one against brittleness; against NVDIC,
+the feasibility label, and especially the radius of robust feasibility, $\eta$'s advantage is in large
+part that those measures are \emph{unrankable} on these instances (the radius never ranks; NVDIC ranks
+only under travel-time, the feasibility label only under demand) rather than a demonstrated
+divergence --- the lone exception being the genuine travel-time NVDIC contest above. Instances are
+subsampled (depot plus the $k$ nearest customers) to keep the MILP exact, and $\eta$ is the sampling
+estimator (the aggregated closed form is intractable at $m\approx 100$). Two travel-time pools are too
+thin to use --- Golden yields a single feasible route and Li none, under the tighter route-duration
+limits --- and are reported but excluded from every travel-time summary. The larger subsample $k=12$ is
+a narrower probe (two families, five instances each, a travel-time pool as small as three): consistent
+with the $k=8$ picture, not a full replication. Validity is positive but moderate (medians
+$\approx0.4$--$0.66$, with some confidence intervals reaching down toward $0.2$ on the small $k=12$
+cells), and strongest on the well-populated demand modes. All numbers come from one suite at a single
+configuration ($\alpha=0.15$, $4000$/$8000$ scenarios, a $15$\,s solve cap;
+\texttt{experiments/case\_cvrp.py}), and regenerate from a clean checkout.
 
 \begin{figure}[H]
 \centering

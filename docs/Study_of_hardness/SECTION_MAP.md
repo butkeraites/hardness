@@ -95,7 +95,8 @@ Equations: `opt1`, `hardness`, `opt2`, `hardness_lp`, `cdf_irwinhall`, `eq:hpos`
 `fig:pdf_triangle`, `fig:pdf_trapezoid`, `fig:f_z3`, `fig:blockA-gap-vs-delta`,
 `fig:blockA-std-boxplot`, `fig:blockB-hardness-delta`, `fig:blockB-scatter`,
 `fig:blockC-hardness-vs-gamma`, `fig:blockD-runtime`, `fig:blockD-correlation`,
-`fig:f_z3` (farmer), `fig:microgrid-cdf` (microgrid case study). Tables
+`fig:f_z3` (farmer), `fig:microgrid-cdf` (microgrid case study),
+`fig:cvrp-tau` (scaled CVRP validation). Tables
 `tab:blockA-summary`, `tab:blockB-summary`, `tab:h1`, `tab:microgrid`. Algorithms `alg:blockA`, `alg:blockB`,
 `alg:blockD`. Section labels `sec:closedform`, `sec:blockC`, `sec:divergence`, `sec:blockE`,
 `sec:blockA/results-blockA/blockB/results-blockB/blockC-comparison/blockD/blockD-pipeline/blockD-results`.

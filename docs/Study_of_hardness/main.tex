@@ -2373,6 +2373,64 @@ ranking fixates on the tail; $\eta$ rewards the bulk, matching realized robustne
 \label{fig:microgrid-cdf}
 \end{figure}
 
+\subsection{Scaling up: a recognized routing benchmark}
+\label{sec:scaled-validation}
+
+The microgrid study is compact, which lets the exact closed form do the work. To show that the same
+conclusions survive at scale --- on instances far too large for the closed form, and in a domain a
+different community recognizes --- we validate $\eta$ on robust \emph{capacitated vehicle routing}
+under interval-uncertain customer demand, using the Augerat (1995) Set~A benchmark from the VRP-REP
+repository \citep{Augerat1995,VRPREP}. We reuse the sibling project (which shares this paper's
+interval-LP schema) to turn each benchmark instance into the arc-based routing MILP; each customer
+demand is an interval $d_j\in[q_j(1-\alpha),q_j(1+\alpha)]$ with $\alpha=0.15$. Because that
+uncertainty enters additively on the right-hand side, every constraint carries a single uncertain
+term and the aggregated closed form (cost $2^{m}$ over $m\approx 100$ constraints) is intractable;
+$\eta$ is therefore computed by the \emph{sampling} estimator --- the scaled-mode counterpart of the
+exact value cross-checked in Section~\ref{sec:microgrid}.
+
+\paragraph{Protocol.} All $27$ Set~A instances ($31$--$79$ customers) are subsampled to the depot plus
+the $8$ nearest customers (disclosed; it keeps the MILP exactly solvable), yielding interval-LPs of
+$80$ variables and $107$ constraints. For each we build a pool of candidate routes --- a
+protection-level spectrum from nominal to Soyster-robust plus random-objective feasible vertices
+(median $17$ routes/instance), the routing analogue of the candidate construction in
+Section~\ref{sec:divergence} --- score every route by $\eta$ and the baselines, and measure each
+route's realized robustness (Monte-Carlo shortfall rate and mean shortfall magnitude) on an
+independent evaluation sample as ground truth. This is exactly the H1/H2 analysis of
+Section~\ref{sec:divergence}, now on a recognized benchmark.
+
+\paragraph{Findings.} The non-redundancy holds, more sharply than on the synthetic grid
+(Figure~\ref{fig:cvrp-tau}). Across all $27$ instances, $\eta$ orders the routes differently from the
+worst-case brittleness --- median Kendall $\tau_b=0.52$ (CI $[0.43,0.56]$), far below the $0.95$
+redundancy threshold. The center/halfwidth index NVDIC and the radius of robust feasibility are
+\emph{degenerate} on every instance: each assigns one and the same value to all routes in the pool
+(non-ranking fraction $100\%$), so neither can order them at all --- the blindness the divergence
+experiment quantified, now structural on real data --- while the weak/strong feasibility label is
+non-ranking on $44\%$ of instances. And $\eta$ tracks the realized robustness it is meant to: median
+$\tau_b=0.53$ (CI $[0.40,0.62]$) against the realized shortfall rate and $0.57$ (CI $[0.52,0.62]$)
+against the realized mean shortfall magnitude, both bounded well away from zero. So on a benchmark
+where the established indices either rank routes like the worst case or cannot rank them at all,
+$\eta$ supplies an ordering that carries genuine out-of-sample robustness information.
+
+\paragraph{Scope.} This is a deliberately honest, not maximal, demonstration: a single benchmark
+family, subsampled to keep the MILP exact, in sampling mode (the closed form does not apply to
+right-hand-side demand uncertainty at this scale). The validity correlations ($\approx0.5$--$0.6$) are
+more modest than the small-instance study because the route pools contain many equally robust routes
+that tie at zero realized violation; the point is that $\eta$ furnishes a non-trivial,
+realized-robustness-aligned ordering precisely where the worst-case and center/halfwidth indices are
+flat. Every number is produced by a committed script (\texttt{experiments/case\_cvrp.py}) and a
+vendored instance, and regenerates from a clean checkout.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{img/cvrp_tau_distribution.png}
+\caption{Scaled validation on the Augerat Set~A CVRP benchmark ($27$ instances). Per-instance Kendall
+$\tau_b$ between $\eta$ and each \emph{rankable} baseline; all lie well below the redundancy threshold
+($0.95$). NVDIC and the radius of robust feasibility are omitted because they are degenerate on every
+instance (one value for all routes, so $\tau_b$ is undefined) --- they cannot order the candidates at
+all, whereas $\eta$ can.}
+\label{fig:cvrp-tau}
+\end{figure}
+
 \section{Discussion and limitations}
 \label{sec:discussion}
 

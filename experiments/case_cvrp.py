@@ -1,0 +1,339 @@
+"""Scaled empirical validation of η on recognized CVRP benchmarks (Track 2).
+
+The microgrid study (``case_microgrid.py``) exercises the exact closed form on a compact
+instance. This study takes η to *scale* on a recognized benchmark family: robust capacitated
+vehicle routing on the VRP-REP Augerat (1995) Set A instances, with interval-uncertain customer
+demand. It reuses the sibling ``sirom`` project to turn each benchmark instance into the shared
+interval-LP schema (``cvrp.build_request`` → ``lb_A/ub_A/lb_b/ub_b/integer_variables``), generates
+a pool of candidate routes by CBC (a protection-level spectrum from nominal to Soyster-robust, plus
+random feasible vertices), scores each candidate, and applies the *same* non-redundancy /
+validity analysis as the pre-registered H1/H2/H3 (``h1_divergence.py``) — now on real instances.
+
+Demand uncertainty is additive on the right-hand side, so each constraint carries a single
+uncertain term and the aggregated closed form (cost ``2^m`` over ``m≈100`` constraints) is
+intractable: η is therefore computed by the **sampling** estimator (``compute_hardness_from_
+violations``), the scaled-mode counterpart of the exact value. Findings: η is non-redundant with
+the worst-case and center/halfwidth indices and tracks the realized Monte-Carlo robustness, on a
+benchmark a routing audience recognizes.
+
+Run: python experiments/case_cvrp.py            # full Augerat Set A
+Smoke: run(names=[...2 instances...], k=7)       # used by the CI test
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import numpy as np
+from scipy.stats import bootstrap, kendalltau
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path("/Users/butkeraites/Documents/sirom/demo/vrp/backend")))
+
+from baselines import Problem, score
+from baselines.feasibility import feasibility
+from experiments.sampler import sample_scenarios, violation_tensor
+from hardness_com_sampling import compute_hardness_from_violations
+from experiments.h1_divergence import _holm  # reuse the Holm step-down
+
+RESULTS_DIR = Path(__file__).resolve().parent / "results"
+SIROM_BACKEND = Path("/Users/butkeraites/Documents/sirom/demo/vrp/backend")
+
+SLUG = "augerat-1995-set-a"
+K_NODES = 8            # subsample to depot + k nearest customers (keeps CBC fast; honest, disclosed)
+ALPHA_UNC = 0.15       # demand interval half-width: d_j in [q(1-a), q(1+a)]
+MODE = "demand"
+L_LEVELS = 7           # protection-level CBC solves (nominal -> Soyster)
+R_RANDOM = 10          # random-objective feasible vertices
+MIN_CANDIDATES = 6
+HARD_SCEN, HARD_SEED = 4000, 20260608      # eta sampling estimator
+GT_SCEN, GT_SEED = 8000, 4242              # realized-robustness ground truth (independent seed)
+TAU_REDUNDANT = 0.95
+ALPHA = 0.05
+N_BOOT = 5000
+TARGETS = ["nvdic", "brittleness", "rrf", "feasibility"]
+
+
+def _sirom():
+    """Import the sirom VRP backend lazily (keeps the module importable without it)."""
+    if str(SIROM_BACKEND) not in sys.path:
+        sys.path.insert(0, str(SIROM_BACKEND))
+    import vrprep
+    import cvrp
+    return vrprep, cvrp
+
+
+def cvrp_problem(name: str, k: int = K_NODES, alpha: float = ALPHA_UNC, mode: str = MODE):
+    """Load a VRP-REP benchmark instance, subsample to k customers, and emit the interval-LP."""
+    vrprep, cvrp = _sirom()
+    inst = vrprep.load_instance(SLUG, name)
+    sub = vrprep.subsample(inst, k)
+    built = cvrp.build_request(sub, mode=mode, alpha=alpha, n_scenarios=100)
+    req = built.request
+    prob = Problem.from_schema(req)
+    return prob, np.array(req["objective"], dtype=float), set(req["integer_variables"]), inst.n
+
+
+def _solve(obj: np.ndarray, A: np.ndarray, b: np.ndarray, iset: set, n: int) -> Optional[np.ndarray]:
+    import warnings
+    import pulp
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        p = pulp.LpProblem("cvrp", pulp.LpMinimize)
+        xs = [pulp.LpVariable(f"x{c}", 0, (1 if c in iset else None),
+                              "Binary" if c in iset else "Continuous") for c in range(n)]
+        p += pulp.lpSum(obj[c] * xs[c] for c in range(n) if obj[c] != 0)
+        for r in range(len(b)):
+            nz = np.nonzero(A[r])[0]
+            if nz.size:
+                p += pulp.lpSum(A[r, c] * xs[c] for c in nz) <= b[r]
+        p.solve(pulp.PULP_CBC_CMD(msg=0))
+        if pulp.LpStatus[p.status] != "Optimal":
+            return None
+        return np.array([v.value() or 0.0 for v in xs])
+
+
+def candidate_routes(prob: Problem, obj: np.ndarray, iset: set, seed: int,
+                     l_levels: int = L_LEVELS, r_random: int = R_RANDOM) -> List[np.ndarray]:
+    """Protection-level spectrum (nominal -> Soyster) + random-objective feasible vertices;
+    deduplicated, weakly-feasible only — the CVRP analogue of h1's _candidate_solutions."""
+    rng = np.random.default_rng(seed)
+    A_mid = 0.5 * (prob.lb_A + prob.ub_A)
+    b_mid = 0.5 * (prob.lb_b + prob.ub_b)
+    raw: List[np.ndarray] = []
+    for g in np.linspace(0.0, 1.0, l_levels):
+        A_g = (1 - g) * A_mid + g * prob.ub_A
+        b_g = (1 - g) * b_mid + g * prob.lb_b
+        x = _solve(obj, A_g, b_g, iset, prob.n)
+        if x is not None:
+            raw.append(x)
+    for _ in range(r_random):
+        d = rng.normal(size=prob.n)
+        x = _solve(d, A_mid, b_mid, iset, prob.n)
+        if x is not None:
+            raw.append(x)
+    seen, kept = set(), []
+    for x in raw:
+        key = tuple(np.round(x, 6))
+        if key in seen:
+            continue
+        if feasibility(prob, x)["label"] == "infeasible":
+            continue
+        seen.add(key)
+        kept.append(x)
+    return kept
+
+
+def _score_pool(prob: Problem, sols: List[np.ndarray]) -> Dict[str, np.ndarray]:
+    """η (sampling) + baselines, sign-aligned so higher == more robust, plus realized
+    Monte-Carlo violation rate on an independent ground-truth sample."""
+    A, b = sample_scenarios(prob, HARD_SCEN, HARD_SEED)
+    Ag, bg = sample_scenarios(prob, GT_SCEN, GT_SEED)
+    cols: Dict[str, list] = {k: [] for k in
+                             ("eta", "nvdic", "brittleness", "rrf", "feasibility", "vr", "mv")}
+    for x in sols:
+        g = violation_tensor(prob, x, A, b)
+        cols["eta"].append(float(compute_hardness_from_violations(g)["hardness"][0]))
+        r = score(prob, x, ["brittleness", "nvdic", "rrf", "feasibility"])
+        cols["brittleness"].append(-r["brittleness"]["value"])   # lower beta == more robust
+        cols["nvdic"].append(-r["nvdic"]["value"])               # lower NVDIC == more robust
+        cols["rrf"].append(r["rrf"]["value"])                    # higher RRF == more robust
+        cols["feasibility"].append(r["feasibility"]["value"])
+        gg = violation_tensor(prob, x, Ag, bg)
+        cols["vr"].append(float((gg > 0.0).any(axis=1).mean()))          # realized shortfall rate
+        cols["mv"].append(float(np.maximum(gg, 0.0).sum(axis=1).mean())) # realized mean magnitude
+    return {k: np.array(v) for k, v in cols.items()}
+
+
+def _tau(eta: np.ndarray, base: np.ndarray) -> float:
+    if np.ptp(eta) == 0.0 or np.ptp(base) == 0.0:
+        return 1.0                                # baseline constant -> can't distinguish (conservative)
+    t = kendalltau(eta, base).statistic
+    return 1.0 if np.isnan(t) else float(t)
+
+
+def _summ(arr: List[float]) -> Dict[str, Any]:
+    a = np.array(arr)
+    if a.size < 2:
+        v = float(a[0]) if a.size else float("nan")
+        return {"n": int(a.size), "median": v, "ci_lower": v, "ci_upper": v,
+                "frac_below_0.95": float(np.mean(a < TAU_REDUNDANT)) if a.size else float("nan"),
+                "p_redundant": float("nan")}
+    res = bootstrap((a,), np.median, confidence_level=1 - ALPHA, n_resamples=N_BOOT,
+                    method="percentile", random_state=np.random.default_rng(0))
+    boot = res.bootstrap_distribution
+    return {"n": int(a.size), "median": float(np.median(a)),
+            "ci_lower": float(res.confidence_interval.low),
+            "ci_upper": float(res.confidence_interval.high),
+            "frac_below_0.95": float(np.mean(a < TAU_REDUNDANT)),
+            "p_redundant": float(np.mean(boot >= TAU_REDUNDANT))}
+
+
+def export_vendored(name: str, path: Path, k: int = 7, alpha: float = ALPHA_UNC) -> None:
+    """Dump one benchmark instance as a self-contained interval-LP (no sirom needed to reload).
+    Used to vendor a small instance so the CI test runs without the sibling project / network."""
+    prob, obj, iset, full_n = cvrp_problem(name, k, alpha, MODE)
+    payload = {"name": name, "full_customers": int(full_n), "subsample_k": int(k),
+               "alpha_demand": float(alpha), "objective": obj.tolist(),
+               "integer_variables": sorted(int(i) for i in iset),
+               "lb_A": prob.lb_A.tolist(), "ub_A": prob.ub_A.tolist(),
+               "lb_b": prob.lb_b.tolist(), "ub_b": prob.ub_b.tolist()}
+    path.write_text(json.dumps(payload) + "\n")
+
+
+def load_vendored(path: Path):
+    """Reload a vendored instance as a (name, Problem, objective, integer_set, full_n) tuple."""
+    d = json.loads(Path(path).read_text())
+    prob = Problem(lb_A=np.array(d["lb_A"]), ub_A=np.array(d["ub_A"]),
+                   lb_b=np.array(d["lb_b"]), ub_b=np.array(d["ub_b"]))
+    return (d["name"], prob, np.array(d["objective"], dtype=float),
+            set(d["integer_variables"]), int(d["full_customers"]))
+
+
+def run(names: Optional[List[str]] = None, k: int = K_NODES, alpha: float = ALPHA_UNC,
+        problems: Optional[list] = None) -> Dict[str, Any]:
+    """Score and analyse a set of CVRP instances. By default builds them from the benchmark via
+    sirom; pass ``problems`` as a list of ``(name, Problem, objective, integer_set, full_n)`` to
+    bypass sirom (e.g. vendored instances in CI)."""
+    if problems is None:
+        vrprep, _ = _sirom()
+        if names is None:
+            names = vrprep.list_instances(SLUG)
+        problems = [(nm,) + cvrp_problem(nm, k, alpha, MODE) for nm in names]
+    else:
+        names = [p[0] for p in problems]
+    tau = {t: [] for t in TARGETS}          # tau_b only over instances where the baseline can rank
+    nonranking = {t: 0 for t in TARGETS}    # instances where the baseline is constant (can't order)
+    eta_vs_rate: List[float] = []           # eta vs realized shortfall rate
+    eta_vs_mag: List[float] = []            # eta vs realized mean violation magnitude
+    per_instance: List[Dict[str, Any]] = []
+    n_dropped = 0
+
+    for idx, (name, prob, obj, iset, full_n) in enumerate(problems):
+        sols = candidate_routes(prob, obj, iset, seed=1000 + idx)
+        if len(sols) < MIN_CANDIDATES:
+            n_dropped += 1
+            continue
+        sc = _score_pool(prob, sols)
+        for t in TARGETS:
+            if np.ptp(sc[t]) == 0.0:        # baseline assigns one value to every candidate
+                nonranking[t] += 1
+            else:
+                tau[t].append(_tau(sc["eta"], sc[t]))
+        t_rate = kendalltau(sc["eta"], -sc["vr"]).statistic
+        t_mag = kendalltau(sc["eta"], -sc["mv"]).statistic
+        if not np.isnan(t_rate):
+            eta_vs_rate.append(float(t_rate))
+        if not np.isnan(t_mag):
+            eta_vs_mag.append(float(t_mag))
+        per_instance.append({
+            "instance": name, "full_customers": int(full_n), "subsampled_to": int(k),
+            "vars": int(prob.n), "constraints": int(prob.m), "n_candidates": len(sols),
+            "tau_vs_brittleness": round(_tau(sc["eta"], sc["brittleness"]), 4),
+            "nvdic_can_rank": bool(np.ptp(sc["nvdic"]) > 0.0),
+            "eta_vs_realized_rate_tau": round(float(t_rate), 4) if not np.isnan(t_rate) else None,
+            "eta_vs_realized_magnitude_tau": round(float(t_mag), 4) if not np.isnan(t_mag) else None,
+        })
+
+    n_scored = len(per_instance)
+    summary = {}
+    for t in TARGETS:
+        s = _summ(tau[t])
+        s["nonranking_fraction"] = round(nonranking[t] / n_scored, 4) if n_scored else float("nan")
+        s["n_rankable"] = len(tau[t])
+        summary[t] = s
+    pvals = {t: summary[t]["p_redundant"] for t in TARGETS
+             if not np.isnan(summary[t].get("p_redundant", float("nan")))}
+    holm = _holm(pvals, ALPHA) if pvals else {}
+    decisions = {}
+    for t in TARGETS:
+        s = summary[t]
+        # non-redundant either because it ranks differently (low tau, Holm) OR because it is
+        # degenerate (cannot rank the candidates on most instances).
+        differs = bool(holm.get(t, False) and s["ci_upper"] < TAU_REDUNDANT)
+        degenerate = bool(s["nonranking_fraction"] >= 0.5)
+        decisions[t] = {
+            "median_tau_b_where_rankable": round(s["median"], 4) if s["n_rankable"] else None,
+            "ci_upper": round(s["ci_upper"], 4) if s["n_rankable"] else None,
+            "nonranking_fraction": s["nonranking_fraction"],
+            "holm_reject_redundancy": bool(holm.get(t, False)),
+            "non_redundant": bool(differs or degenerate),
+            "reason": "degenerate (cannot rank)" if degenerate else
+                      ("orders differently (low tau_b)" if differs else "not established"),
+        }
+    validity = {"vs_realized_shortfall_rate": _summ(eta_vs_rate),
+                "vs_realized_mean_magnitude": _summ(eta_vs_mag)}
+
+    return {
+        "config": {"benchmark": SLUG, "n_instances": len(names), "n_scored": n_scored,
+                   "n_dropped_lt6": n_dropped, "subsample_k": k, "alpha_demand": alpha,
+                   "uncertainty": "interval demand (RHS-additive); eta via sampling estimator",
+                   "hardness_scenarios": HARD_SCEN, "gt_scenarios": GT_SCEN},
+        "summary_kendall_tau_b_vs_eta": summary,
+        "decisions_non_redundancy": decisions,
+        "validity_eta_vs_realized_robustness": validity,
+        "headline_non_redundant_with_brittleness_and_nvdic": bool(
+            decisions["brittleness"]["non_redundant"] and decisions["nvdic"]["non_redundant"]),
+        "per_instance": per_instance,
+        "_raw_tau": {t: tau[t] for t in TARGETS},
+    }
+
+
+def _figure(res: Dict[str, Any]) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    raw = res["_raw_tau"]
+    labels = [k for k in raw if raw[k]]            # skip baselines that never rank (empty boxes)
+    if not labels:
+        print("  (figure skipped: no rankable baselines)")
+        return
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.boxplot([raw[k] for k in labels], tick_labels=labels, showmeans=True)
+    ax.axhline(TAU_REDUNDANT, ls="--", color="crimson", label=f"redundancy threshold {TAU_REDUNDANT}")
+    ax.set_ylabel("Kendall $\\tau_b$ vs sampling $\\eta$ (per instance)")
+    ax.set_title("Augerat CVRP: rank divergence of $\\eta$ from rankable baselines")
+    ax.legend(loc="lower left")
+    fig.tight_layout()
+    out = Path(__file__).resolve().parents[1] / "docs" / "Study_of_hardness" / "img" / "cvrp_tau_distribution.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=130)
+    plt.close(fig)
+    print(f"  figure -> {out}")
+
+
+def _main() -> int:
+    import time
+    t0 = time.time()
+    res = run()
+    RESULTS_DIR.mkdir(exist_ok=True)
+    (RESULTS_DIR / "case_cvrp.json").write_text(json.dumps(res, indent=2) + "\n")
+
+    cfg = res["config"]
+    print(f"CVRP scaled validation on {cfg['benchmark']} "
+          f"({cfg['n_scored']}/{cfg['n_instances']} instances, k={cfg['subsample_k']}, "
+          f"alpha={cfg['alpha_demand']}):")
+    for t, s in res["summary_kendall_tau_b_vs_eta"].items():
+        d = res["decisions_non_redundancy"][t]
+        med = "n/a" if not s["n_rankable"] else f"{s['median']:.3f}"
+        print(f"  η vs {t:<12} median τ_b={med} (rankable {s['n_rankable']}/{cfg['n_scored']}, "
+              f"non-ranking {100*s['nonranking_fraction']:.0f}%)  "
+              f"non-redundant={d['non_redundant']} [{d['reason']}]")
+    v = res["validity_eta_vs_realized_robustness"]
+    vr, vm = v["vs_realized_shortfall_rate"], v["vs_realized_mean_magnitude"]
+    print(f"  η vs realized shortfall RATE:      median τ_b={vr['median']:.3f} "
+          f"CI[{vr['ci_lower']:.3f},{vr['ci_upper']:.3f}]")
+    print(f"  η vs realized mean MAGNITUDE:      median τ_b={vm['median']:.3f} "
+          f"CI[{vm['ci_lower']:.3f},{vm['ci_upper']:.3f}]")
+    print(f"  HEADLINE non-redundant with brittleness AND nvdic: "
+          f"{res['headline_non_redundant_with_brittleness_and_nvdic']}")
+    _figure(res)
+    print(f"  results -> {RESULTS_DIR / 'case_cvrp.json'}  ({time.time()-t0:.0f}s)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())

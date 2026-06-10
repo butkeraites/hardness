@@ -1,7 +1,8 @@
 # H3 — Out-of-sample predictive validity: interpretation
 
-**Experiment:** `experiments/h3_oos.py` · **Protocol:** `experiments/PREREGISTER.md` (H3,
-pre-registered at commit `d6c13f0`) · **Data:** `experiments/results/h3_oos.json`.
+**Experiment:** `experiments/h3_oos.py` · **Protocol:** `experiments/ANALYSIS_PLAN.md` (H3;
+renamed from `PREREGISTER.md` in revision R1, thresholds fixed in advance at commit `d6c13f0`) ·
+**Data:** `experiments/results/h3_oos.json`.
 Adversarially audited (4 skeptics) before commit; this note is written to their corrections — it
 deliberately does **not** claim more than the experiment shows.
 

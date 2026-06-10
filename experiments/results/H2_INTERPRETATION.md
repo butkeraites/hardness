@@ -1,7 +1,8 @@
 # H2 — Correlation structure / within-class resolution: interpretation
 
-**Experiment:** `experiments/h2_correlation.py` · **Protocol:** `experiments/PREREGISTER.md` (H2,
-pre-registered at commit `d6c13f0`) · **Data:** `experiments/results/h2_correlation.json`.
+**Experiment:** `experiments/h2_correlation.py` · **Protocol:** `experiments/ANALYSIS_PLAN.md` (H2;
+renamed from `PREREGISTER.md` in revision R1, thresholds fixed in advance at commit `d6c13f0`) ·
+**Data:** `experiments/results/h2_correlation.json`.
 Adversarially audited (4 skeptics) before commit; this note reflects their checks.
 
 ## Headline: H2 is supported
@@ -10,7 +11,7 @@ Adversarially audited (4 skeptics) before commit; this note reflects their check
 feasibility label ties. At the primary configuration (n = 5, m = 4; 169 scored instances):
 
 - **(H2a) agreement.** Median Spearman ρ(η, −realized violation rate) = **0.977**, CI [0.972, 0.982]
-  (pre-registered floor 0.70). η orders solutions essentially the way the Monte-Carlo realized
+  (analysis-plan floor 0.70). η orders solutions essentially the way the Monte-Carlo realized
   robustness does. (Computed over the 144 instances where it is defined; the 25 excluded are
   all-strongly-feasible — η and the violation rate are both constant there, so Spearman is undefined.)
 - **(H2b) within-class resolution.** Inside the dominant *weakly-feasible* class (81 % of candidates;

@@ -31,6 +31,15 @@ jobs:
         working-directory: formal
         run: agda Everything.agda
 
+      # E3-S15 / E8-S08: --safe already rejects postulates at typecheck time; this
+      # grep is the belt-and-suspenders audit gate promised in formal/POSTULATES.md.
+      - name: Forbid postulates in formal/
+        run: |
+          if grep -REn "^[[:space:]]*postulate\b" formal/; then
+            echo "::error::postulate found in formal/ — model assumptions as record fields / module parameters instead"
+            exit 1
+          fi
+
   python:
     name: pytest
     runs-on: ubuntu-latest
@@ -58,6 +67,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+
+      # E8-S08: ban overclaiming literals ("pre-registered", absolute superiority
+      # claims, ...) from the manuscript before spending minutes on latexmk.
+      - name: Claims lint (banned literals)
+        run: python3 tools/claims_lint.py
 
       - name: Build main.tex with lualatex
         uses: xu-cheng/latex-action@v3

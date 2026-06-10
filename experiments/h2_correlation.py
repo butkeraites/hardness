@@ -1,6 +1,6 @@
 """H2 — correlation structure / within-class resolution (backlog E6-S02).
 
-Runs the protocol pre-registered in experiments/PREREGISTER.md: η should correlate with the
+Runs the protocol fixed in advance in experiments/ANALYSIS_PLAN.md: η should correlate with the
 empirical robustness, and should RESOLVE within the ties of the coarse weak/strong feasibility
 label. For each instance we score the candidate solutions by η, measure the realized Monte-Carlo
 violation rate of each, and condition on the feasibility class to show η still discriminates (and

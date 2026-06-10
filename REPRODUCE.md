@@ -45,11 +45,40 @@ experiment toolchain (`pip install -e ".[experiments]"` — PuLP/CBC + SciPy).
 
 ## Seed registry
 
-Each experiment registers its master seed here so every figure and table is regenerable.
+Each experiment registers its master seed(s) here so every figure and table is regenerable. One row
+per committed artifact; derived per-instance offsets are documented so a single row fully determines
+the run. `tests/test_process.py` audits that every `experiments/*.py` script defining a master-seed
+constant appears in this file.
 
-| Artifact | Master seed | Notes |
+| Artifact | Master seed(s) | Notes |
 |---|---|---|
 | Instance grid (`experiments/generate.py`) | `20260605` | `generate_grid()` default; `experiments/data/manifest.json` is the committed hash lock. `python experiments/generate.py --check` re-derives and verifies. |
+| H1 (`experiments/h1_divergence.py` → `results/h1_divergence.json`, `h1_tau_distribution.png`) | `20260605` | Candidate-solution seed per instance = `master_seed + idx`. Ground-truth seeds: `7` (3 000-scenario validity subset), `11` (20 000-scenario reversal confirmation). Sensitivity sweep master seeds: `20260605, 444, 555, 111, 222, 333` over the (n, m) cells. |
+| H2 (`experiments/h2_correlation.py` → `results/h2_correlation.json`) | `20260605` | Candidate seed per instance = `master_seed + idx`; realized-robustness evaluation `EVAL_SEED = 20260607` (6 000 scenarios, disjoint from the closed-form computation). |
+| H3 (`experiments/h3_oos.py` → `results/h3_oos.json`) | `20260605` | Candidate seed per instance = `master_seed + idx`; train/test split seed per instance = `master_seed + 1000 + idx` (8 000 scenarios, 50/50 disjoint). |
+| Microgrid case study (`experiments/case_microgrid.py` → `results/case_microgrid.json`) | `20260607`, `99991` | `XCHECK_SEED = 20260607` (200 000 scenarios, closed-form vs sampling cross-check); `EVAL_SEED = 99991` (200 000 scenarios, independent realized-robustness ground truth). |
+| CVRP case study (`experiments/case_cvrp.py` → `results/case_cvrp.json`, `case_cvrp_suite.json`) | `20260608`, `4242` | `HARD_SEED = 20260608` (4 000 scenarios, η sampling estimator); `GT_SEED = 4242` (8 000 scenarios, independent ground truth); candidate-route seed per instance = `1000 + idx`. |
+| Proof numeric checks (`docs/Study_of_hardness/proofs/check_proofs.py`, gated by `tests/test_proofs.py`) | `20260605` | One `default_rng(20260605)` drives all randomized closed-form checks; the test gate uses the same seed. |
+| Repro check (`experiments/repro_check.py`) | — | Seed-free: one deterministic closed-form value (farmer instance), tight floating-point tolerance. |
+
+### New in R1
+
+The revision-R1 scripts register their master seeds here as each script lands; a row is appended
+per committed artifact, same format as above. No R1 row may be missing
+once its script defines a seed (enforced by the `tests/test_process.py` seed audit).
+
+| Artifact | Master seed(s) | Notes |
+|---|---|---|
+| H4 head-to-head (`experiments/h4_head_to_head.py` → `results/h4_head_to_head.json`) | `20260605`, `20260610` | Grid + candidate pools from `master_seed = 20260605` (feasible-pool seed = `master_seed + idx`; infeasible stratum derives `+ 777`); misspecified-ground-truth base `GT_SEED_BASE = 20260610`, per-instance per-distribution seed = `dist_seed(GT_SEED_BASE + idx, dist)`; bootstrap seed `0`. |
+| Block B regeneration (`experiments/block_b.py` → `figures_blockB` data) | `20260611` | `BLOCK_B_SEED = 20260611` drives the width-sweep grid (same root seed across width cells, so width is the only varying factor) and the candidate pools per cell. |
+| Block D exploratory runtime (`experiments/block_d.py` → `results/block_d.json`) | `20260612` | `BLOCK_D_SEED = 20260612` drives the size/width/density design and per-instance seeds; CBC runtimes are median-of-3 wall-clock repeats (timing itself is hardware-dependent; the instances and η values are exactly reproducible). |
+| H3 misspecified test oracles (`experiments/h3_oos.py`, R1 extension) | `20260605` (+`5000+idx` per dist) | Train/test split seed unchanged (`master_seed + 1000 + idx`); each misspecified TEST draw uses `dist_seed(master_seed + 5000 + idx, dist)`. |
 
 The generated `experiments/data/instances.json` is git-ignored (regenerable from the master seed via
 `python experiments/generate.py`); the manifest of per-instance hashes is committed.
+
+> **Service caps (R1).** The closed-form engine cap is now `HARDNESS_CLOSED_FORM_MAX_TERMS`
+> (per-constraint *uncertain terms* K, default 20 — the cost driver is the per-constraint power set,
+> not the variable count; the old `HARDNESS_CLOSED_FORM_MAX_VARS` name is retired). The aggregated
+> mode is linear in m via the mean-violation identity; the exponential cross-validation mode
+> `aggregated_fs` is additionally capped at 12 active constraints.

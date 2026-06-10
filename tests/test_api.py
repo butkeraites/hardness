@@ -142,15 +142,54 @@ def test_solution_wrong_length_returns_422(client):
     assert client.post("/hardness", json=bad).status_code == 422
 
 
-def test_closed_form_over_cap_returns_422(client):
-    n = 30  # > CLOSED_FORM_MAX_VARS default of 20
+def test_closed_form_over_terms_cap_returns_422(client):
+    # 30 uncertain coefficients all activated by a nonzero solution:
+    # K_j = 30 (+1 interval rhs) > CLOSED_FORM_MAX_TERMS default of 20.
+    n = 30
     bad = {
         "lb_A": [[0.0] * n],
         "ub_A": [[1.0] * n],
         "lb_b": [1.0],
         "ub_b": [2.0],
-        "solutions": [{"x": [0.0] * n}],
+        "solutions": [{"x": [1.0] * n}],
         "options": {"engine": "closed_form"},
+    }
+    assert client.post("/hardness", json=bad).status_code == 422
+
+
+def test_closed_form_many_vars_few_uncertain_terms_accepted(client):
+    # The honest cap is on uncertain terms per constraint, not variables: a
+    # 100-variable row with a single interval coefficient is exact and cheap.
+    n = 100
+    lb = [0.5] * n
+    ub = [0.5] * n
+    ub[0] = 1.5  # exactly one uncertain coefficient
+    body = {
+        "lb_A": [lb],
+        "ub_A": [ub],
+        "lb_b": [10.0],
+        "ub_b": [10.0],
+        "solutions": [{"x": [1.0] * n}],
+        "options": {"engine": "closed_form", "mode": "aggregated"},
+    }
+    job = client.post("/hardness", json=body)
+    assert job.status_code == 202
+    result = client.get(f"/jobs/{job.json()['job_id']}").json()
+    assert result["status"] == "succeeded"
+    eta = result["result"]["results"][0]["eta"]
+    assert 0.0 <= eta <= 1.0
+
+
+def test_aggregated_fs_constraint_cap_returns_422(client):
+    # aggregated_fs enumerates 2^m subsets; 13 constraints exceed the cap of 12.
+    m = 13
+    bad = {
+        "lb_A": [[0.5]] * m,
+        "ub_A": [[1.5]] * m,
+        "lb_b": [1.0] * m,
+        "ub_b": [1.0] * m,
+        "solutions": [{"x": [1.0]}],
+        "options": {"engine": "closed_form", "mode": "aggregated_fs"},
     }
     assert client.post("/hardness", json=bad).status_code == 422
 

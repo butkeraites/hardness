@@ -70,11 +70,22 @@ def closed_form(
             "eta": float(res["eta"]),
             "betas": np.asarray(res["betas"]).tolist(),
         }
-        if mode == "weighted":
-            row["etas_per_constraint"] = np.asarray(res["etas_per_constraint"]).tolist()
-        else:  # aggregated
+        # Per-constraint diagnostics (weighted + aggregated linear path): exact
+        # truncated mean E[Z_j+] and violation probability P(Z_j > 0) = 1 - F_j(0).
+        for key in (
+            "etas_per_constraint",
+            "expected_violation_per_constraint",
+            "p_violation_per_constraint",
+        ):
+            if key in res:
+                row[key] = np.asarray(res[key]).tolist()
+        if "beta_sum" in res:
             row["beta_sum"] = float(res["beta_sum"])
-            row["pis"] = np.asarray(res["pis"]).tolist()
+        if "pis" in res:
+            pis = np.asarray(res["pis"], dtype=float)
+            row["pis"] = pis.tolist()
+            # P(any violation) under *row-wise independence* (paper Assumption 1).
+            row["p_violation_any"] = float(1.0 - np.prod(pis))
         results.append(row)
     return results
 

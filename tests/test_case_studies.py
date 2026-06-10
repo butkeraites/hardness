@@ -1,13 +1,16 @@
-"""CI guard for the worked application case studies (Track 1).
+"""CI guard for the worked application case studies (Track 1, revised R1).
 
-Asserts the load-bearing claims of the closed-form microgrid-sizing case study so the
+Asserts the load-bearing claims of the redesigned microgrid-sizing case study
+(iso-cost frontier primary + legacy cost-graded panel; referee Major 7/8) so the
 numbers the paper cites cannot silently drift:
-  - the exact closed-form (aggregated) η matches the sampling estimator,
-  - η's ranking of the plans matches the realized Monte-Carlo robustness exactly, while
-    worst-case brittleness does not (it inverts the top),
-  - the sharpest reversal: the realized-safest plan has a *larger* worst-case β yet a
-    *smaller* realized shortfall, and η prefers it, and
-  - NVDIC cannot rank any of the feasible plans (all get 0 violation degree).
+  - the exact closed-form (aggregated) η matches the sampling estimator on both panels,
+  - FRONTIER (identical capital cost by construction): cost is non-ranking, η_weighted's
+    top pick is the realized-safest plan, worst-case brittleness picks a different mix,
+    and η_weighted tracks realized robustness better than brittleness,
+  - LEGACY: the referee's confound is printed verbatim (spend-as-proxy Spearman = 1.00)
+    and NVDIC degenerates to 0 on every feasible plan,
+  - the frontier still exhibits the η-vs-worst-case reversal: the realized-safest plan
+    has a LARGER β than brittleness's pick, and η prefers it anyway.
 
 Uses a smaller scenario count than the committed run for speed; the qualitative claims
 hold well within Monte-Carlo error at this size.
@@ -46,36 +49,54 @@ def res():
 
 def test_closed_form_matches_sampling(res):
     assert res["closed_form_vs_sampling_max_abs_delta"] < 0.01
-    for name, r in res["plans"].items():
-        assert abs(r["eta_aggregated"] - r["eta_sampling"]) < 0.01, name
+    for panel in ("frontier", "legacy"):
+        for name, r in res[panel]["plans"].items():
+            assert abs(r["eta_aggregated"] - r["eta_sampling"]) < 0.01, (panel, name)
 
 
-def test_eta_ranking_matches_realized_robustness(res):
-    h = res["headline"]
-    # eta's top pick is the realized-safest plan; brittleness's is not.
-    assert h["eta_matches_realized"] is True
-    assert h["brittleness_mismatches_realized"] is True
-    # eta tracks realized robustness perfectly; brittleness is strictly worse.
-    assert h["spearman_eta_vs_realized"] >= 0.99
-    assert h["spearman_brittleness_vs_realized"] < h["spearman_eta_vs_realized"]
+def test_frontier_cost_nonranking_and_eta_tracks_realized(res):
+    h = res["frontier"]["headline"]
+    # Identical capital cost by construction => cost cannot rank the frontier.
+    assert h["cost_constant"] is True
+    assert h["spearman_vs_realized"]["cost_spend_proxy"] is None
+    # The primary engine's top pick is the realized-safest plan; brittleness's is not.
+    assert h["eta_best"] == h["realized_best"]
+    assert h["brittleness_best"] != h["realized_best"]
+    # eta_weighted tracks realized robustness strictly better than brittleness.
+    assert h["spearman_vs_realized"]["eta_weighted"] > h["spearman_vs_realized"]["brittleness"]
 
 
-def test_eta_reverses_worst_case(res):
-    rv = res["headline"]["reversal"]
-    assert rv["realized_best"] != rv["brittleness_best"]
-    # eta prefers the realized-safest plan ...
-    assert rv["eta_realized_best"] > rv["eta_brittleness_best"]
-    # ... even though that plan has the LARGER worst-case beta ...
-    assert rv["brittleness_realized_best"] > rv["brittleness_brittleness_best"]
-    # ... and realized robustness confirms eta was right.
-    assert rv["shortfall_realized_best"] < rv["shortfall_brittleness_best"]
+def test_frontier_eta_reverses_worst_case(res):
+    plans = res["frontier"]["plans"]
+    h = res["frontier"]["headline"]
+    safest, brit_pick = h["realized_best"], h["brittleness_best"]
+    assert safest != brit_pick
+    # eta prefers the realized-safest plan even though it has the LARGER worst case.
+    assert plans[safest]["eta_weighted"] > plans[brit_pick]["eta_weighted"]
+    assert plans[safest]["brittleness"] > plans[brit_pick]["brittleness"]
+    assert (plans[safest]["realized_expected_shortfall"]
+            < plans[brit_pick]["realized_expected_shortfall"])
 
 
-def test_nvdic_cannot_rank_feasible_plans(res):
-    assert res["headline"]["nvdic_all_zero_feasible"] is True
-    for name, r in res["plans"].items():
+def test_legacy_confound_printed_and_nvdic_degenerate(res):
+    h = res["legacy"]["headline"]
+    # The referee's Major-7 number, reproduced verbatim: rank-by-spend ties the oracle.
+    assert h["spearman_vs_realized"]["cost_spend_proxy"] == pytest.approx(1.0)
+    assert h["nvdic_all_zero_feasible"] is True
+    for name, r in res["legacy"]["plans"].items():
         if r["feasibility"] >= 1:
             assert r["nvdic"] == 0.0, name
+
+
+def test_p_violation_co_reported(res):
+    """Major 8: every plan row carries (eta, P(violation)) jointly, and the
+    closed-form any-violation probability tracks the MC realized rate."""
+    for panel in ("frontier", "legacy"):
+        for name, r in res[panel]["plans"].items():
+            assert 0.0 <= r["p_violation_any_independent"] <= 1.0, (panel, name)
+            assert abs(r["p_violation_any_independent"]
+                       - r["realized_violation_rate"]) < 0.02, (panel, name)
+            assert len(r["p_violation_per_constraint"]) == 2
 
 
 @pytest.mark.skipif(not _SUITE.exists(), reason="breadth suite results not present")

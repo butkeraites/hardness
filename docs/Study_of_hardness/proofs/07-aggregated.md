@@ -3,13 +3,15 @@
 **Backlog:** E2-S08. **Status:** draft, pending internal referee pass (E2-S10).
 **Depends on:** `00-model.md`, `06-irwin-hall.md` (the $Z_j$ density), `02-recovery.md` (MVI).
 **Mechanized by:** E3-S07 (`formal/Model/Aggregated.agda`).
-**Code counterpart:** `positive_part_terms` + `OPUUHardness.hardness_aggregated` in `hardness_fechado.py`.
+**Code counterpart:** `positive_part_terms` + `OPUUHardness.hardness_aggregated_fs` in
+`hardness_fechado.py` (the explicit-$F_S$ path; the *production* aggregated engine is the
+linear `hardness_aggregated` — see the $O(m)$ corollary below).
 
 This is the exact CDF of the aggregate violation $S=\sum_{j=1}^m Z_j^+$ and the closed form of
 $\int_0^B F_S$ that defines aggregated hardness. The derivation is a **nested inclusion–exclusion**:
 inclusion–exclusion *within* each constraint (the Irwin–Hall breakpoints, `06-irwin-hall.md`) and a
 second expansion *across* constraints (which subset is strictly positive). Every step matches a line
-of `hardness_aggregated`.
+of `hardness_aggregated_fs`.
 
 ---
 
@@ -81,7 +83,7 @@ $$\boxed{\;\int_0^B F_S(t)\,dt=B\prod_{j=1}^m\pi_j
 
 and aggregated hardness is $\eta(\vec x)=\dfrac1B\displaystyle\int_0^B F_S(t)\,dt$.
 
-**Term-for-term, (∫FS) is `hardness_aggregated`:** `integral_FS = prod(pis)*B` is the first term;
+**Term-for-term, (∫FS) is `hardness_aggregated_fs`:** `integral_FS = prod(pis)*B` is the first term;
 the triple loop over `combinations(active,n)` × `product(terms_by_j)` builds the rest, with
 `coef = prefactor * prod(b*factorial(p))`, `expo = Psum + n = e`, and the increment
 `coef * val**(expo+1)/factorial(expo+1)` equal to (FS-term) integrated, `val = [B-A]_+`. $\qquad\blacksquare$
@@ -95,14 +97,40 @@ the triple loop over `combinations(active,n)` × `product(terms_by_j)` builds th
   applied to $S$ gives
   $$\eta(\vec x)=1-\frac{\mathbb{E}[S]}{B}=1-\frac{\sum_{j}\mathbb{E}[Z_j^+]}{\sum_j\beta_j}.$$
   This is the closed-form/sampling bridge used in `08-mc-consistency.md` and a cheap numeric oracle.
-- **Validation.** `check_proofs.py::check_aggregated` compares (∫FS)/B (i.e. `hardness_aggregated`)
+- **Validation.** `check_proofs.py::check_aggregated` compares (∫FS)/B (i.e. `hardness_aggregated_fs`)
   against a direct Monte-Carlo estimate of $1-\mathbb{E}[S]/B$ on $m\ge2$ instances; they agree to
   MC error.
 
+### Corollary ($O(m)$ computability of aggregated hardness)
+
+> Given the per-constraint pairs $(\mathbb{E}[Z_j^+],\beta_j)_{j=1}^m$, aggregated hardness
+> $$\eta_{\mathrm{agg}}(\vec x)\;=\;1-\frac{\sum_{j}\mathbb{E}[Z_j^+]}{\sum_j\beta_j}$$
+> costs $O(m)$ arithmetic operations. Each input pair is computed per constraint:
+> $\mathbb{E}[Z_j^+]=\beta_j-\int_0^{\beta_j}F_{Z_j}(t)\,dt$ (per-constraint MVI,
+> `02-recovery.md`) costs $O(2^{K_j})$ via (IH-∫) of `06-irwin-hall.md`. For bounded
+> $K_j\le\bar K$ the total cost is $O(m\,2^{\bar K})$, and for $K_j=1$ (a single uncertain
+> term per constraint — e.g. the CVRP regimes) each $\mathbb{E}[Z_j^+]$ is an elementary
+> one-line integral.
+
+**No cross-constraint independence is consumed.** The identity uses only **linearity of
+expectation**: $\mathbb{E}[S]=\sum_j\mathbb{E}[Z_j^+]$ holds for *arbitrarily dependent*
+$Z_1,\dots,Z_m$. Assumption (A4) *across constraints* is consumed **only** by the explicit-$F_S$
+theorem (FS) above — never by this corollary. (Within-constraint independence is still used to
+obtain each marginal $F_{Z_j}$ from `06-irwin-hall.md`.)
+
+**Code counterpart.** This corollary *is* `hardness_fechado.OPUUHardness.hardness_aggregated`
+(the linear production path: per-constraint `E_Zplus` summed against `betas`); the explicit-$F_S$
+path survives as `hardness_aggregated_fs`, kept as a cross-validation of Theorem (FS) — the two
+agree bit-for-bit on the farmer instance. The complexity consequences (and what they retract in
+the submitted manuscript) are formalized as C-3/C-4 in `09-complexity.md`.
+
 ## Notes for referee (E2-S10)
 
-- Cost is $O\bigl(2^{|\mathcal A|}\prod_j|\mathcal T_j|\bigr)$ with $|\mathcal T_j|\le 2^{K_j}$ —
-  doubly exponential (constraints × components). §5 must state this honestly (it feeds H5, E6-S05).
+- Cost of the **explicit-$F_S$ path** is $O\bigl(2^{|\mathcal A|}\prod_j|\mathcal T_j|\bigr)$ with
+  $|\mathcal T_j|\le 2^{K_j}$ — doubly exponential (constraints × components). §5 must state this
+  honestly (it feeds H5, E6-S05) — **but scoped to $F_S$ only**: by the $O(m)$ corollary above,
+  $\eta_{\mathrm{agg}}$ itself never pays this cost (see `09-complexity.md` C-3/C-4 for the split
+  and for the manuscript claims this retracts).
 - **Catastrophic cancellation.** (∫FS) is an alternating sum of large truncated powers; for large
   $K_j$ or $m$ it loses precision. Flag for §5 and for E3-S07 (the Agda version over exact rationals
   is immune, a point in favor of the formalization).

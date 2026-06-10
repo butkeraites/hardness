@@ -85,13 +85,13 @@
     "eta_aggregated": {
       "kendall_tau_b": {
         "n": 169,
-        "median": 0.6462943717458938,
+        "median": 0.6472168898824266,
         "ci_lower": 0.6052631578947368,
-        "ci_upper": 0.6888888888888888,
-        "frac_below_0.95": 0.7337278106508875,
+        "ci_upper": 0.6930693069306931,
+        "frac_below_0.95": 0.727810650887574,
         "p_redundant": 0.0
       },
-      "spearman_rho_median": 0.7593609585621568,
+      "spearman_rho_median": 0.7611771363893607,
       "top1_disagreement_rate": 0.0
     }
   },

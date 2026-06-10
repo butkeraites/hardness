@@ -1,0 +1,557 @@
+{
+  "config": {
+    "seed": 20260611,
+    "per_cell": 30,
+    "n": 6,
+    "m": 4,
+    "kind": "binary",
+    "widths": [
+      0.05,
+      0.1,
+      0.2,
+      0.3
+    ],
+    "densities": [
+      0.3,
+      0.5
+    ],
+    "modes": [
+      "general",
+      "rim"
+    ],
+    "mu_tolerance": 1e-09
+  },
+  "rows": [
+    {
+      "width": 0.05,
+      "density": 0.3,
+      "mode": "general",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 0.5970121333333334,
+      "field_all_mu_nonpos_mean_eta": 0.99883369731805,
+      "field_all_mu_nonpos_std_eta": 0.006816969818900594,
+      "field_all_mu_nonpos_n": 257,
+      "field_some_mu_pos_mean_eta": 0.6973010514031327,
+      "field_some_mu_pos_std_eta": 0.1480107056830459,
+      "field_some_mu_pos_n": 90,
+      "field_pooled_mean_eta": 0.920626382815622,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.99883369731805,
+      "fixed_x_all_mu_nonpos_std_eta": 0.006816969818900594,
+      "fixed_x_all_mu_nonpos_n": 257,
+      "fixed_x_some_mu_pos_mean_eta": 0.6973010514031327,
+      "fixed_x_some_mu_pos_std_eta": 0.1480107056830459,
+      "fixed_x_some_mu_pos_n": 90,
+      "fixed_x_pooled_mean_eta": 0.920626382815622
+    },
+    {
+      "width": 0.1,
+      "density": 0.3,
+      "mode": "general",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 1.2985747333333335,
+      "field_all_mu_nonpos_mean_eta": 0.9982680674333575,
+      "field_all_mu_nonpos_std_eta": 0.008006870353341394,
+      "field_all_mu_nonpos_n": 260,
+      "field_some_mu_pos_mean_eta": 0.7041606239625344,
+      "field_some_mu_pos_std_eta": 0.14305646171557918,
+      "field_some_mu_pos_n": 95,
+      "field_pooled_mean_eta": 0.9195632586172217,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.9980840902297433,
+      "fixed_x_all_mu_nonpos_std_eta": 0.00807597129294672,
+      "fixed_x_all_mu_nonpos_n": 257,
+      "fixed_x_some_mu_pos_mean_eta": 0.7427521024467514,
+      "fixed_x_some_mu_pos_std_eta": 0.1285079400650515,
+      "fixed_x_some_mu_pos_n": 90,
+      "fixed_x_pooled_mean_eta": 0.9318596553580739
+    },
+    {
+      "width": 0.2,
+      "density": 0.3,
+      "mode": "general",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 2.8333264333333332,
+      "field_all_mu_nonpos_mean_eta": 0.9952572538220898,
+      "field_all_mu_nonpos_std_eta": 0.011094815436770055,
+      "field_all_mu_nonpos_n": 261,
+      "field_some_mu_pos_mean_eta": 0.6547757817465903,
+      "field_some_mu_pos_std_eta": 0.16503150568249225,
+      "field_some_mu_pos_n": 107,
+      "field_pooled_mean_eta": 0.8962585649305723,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.9936546511759318,
+      "fixed_x_all_mu_nonpos_std_eta": 0.01195233953270423,
+      "fixed_x_all_mu_nonpos_n": 257,
+      "fixed_x_some_mu_pos_mean_eta": 0.7921826897476253,
+      "fixed_x_some_mu_pos_std_eta": 0.10378195879003103,
+      "fixed_x_some_mu_pos_n": 90,
+      "fixed_x_pooled_mean_eta": 0.9413996755893393
+    },
+    {
+      "width": 0.3,
+      "density": 0.3,
+      "mode": "general",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 3.371258466666667,
+      "field_all_mu_nonpos_mean_eta": 0.9917802315816475,
+      "field_all_mu_nonpos_std_eta": 0.015780070237253852,
+      "field_all_mu_nonpos_n": 265,
+      "field_some_mu_pos_mean_eta": 0.6551119035262087,
+      "field_some_mu_pos_std_eta": 0.14487216718085869,
+      "field_some_mu_pos_n": 114,
+      "field_pooled_mean_eta": 0.8905132410847609,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.9885291731109696,
+      "fixed_x_all_mu_nonpos_std_eta": 0.017869587032232393,
+      "fixed_x_all_mu_nonpos_n": 257,
+      "fixed_x_some_mu_pos_mean_eta": 0.8183146836915772,
+      "fixed_x_some_mu_pos_std_eta": 0.08862164987268556,
+      "fixed_x_some_mu_pos_n": 90,
+      "fixed_x_pooled_mean_eta": 0.9443813228292828
+    },
+    {
+      "width": 0.05,
+      "density": 0.3,
+      "mode": "rim",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 0.5242001,
+      "field_all_mu_nonpos_mean_eta": 0.9969404579451584,
+      "field_all_mu_nonpos_std_eta": 0.011199591594585492,
+      "field_all_mu_nonpos_n": 258,
+      "field_some_mu_pos_mean_eta": 0.7084102585223832,
+      "field_some_mu_pos_std_eta": 0.1350690916637317,
+      "field_some_mu_pos_n": 111,
+      "field_pooled_mean_eta": 0.9101468207204211,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.9969404579451584,
+      "fixed_x_all_mu_nonpos_std_eta": 0.011199591594585492,
+      "fixed_x_all_mu_nonpos_n": 258,
+      "fixed_x_some_mu_pos_mean_eta": 0.7084102585223832,
+      "fixed_x_some_mu_pos_std_eta": 0.1350690916637317,
+      "fixed_x_some_mu_pos_n": 111,
+      "fixed_x_pooled_mean_eta": 0.9101468207204211
+    },
+    {
+      "width": 0.1,
+      "density": 0.3,
+      "mode": "rim",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 0.6374217333333332,
+      "field_all_mu_nonpos_mean_eta": 0.9957330919733032,
+      "field_all_mu_nonpos_std_eta": 0.014412590952423162,
+      "field_all_mu_nonpos_n": 259,
+      "field_some_mu_pos_mean_eta": 0.7140407456683316,
+      "field_some_mu_pos_std_eta": 0.12065959138643224,
+      "field_some_mu_pos_n": 101,
+      "field_pooled_mean_eta": 0.916702739259964,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.995683185230827,
+      "fixed_x_all_mu_nonpos_std_eta": 0.014433077348682028,
+      "fixed_x_all_mu_nonpos_n": 258,
+      "fixed_x_some_mu_pos_mean_eta": 0.7451701815667277,
+      "fixed_x_some_mu_pos_std_eta": 0.12771193144722023,
+      "fixed_x_some_mu_pos_n": 111,
+      "fixed_x_pooled_mean_eta": 0.9203256150229271
+    },
+    {
+      "width": 0.2,
+      "density": 0.3,
+      "mode": "rim",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 2.3204721999999998,
+      "field_all_mu_nonpos_mean_eta": 0.9922111650077761,
+      "field_all_mu_nonpos_std_eta": 0.01797867975407701,
+      "field_all_mu_nonpos_n": 260,
+      "field_some_mu_pos_mean_eta": 0.6899074774184845,
+      "field_some_mu_pos_std_eta": 0.12580749402763033,
+      "field_some_mu_pos_n": 92,
+      "field_pooled_mean_eta": 0.9131999739333019,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.9905403034544547,
+      "fixed_x_all_mu_nonpos_std_eta": 0.018515809790685914,
+      "fixed_x_all_mu_nonpos_n": 258,
+      "fixed_x_some_mu_pos_mean_eta": 0.7818631825156535,
+      "fixed_x_some_mu_pos_std_eta": 0.1135122099239853,
+      "fixed_x_some_mu_pos_n": 111,
+      "fixed_x_pooled_mean_eta": 0.9277675109769291
+    },
+    {
+      "width": 0.3,
+      "density": 0.3,
+      "mode": "rim",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 3.744764433333333,
+      "field_all_mu_nonpos_mean_eta": 0.9881077249496113,
+      "field_all_mu_nonpos_std_eta": 0.02197894586356391,
+      "field_all_mu_nonpos_n": 265,
+      "field_some_mu_pos_mean_eta": 0.6680266318718483,
+      "field_some_mu_pos_std_eta": 0.1325631933921777,
+      "field_some_mu_pos_n": 101,
+      "field_pooled_mean_eta": 0.8997793358762395,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.9844421665618316,
+      "fixed_x_all_mu_nonpos_std_eta": 0.02313331934771044,
+      "fixed_x_all_mu_nonpos_n": 258,
+      "fixed_x_some_mu_pos_mean_eta": 0.7986296459964463,
+      "fixed_x_some_mu_pos_std_eta": 0.1017838189107878,
+      "fixed_x_some_mu_pos_n": 111,
+      "fixed_x_pooled_mean_eta": 0.9285473433023254
+    },
+    {
+      "width": 0.05,
+      "density": 0.5,
+      "mode": "general",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 1.0438401,
+      "field_all_mu_nonpos_mean_eta": 0.9973832531627715,
+      "field_all_mu_nonpos_std_eta": 0.009766150999761997,
+      "field_all_mu_nonpos_n": 262,
+      "field_some_mu_pos_mean_eta": 0.680546710126325,
+      "field_some_mu_pos_std_eta": 0.15760210304357714,
+      "field_some_mu_pos_n": 113,
+      "field_pooled_mean_eta": 0.9019098415277889,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.9973832531627715,
+      "fixed_x_all_mu_nonpos_std_eta": 0.009766150999761997,
+      "fixed_x_all_mu_nonpos_n": 262,
+      "fixed_x_some_mu_pos_mean_eta": 0.680546710126325,
+      "fixed_x_some_mu_pos_std_eta": 0.15760210304357714,
+      "fixed_x_some_mu_pos_n": 113,
+      "fixed_x_pooled_mean_eta": 0.9019098415277889
+    },
+    {
+      "width": 0.1,
+      "density": 0.5,
+      "mode": "general",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 1.4768733666666667,
+      "field_all_mu_nonpos_mean_eta": 0.9939659787980859,
+      "field_all_mu_nonpos_std_eta": 0.014771454737447086,
+      "field_all_mu_nonpos_n": 266,
+      "field_some_mu_pos_mean_eta": 0.6901198248164079,
+      "field_some_mu_pos_std_eta": 0.150025763209688,
+      "field_some_mu_pos_n": 116,
+      "field_pooled_mean_eta": 0.9016985603115032,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.9933012875221009,
+      "fixed_x_all_mu_nonpos_std_eta": 0.014975875905155584,
+      "fixed_x_all_mu_nonpos_n": 262,
+      "fixed_x_some_mu_pos_mean_eta": 0.7331520671593614,
+      "fixed_x_some_mu_pos_std_eta": 0.13224006180477685,
+      "fixed_x_some_mu_pos_n": 113,
+      "fixed_x_pooled_mean_eta": 0.9149096557861288
+    },
+    {
+      "width": 0.2,
+      "density": 0.5,
+      "mode": "general",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 2.6733637333333338,
+      "field_all_mu_nonpos_mean_eta": 0.9876047345379817,
+      "field_all_mu_nonpos_std_eta": 0.02264647936567739,
+      "field_all_mu_nonpos_n": 271,
+      "field_some_mu_pos_mean_eta": 0.6815709201474972,
+      "field_some_mu_pos_std_eta": 0.13599950785544898,
+      "field_some_mu_pos_n": 115,
+      "field_pooled_mean_eta": 0.8964288571936664,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.9845108657815095,
+      "fixed_x_all_mu_nonpos_std_eta": 0.023237753677781595,
+      "fixed_x_all_mu_nonpos_n": 262,
+      "fixed_x_some_mu_pos_mean_eta": 0.7873994092318946,
+      "fixed_x_some_mu_pos_std_eta": 0.10193030430296421,
+      "fixed_x_some_mu_pos_n": 113,
+      "fixed_x_pooled_mean_eta": 0.9251146135412256
+    },
+    {
+      "width": 0.3,
+      "density": 0.5,
+      "mode": "general",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 3.9391071,
+      "field_all_mu_nonpos_mean_eta": 0.9823456015706733,
+      "field_all_mu_nonpos_std_eta": 0.029083494586377,
+      "field_all_mu_nonpos_n": 276,
+      "field_some_mu_pos_mean_eta": 0.670017263909907,
+      "field_some_mu_pos_std_eta": 0.11806743601294378,
+      "field_some_mu_pos_n": 116,
+      "field_pooled_mean_eta": 0.8899219098139161,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.977004361116293,
+      "fixed_x_all_mu_nonpos_std_eta": 0.030487060957601626,
+      "fixed_x_all_mu_nonpos_n": 262,
+      "fixed_x_some_mu_pos_mean_eta": 0.8138979035515975,
+      "fixed_x_some_mu_pos_std_eta": 0.08578526237607279,
+      "fixed_x_some_mu_pos_n": 113,
+      "fixed_x_pooled_mean_eta": 0.9278549485701315
+    },
+    {
+      "width": 0.05,
+      "density": 0.5,
+      "mode": "rim",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 1.0423297,
+      "field_all_mu_nonpos_mean_eta": 0.997153352394773,
+      "field_all_mu_nonpos_std_eta": 0.010525404378133124,
+      "field_all_mu_nonpos_n": 265,
+      "field_some_mu_pos_mean_eta": 0.6942514194821248,
+      "field_some_mu_pos_std_eta": 0.15347271415817398,
+      "field_some_mu_pos_n": 112,
+      "field_pooled_mean_eta": 0.9071665712642248,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.997153352394773,
+      "fixed_x_all_mu_nonpos_std_eta": 0.010525404378133124,
+      "fixed_x_all_mu_nonpos_n": 265,
+      "fixed_x_some_mu_pos_mean_eta": 0.6942514194821248,
+      "fixed_x_some_mu_pos_std_eta": 0.15347271415817398,
+      "fixed_x_some_mu_pos_n": 112,
+      "fixed_x_pooled_mean_eta": 0.9071665712642248
+    },
+    {
+      "width": 0.1,
+      "density": 0.5,
+      "mode": "rim",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 2.177721866666667,
+      "field_all_mu_nonpos_mean_eta": 0.993027406143936,
+      "field_all_mu_nonpos_std_eta": 0.016681285040872143,
+      "field_all_mu_nonpos_n": 270,
+      "field_some_mu_pos_mean_eta": 0.659167078094026,
+      "field_some_mu_pos_std_eta": 0.15202459343016547,
+      "field_some_mu_pos_n": 110,
+      "field_pooled_mean_eta": 0.8963836269715937,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.9917565138690585,
+      "fixed_x_all_mu_nonpos_std_eta": 0.017102666171888728,
+      "fixed_x_all_mu_nonpos_n": 265,
+      "fixed_x_some_mu_pos_mean_eta": 0.7401891580557358,
+      "fixed_x_some_mu_pos_std_eta": 0.1326906648294361,
+      "fixed_x_some_mu_pos_n": 112,
+      "fixed_x_pooled_mean_eta": 0.9170203232826073
+    },
+    {
+      "width": 0.2,
+      "density": 0.5,
+      "mode": "rim",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 4.529959066666667,
+      "field_all_mu_nonpos_mean_eta": 0.9846484084534938,
+      "field_all_mu_nonpos_std_eta": 0.026342709279627476,
+      "field_all_mu_nonpos_n": 279,
+      "field_some_mu_pos_mean_eta": 0.6704286988318484,
+      "field_some_mu_pos_std_eta": 0.1338454070517201,
+      "field_some_mu_pos_n": 107,
+      "field_pooled_mean_eta": 0.8975460537138147,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.9795630468377241,
+      "fixed_x_all_mu_nonpos_std_eta": 0.027310391990501847,
+      "fixed_x_all_mu_nonpos_n": 265,
+      "fixed_x_some_mu_pos_mean_eta": 0.7820828809774446,
+      "fixed_x_some_mu_pos_std_eta": 0.10657812110583136,
+      "fixed_x_some_mu_pos_n": 112,
+      "fixed_x_pooled_mean_eta": 0.9208951991550949
+    },
+    {
+      "width": 0.3,
+      "density": 0.5,
+      "mode": "rim",
+      "n_instances": 30,
+      "weak_feasible_frac": 1.0,
+      "strong_feasible_frac": 1.0,
+      "mean_gap": 5.635187766666666,
+      "field_all_mu_nonpos_mean_eta": 0.9772562231775319,
+      "field_all_mu_nonpos_std_eta": 0.03215666779183275,
+      "field_all_mu_nonpos_n": 284,
+      "field_some_mu_pos_mean_eta": 0.6606999536676371,
+      "field_some_mu_pos_std_eta": 0.1292690489047587,
+      "field_some_mu_pos_n": 111,
+      "field_pooled_mean_eta": 0.8882999044038653,
+      "fixed_x_all_mu_nonpos_mean_eta": 0.9684135733189397,
+      "fixed_x_all_mu_nonpos_std_eta": 0.03282405491528337,
+      "fixed_x_all_mu_nonpos_n": 265,
+      "fixed_x_some_mu_pos_mean_eta": 0.8002193622233581,
+      "fixed_x_some_mu_pos_std_eta": 0.09146329117381942,
+      "fixed_x_some_mu_pos_n": 112,
+      "fixed_x_pooled_mean_eta": 0.918446062330332
+    }
+  ],
+  "monotonicity_verdicts": {
+    "0.3|general|field|all_mu_nonpos": {
+      "trajectory": [
+        0.9988,
+        0.9983,
+        0.9953,
+        0.9918
+      ],
+      "non_increasing": true,
+      "non_decreasing": false
+    },
+    "0.3|general|field|some_mu_pos": {
+      "trajectory": [
+        0.6973,
+        0.7042,
+        0.6548,
+        0.6551
+      ],
+      "non_increasing": false,
+      "non_decreasing": false
+    },
+    "0.3|general|fixed_x|all_mu_nonpos": {
+      "trajectory": [
+        0.9988,
+        0.9981,
+        0.9937,
+        0.9885
+      ],
+      "non_increasing": true,
+      "non_decreasing": false
+    },
+    "0.3|general|fixed_x|some_mu_pos": {
+      "trajectory": [
+        0.6973,
+        0.7428,
+        0.7922,
+        0.8183
+      ],
+      "non_increasing": false,
+      "non_decreasing": true
+    },
+    "0.3|rim|field|all_mu_nonpos": {
+      "trajectory": [
+        0.9969,
+        0.9957,
+        0.9922,
+        0.9881
+      ],
+      "non_increasing": true,
+      "non_decreasing": false
+    },
+    "0.3|rim|field|some_mu_pos": {
+      "trajectory": [
+        0.7084,
+        0.714,
+        0.6899,
+        0.668
+      ],
+      "non_increasing": false,
+      "non_decreasing": false
+    },
+    "0.3|rim|fixed_x|all_mu_nonpos": {
+      "trajectory": [
+        0.9969,
+        0.9957,
+        0.9905,
+        0.9844
+      ],
+      "non_increasing": true,
+      "non_decreasing": false
+    },
+    "0.3|rim|fixed_x|some_mu_pos": {
+      "trajectory": [
+        0.7084,
+        0.7452,
+        0.7819,
+        0.7986
+      ],
+      "non_increasing": false,
+      "non_decreasing": true
+    },
+    "0.5|general|field|all_mu_nonpos": {
+      "trajectory": [
+        0.9974,
+        0.994,
+        0.9876,
+        0.9823
+      ],
+      "non_increasing": true,
+      "non_decreasing": false
+    },
+    "0.5|general|field|some_mu_pos": {
+      "trajectory": [
+        0.6805,
+        0.6901,
+        0.6816,
+        0.67
+      ],
+      "non_increasing": false,
+      "non_decreasing": false
+    },
+    "0.5|general|fixed_x|all_mu_nonpos": {
+      "trajectory": [
+        0.9974,
+        0.9933,
+        0.9845,
+        0.977
+      ],
+      "non_increasing": true,
+      "non_decreasing": false
+    },
+    "0.5|general|fixed_x|some_mu_pos": {
+      "trajectory": [
+        0.6805,
+        0.7332,
+        0.7874,
+        0.8139
+      ],
+      "non_increasing": false,
+      "non_decreasing": true
+    },
+    "0.5|rim|field|all_mu_nonpos": {
+      "trajectory": [
+        0.9972,
+        0.993,
+        0.9846,
+        0.9773
+      ],
+      "non_increasing": true,
+      "non_decreasing": false
+    },
+    "0.5|rim|field|some_mu_pos": {
+      "trajectory": [
+        0.6943,
+        0.6592,
+        0.6704,
+        0.6607
+      ],
+      "non_increasing": false,
+      "non_decreasing": false
+    },
+    "0.5|rim|fixed_x|all_mu_nonpos": {
+      "trajectory": [
+        0.9972,
+        0.9918,
+        0.9796,
+        0.9684
+      ],
+      "non_increasing": true,
+      "non_decreasing": false
+    },
+    "0.5|rim|fixed_x|some_mu_pos": {
+      "trajectory": [
+        0.6943,
+        0.7402,
+        0.7821,
+        0.8002
+      ],
+      "non_increasing": false,
+      "non_decreasing": true
+    }
+  },
+  "prop3_fixed_x_feasible_stratum_all_non_increasing": true
+}

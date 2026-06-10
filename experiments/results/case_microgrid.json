@@ -4,123 +4,605 @@
     "xcheck_scenarios": 200000,
     "eval_seed": 99991,
     "eval_scenarios": 200000,
+    "isocost_budget": 50.0,
     "periods": [
       "summer_afternoon_peak",
       "winter_evening_peak"
     ]
   },
-  "closed_form_vs_sampling_max_abs_delta": 0.000423,
-  "plans": {
-    "solar_only": {
-      "capacity_MW": {
-        "solar": 45.0,
-        "wind": 0.0,
-        "diesel": 3.0,
-        "battery": 1.0
+  "closed_form_vs_sampling_max_abs_delta": 0.000492,
+  "frontier": {
+    "plans": {
+      "share_solar_0.00": {
+        "capacity_MW": {
+          "solar": 0.0,
+          "wind": 40.454545,
+          "diesel": 3.0,
+          "battery": 1.0
+        },
+        "cost": 50.0,
+        "eta_weighted": 0.877341,
+        "eta_aggregated": 0.754682,
+        "eta_sampling": 0.755174,
+        "p_violation_per_constraint": [
+          0.490637,
+          0.0
+        ],
+        "p_violation_any_independent": 0.490637,
+        "expected_violation_per_constraint": [
+          1.460759,
+          0.0
+        ],
+        "brittleness": 5.954545,
+        "nvdic": 0.0,
+        "nvdic_components": {
+          "g_center": [
+            -14.113636250000003,
+            -21.193181625
+          ],
+          "g_halfwidth": [
+            6.068181750000001,
+            7.0795453749999995
+          ],
+          "b_center": [
+            -14.0,
+            -12.0
+          ],
+          "b_halfwidth": [
+            0.0,
+            0.0
+          ]
+        },
+        "rrf": 0.018727,
+        "gamma": 0.018727,
+        "feasibility": 1,
+        "realized_violation_rate": 0.493165,
+        "realized_expected_shortfall": 1.473004
       },
-      "cost": 50.5,
-      "eta_weighted": 0.490278,
-      "eta_aggregated": 0.441152,
-      "eta_sampling": 0.440729,
-      "brittleness": 13.5,
-      "nvdic": 0.348315,
-      "rrf": 0.0,
-      "feasibility": 0,
-      "realized_violation_rate": 1.0,
-      "realized_expected_shortfall": 7.546584
+      "share_solar_0.17": {
+        "capacity_MW": {
+          "solar": 7.416667,
+          "wind": 33.712121,
+          "diesel": 3.0,
+          "battery": 1.0
+        },
+        "cost": 50.0,
+        "eta_weighted": 0.895497,
+        "eta_aggregated": 0.790994,
+        "eta_sampling": 0.790922,
+        "p_violation_per_constraint": [
+          0.490431,
+          0.0
+        ],
+        "p_violation_any_independent": 0.490431,
+        "expected_violation_per_constraint": [
+          1.230441,
+          0.0
+        ],
+        "brittleness": 5.887121,
+        "nvdic": 0.0,
+        "nvdic_components": {
+          "g_center": [
+            -14.096780325000001,
+            -18.624318105
+          ],
+          "g_halfwidth": [
+            5.983901525,
+            6.1962878550000005
+          ],
+          "b_center": [
+            -14.0,
+            -12.0
+          ],
+          "b_halfwidth": [
+            0.0,
+            0.0
+          ]
+        },
+        "rrf": 0.016173,
+        "gamma": 0.019139,
+        "feasibility": 1,
+        "realized_violation_rate": 0.492,
+        "realized_expected_shortfall": 1.240123
+      },
+      "share_solar_0.33": {
+        "capacity_MW": {
+          "solar": 14.833333,
+          "wind": 26.969697,
+          "diesel": 3.0,
+          "battery": 1.0
+        },
+        "cost": 50.0,
+        "eta_weighted": 0.89866,
+        "eta_aggregated": 0.848501,
+        "eta_sampling": 0.848094,
+        "p_violation_per_constraint": [
+          0.490122,
+          0.070369
+        ],
+        "p_violation_any_independent": 0.526001,
+        "expected_violation_per_constraint": [
+          1.042615,
+          0.029587
+        ],
+        "brittleness": 7.077273,
+        "nvdic": 0.0,
+        "nvdic_components": {
+          "g_center": [
+            -14.079924175000002,
+            -16.055454544999996
+          ],
+          "g_halfwidth": [
+            5.899621175000001,
+            5.313030294999999
+          ],
+          "b_center": [
+            -14.0,
+            -12.0
+          ],
+          "b_halfwidth": [
+            0.0,
+            0.0
+          ]
+        },
+        "rrf": 0.013547,
+        "gamma": 0.019757,
+        "feasibility": 1,
+        "realized_violation_rate": 0.52785,
+        "realized_expected_shortfall": 1.079125
+      },
+      "share_solar_0.50": {
+        "capacity_MW": {
+          "solar": 22.25,
+          "wind": 20.227273,
+          "diesel": 3.0,
+          "battery": 1.0
+        },
+        "cost": 50.0,
+        "eta_weighted": 0.864566,
+        "eta_aggregated": 0.85554,
+        "eta_sampling": 0.855164,
+        "p_violation_per_constraint": [
+          0.489607,
+          0.290016
+        ],
+        "p_violation_any_independent": 0.637629,
+        "expected_violation_per_constraint": [
+          0.939773,
+          0.316375
+        ],
+        "brittleness": 8.695454,
+        "nvdic": 0.0,
+        "nvdic_components": {
+          "g_center": [
+            -14.06306825,
+            -13.486591025
+          ],
+          "g_halfwidth": [
+            5.8153409499999995,
+            4.429772775
+          ],
+          "b_center": [
+            -14.0,
+            -12.0
+          ],
+          "b_halfwidth": [
+            0.0,
+            0.0
+          ]
+        },
+        "rrf": 0.010845,
+        "gamma": 0.020787,
+        "feasibility": 1,
+        "realized_violation_rate": 0.64146,
+        "realized_expected_shortfall": 1.262777
+      },
+      "share_solar_0.67": {
+        "capacity_MW": {
+          "solar": 29.666667,
+          "wind": 13.484848,
+          "diesel": 3.0,
+          "battery": 1.0
+        },
+        "cost": 50.0,
+        "eta_weighted": 0.771437,
+        "eta_aggregated": 0.7769,
+        "eta_sampling": 0.776716,
+        "p_violation_per_constraint": [
+          0.493769,
+          0.72931
+        ],
+        "p_violation_any_independent": 0.862968,
+        "expected_violation_per_constraint": [
+          0.996063,
+          1.304913
+        ],
+        "brittleness": 10.313636,
+        "nvdic": 0.047224,
+        "nvdic_components": {
+          "g_center": [
+            -14.046212075,
+            -10.917727079999999
+          ],
+          "g_halfwidth": [
+            5.731060575,
+            3.54651508
+          ],
+          "b_center": [
+            -14.0,
+            -12.0
+          ],
+          "b_halfwidth": [
+            0.0,
+            0.0
+          ]
+        },
+        "rrf": 0.0,
+        "gamma": 0.0,
+        "feasibility": 1,
+        "realized_violation_rate": 0.864335,
+        "realized_expected_shortfall": 2.307785
+      },
+      "share_solar_0.83": {
+        "capacity_MW": {
+          "solar": 37.083333,
+          "wind": 6.742424,
+          "diesel": 3.0,
+          "battery": 1.0
+        },
+        "cost": 49.999999,
+        "eta_weighted": 0.607405,
+        "eta_aggregated": 0.596562,
+        "eta_sampling": 0.596132,
+        "p_violation_per_constraint": [
+          0.496834,
+          1.0
+        ],
+        "p_violation_any_independent": 1.0,
+        "expected_violation_per_constraint": [
+          1.162611,
+          3.651136
+        ],
+        "brittleness": 11.931818,
+        "nvdic": 0.179427,
+        "nvdic_components": {
+          "g_center": [
+            -14.029355925,
+            -8.34886352
+          ],
+          "g_halfwidth": [
+            5.6467802250000005,
+            2.66325752
+          ],
+          "b_center": [
+            -14.0,
+            -12.0
+          ],
+          "b_halfwidth": [
+            0.0,
+            0.0
+          ]
+        },
+        "rrf": 0.0,
+        "gamma": 0.0,
+        "feasibility": 0,
+        "realized_violation_rate": 1.0,
+        "realized_expected_shortfall": 4.817973
+      },
+      "share_solar_1.00": {
+        "capacity_MW": {
+          "solar": 44.5,
+          "wind": 0.0,
+          "diesel": 3.0,
+          "battery": 1.0
+        },
+        "cost": 50.0,
+        "eta_weighted": 0.486531,
+        "eta_aggregated": 0.438791,
+        "eta_sampling": 0.438359,
+        "p_violation_per_constraint": [
+          0.498876,
+          1.0
+        ],
+        "p_violation_any_independent": 1.0,
+        "expected_violation_per_constraint": [
+          1.384382,
+          6.22
+        ],
+        "brittleness": 13.55,
+        "nvdic": 0.349831,
+        "nvdic_components": {
+          "g_center": [
+            -14.0125,
+            -5.78
+          ],
+          "g_halfwidth": [
+            5.5625,
+            1.7800000000000002
+          ],
+          "b_center": [
+            -14.0,
+            -12.0
+          ],
+          "b_halfwidth": [
+            0.0,
+            0.0
+          ]
+        },
+        "rrf": 0.0,
+        "gamma": 0.0,
+        "feasibility": 0,
+        "realized_violation_rate": 1.0,
+        "realized_expected_shortfall": 7.606402
+      }
     },
-    "solar_heavy": {
-      "capacity_MW": {
-        "solar": 38.0,
-        "wind": 8.0,
-        "diesel": 3.0,
-        "battery": 1.0
+    "headline": {
+      "n_feasible": 5,
+      "eta_best": "share_solar_0.33",
+      "eta_aggregated_best": "share_solar_0.50",
+      "brittleness_best": "share_solar_0.17",
+      "realized_best": "share_solar_0.33",
+      "cost_constant": true,
+      "spearman_vs_realized": {
+        "eta_weighted": 0.9,
+        "eta_aggregated": 0.6,
+        "brittleness": 0.5,
+        "cost_spend_proxy": null,
+        "gamma": 0.7
       },
-      "cost": 52.3,
-      "eta_weighted": 0.655029,
-      "eta_aggregated": 0.646168,
-      "eta_sampling": 0.645814,
-      "brittleness": 11.4,
-      "nvdic": 0.147228,
-      "rrf": 0.0,
-      "feasibility": 0,
-      "realized_violation_rate": 1.0,
-      "realized_expected_shortfall": 4.038577
+      "nvdic_all_zero_feasible": false
     },
-    "diversified": {
-      "capacity_MW": {
-        "solar": 21.0,
-        "wind": 27.0,
-        "diesel": 3.0,
-        "battery": 1.0
-      },
-      "cost": 56.2,
-      "eta_weighted": 0.93881,
-      "eta_aggregated": 0.911382,
-      "eta_sampling": 0.910965,
-      "brittleness": 6.45,
-      "nvdic": 0.0,
-      "rrf": 0.220974,
-      "feasibility": 1,
-      "realized_violation_rate": 0.3528,
-      "realized_expected_shortfall": 0.576258
-    },
-    "wind_heavy": {
-      "capacity_MW": {
-        "solar": 8.0,
-        "wind": 38.0,
-        "diesel": 3.0,
-        "battery": 1.0
-      },
-      "cost": 55.3,
-      "eta_weighted": 0.920024,
-      "eta_aggregated": 0.840048,
-      "eta_sampling": 0.839904,
-      "brittleness": 5.4,
-      "nvdic": 0.0,
-      "rrf": 0.19403,
-      "feasibility": 1,
-      "realized_violation_rate": 0.388725,
-      "realized_expected_shortfall": 0.872067
-    },
-    "wind_only": {
-      "capacity_MW": {
-        "solar": 0.0,
-        "wind": 45.0,
-        "diesel": 3.0,
-        "battery": 1.0
-      },
-      "cost": 55.0,
-      "eta_weighted": 0.898148,
-      "eta_aggregated": 0.796296,
-      "eta_sampling": 0.796689,
-      "brittleness": 5.5,
-      "nvdic": 0.0,
-      "rrf": 0.185185,
-      "feasibility": 1,
-      "realized_violation_rate": 0.410165,
-      "realized_expected_shortfall": 1.131017
-    }
+    "note": "primary panel: identical capital cost by construction; cost is non-ranking here"
   },
-  "headline": {
-    "claim": "eta's ranking matches realized robustness exactly; worst-case brittleness inverts the top; NVDIC ranks none of the feasible plans",
-    "eta_best": "diversified",
-    "brittleness_best": "wind_heavy",
-    "realized_best": "diversified",
-    "eta_matches_realized": true,
-    "brittleness_mismatches_realized": true,
-    "spearman_eta_vs_realized": 1.0,
-    "spearman_brittleness_vs_realized": 0.7,
-    "nvdic_all_zero_feasible": true,
-    "reversal": {
-      "realized_best": "diversified",
+  "legacy": {
+    "plans": {
+      "solar_only": {
+        "capacity_MW": {
+          "solar": 45.0,
+          "wind": 0.0,
+          "diesel": 3.0,
+          "battery": 1.0
+        },
+        "cost": 50.5,
+        "eta_weighted": 0.490278,
+        "eta_aggregated": 0.441152,
+        "eta_sampling": 0.440729,
+        "p_violation_per_constraint": [
+          0.488889,
+          1.0
+        ],
+        "p_violation_any_independent": 1.0,
+        "expected_violation_per_constraint": [
+          1.344444,
+          6.2
+        ],
+        "brittleness": 13.5,
+        "nvdic": 0.348315,
+        "nvdic_components": {
+          "g_center": [
+            -14.125,
+            -5.8
+          ],
+          "g_halfwidth": [
+            5.625,
+            1.7999999999999998
+          ],
+          "b_center": [
+            -14.0,
+            -12.0
+          ],
+          "b_halfwidth": [
+            0.0,
+            0.0
+          ]
+        },
+        "rrf": 0.0,
+        "gamma": 0.0,
+        "feasibility": 0,
+        "realized_violation_rate": 1.0,
+        "realized_expected_shortfall": 7.546584
+      },
+      "solar_heavy": {
+        "capacity_MW": {
+          "solar": 38.0,
+          "wind": 8.0,
+          "diesel": 3.0,
+          "battery": 1.0
+        },
+        "cost": 52.3,
+        "eta_weighted": 0.655029,
+        "eta_aggregated": 0.646168,
+        "eta_sampling": 0.645814,
+        "p_violation_per_constraint": [
+          0.442105,
+          1.0
+        ],
+        "p_violation_any_independent": 1.0,
+        "expected_violation_per_constraint": [
+          0.953684,
+          3.08
+        ],
+        "brittleness": 11.4,
+        "nvdic": 0.147228,
+        "nvdic_components": {
+          "g_center": [
+            -14.55,
+            -8.92
+          ],
+          "g_halfwidth": [
+            5.949999999999999,
+            2.92
+          ],
+          "b_center": [
+            -14.0,
+            -12.0
+          ],
+          "b_halfwidth": [
+            0.0,
+            0.0
+          ]
+        },
+        "rrf": 0.0,
+        "gamma": 0.0,
+        "feasibility": 0,
+        "realized_violation_rate": 1.0,
+        "realized_expected_shortfall": 4.038577
+      },
+      "diversified": {
+        "capacity_MW": {
+          "solar": 21.0,
+          "wind": 27.0,
+          "diesel": 3.0,
+          "battery": 1.0
+        },
+        "cost": 56.2,
+        "eta_weighted": 0.93881,
+        "eta_aggregated": 0.911382,
+        "eta_sampling": 0.910965,
+        "p_violation_per_constraint": [
+          0.317931,
+          0.049209
+        ],
+        "p_violation_any_independent": 0.351495,
+        "expected_violation_per_constraint": [
+          0.55108,
+          0.020504
+        ],
+        "brittleness": 6.45,
+        "nvdic": 0.0,
+        "nvdic_components": {
+          "g_center": [
+            -15.475,
+            -16.314999999999998
+          ],
+          "g_halfwidth": [
+            6.674999999999999,
+            5.5649999999999995
+          ],
+          "b_center": [
+            -14.0,
+            -12.0
+          ],
+          "b_halfwidth": [
+            0.0,
+            0.0
+          ]
+        },
+        "rrf": 0.220974,
+        "gamma": 0.364198,
+        "feasibility": 1,
+        "realized_violation_rate": 0.3528,
+        "realized_expected_shortfall": 0.576258
+      },
+      "wind_heavy": {
+        "capacity_MW": {
+          "solar": 8.0,
+          "wind": 38.0,
+          "diesel": 3.0,
+          "battery": 1.0
+        },
+        "cost": 55.3,
+        "eta_weighted": 0.920024,
+        "eta_aggregated": 0.840048,
+        "eta_sampling": 0.839904,
+        "p_violation_per_constraint": [
+          0.385965,
+          0.0
+        ],
+        "p_violation_any_independent": 0.385965,
+        "expected_violation_per_constraint": [
+          0.863743,
+          0.0
+        ],
+        "brittleness": 5.4,
+        "nvdic": 0.0,
+        "nvdic_components": {
+          "g_center": [
+            -15.3,
+            -20.47
+          ],
+          "g_halfwidth": [
+            6.699999999999999,
+            6.970000000000001
+          ],
+          "b_center": [
+            -14.0,
+            -12.0
+          ],
+          "b_halfwidth": [
+            0.0,
+            0.0
+          ]
+        },
+        "rrf": 0.19403,
+        "gamma": 0.22807,
+        "feasibility": 1,
+        "realized_violation_rate": 0.388725,
+        "realized_expected_shortfall": 0.872067
+      },
+      "wind_only": {
+        "capacity_MW": {
+          "solar": 0.0,
+          "wind": 45.0,
+          "diesel": 3.0,
+          "battery": 1.0
+        },
+        "cost": 55.0,
+        "eta_weighted": 0.898148,
+        "eta_aggregated": 0.796296,
+        "eta_sampling": 0.796689,
+        "p_violation_per_constraint": [
+          0.407407,
+          0.0
+        ],
+        "p_violation_any_independent": 0.407407,
+        "expected_violation_per_constraint": [
+          1.12037,
+          0.0
+        ],
+        "brittleness": 5.5,
+        "nvdic": 0.0,
+        "nvdic_components": {
+          "g_center": [
+            -15.25,
+            -23.125
+          ],
+          "g_halfwidth": [
+            6.75,
+            7.875
+          ],
+          "b_center": [
+            -14.0,
+            -12.0
+          ],
+          "b_halfwidth": [
+            0.0,
+            0.0
+          ]
+        },
+        "rrf": 0.185185,
+        "gamma": 0.185185,
+        "feasibility": 1,
+        "realized_violation_rate": 0.410165,
+        "realized_expected_shortfall": 1.131017
+      }
+    },
+    "headline": {
+      "n_feasible": 3,
+      "eta_best": "diversified",
+      "eta_aggregated_best": "diversified",
       "brittleness_best": "wind_heavy",
-      "brittleness_realized_best": 6.45,
-      "brittleness_brittleness_best": 5.4,
-      "eta_realized_best": 0.911382,
-      "eta_brittleness_best": 0.840048,
-      "shortfall_realized_best": 0.576258,
-      "shortfall_brittleness_best": 0.872067
-    }
+      "realized_best": "diversified",
+      "cost_constant": false,
+      "spearman_vs_realized": {
+        "eta_weighted": 1.0,
+        "eta_aggregated": 1.0,
+        "brittleness": -0.5,
+        "cost_spend_proxy": 1.0,
+        "gamma": 1.0
+      },
+      "nvdic_all_zero_feasible": true
+    },
+    "note": "secondary panel: the submitted cost-graded plans; the cost column makes the referee's confound explicit"
   }
 }

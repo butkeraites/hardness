@@ -154,3 +154,4 @@ from . import nvdic as nvdic  # noqa: E402,F401
 from . import rrf as rrf  # noqa: E402,F401
 from . import chance as chance  # noqa: E402,F401
 from . import bw as bw  # noqa: E402,F401
+from . import gamma_protection as gamma_protection  # noqa: E402,F401

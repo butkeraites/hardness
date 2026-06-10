@@ -60,6 +60,12 @@ def nvdic(problem: Problem, x: np.ndarray) -> Dict[str, Any]:
         "total_nvdic_width": total_w,      # secondary preferential-guideline key
         "nvdic_center_per_constraint": nvd_c.tolist(),
         "feasible_nvdic": bool(total_c == 0.0 and total_w == 0.0),
+        # Raw Cheng-eq.-4 inputs, so a paper table can SHOW the NVDIC=0 computation
+        # for weakly feasible solutions (referee Minor 8) instead of asserting it.
+        "components_per_constraint": {
+            "g_center": gc.tolist(), "g_halfwidth": gw.tolist(),
+            "b_center": bc.tolist(), "b_halfwidth": bw.tolist(),
+        },
     }
 
 

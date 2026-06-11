@@ -54,12 +54,27 @@ def _load(name: str) -> Optional[Dict[str, Any]]:
 
 
 def _fmt(v: Optional[float], nd: int = 2) -> str:
-    return "--" if v is None else f"{v:.{nd}f}"
+    if v is None or (isinstance(v, float) and v != v):  # None ou NaN
+        return "--"
+    return f"{v:.{nd}f}"
+
+
+CHECK_MODE = False
+_CHECK_FAILURES: List[str] = []
 
 
 def _write(name: str, body: str) -> None:
+    path = TABLES_DIR / name
+    if CHECK_MODE:
+        on_disk = path.read_text() if path.exists() else None
+        if on_disk != body:
+            _CHECK_FAILURES.append(name)
+            print(f"  STALE tables/{name} (committed file differs from regenerated output)")
+        else:
+            print(f"  ok tables/{name}")
+        return
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
-    (TABLES_DIR / name).write_text(body)
+    path.write_text(body)
     print(f"  wrote tables/{name}")
 
 
@@ -80,7 +95,9 @@ def tab_head_to_head() -> None:
                 med = s.get("median")
                 flag = (r"$^{\dagger}$" if (metric == "mean_violation" and d == "uniform"
                                             and meas == "eta_aggregated") else "")
-                cells.append(_fmt(med) + flag)
+                # 3 decimais: a 2 as colunas adversariais parecem duplicar a uniforme
+                # (referee R2, II.D) e o empate exato eta_w/chance fica invisivel.
+                cells.append(_fmt(med, 3) + flag)
             lines.append(f"{label} & " + " & ".join(cells) + r" \\")
         lines += [r"\hline", r"\end{tabular}"]
         _write(fname, "\n".join(lines) + "\n")
@@ -99,10 +116,13 @@ def tab_block_b() -> None:
     res = _load("block_b.json")
     if not res:
         return
-    lines = [r"\begin{tabular}{ccccccccc}", r"\hline",
+    # A coluna de calibracao e a fracao FORTEMENTE viavel a nivel de candidato:
+    # as colunas de existencia por instancia (weak/strong) sao 1.00 em toda celula
+    # deste grid e nao carregam informacao impressa (referee R2, II.F.4).
+    lines = [r"\begin{tabular}{cccccccc}", r"\hline",
              r"$\delta$ & density & mode & "
              r"$\bar\eta$ ($\mu_j\le 0$) & $\bar\eta$ (some $\mu_j>0$) & $\bar\eta$ (pooled) & "
-             r"weak & strong & mean gap \\",
+             r"strong cand.\ share & mean gap \\",
              r"\hline"]
     for r in res["rows"]:
         lines.append(
@@ -110,7 +130,7 @@ def tab_block_b() -> None:
             f"{_fmt(r['field_all_mu_nonpos_mean_eta'], 3)} & "
             f"{_fmt(r['field_some_mu_pos_mean_eta'], 3)} & "
             f"{_fmt(r['field_pooled_mean_eta'], 3)} & "
-            f"{r['weak_feasible_frac']:.2f} & {r['strong_feasible_frac']:.2f} & "
+            f"{_fmt(r.get('strong_candidate_frac'), 2)} & "
             f"{_fmt(r['mean_gap'], 2)}" + r" \\")
     lines += [r"\hline", r"\end{tabular}"]
     _write("tab_blockB.tex", "\n".join(lines) + "\n")
@@ -154,7 +174,9 @@ def tab_microgrid() -> None:
             lines.append(
                 f"{label} & {r['cost']:.1f} & {r['eta_weighted']:.3f} & "
                 f"{r['eta_aggregated']:.3f} & {r['p_violation_any_independent']:.2f} & "
-                f"{r['brittleness']:.2f} & {r['gamma']:.2f} & {r['feasibility']} & "
+                # Gamma a 3 decimais: a 2 os quatro planos viaveis imprimem 0.02 e a
+                # coluna parece constante/igual ao RRF (referee R2, II.E).
+                f"{r['brittleness']:.2f} & {r['gamma']:.3f} & {r['feasibility']} & "
                 f"{r['realized_violation_rate']:.2f} / "
                 f"{r['realized_expected_shortfall']:.2f}" + r" \\")
         lines += [r"\hline", r"\end{tabular}"]
@@ -195,13 +217,22 @@ def tab_cvrp_breadth() -> None:
     _write("tab_cvrp_breadth.tex", "\n".join(lines) + "\n")
 
 
-def main() -> int:
-    print("Emitting paper tables from results/*.json:")
+def main(argv: Optional[List[str]] = None) -> int:
+    global CHECK_MODE
+    args = list(sys.argv[1:] if argv is None else argv)
+    CHECK_MODE = "--check" in args
+    _CHECK_FAILURES.clear()  # main() pode ser chamado mais de uma vez in-process (pytest)
+    verb = "Checking" if CHECK_MODE else "Emitting"
+    print(f"{verb} paper tables from results/*.json:")
     tab_head_to_head()
     tab_block_b()
     tab_h3()
     tab_microgrid()
     tab_cvrp_breadth()
+    if CHECK_MODE and _CHECK_FAILURES:
+        print(f"FAIL: {len(_CHECK_FAILURES)} stale table(s): {', '.join(_CHECK_FAILURES)}")
+        print("Run `python experiments/make_tables.py` and commit the regenerated tables.")
+        return 1
     return 0
 
 

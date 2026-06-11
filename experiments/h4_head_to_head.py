@@ -11,7 +11,7 @@ Methodology fixes vs the original H1 (Major 6(ii)-(iv), via experiments/_stats.p
 cluster bootstrap over grid cells, an exact binomial sign test for the redundancy
 decision (Holm-corrected, thresholds stressed at 0.90/0.95/0.99), and the formal
 material-reversal definition. Candidate pools now INCLUDE a nominally-infeasible
-stratum (labels kept) so Proposition 3's mu_j > 0 branch is exercised (Minor 4).
+stratum (labels kept) so Proposition 4's mu_j > 0 branch is exercised (Minor 4).
 
 Honest-reporting rules (fixed in ANALYSIS_PLAN.md before this run):
 - the (uniform, mean_violation) column for eta_aggregated is flagged "by construction"

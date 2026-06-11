@@ -74,6 +74,27 @@ Protocol (fixed with this specification; implemented by `experiments/h4_head_to_
   > the nominal constraints — each result is nominal-feasible, hence weakly feasible). **Decision
   > thresholds and metrics are unchanged**; only the feasible-sampling method changed. The pilot's
   > numeric results are discarded; the run below is fresh.
+  > **Amendment 2026-06-11 (R4, pre-re-run).** Three protocol upgrades from the fourth referee
+  > round, committed *before* the corresponding campaign re-run (the git timestamp is the
+  > evidence; outcomes are never edited back):
+  > 1. **Exact chance baseline (R4 Claim 7).** The chance (1−ε)-quantile is upgraded from a
+  >    4000-scenario Monte-Carlo quantile to the EXACT quantile of the closed-form aggregate CDF
+  >    `F_S` (Theorem 1 machinery; `OPUUHardness.aggregate_cdf`), with exact per-constraint
+  >    quantiles + Bonferroni aggregation as the documented fallback beyond 12 active
+  >    constraints. Decision thresholds and test statistics are unchanged; every previously
+  >    reported chance row is superseded by the re-run. The Monte-Carlo version remains
+  >    registered as `chance_sampled` (cross-check only; in no experiment list).
+  > 2. **Third ground-truth oracle (R4 Claim 6).** H4 adds the realized NORMALIZED mean
+  >    violation `E_Q[S]/B_x` (B_x = Σ_j β_j, measure-free) alongside rate and raw magnitude.
+  >    Tautology flags, declared up front: (uniform × normalized × η_agg) is a FULL tautology
+  >    (η_agg = 1 − E[S]/B by definition; the cell is printed with a ‡ marker, excluded from
+  >    every claim, and doubles as a closed-form-vs-MC validation); misspecified × normalized ×
+  >    η_agg is partially tautological (shared normalizer, different measure) and is
+  >    claim-eligible only as misspecification degradation. η_w is NOT flagged: it is
+  >    per-constraint-normalized (Σ p_j(1 − E[Z_j⁺]/β_j)), not a deterministic transform of
+  >    E[S]/B.
+  > 3. **H3 grouping.** With the chance baseline exact, it moves from the train-sampled group
+  >    to the analytic group in H3 (scores from the intervals); only bw remains train-sampled.
 - **Ranking direction.** Within each instance, solutions are ranked by *robustness*: η descending,
   brittleness ascending, weak/strong label descending, realized violation rate ascending — so a
   perfect agreement yields Kendall `τ_b = +1`.

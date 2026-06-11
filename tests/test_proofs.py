@@ -46,8 +46,10 @@ def test_mean_violation_identity(rng):
 
 
 def test_width_monotonicity_weighted(rng):
-    """Weighted engine: sign(d eta/d width) = -sign(mu) per constraint, and H non-increasing on
-    nominally-feasible multi-constraint instances (03-monotonicity.md Proposition 3)."""
+    """Weighted engine: sign(d eta/d width) = sign(mu) per constraint (eta' = -mu*E/beta^2 with
+    E <= 0), and H non-increasing on nominally-feasible multi-constraint instances
+    (03-monotonicity.md; paper Proposition 4). The displayed formula itself is exercised by a
+    finite-difference sign check inside check_monotonicity (R4 corrective)."""
     n_ok, n_total, n_multi = checks.check_monotonicity(rng)
     assert n_ok == n_total and n_multi > 0
 

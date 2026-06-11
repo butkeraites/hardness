@@ -39,7 +39,7 @@ $\widehat\beta_j(s)=\mu_j+sH_j$, and $\beta_j(s)=(\mu_j+sH_j)^+$.
 > Fix $\vec x\ge 0$ and constraint $j$, and consider the centered family above on the range
 > $s>s_j^\ast:=(-\mu_j)^+/H_j$ where $\beta_j(s)=\mu_j+sH_j>0$ (for $s\le s_j^\ast$, $\beta_j=0$ and
 > $\eta_j\equiv 1$). Then $\eta_j(s)$ is differentiable and
-> $$\operatorname{sign}\,\eta_j'(s)=-\operatorname{sign}(\mu_j).$$
+> $$\operatorname{sign}\,\eta_j'(s)=\operatorname{sign}(\mu_j).$$
 > Hence:
 > - **$\mu_j\le 0$ (nominal feasible):** $\eta_j$ is **non-increasing** in $s$. So
 >   $\mathcal V(s_1)\subseteq\mathcal V(s_2)\Rightarrow\eta_j(s_2)\le\eta_j(s_1)$ — *enlarging the
@@ -72,7 +72,8 @@ have $\eta_j'=-g'$ with $\operatorname{sign}g'=\operatorname{sign}N$. Reading of
 - $\mu\le 0$: $N=\mu\cdot E\ge 0\Rightarrow g'\ge 0\Rightarrow \eta_j'\le 0$ — **non-increasing**;
 - $\mu>0$: $N=\mu\cdot E\le 0\Rightarrow g'\le 0\Rightarrow \eta_j'\ge 0$ — **non-decreasing**.
 
-Equivalently $\operatorname{sign}\eta_j'(s)=-\operatorname{sign}(\mu_j)$. $\qquad\blacksquare$
+Equivalently $\operatorname{sign}\eta_j'(s)=\operatorname{sign}(\mu_j)$ (wherever $E\ne0$;
+$\eta_j'=-\mu E/\beta^2$ and $E\le0$, so $\eta_j'$ carries the sign of $\mu$). $\qquad\blacksquare$
 
 The single geometric fact doing the work is $D\le\sup D=H$: **the worst case anchors the top of
 the support**, so growing the spread can only pull probability mass *down* from $\beta$ when the
@@ -87,14 +88,14 @@ $$\varphi(s)=\mathbb{E}\bigl[(sD)^+\bigr]=s\,\mathbb{E}[D^+],\qquad
 so for every $s>s_j^\ast=0$
 $$\eta_j(s)=1-\frac{s\,\mathbb{E}[D^+]}{sH}=1-\frac{\mathbb{E}[D^+]}{H},$$
 i.e. $\eta_j(s)$ is **constant** in $s$.
-This is consistent with the sign law ($\operatorname{sign}\eta_j'=-\operatorname{sign}(0)=0$),
+This is consistent with the sign law ($\operatorname{sign}\eta_j'=\operatorname{sign}(0)=0$),
 and it is genuinely attained: a constraint exactly tight at the nominal data has an $\eta_j$
 that widening cannot move. The paper's Prop. 3 statement must say this explicitly rather than
 let the sign convention absorb it.
 
 ### Strictness of the sign law
 
-As displayed, $\operatorname{sign}\eta_j'(s)=-\operatorname{sign}(\mu_j)$ is an *identity of
+As displayed, $\operatorname{sign}\eta_j'(s)=\operatorname{sign}(\mu_j)$ is an *identity of
 signs* only when the factor
 $$E(s)\;:=\;\mathbb{E}\bigl[(D-H)\,\mathbf 1\{\mu_j+sD>0\}\bigr]$$
 is **nonzero**; if $E(s)=0$ then $N=\mu_j E(s)=0$ and the displayed identity degenerates to the
@@ -167,9 +168,11 @@ monotone in width even when every $\mu_j\le0$**: it can dip and then rise.
 ## Numerical corroboration
 
 `check_proofs.py` checks both engines:
-- `check_monotonicity` — the **weighted** engine: $\operatorname{sign}\eta_j' = -\operatorname{sign}\mu_j$
-  on single constraints, and $H=\sum_j p_j\eta_j$ non-increasing on nominally-feasible
-  multi-constraint instances (the theorem above);
+- `check_monotonicity` — the **weighted** engine: $\operatorname{sign}\eta_j' = \operatorname{sign}\mu_j$
+  on single constraints (asserted both as monotone direction along a width grid AND as a
+  central finite-difference sign check of the displayed formula — R4 corrective), and
+  $H=\sum_j p_j\eta_j$ non-increasing on nominally-feasible multi-constraint instances
+  (the theorem above);
 - `check_monotonicity_aggregated` — confirms the **aggregated** engine is *not* monotone
   (counterexamples exist among nominally-feasible instances), locking in the negative result so a
   future "fix" to the engine is not mistaken for a bug.

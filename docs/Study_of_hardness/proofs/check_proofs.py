@@ -142,13 +142,19 @@ def check_identity(rng, trials=400, N=300_000, tol=5e-3):
 
 
 def check_monotonicity(rng, tol=1e-9):
-    """Proposition 03: sign(d eta / d width) = -sign(nominal violation mu). Both branches."""
+    """Proposicao 03: sign(d eta / d width) = sign(mu) (mu = violacao nominal). Ambos os ramos.
+
+    NB historico (R4): a forma simbolica desta docstring dizia `-sign(mu)` — a NEGACAO da lei —
+    enquanto o assert testava so a direcao semantica (mu<=0 -> nao-crescente), que e a verdadeira.
+    A formula exibida agora e testada EXECUTAVELMENTE abaixo (diferenca finita central): toda
+    identidade exibida no paper deve ter um check que a avalia como formula, nao como prosa."""
     def eta_of_s(center_a, half_a, x, center_b, half_b, s):
         c = LPIntervalConstraint(center_a - s * half_a, center_a + s * half_a,
                                  center_b - s * half_b, center_b + s * half_b)
         return OPUUHardness([c], weights=np.array([1.0])).hardness(x, mode="weighted")["eta"]
 
     cases = []
+    n_sign_checks = 0
     for _ in range(40):
         n = rng.integers(1, 4)
         x = rng.uniform(0.1, 4, size=n)
@@ -163,6 +169,20 @@ def check_monotonicity(rng, tol=1e-9):
             ok = all(etas[i + 1] >= etas[i] - tol for i in range(len(etas) - 1))
         cases.append(ok)
         assert ok, f"monotonicity direction violated at mu={mu}: {np.round(etas,4)}"
+        # A FORMULA exibida (Prop. 4): sign eta_j'(s) = sign(mu_j) onde E_j(s) != 0.
+        # Diferenca finita central em pontos interiores; so pontua onde a derivada numerica
+        # e claramente nao-nula (|.| > 1e-6), exatamente a clausula E_j(s) != 0 da proposicao.
+        if abs(mu) > 1e-9:
+            h = 1e-4
+            for s0 in (1.0, 3.0, 6.0):
+                d_num = (eta_of_s(center_a, half_a, x, center_b, half_b, s0 + h)
+                         - eta_of_s(center_a, half_a, x, center_b, half_b, s0 - h)) / (2 * h)
+                if abs(d_num) > 1e-6:
+                    n_sign_checks += 1
+                    assert np.sign(d_num) == np.sign(mu), \
+                        f"sign law violated: sign(eta')={np.sign(d_num)} != sign(mu)={np.sign(mu)} " \
+                        f"at mu={mu}, s={s0}, eta'={d_num}"
+    assert n_sign_checks > 0, "sign-law finite-difference check never exercised"
 
     # Weighted MULTI-constraint: H = sum p_j eta_j must be non-increasing when every mu_j <= 0
     # (the actual Proposition 3 statement -- the single-constraint loop alone gave false assurance).

@@ -14,7 +14,7 @@ Notation is locked to `../main.tex` §3 and to `hardness_fechado.py` (see `00-mo
 | `02-recovery.md` | E2-S03 | Limits: η=1 ⟺ strongly feasible; η→0 infimum. Mean-violation identity (MVI) | E3-S10 | draft |
 | `03-monotonicity.md` | E2-S04 | Width-monotonicity — **weighted engine only**, η↓ iff nominal feasible (reverses otherwise); aggregated engine is **not** monotone | E3-S11 | draft |
 | `04-affine.md` | E2-S05 | η invariant under positive scaling & variable rescaling; NOT translation; aggregated needs *uniform* scaling | E3-S12 | draft |
-| `05-continuity.md` | E2-S06 | η continuous off the degenerate set $D_j$ (zero-width & exactly tight); β=0 boundary characterized by sign of $L_j$ | E3-S13 | draft |
+| `05-continuity.md` | E2-S06 | η continuous off the degenerate set $D_j$ (zero-width & exactly tight); β=0 boundary characterized by sign of $L_j$ | E3-S13 | rewritten (R4 cleanup: coupling + dominated convergence; Irwin–Hall route retired from the proof) |
 | `06-irwin-hall.md` | E2-S07 | Generalized Irwin–Hall CDF + $\int_0^T F$ via inclusion–exclusion | E3-S05 | draft |
 | `07-aggregated.md` | E2-S08 | Exact CDF of $S=\sum_j Z_j^+$ via nested inclusion–exclusion; $\int_0^B F_S$; aggregate MVI | E3-S07 | draft |
 | `08-mc-consistency.md` | E2-S09 | Sampling estimator → η a.s. (Glivenko–Cantelli); $\sqrt N$ CLT for the bootstrap; sample-max caveat | — | draft |

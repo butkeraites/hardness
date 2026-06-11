@@ -309,6 +309,11 @@ def check_continuity(rng, tol=1e-9):
     # (3) proportional collapse [-beta,beta]: eta == 3/4 for all beta (limit != 1)
     etas_prop = [_eta_single(-beta, beta, 0.0) for beta in (0.5, 0.1, 1e-3)]
     assert max(abs(e - 0.75) for e in etas_prop) < 1e-9, etas_prop
+    # (4) Caso 2 da prova nova (R4 cleanup): estritamente fortemente viavel, sup Z < 0
+    #     => eta == 1 numa vizinhanca (perturbacoes pequenas mantem eta = 1 exatamente)
+    for delta in (0.0, 1e-4, 1e-3):
+        e2 = _eta_single(-2.0 + delta, -1.0 + delta, 0.0)
+        assert e2 == 1.0, f"Case 2 (strictly strong) violated: eta={e2} at delta={delta}"
     return worst, etas_fixed[-1], etas_prop[-1]
 
 

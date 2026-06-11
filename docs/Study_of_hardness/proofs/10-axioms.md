@@ -45,21 +45,24 @@ Continuity: $z\mapsto z^+$ is bounded continuous on $[-M,\beta]$.
 3. **General laws.** Empirical measures of $P$ converge weakly on the common support
    $[-M,\beta]$; continuity + step 2 transfer the identity. $\blacksquare$
 
-**No axiom is redundant for the conclusion.** $h=1-\mathbb{E}[(Z^+/\beta)^2]$ satisfies
-(A1)–(A3) + continuity but not (A4) (deficit scales by $c^2$). Dropping (A3) admits the
-$(1-\varepsilon)$-quantile score; dropping (A1)'s endpoint admits $h\equiv$ affine reshapes.
+**Independence remarks.** $h=1-\mathbb{E}[(Z^+/\beta)^2]$ satisfies (A1)–(A3) + continuity but
+not (A4) (deficit scales by $c^2$), so (A4) is not redundant; (A3) is what excludes the
+quantile- and worst-case-type scores. **(A2) is implied** by (A1)+(A3)+(A4)+continuity (the
+uniqueness proof never invokes it and the unique solution satisfies it); it is retained as a
+transparent consistency requirement, not an independent axiom. The quantile score fails (A1)
+*and* (A3), so no single axiom drop admits it.
 
 ## Separation table (paper Table `tab:axioms`)
 
 | score | fails | witness |
 |---|---|---|
 | worst-case brittleness | (A3) | mix $\delta_\beta,\delta_0$ at $\tfrac12$: sup of mixture is still $\beta$ → score $0$, affine value $\tfrac12$ |
-| chance $(1-\varepsilon)$-quantile | (A3), (A1) | same mixture: $q_{1-\varepsilon}=\beta$ for $\varepsilon<\tfrac12$; zero of a tail statistic ≠ strong feasibility |
-| CVaR$_\alpha$ of $Z^+$ | (A3), (A1) | mixture-concave; small violation mass below the tail level is invisible |
+| chance $(1-\varepsilon)$-quantile | (A3), (A1) | same mixture: $q_{1-\varepsilon}=\beta$ for $\varepsilon<\tfrac12$; the zero of a *quantile* ≠ strong feasibility (mass below the $(1-\varepsilon)$ level is invisible) |
+| CVaR$_\alpha$ of $Z^+$ | (A3) | mixture-concave (min of affine functionals), not affine; it satisfies (A1)/(A2)/(A4) — CVaR$_\alpha(Z^+)\ge\mathbb E[Z^+]>0$ whenever $P(Z>0)>0$, so its zero does characterize strong feasibility |
 | NVDIC | (A1), (A3), (A4) | $0$ for every midpoint-feasible solution |
 | RRF | (A1) | unbounded radius; depends on no violation law (A3/A4 vacuous) |
 | $\Gamma$-protection | (A1) | unbounded budget; measure-free |
-| feasibility label | (A3), (A4) | mix strong + violated laws: label of the mixture is "weak", not the average |
+| feasibility label | (A3), (A4) | mix $\delta_\beta,\delta_0$ at $\lambda=\tfrac14$: mixture is "weak" ($\tfrac12$ rescaled) $\ne$ affine value $\tfrac34$ (note: at $\lambda=\tfrac12$ the label coincides with the average — the witness needs $\lambda\ne\tfrac12$) |
 
 ## What `check_axioms` verifies numerically (engine-level, not arithmetic)
 

@@ -101,45 +101,76 @@ def _score_panel(inst: Dict[str, Any], prob: Problem, plans: Dict[str, np.ndarra
     return rows
 
 
+# (medida -> higher_is_better) das colunas do painel; orientacao igual a do REGISTRY.
+_PANEL_MEASURES = dict(
+    eta_weighted=True,
+    eta_aggregated=True,
+    brittleness=False,
+    gamma=True,
+    rrf=True,
+    nvdic=False,
+    feasibility=True,
+    # O baseline do confound do referee: "rank por custo de capital: mais gasto,
+    # mais robusto" — gasto como proxy de robustez (maior = melhor). No painel
+    # legado isso imprime o rho = 1.00 verbatim; na fronteira e non-ranking (None).
+    cost_spend_proxy=True,
+)
+_PANEL_ORACLES = ("realized_violation_rate", "realized_expected_shortfall")
+
+
 def _panel_headline(rows: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
     """Data-driven headline for one panel: who each measure picks, and each measure's
-    Spearman rho against realized robustness (higher rho = tracks the ground truth)."""
+    Spearman rho against realized robustness (higher rho = tracks the ground truth).
+
+    Divulgacao completa (referee R2, II.B): o rho e reportado para AMBOS os oraculos
+    (taxa de violacao realizada; shortfall esperado realizado) em AMBOS os pools
+    (painel completo; subpool nominalmente viavel), nunca so na celula favoravel."""
     feas = {n: r for n, r in rows.items() if r["feasibility"] >= 1}
-    pool = feas if feas else rows
-    names = list(pool)
-    short = np.array([pool[n]["realized_expected_shortfall"] for n in names])
+    pools = dict(full_panel=rows, feasible_only=feas if feas else rows)
 
-    def _rho(vals: np.ndarray, higher_better: bool) -> Any:
-        v = vals if higher_better else -vals
-        if np.ptp(v) == 0.0 or np.ptp(short) == 0.0:
+    def _rho(pool: Dict[str, Dict[str, Any]], measure: str, oracle: str) -> Any:
+        names = list(pool)
+        key = "cost" if measure == "cost_spend_proxy" else measure
+        vals = np.array([float(pool[n][key]) for n in names])
+        target = np.array([float(pool[n][oracle]) for n in names])
+        v = vals if _PANEL_MEASURES[measure] else -vals
+        if np.ptp(v) == 0.0 or np.ptp(target) == 0.0:
             return None  # non-ranking on this panel (degenerate — reported, not scored)
-        return round(float(spearmanr(v, -short).statistic), RD)
+        return round(float(spearmanr(v, -target).statistic), RD)
 
-    eta_w = np.array([pool[n]["eta_weighted"] for n in names])
-    eta_a = np.array([pool[n]["eta_aggregated"] for n in names])
-    brit = np.array([pool[n]["brittleness"] for n in names])
-    cost = np.array([pool[n]["cost"] for n in names])
-    gam = np.array([pool[n]["gamma"] for n in names])
+    spearman = {
+        pool_name: {
+            "n": len(pool),
+            "plans": sorted(pool),
+            "by_oracle": {
+                oracle: {m: _rho(pool, m, oracle) for m in _PANEL_MEASURES}
+                for oracle in _PANEL_ORACLES
+            },
+        }
+        for pool_name, pool in pools.items()
+    }
 
+    pool = pools["feasible_only"]
+    cost = np.array([pool[n]["cost"] for n in pool])
     return dict(
         n_feasible=len(feas),
         # eta-best by the PRIMARY engine (weighted, p_j = 1/m); aggregated reported too.
         eta_best=max(pool, key=lambda n: pool[n]["eta_weighted"]),
         eta_aggregated_best=max(pool, key=lambda n: pool[n]["eta_aggregated"]),
         brittleness_best=min(pool, key=lambda n: pool[n]["brittleness"]),
+        # melhor realizado, um por oraculo — os dois NAO coincidem em geral
+        # ("two numbers, two questions", paper §3.5).
         realized_best=min(pool, key=lambda n: pool[n]["realized_expected_shortfall"]),
+        realized_rate_best=min(pool, key=lambda n: pool[n]["realized_violation_rate"]),
         cost_constant=bool(np.ptp(cost) < 1e-9),
-        spearman_vs_realized=dict(
-            eta_weighted=_rho(eta_w, True),
-            eta_aggregated=_rho(eta_a, True),
-            brittleness=_rho(brit, False),
-            # The referee's confound baseline is "rank by capital cost: more spend,
-            # more robust" — spend as a robustness proxy (higher = better). On the
-            # legacy panel this prints the rho = 1.00 verbatim; on the frontier it
-            # is non-ranking (None).
-            cost_spend_proxy=_rho(cost, True),
-            gamma=_rho(gam, True),
-        ),
+        spearman=spearman,
+        # Celula historica do headline (subpool viavel x oraculo de magnitude),
+        # mantida para compatibilidade; e UMA celula da matriz acima.
+        spearman_vs_realized={
+            m: spearman["feasible_only"]["by_oracle"]["realized_expected_shortfall"][m]
+            for m in ("eta_weighted", "eta_aggregated", "brittleness",
+                      "cost_spend_proxy", "gamma")
+        },
         nvdic_all_zero_feasible=bool(all(r["nvdic"] == 0.0 for r in feas.values()))
         if feas else None,
     )

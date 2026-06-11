@@ -64,8 +64,8 @@ measures, plus two case studies (iso-cost microgrid sizing; CVRP benchmarks with
 linear-time evaluation), reporting hardness jointly with violation probability throughout:
 $\eta$ remains rankable where worst-case and center/half-width scores degenerate, and orders
 solutions differently from worst-case brittleness where both rank. Boundedness and the
-mean-violation identity are mechanized in a zero-postulate Agda development against an
-explicitly axiomatized integration interface; all remaining propositions are verified
+complementarity half of the mean-violation identity are mechanized in a zero-postulate Agda
+development against an explicitly axiomatized integration interface; all remaining propositions are verified
 numerically by a seeded executable cross-check harness, and every artifact is released for
 reproduction.
 \end{abstract}
@@ -89,7 +89,7 @@ everything a solution does on the rest of the uncertainty set into its single mo
 scenario, which can be overly conservative \citep{Roy2010}.
 
 \paragraph{Proposal.}
-This paper proposes \emph{hardness}, and states plainly what it is. For each constraint $j$ of
+This paper proposes \emph{hardness} and states plainly what it is. For each constraint $j$ of
 an interval LP, let $Z_j$ be the random constraint violation when the interval data are given a
 declared \emph{reference measure} (uniform, independent on the box --- a normalization device
 chosen for definiteness, not a claim about nature; \S\ref{sec:def-hardness}), and let $\beta_j$
@@ -154,12 +154,15 @@ work (\S\ref{sec:discussion}).
         form for every $x\ge0$: boundedness, recovery of the feasibility classes, the signed
         width-monotonicity law with boundary and strictness conditions, positive scale
         invariance, and continuity; the aggregated variant is shown \emph{not} width-monotone.
-        Boundedness and the mean-violation identity are mechanized in a zero-postulate Agda
-        development against an axiomatized integration interface; all propositions are verified
-        by a seeded numerical cross-check harness (Appendix~\ref{app:repro}).
+        Boundedness and the complementarity half of the mean-violation identity are mechanized
+        in a zero-postulate Agda development against an axiomatized integration interface; all
+        propositions are verified by a seeded numerical cross-check harness
+        (Appendix~\ref{app:repro}).
   \item \textbf{A computational study under a committed analysis plan}
-        (\S\ref{sec:hardness-01lp}): divergence from six baselines with the closed-form
-        weighted engine (hypothesis H1); head-to-head rank validity for \emph{all} measures
+        (\S\ref{sec:hardness-01lp}): divergence from seven baselines with the closed-form
+        weighted engine (hypothesis H1; six on the feasible-pool protocol of
+        Table~\ref{tab:h1}, the $\Gamma$ protection level via the mixed-pool sign test of
+        \S\ref{sec:blockC-comparison}); head-to-head rank validity for \emph{all} measures
         against Monte-Carlo ground truths under the reference measure and under misspecified
         evaluation measures; an iso-cost microgrid case study with capital cost as an explicit
         competitor; and CVRP benchmarks scored by the exact $O(m)$ aggregated engine with the
@@ -1249,7 +1252,9 @@ step: for each seeded instance it solves the most favorable and the most restric
 with CBC, labels candidate solutions weakly or strongly feasible accordingly, and computes the best
 and worst optimal values. The reproduced classifications behave as the theory predicts --- strong
 feasibility erodes and the attainable objective range widens as the uncertainty width $\delta$
-grows --- and these labels and value ranges are the inputs that the experiments below refine. The
+grows (the erosion is printed in the strongly-feasible candidate share of
+Table~\ref{tab:blockB-summary}) --- and these labels and value ranges are the inputs that the
+experiments below refine. The
 full reproduction protocol, per-cell tables, and figures are released with the repository
 artifacts and are omitted here.
 
@@ -1274,7 +1279,9 @@ them by hardness $\eta$ (weighted engine, $p_j=1/m$) and by each baseline. For e
 compute Kendall's $\tau_b$ between the $\eta$-ranking and each baseline ranking. The redundancy
 decision is a named test: H$_0$ ``median $\tau_b\ge0.95$'' (i.e.\ at most $2.5\%$ of solution
 pairs ordered discordantly) is tested by an \emph{exact one-sided binomial sign test at the
-grid-cell level} --- cells, not instances, are the exchangeable units --- with Holm correction
+grid-cell level} ($16$ cells: two variable kinds $\times$ two uncertainty modes $\times$ four
+widths, $30$ instances per cell) --- cells, not instances, are the exchangeable units --- with
+Holm correction
 across baselines, cluster (cell-blocked) bootstrap confidence intervals for medians, and the
 decision additionally reported at thresholds $\tau_0\in\{0.90,0.95,0.99\}$. The panel: worst-case
 brittleness $\beta$; the NVDIC of \citet{Cheng2017} (the closest \emph{rankable} comparator in
@@ -1291,7 +1298,9 @@ decisively against NVDIC ($\tau_b=0.49$)---the comparator built, like ours, from
 interval-constraint violation, but from a center/halfwidth summary rather than from the violation
 law. The least divergent baselines are the worst-case brittleness ($\tau_b=0.84$) and the
 chance-constraint quantile ($\tau_b=0.82$). Under the stricter cell-level sign test on the mixed
-pools (feasible + infeasible strata), the picture sharpens in an instructive way: redundancy is
+pools (feasible + infeasible strata; $466$ scored instances over the same $16$ cells, median
+pool size $22.5$ candidates --- deliberately smaller than the $29$--$43$-route pools of the CVRP
+study, \S\ref{sec:scaled-validation}), the picture sharpens in an instructive way: redundancy is
 rejected for NVDIC, the radius of robust feasibility, bw-robustness, the feasibility label, and
 the $\Gamma$ protection level, but \emph{not} for worst-case brittleness (median $\tau_b=0.90$,
 cluster CI $[0.85,\,0.96]$, sign-test $p=0.40$) or the chance quantile: once nominally infeasible
@@ -1303,8 +1312,10 @@ carry the case for $\eta$ against brittleness; the decisive question is who orde
 \begin{table}[H]
 \centering
 \caption{Rank divergence of hardness from each baseline (median Kendall $\tau_b$ across instances;
-$95\%$ bootstrap CI). A baseline is redundant with $\eta$ iff median $\tau_b \ge 0.95$; all are
-rejected (Holm-corrected). Lower $\tau_b$ = more divergent.}
+$95\%$ bootstrap CI). A baseline is redundant with $\eta$ iff median $\tau_b \ge 0.95$; on this
+feasible-pool protocol all six are rejected (Holm-corrected). Under the mixed-pool cell-level
+sign test the brittleness and chance-quantile decisions are \emph{not} rejected; see text.
+Lower $\tau_b$ = more divergent.}
 \label{tab:h1}
 \begin{tabular}{lcc}
 \hline
@@ -1338,44 +1349,89 @@ where a worst-case bound cannot.
 under misspecified ones.}
 Low $\tau_b$ against a baseline shows only that $\eta$ orders solutions \emph{differently}; the
 decisive comparison is $\tau_b$(measure, ground truth) for \emph{every} measure, side by side.
-Table~\ref{tab:headtohead} reports it: for each measure, the median per-instance Kendall $\tau_b$
-between the measure's ranking and the realized violation-rate ranking, where the Monte-Carlo
+Tables~\ref{tab:headtohead} and~\ref{tab:headtoheadmag} report it under both ground-truth
+families --- the realized violation \emph{rate} (how often a solution violates) and the
+realized mean violation \emph{magnitude} (how badly): for each measure, the median per-instance
+Kendall $\tau_b$ between the measure's ranking and the realized ranking, where the Monte-Carlo
 oracle draws from the uniform reference measure \emph{and} from each misspecified evaluation
 distribution of \S\ref{sec:measure} (truncated normals on the box; one-factor Gaussian copulas
 with exactly uniform marginals, so only the independence assumption is violated; adversarial
-mixtures placing mass $\varepsilon$ on the worst decile). Three observations:
+mixtures placing mass $\varepsilon$ on the worst decile). Four observations:
 \begin{itemize}
-  \item \textbf{The weighted hardness attains the highest median in every column} --- $0.91$
-        under the reference measure and $0.87$--$0.91$ under every misspecified oracle. Under the
-        reference measure its cluster CI $[0.907,\,0.919]$ is separated from the best
-        distribution-free competitor, worst-case brittleness ($0.870$, CI $[0.842,\,0.882]$);
-        under the misspecified oracles the lead persists in median in every column, by margins of
-        $0.02$--$0.04$.
+  \item \textbf{Under the violation-rate oracle the weighted hardness is never beaten in
+        median in any column} --- $0.912$ under the reference measure and $0.870$--$0.913$
+        under every misspecified oracle. Under the reference measure its cluster CI
+        $[0.907,\,0.919]$ is separated from the best distribution-free competitor, worst-case
+        brittleness ($0.870$, CI $[0.842,\,0.882]$). Under the misspecified oracles the lead
+        over the runner-up is $0.02$--$0.04$ in four of the six columns, narrows to $0.008$
+        under copula $\rho=0.9$, and vanishes under the peaked truncated normal, where
+        $\eta_{\mathrm w}$ and the chance quantile tie \emph{exactly} (both medians $0.872$:
+        on pools of $\approx22$ candidates $\tau_b$ lives on a discrete grid, so exact median
+        coincidences are unsurprising).
+  \item \textbf{No measure leads both oracle families.} Under the mean-magnitude oracle
+        (Table~\ref{tab:headtoheadmag}) the chance quantile is first in every column
+        ($0.955$--$0.978$), worst-case brittleness second ($0.889$--$0.953$), and the weighted
+        hardness third ($0.889$--$0.908$). Since \S\ref{sec:reading} reads $\eta$ as a
+        normalized expected-severity measure, the magnitude family is the natural target for
+        it, and we state the outcome plainly rather than leading with the family $\eta$ wins.
+        The composite claim that survives both tables is deliberately modest: the weighted
+        hardness and the chance quantile are the only measures inside the top three of every
+        column under \emph{both} families, and of the two, $\eta_{\mathrm w}$ has the higher
+        worst-column median across all fourteen columns ($0.870$ vs.\ $0.862$) --- while the
+        chance quantile buys its magnitude-family lead with scenario sampling, where
+        $\eta_{\mathrm w}$ is evaluated exactly. The paper's empirical case accordingly rests
+        on calibration, exact evaluation, and rankability, not on validity dominance.
   \item \textbf{The degradation is graceful, not catastrophic.} The reference-measure dependence
-        the measure inherits from Definition~1 costs at most $0.04$ of median $\tau_b$ at the
+        the measure inherits from Definition~1 costs at most $0.043$ of median $\tau_b$ at the
         strongest misspecifications tested (peaked truncated normal; copula $\rho=0.9$) --- and
-        $\eta$ under the \emph{wrong} measure still tracks the oracle better than every measure
-        that uses no measure at all.
+        $\eta$ under the \emph{wrong} measure still tracks the violation-rate oracle better than
+        every measure that uses no measure at all. Under the magnitude oracle that is no longer
+        true: worst-case brittleness, which uses no measure, tracks realized magnitude more
+        closely there.
   \item \textbf{Degeneracy is reported, never scored.} A measure constant on a pool is excluded
         from its own $\tau$ summaries and counted as non-ranking instead ($\Gamma$: $24\%$ of
         pools; all others $\le3\%$ here; the case studies below show regimes where NVDIC's
         non-ranking share reaches $100\%$).
 \end{itemize}
-The $(\text{uniform oracle},\ \text{mean-magnitude})$ companion column for the \emph{aggregated}
+The $(\text{uniform oracle},\ \text{mean-magnitude})$ cell for the \emph{aggregated}
 variant is flagged in the artifact as near-tautological ($\eta_{\mathrm{agg}}$ is a deterministic
-transform of $\mathbb{E}[S]$ under the reference measure) and is excluded from every claim;
-the violation-\emph{rate} oracle reported here is not subject to that circularity.
+transform of $\mathbb{E}[S]$ under the reference measure), is marked $^{\dagger}$ in
+Table~\ref{tab:headtoheadmag}, and is excluded from every claim; the violation-\emph{rate}
+oracle of Table~\ref{tab:headtohead} is not subject to that circularity.
 
 \begin{table}[H]
 \centering
-\caption{Head-to-head validity: median per-instance Kendall $\tau_b$ between each measure's
-ranking and the realized violation-rate ranking, per evaluation distribution (columns). The
-scored measures use only the interval data throughout; only the Monte-Carlo oracle moves.
-Cluster-bootstrap CIs and the magnitude-oracle companion table are in the repository artifact.
-Generated by \texttt{experiments/h4\_head\_to\_head.py}.}
+\caption{Head-to-head validity under the violation-\emph{rate} oracle: median per-instance
+Kendall $\tau_b$ between each measure's ranking and the realized violation-rate ranking, per
+evaluation distribution (columns). The scored measures use only the interval data throughout;
+only the Monte-Carlo oracle moves. Each measure's median is taken only over the pools it can
+rank: pools on which a measure is constant are excluded from that measure's summary and
+counted as non-ranking instead ($\Gamma$: $24\%$ of pools, $n=356$ of $466$; all other
+measures $\le3\%$, $n\ge452$). The adversarial columns track the uniform column closely by
+construction: the contamination sends a scenario to the worst decile with probability
+$\varepsilon$, where essentially every unprotected candidate violates, so realized rates shift
+approximately affinely ($r\mapsto(1-\varepsilon)r+\varepsilon$) without reordering candidates
+within a pool, and the rank-based medians move only at the third decimal. Cluster-bootstrap
+CIs are in the repository artifact; the magnitude-oracle companion is
+Table~\ref{tab:headtoheadmag}. Generated by \texttt{experiments/h4\_head\_to\_head.py}.}
 \label{tab:headtohead}
 \scriptsize
 \input{tables/tab_head_to_head}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Companion under the mean violation-\emph{magnitude} oracle: median per-instance
+Kendall $\tau_b$ between each measure's ranking and the realized mean-magnitude ranking, per
+evaluation distribution. Here the chance $(1{-}\varepsilon)$-quantile leads every column
+($0.955$--$0.978$), worst-case brittleness is second ($0.889$--$0.953$), and the weighted
+hardness third ($0.889$--$0.908$); see the discussion in the text. $^{\dagger}$near-tautological
+cell, excluded from every claim: $\eta_{\mathrm{agg}}$ is a deterministic transform of
+$\mathbb{E}[S]$ under the uniform reference measure (artifact flag). Non-ranking exclusions as
+in Table~\ref{tab:headtohead}. Generated by \texttt{experiments/h4\_head\_to\_head.py}.}
+\label{tab:headtoheadmag}
+\scriptsize
+\input{tables/tab_head_to_head_magnitude}
 \end{table}
 
 \paragraph{Out-of-sample top-pick selection.}
@@ -1437,12 +1493,14 @@ table, and figure — regenerates from one seeded script.
 
 \paragraph{The signed law, confirmed in both directions.}
 Table~\ref{tab:blockB-summary} reports the per-cell stratified means together with the
-instance-level weak/strong feasibility rates (the calibration columns of \S6.1). Two sweeps are
+strongly-feasible candidate share (the calibration column of \S6.1; the instance-level
+weak/strong existence rates are $1.00$ throughout this grid and live in the artifact). Two
+sweeps are
 run: a \emph{field} sweep, in which candidate pools are re-solved at every width (pool composition
 may drift with $\delta$), and a \emph{fixed-solutions} sweep, in which the pools built at
 $\delta=0.05$ are re-scored under centered enlargements of the same intervals --- exactly the
 setting of Proposition~\ref{prop:monotone}. The outcome is an empirical confirmation of the signed
-law in both directions, in every one of the eight (density~$\times$~mode) cells:
+law in both directions, in every one of the four (density~$\times$~mode) cells:
 
 \begin{itemize}
   \item \textbf{nominally feasible stratum (all $\mu_j\le0$):} the mean $\eta$ is non-increasing
@@ -1463,7 +1521,10 @@ nominally infeasible candidates, and an unstratified mean mixes the two signed d
 \caption{Hardness across the design grid, stratified by the hypothesis of
 Proposition~\ref{prop:monotone} (field sweep): per-cell mean $\eta$ on the nominally feasible
 stratum (all $\mu_j\le0$), on the nominally infeasible stratum (some $\mu_j>0$), and pooled,
-with instance-level weak/strong feasibility rates and the mean robustness gap. Generated by
+with the share of pool candidates that are strongly feasible --- the calibration column: it
+erodes as $\delta$ grows, while the instance-level weak/strong \emph{existence} rates are
+$1.00$ in every cell of this grid and are therefore reported in the artifact only --- and the
+mean robustness gap. Generated by
 \texttt{experiments/block\_b.py} (seed in \texttt{REPRODUCE.md}).}
 \label{tab:blockB-summary}
 \scriptsize
@@ -1496,15 +1557,24 @@ competitor: for a fixed solution we compute its \emph{protection level}
 $\Gamma(x)=\min_j\max\{\Gamma\ge0:\ \mu_j+(\text{sum of the $\Gamma$ largest per-term
 half-widths of row }j)\le0\}$ --- the largest deviation budget the solution absorbs while
 remaining feasible, the per-solution analogue of the Bertsimas--Sim budget --- and enter it as a
-row of every analysis in \S\ref{sec:divergence}. Three quantitative findings replace the scatter:
+row of every analysis in \S\ref{sec:divergence}. $\Gamma$ is a relative of the radius of robust
+feasibility but not its alias: per constraint, the radius inflates \emph{all} half-widths
+uniformly while $\Gamma$ spends its budget on the \emph{largest} half-widths first, so in the
+sub-unit regime $\Gamma_j=\mathrm{slack}_j/d_{(1)}\ge\mathrm{slack}_j/\sum_i d_i=\mathrm{RRF}_j$,
+with equality exactly when the row carries a single uncertain term (both reduce to the
+slack-to-half-width ratio) or the nominal point is tight or already infeasible (both $0$); on the design
+grid the two are far apart ($\Gamma$ non-ranking on $24\%$ of pools versus $0.2\%$ for the
+radius, and the two occupy clearly separated rows of Table~\ref{tab:headtohead}).
+Three quantitative findings replace the scatter:
 (i) the redundancy null ``median $\tau_b(\eta,\Gamma)\ge0.95$'' is \emph{rejected} (cell-level
 sign test, Holm-corrected) --- the two measures genuinely order solutions differently; (ii)
 $\Gamma$ is \emph{non-ranking} on $24\%$ of candidate pools (it assigns budget $0$ to every
 nominally tight candidate), where $\eta$ still resolves; and (iii) head-to-head against the
-realized-robustness oracle, $\Gamma$'s median $\tau_b$ ranges over $0.65$--$0.79$ across the
+realized violation-rate oracle, $\Gamma$'s median $\tau_b$ ranges over $0.65$--$0.79$ across the
 evaluation measures versus $0.87$--$0.91$ for the weighted hardness
-(Table~\ref{tab:headtohead}). The two indices capture related but distinct information, and where
-they disagree the distribution-aware score tracks the oracle better.
+(Table~\ref{tab:headtohead}; under the magnitude oracle of Table~\ref{tab:headtoheadmag} the gap
+persists, $0.64$--$0.75$ versus $0.89$--$0.91$). The two indices capture related but distinct
+information, and where they disagree the distribution-aware score tracks the oracle better.
 
 We close the study by working the measure end to end on three case studies.
 
@@ -1814,28 +1884,49 @@ costs were \emph{not} equal --- they ranged from $50.5$ to $56.2$, an $\approx11
 on that pool the realized-robustness ranking coincides exactly with the cost ranking: ranking the
 plans by spend alone attains Spearman $\rho=1.00$ against the ground truth, with no probability
 theory at all (Table~\ref{tab:microgrid-legacy} keeps this panel, with the spend ranking printed as
-an explicit competitor). Such a design cannot distinguish $\eta$ from a ``more spend, more
+an explicit competitor; the spend--$\eta_{\mathrm w}$ equality holds in every pool~$\times$~oracle
+cell of the artifact, both dropping to $0.97$ only under the rate oracle on that five-plan
+panel). Such a design cannot distinguish $\eta$ from a ``more spend, more
 robust'' heuristic. The revised primary panel therefore scores a genuine \emph{iso-cost frontier}:
 seven plans of identical capital cost by construction (the firm backbone is fixed; the renewable
 budget is swept from wind-only to solar-only), so the spend ranking is constant --- formally
 non-ranking --- and any separation between plans comes from the uncertainty structure alone.
 
 \paragraph{The decision $\eta$ changes, at fixed cost.} Table~\ref{tab:microgrid-frontier} scores
-the frontier. The realized-robustness ground truth (Monte-Carlo shortfall probability and expected
-total shortfall on an independent $2\times10^5$-scenario evaluation sample) is best at the
-one-third-solar mix, and the weighted hardness picks exactly that plan ($\eta_{\mathrm w}$ is
-maximal at the realized-best mix; Spearman $\rho=0.90$ against realized robustness, the highest
-of every measure on the frontier). Worst-case brittleness picks a different, wind-heavier mix
-($\rho=0.50$): the one-third-solar plan has the \emph{larger} worst case ($\beta=7.08$ vs.\
-$5.89$\,MW) yet the smaller expected shortfall ($1.08$ vs.\ $1.24$\,MW) and is preferred by
-$\eta$ --- the worst-case-versus-distribution reversal of \S\ref{sec:divergence}, now at
-strictly identical spend. The $\Gamma$ protection level tracks the oracle at $\rho=0.70$;
-the spend ranking, by construction, cannot rank at all. NVDIC remains zero on the four nominally
+the frontier. Realized robustness is measured by \emph{two} oracles on an independent
+$2\times10^5$-scenario evaluation sample --- the realized shortfall \emph{rate} and the realized
+expected total shortfall (\emph{magnitude}) --- and, per \S\ref{sec:reading}, they answer
+different questions and reward different plans here. Unless stated otherwise, rank correlations
+are computed on the five weakly feasible plans (the label of \S\ref{sec:measure} marks the two
+most solar-heavy plans infeasible), with the full seven-plan value in parentheses
+(the complete pool~$\times$~oracle matrix is emitted with the artifact). Under the
+\emph{magnitude} oracle the ground truth is best at the one-third-solar mix and the weighted
+hardness picks exactly that plan: $\eta_{\mathrm w}$ attains Spearman $\rho=0.90$ ($0.96$), the
+highest of every measure under this oracle; the aggregated variant --- the engine
+\S\ref{sec:scaled-validation} deploys at scale --- tracks it at $\rho=0.60$ ($0.86$), worst-case
+brittleness at $0.50$ ($0.82$), and the $\Gamma$ protection level at $0.70$ ($0.85$). Under the
+\emph{rate} oracle the ordering reverses: brittleness is the best tracker ($\rho=1.00$; $0.99$),
+against $0.70$ ($0.88$) for $\eta_{\mathrm w}$, and brittleness's preferred wind-heavier mix is
+the rate-minimal plan (realized rate $0.49$, vs.\ $0.53$ for $\eta$'s pick). This is the
+worst-case-versus-distribution reversal of \S\ref{sec:divergence} --- and the
+two-numbers-two-questions split of \S\ref{sec:reading} --- realized at strictly identical
+spend: the one-third-solar plan has the \emph{larger} worst case ($\beta=7.08$ vs.\
+$5.89$\,MW) and falls short slightly more often, yet its expected shortfall is smaller
+($1.08$ vs.\ $1.24$\,MW). $\eta$'s pick minimizes \emph{how badly} the system falls short at
+equal cost; brittleness's pick minimizes \emph{how often}; neither subsumes the other, which
+is why \S\ref{sec:reading} mandates reporting both numbers. On this two-term family the
+$\Gamma$ protection level stays close to the radius of robust feasibility
+(\S\ref{sec:blockC-comparison}): it coincides with the radius exactly on the single-source
+corner plans and on the nominally infeasible ones, and exceeds it on the mixed plans ($0.021$
+vs.\ $0.011$ at the half-solar mix), so its column here is best read as a budgeted feasibility
+margin rather than a fully independent competitor.
+The spend ranking, by construction, cannot rank at all. NVDIC remains zero on the four nominally
 feasible mixes (it cannot separate them) and becomes positive only on the nominally violated
 solar-heavy end of the frontier --- e.g.\ total center-degree $0.047$ at two-thirds solar ---
 illustrating both its degeneracy where the decision is made and the computation behind the zeros
 (the per-constraint center/halfwidth components are emitted with the artifact). Joint reporting
-per \S\ref{sec:measure}: the frontier's best plan still violates with probability $\approx0.53$
+per \S\ref{sec:measure}: $\eta$'s pick on the frontier still violates with probability
+$\approx0.53$
 --- its $\eta_{\mathrm w}=0.899$ is a magnitude statement, not a protection probability ---
 and the legacy panel's solar-heavy plan shows the starkest case, $\eta_{\mathrm w}=0.655$
 with a realized shortfall probability of $100\%$.
@@ -1855,8 +1946,10 @@ and Figure~\ref{fig:microgrid-cdf} is produced by a committed script
 hardness (weighted and aggregated), the joint violation probability $P(\mathrm{viol})$ under the
 reference measure, worst-case brittleness $\beta$ (MW), the $\Gamma$ protection level, the
 feasibility class, and realized Monte-Carlo robustness. Cost cannot rank this panel by
-construction; $\eta_{\mathrm w}$'s top pick is the realized-safest plan. Generated by
-\texttt{experiments/case\_microgrid.py}.}
+construction. $\eta_{\mathrm w}$'s top pick minimizes the realized \emph{expected shortfall},
+while worst-case brittleness's pick minimizes the realized shortfall \emph{rate}; correlations
+under both oracles, on the feasible subpool and the full panel, are reported in the text.
+Generated by \texttt{experiments/case\_microgrid.py}.}
 \label{tab:microgrid-frontier}
 \input{tables/tab_microgrid_frontier}
 \end{table}
@@ -1866,7 +1959,8 @@ construction; $\eta_{\mathrm w}$'s top pick is the realized-safest plan. Generat
 \footnotesize
 \caption{Legacy cost-graded panel (secondary): the submitted version's five plans, kept to make
 the confound explicit --- the spend ranking attains Spearman $\rho=1.00$ against realized
-robustness here, equal to $\eta_{\mathrm w}$'s, which is why this design cannot separate the two.
+robustness here (feasible subpool, either oracle), equal to $\eta_{\mathrm w}$'s in every
+pool~$\times$~oracle cell, which is why this design cannot separate the two.
 NVDIC is zero on every weakly feasible plan in this panel. Generated by
 \texttt{experiments/case\_microgrid.py}.}
 \label{tab:microgrid-legacy}
@@ -1877,11 +1971,13 @@ NVDIC is zero on every weakly feasible plan in this panel. Generated by
 \centering
 \includegraphics[width=0.82\linewidth]{img/microgrid_shortfall_cdf.png}
 \caption{Empirical CDF of the total supply shortfall $S=\sum_j (g_j)_+$ over the two critical
-periods, for the two frontier plans the measures disagree about: the realized-best one-third-solar
-mix ($\eta$'s top pick) and the wind-heavier mix preferred by worst-case brittleness --- at
-identical capital cost. The $\eta$-preferred plan raises the CDF across the bulk (less frequent,
-smaller shortfalls) while carrying the longer extreme tail (larger $\beta$, dotted lines).
-Worst-case ranking fixates on the tail; $\eta$ rewards the bulk, matching realized robustness.}
+periods, for the two frontier plans the measures disagree about: the one-third-solar mix
+(realized-best by \emph{expected shortfall}; $\eta$'s top pick) and the wind-heavier mix
+preferred by worst-case brittleness (realized-best by shortfall \emph{rate}) --- at
+identical capital cost. The $\eta$-preferred plan raises the CDF across the bulk (smaller
+shortfalls when they occur) while carrying the longer extreme tail (larger $\beta$, dotted
+lines). Worst-case ranking fixates on the tail; $\eta$ rewards the bulk, matching realized
+expected shortfall --- while the wind-heavier plan is the one that falls short least often.}
 \label{fig:microgrid-cdf}
 \end{figure}
 
@@ -1964,14 +2060,18 @@ family} (each assigns one value to all routes; non-ranking fraction $100\%$), so
 the candidates at all. Second, $\eta$ is non-redundant with worst-case brittleness --- the one
 baseline that ranks these routes in both regimes --- in every family-$k$ cell: median Kendall
 $\tau_b$ ranges from $0.41$ to $0.80$ under demand (the maximum, on Golden, has cluster CI upper
-bound $0.90$) and from $0.26$ to $0.45$ under travel time, every cell below the $0.95$ redundancy
+bound $0.90$) and from $0.26$ to $0.40$ under travel time on the populated cells (the thin
+Golden cell reads $0.45$ at $n=1$), every cell below the $0.95$ redundancy
 threshold. Third, under travel-time uncertainty NVDIC becomes able to rank --- with the enlarged
 pools it ranks on \emph{every} scored instance --- and $\eta$ remains non-redundant with it
-everywhere (median $\tau_b$ between $0.56$ and $0.77$): the NVDIC head-to-head, replicated across
+everywhere (median $\tau_b$ between $0.56$ and $0.67$ on the populated cells; $0.77$ on the thin
+Golden cell): the NVDIC head-to-head, replicated across
 families. Throughout, $\eta$ tracks realized robustness with positive, if moderate, validity
 (median $\tau_b\approx0.50$--$0.72$ against the realized mean shortfall under demand;
 $0.29$--$0.45$ under the tighter travel-time regime), and the exact-vs-sampling audit holds
-suite-wide (max $|\Delta|\le 0.022$ over every family-$k$ cell).
+suite-wide (max $|\Delta|\le 0.022$ over every family-$k$ cell; the maximum, $0.0217$, occurs
+on the Augerat-A $k{=}12$ demand cell, and every other cell is $\le 0.0084$; the tighter
+$0.006$/$0.008$ quoted above is the Set-A deep dive's own figure, not the suite bound).
 Finally, the suite attempts a \emph{full-instance} tier (no subsampling). The result separates
 the two costs cleanly: the full A-n32 interval-LP has $m=1119$ constraints and the exact
 aggregated $\eta$ of Corollary~\ref{cor:agg-linear} evaluates on it in $85$ milliseconds --- at a
@@ -1984,30 +2084,21 @@ solutions, never evaluating their hardness.
 
 \begin{table}[H]
 \centering
-\footnotesize
 \caption{Non-redundancy of $\eta$ across the VRP-REP benchmark suite (median Kendall $\tau_b$ of $\eta$
 versus each baseline; lower $=$ more divergent; all $\ll 0.95$). Under demand uncertainty NVDIC and the
-radius of robust feasibility are non-ranking on every family ($100\%$, no $\tau_b$), so only brittleness
-ranks; under travel-time uncertainty NVDIC ranks and $\eta$ stays non-redundant with it. $n$ is the
-number of scored routes; $^\dagger$ marks travel-time pools too thin to rely on (excluded from the
-summaries above). Numbers from \texttt{experiments/case\_cvrp.py~-{}-suite}.}
+radius of robust feasibility are non-ranking on every family ($100\%$ NVDIC-nr, no $\tau_b$), so only
+brittleness ranks; under travel-time uncertainty NVDIC ranks and $\eta$ stays non-redundant with it.
+$n$ is the number of scored \emph{instances}, each contributing a pool of candidate routes with
+a hard floor of $8$ ($29$--$43$ on the Set-A deep dive, whose artifact records per-instance pool
+sizes); travel-time cells with $n<4$ scored instances (Golden and Li-2005 at $k=8$; Augerat-B at
+$k=12$) are reported but excluded from the summaries in the text. ``nr'' columns give the fraction
+of instances on which NVDIC cannot rank (one value for all routes); validity (d/t) is the median
+$\tau_b$ of $\eta$ against the realized mean shortfall under demand / travel time; the final row
+records the attempted full-instance tier. Generated from the committed artifact by
+\texttt{experiments/make\_tables.py}; numbers from \texttt{experiments/case\_cvrp.py~-{}-suite}.}
 \label{tab:cvrp-breadth}
-\begin{tabular}{l c cc ccc}
-\hline
- & & \multicolumn{2}{c}{demand (RHS)} & \multicolumn{3}{c}{travel time (A)} \\
-Family & $k$ & $n$ & $\tau_b^{\beta}$ & $n$ & $\tau_b^{\beta}$ & $\tau_b^{\text{NVDIC}}$ \\
-\hline
-Augerat-A    & $8$  & $12$ & $0.47$ & $5$ & $0.51$ & $0.47$ \\
-Augerat-B    & $8$  & $12$ & $0.48$ & $6$ & $0.48$ & $0.45$ \\
-Augerat-P    & $8$  & $11$ & $0.54$ & $10$ & $0.50$ & $0.46$ \\
-Christofides & $8$  & $12$ & $0.54$ & $10$ & $0.54$ & $0.55$ \\
-Uchoa-2014   & $8$  & $10$ & $0.60$ & $4$ & $0.49$ & $0.61$ \\
-Golden       & $8$  & $10$ & $0.62$ & $1^{\dagger}$ & --- & --- \\
-Li-2005      & $8$  & $10$ & $0.65$ & $0^{\dagger}$ & --- & --- \\
-Augerat-A    & $12$ & $5$  & $0.47$ & $5$ & $0.56$ & $0.43$ \\
-Augerat-B    & $12$ & $5$  & $0.40$ & $3^{\dagger}$ & --- & --- \\
-\hline
-\end{tabular}
+\scriptsize
+\input{tables/tab_cvrp_breadth}
 \end{table}
 
 \begin{figure}[H]
@@ -2016,8 +2107,8 @@ Augerat-B    & $12$ & $5$  & $0.40$ & $3^{\dagger}$ & --- & --- \\
 \caption{Non-redundancy of $\eta$ across seven CVRP families ($k=8$): median Kendall $\tau_b$ of $\eta$
 versus the rankable baselines, by regime. Every bar sits far below the redundancy threshold ($0.95$).
 NVDIC and the radius of robust feasibility have no demand bar (they are degenerate under
-right-hand-side uncertainty); travel-time bars are suppressed for the two families whose travel-time
-pool is too thin ($n<4$: Golden, Li).}
+right-hand-side uncertainty); travel-time bars are suppressed for the two families with fewer
+than four scored travel-time \emph{instances} (Golden, Li).}
 \label{fig:cvrp-breadth}
 \end{figure}
 
@@ -2027,7 +2118,9 @@ travel time, against NVDIC; against the feasibility label and especially the rad
 feasibility, $\eta$'s advantage is in large part that those measures are \emph{unrankable} on these
 instances (the radius never ranks; the label only partially, under demand) rather than a
 demonstrated divergence. Route pools are no longer thin --- between $29$ and $43$ routes per scored
-instance, with a hard floor of $8$ --- but the \emph{instance counts} of some travel-time cells
+instance on the Set-A deep dive, whose artifact records per-instance pool sizes, with the same
+pool construction and a hard floor of $8$ across the suite --- but the \emph{instance counts} of
+some travel-time cells
 are: Golden yields one usable instance and Li none under the tighter route-duration limits, and
 the $k=12$ probe is two families with five instances each (a travel-time cell of three); these are
 reported but excluded from the travel-time summaries, and $k=12$ is consistent with the $k=8$
@@ -2133,12 +2226,12 @@ per-constraint scores averaged by weights $p_j$ (default $1/m$).
           $\operatorname{sign}\eta_j'=-\operatorname{sign}(\mu_j)$ with its boundary and
           strictness conditions (Proposition~\ref{prop:monotone}) --- the aggregated variant is
           explicitly \emph{not} width-monotone (Remark~\ref{rem:agg-nonmono}) --- positive scale
-          invariance, and continuity. Boundedness and the mean-violation identity are mechanized
-          in a zero-postulate Agda development against an explicitly axiomatized integration
-          interface; all propositions are verified numerically by a seeded executable
-          cross-check harness (Appendix~\ref{app:repro}).
+          invariance, and continuity. Boundedness and the complementarity half of the
+          mean-violation identity are mechanized in a zero-postulate Agda development against
+          an explicitly axiomatized integration interface; all propositions are verified
+          numerically by a seeded executable cross-check harness (Appendix~\ref{app:repro}).
     \item \textbf{A computational study under a committed analysis plan}
-          (\S\ref{sec:hardness-01lp}): rank divergence from six baselines with the closed-form
+          (\S\ref{sec:hardness-01lp}): rank divergence from seven baselines with the closed-form
           weighted engine (H1, \S\ref{sec:divergence}); head-to-head rank validity against
           Monte-Carlo ground truths under the reference measure and under misspecified
           evaluation measures; and two case studies --- an iso-cost microgrid sizing problem

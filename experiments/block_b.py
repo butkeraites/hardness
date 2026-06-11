@@ -4,7 +4,8 @@ The submitted manuscript's Block B (tab:blockB-summary) was hand-typed, had no
 generating script, and its text claimed "hardness decreases monotonically as delta
 grows" while the table rose in most cells (referee Major 5). This script makes the
 block reproducible and resolves the contradiction by *stratifying by the hypothesis of
-Proposition 3*: for a fixed x, sign(d eta_j / d width) = -sign(mu_j), so
+Proposition 4 (the signed width-monotonicity law)*: for a fixed x,
+sign(d eta_j / d width) = -sign(mu_j), so
 
 - stratum A ("all mu_j <= 0", nominally feasible): eta must be non-increasing in width;
 - stratum B ("some mu_j > 0", nominally infeasible): the sign flips and eta may rise.
@@ -16,12 +17,15 @@ Two panels are produced:
    drifts with delta, so this panel is observational.
 2. FIXED-X (the theorem's setting): the same instances regenerated at every width
    share their midpoint data (the width-0.05 pool's solutions are re-scored under
-   centered enlargements of the SAME intervals) — the clean Prop-3 sweep where the
+   centered enlargements of the SAME intervals) — the clean Prop-4 sweep where the
    signed law is a theorem, stratified the same way.
 
 Outputs: results/block_b.json (per-cell, per-stratum means + mechanical monotonicity
-verdicts), figures_blockB/hardness_vs_delta.pdf (regenerated, now script-backed), and
-the weak/strong instance-feasibility columns that absorb the dropped Block A.
+verdicts), figures_blockB/hardness_vs_delta.pdf (regenerated, now script-backed), the
+weak/strong instance-feasibility columns that absorb the dropped Block A, and the
+candidate-level strongly-feasible share (referee R2, II.F.4: the instance-level
+existence columns are 1.00 in every cell of this grid, so the printed calibration
+column is the candidate-level share, where the erosion in delta is visible).
 
 Run: python experiments/block_b.py            (full: 16 cells x 30)
      python experiments/block_b.py --smoke    (2 per cell)
@@ -105,7 +109,7 @@ def _eta_weighted(problem: Problem, x: List[float]) -> float:
 def _cell_rows(per_cell: int) -> List[Dict[str, Any]]:
     """The field + fixed-x sweep. Instances regenerated at every width SHARE their
     midpoint data (same seed => same A_mid/b_mid; width only scales the intervals),
-    which is exactly Proposition 3's centered-enlargement setting."""
+    which is exactly Proposition 4's centered-enlargement setting."""
     root = np.random.default_rng(BLOCK_B_SEED)
     rows: List[Dict[str, Any]] = []
     for density in DENSITIES:
@@ -118,6 +122,7 @@ def _cell_rows(per_cell: int) -> List[Dict[str, Any]]:
                 etas_fixed = {"all_mu_nonpos": [], "some_mu_pos": []}
                 gaps: List[float] = []
                 n_weak = n_strong = 0
+                n_cand = n_cand_strong = 0
                 for seed in seeds:
                     inst = generate_instance(N_VARS, N_CONS, density, width, mode, KIND, seed)
                     prob = Problem.from_schema(inst["problem"])
@@ -133,8 +138,15 @@ def _cell_rows(per_cell: int) -> List[Dict[str, Any]]:
                     # FIELD panel: per-width pool, no filter, stratified
                     for x in list(map(lambda s: list(s["x"]), inst["solutions"])) + \
                             _pool(prob, c, seed):
-                        strat = _stratum(prob, np.asarray(x, dtype=float))
+                        xa = np.asarray(x, dtype=float)
+                        strat = _stratum(prob, xa)
                         etas[strat].append(_eta_weighted(prob, x))
+                        # calibracao a nivel de candidato: fracao do pool que e
+                        # fortemente viavel (sup_g <= 0) — erode com delta, ao
+                        # contrario das colunas de existencia por instancia.
+                        n_cand += 1
+                        if feasibility(prob, xa)["label"] == "strong":
+                            n_cand_strong += 1
                     # FIXED-X panel: the width-0.05 pool re-scored at this width
                     if width == WIDTHS[0]:
                         ref_pools[seed] = [list(s["x"]) for s in inst["solutions"]] + \
@@ -147,6 +159,8 @@ def _cell_rows(per_cell: int) -> List[Dict[str, Any]]:
                     "n_instances": per_cell,
                     "weak_feasible_frac": n_weak / per_cell,
                     "strong_feasible_frac": n_strong / per_cell,
+                    "strong_candidate_frac": (n_cand_strong / n_cand) if n_cand else None,
+                    "n_candidates": n_cand,
                     "mean_gap": float(np.mean(gaps)) if gaps else None,
                 }
                 for panel, data in (("field", etas), ("fixed_x", etas_fixed)):
@@ -163,7 +177,7 @@ def _cell_rows(per_cell: int) -> List[Dict[str, Any]]:
 
 def _verdicts(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Mechanical monotonicity verdicts per (density, mode, panel, stratum): is the
-    mean eta non-increasing across widths? The Prop-3 prediction: True for
+    mean eta non-increasing across widths? The Prop-4 prediction: True for
     all_mu_nonpos (especially on the fixed_x panel), typically False for some_mu_pos."""
     out: Dict[str, Any] = {}
     for density in DENSITIES:
@@ -195,8 +209,10 @@ def _figure(rows: List[Dict[str, Any]]) -> Optional[Path]:
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
     styles = {("all_mu_nonpos"): dict(color="tab:blue", marker="o"),
               ("some_mu_pos"): dict(color="tab:red", marker="s")}
+    # titulo sem numero de proposicao (a numeracao do paper ja driftou uma vez —
+    # referee R2, II.F.8b); a legenda LaTeX cita \ref{prop:monotone}.
     for ax, panel, title in ((axes[0], "field", "Field pools (composition drifts)"),
-                             (axes[1], "fixed_x", "Fixed solutions (Prop. 3 setting)")):
+                             (axes[1], "fixed_x", "Fixed solutions (signed-law setting)")):
         for strat, st in styles.items():
             for density in DENSITIES:
                 for mode in MODES:
@@ -236,7 +252,7 @@ def run_block_b(per_cell: int = 30) -> Dict[str, Any]:
                    "mu_tolerance": MU_TOL},
         "rows": rows,
         "monotonicity_verdicts": verdicts,
-        "prop3_fixed_x_feasible_stratum_all_non_increasing": fixed_ok,
+        "prop4_fixed_x_feasible_stratum_all_non_increasing": fixed_ok,
     }
 
 
@@ -256,8 +272,8 @@ def _main() -> int:
         if v["non_increasing"] is not None:
             print(f"  {key:<42} non-increasing={v['non_increasing']} "
                   f"trajectory={v['trajectory']}")
-    print(f"  Prop-3 (fixed-x, feasible stratum) all non-increasing: "
-          f"{res['prop3_fixed_x_feasible_stratum_all_non_increasing']}")
+    print(f"  Prop-4 (fixed-x, feasible stratum) all non-increasing: "
+          f"{res['prop4_fixed_x_feasible_stratum_all_non_increasing']}")
     print(f"  wrote {out}" + (f" and {fig}" if fig else ""))
     return 0
 

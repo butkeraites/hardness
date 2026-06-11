@@ -342,7 +342,76 @@
       "eta_aggregated_best": "share_solar_0.50",
       "brittleness_best": "share_solar_0.17",
       "realized_best": "share_solar_0.33",
+      "realized_rate_best": "share_solar_0.17",
       "cost_constant": true,
+      "spearman": {
+        "full_panel": {
+          "n": 7,
+          "plans": [
+            "share_solar_0.00",
+            "share_solar_0.17",
+            "share_solar_0.33",
+            "share_solar_0.50",
+            "share_solar_0.67",
+            "share_solar_0.83",
+            "share_solar_1.00"
+          ],
+          "by_oracle": {
+            "realized_violation_rate": {
+              "eta_weighted": 0.882919,
+              "eta_aggregated": 0.558581,
+              "brittleness": 0.991031,
+              "gamma": 0.635764,
+              "rrf": 0.934947,
+              "nvdic": 0.894648,
+              "feasibility": 0.797724,
+              "cost_spend_proxy": 0.514929
+            },
+            "realized_expected_shortfall": {
+              "eta_weighted": 0.964286,
+              "eta_aggregated": 0.857143,
+              "brittleness": 0.821429,
+              "gamma": 0.852437,
+              "rrf": 0.704187,
+              "nvdic": 0.906327,
+              "feasibility": 0.790569,
+              "cost_spend_proxy": 0.408248
+            }
+          }
+        },
+        "feasible_only": {
+          "n": 5,
+          "plans": [
+            "share_solar_0.00",
+            "share_solar_0.17",
+            "share_solar_0.33",
+            "share_solar_0.50",
+            "share_solar_0.67"
+          ],
+          "by_oracle": {
+            "realized_violation_rate": {
+              "eta_weighted": 0.7,
+              "eta_aggregated": -0.2,
+              "brittleness": 1.0,
+              "gamma": 0.1,
+              "rrf": 0.9,
+              "nvdic": 0.707107,
+              "feasibility": null,
+              "cost_spend_proxy": null
+            },
+            "realized_expected_shortfall": {
+              "eta_weighted": 0.9,
+              "eta_aggregated": 0.6,
+              "brittleness": 0.5,
+              "gamma": 0.7,
+              "rrf": 0.3,
+              "nvdic": 0.707107,
+              "feasibility": null,
+              "cost_spend_proxy": null
+            }
+          }
+        }
+      },
       "spearman_vs_realized": {
         "eta_weighted": 0.9,
         "eta_aggregated": 0.6,
@@ -593,7 +662,72 @@
       "eta_aggregated_best": "diversified",
       "brittleness_best": "wind_heavy",
       "realized_best": "diversified",
+      "realized_rate_best": "diversified",
       "cost_constant": false,
+      "spearman": {
+        "full_panel": {
+          "n": 5,
+          "plans": [
+            "diversified",
+            "solar_heavy",
+            "solar_only",
+            "wind_heavy",
+            "wind_only"
+          ],
+          "by_oracle": {
+            "realized_violation_rate": {
+              "eta_weighted": 0.974679,
+              "eta_aggregated": 0.974679,
+              "brittleness": 0.666886,
+              "gamma": 1.0,
+              "rrf": 1.0,
+              "nvdic": 0.860309,
+              "feasibility": 0.888523,
+              "cost_spend_proxy": 0.974679
+            },
+            "realized_expected_shortfall": {
+              "eta_weighted": 1.0,
+              "eta_aggregated": 1.0,
+              "brittleness": 0.7,
+              "gamma": 0.974679,
+              "rrf": 0.974679,
+              "nvdic": 0.894427,
+              "feasibility": 0.866025,
+              "cost_spend_proxy": 1.0
+            }
+          }
+        },
+        "feasible_only": {
+          "n": 3,
+          "plans": [
+            "diversified",
+            "wind_heavy",
+            "wind_only"
+          ],
+          "by_oracle": {
+            "realized_violation_rate": {
+              "eta_weighted": 1.0,
+              "eta_aggregated": 1.0,
+              "brittleness": -0.5,
+              "gamma": 1.0,
+              "rrf": 1.0,
+              "nvdic": null,
+              "feasibility": null,
+              "cost_spend_proxy": 1.0
+            },
+            "realized_expected_shortfall": {
+              "eta_weighted": 1.0,
+              "eta_aggregated": 1.0,
+              "brittleness": -0.5,
+              "gamma": 1.0,
+              "rrf": 1.0,
+              "nvdic": null,
+              "feasibility": null,
+              "cost_spend_proxy": 1.0
+            }
+          }
+        }
+      },
       "spearman_vs_realized": {
         "eta_weighted": 1.0,
         "eta_aggregated": 1.0,

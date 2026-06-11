@@ -218,6 +218,8 @@ __marimo__/
 *.blg
 *.out
 docs/**/main.pdf
+docs/**/main [0-9]*.pdf
+docs/**/main copy*.pdf
 
 # E5 generated instance data (regenerable from the master seed; manifest is committed)
 experiments/data/instances.json

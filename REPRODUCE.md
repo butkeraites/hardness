@@ -84,6 +84,10 @@ version is preserved as the registered cross-check `chance_sampled` (4 000 scena
 normalized-magnitude oracle `E_Q[S]/B_x` (no new seed: it reuses each instance's shared
 scenario set). H1/H3/H4 chance rows regenerate under the same master seeds above.
 
+| Artifact | Master seed(s) | Notes |
+|---|---|---|
+| CVRP full-instance tier, heuristic pool (`experiments/case_cvrp.py --full-heuristic` → full-tier entry of `results/case_cvrp_suite.json`) | `20260613` | `FULL_POOL_SEED = 20260613` drives the no-MILP route pool on the full A-n32-k05 (Clarke–Wright savings noise, relocate/swap moves and pool-member picks, across the protection-level spectrum `FULL_PROTECTION_LEVELS`); scoring reuses `HARD_SEED`/`GT_SEED` above via the structure-aware sparse sampler (same box/independence; only interval-width cells are drawn). The flag updates ONLY the suite JSON's full-tier entry, in place. |
+
 The generated `experiments/data/instances.json` is git-ignored (regenerable from the master seed via
 `python experiments/generate.py`); the manifest of per-instance hashes is committed.
 

@@ -72,3 +72,21 @@ revised `main.tex` unless marked (sub) = submitted version.
 ## Status
 
 All gates at freeze: `agda --safe` + postulate-grep GREEN; `pytest -q` GREEN (75 tests incl. proof gate, goldens unchanged); `latexmk` GREEN (0 errors / 0 undefined / 0 multiply-defined); `tools/claims_lint.py` GREEN; zero DATA-PASS markers. CVRP closed: exact recompute on all pools (sampled conclusions survive, max|Δ| ≤ 0.022 suite-wide), 9-cell breadth suite regenerated, full-instance tier reported honestly (exact η at m = 1119 in 85 ms; CBC candidate generation exceeded the host budget — the bottleneck is constructing candidates, never evaluating η). Outstanding: none. SIROM is cited by its published DOI (Butkeraites, de Salles Neto & Gendreau 2022) and Epic E8 is mirrored to the Obsidian backlog board (2026-06-10). Epic E8 closed, 19/19 stories done.
+
+---
+
+## R4 addendum (2026-06-11; fourth round = R3-Accept withdrawn → Major revision)
+
+Appended, not rewritten: the R1 history above stands. Closure of the R4 musts/necessaries:
+
+| R4 item | Closure |
+|---|---|
+| Claim 1 — sign law displayed as −sign(μ_j) (negation of the truth) in Prop. 4 + conclusion + appendix | Corrected to **sign η′_j(s) = sign(μ_j)** at all 3 displays + `proofs/03-monotonicity.md` (2 sites) + both harness docstrings; `check_monotonicity` now exercises the **displayed formula** by central finite differences, not only the semantic direction |
+| Claim 2 — trichotomy display "η∈(0,1) ⟺ weakly feasible" (false: farmer corn has P=1, η₂=1/3) | Middle row rewritten as "normalized expected severity regardless of feasibility class" with the corn witness cited in place |
+| Claim 10 — supp(Z_j) display missing the x_i multipliers | Restored; component list (l_k, r_k) incl. the negated-RHS term now explicit in the reparametrization |
+| Claims 5/15 — revision-history language (11 sites) + defensive register (~16 sites) | Rewritten to neutral, self-contained statements |
+| Claim 7 — chance baseline sampled while η exact | Chance is now **exact** (closed-form F_S quantile via `OPUUHardness.aggregate_cdf`; Bonferroni per-constraint bound beyond 12 active constraints); `chance_sampled` kept as registered cross-check; H1/H3/H4 re-run under the pre-committed amendment (ANALYSIS_PLAN 2026-06-11); the "buys its lead with scenario sampling" sentence **deleted** and replaced by the axiomatic separation (quantile fails A1/A3) |
+| Claim 6 — undeclared target loss; normalized-magnitude oracle missing | "Target functionals, declared before the results" paragraph at the end of §6.1; third oracle E_Q[S]/B printed (tab:headtoheadnorm) with the (uniform × η_agg) cell flagged ‡ as a **full tautology** (τ_b = 1.000, doubling as closed-form-vs-MC validation); honest outcome reported: no unflagged measure exceeds 0.79 there, RRF best (0.78), η_w mid-pack (0.71–0.72), brittleness last |
+| Claim 3 — canonicity for the venue | **Theorem `thm:axioms`**: η(P,β) is the unique calibrated (A1), scale-invariant (A2), mixture-affine (A3), severity-proportional (A4) score; axiom-violation table `tab:axioms` (each comparator fails ≥1, each a different one); proof in appendix + `proofs/10-axioms.md` + `check_axioms` numeric gate |
+| Claim 13 — full-instance tier "attempted" only | Scored on a seeded **heuristic** route pool (savings + sweep + perturbations, no MILP; seed 20260613): 90/22 candidates, τ_b vs brittleness 0.70/0.69, NVDIC degenerate (demand) / 0.66 (travel), validity 0.70/0.69, full^h row printed |
+| Post-re-run claim updates | tab:h1 chance row 0.82 [0.80, 0.85] (exact); §6.2 rewritten from the new artifact: η_w still never beaten in any rate column (margins 0.02–0.04 in 4/6, 0.005 at copula .9, exact tie 0.872 at peaked tn — the tie **persists** under the exact quantile); chance leads raw magnitude 0.957–0.980; composite top-3 claim re-verified (η_w + chance only, worst-column 0.870 vs 0.865); H3 "never loses" **survives** the exact chance (0 losses, all 7 oracles) |

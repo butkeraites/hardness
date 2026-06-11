@@ -217,8 +217,11 @@ def tab_cvrp_breadth() -> None:
                 f"{r['family']} & {r['k']} & \\multicolumn{{9}}{{c}}{{attempted; "
                 "candidate-route generation exceeded the MILP budget (see artifact)} \\\\")
             continue
+        # full^h: tier full-instance pontuado com pool heuristico (savings+sweep, sem
+        # MILP) apos a tentativa MILP estourar o orcamento (R4 Claim 13; nota no JSON).
+        k_cell = r"full$^{\mathrm{h}}$" if r.get("heuristic_pool") else r["k"]
         lines.append(
-            f"{r['family']} & {r['k']} & {r['dem_n']} & {_fmt(r['dem_brit'])} & "
+            f"{r['family']} & {k_cell} & {r['dem_n']} & {_fmt(r['dem_brit'])} & "
             f"{_pct(r['dem_nvdic_nonrank'])} & {r['tt_n']} & {_fmt(r['tt_brit'])} & "
             f"{_fmt(r['tt_nvdic'])} & {_pct(r['tt_nvdic_nonrank'])} & "
             f"{_fmt(r['dem_valid'])} & {_fmt(r['tt_valid'])}".replace("%", r"\%") + r" \\")

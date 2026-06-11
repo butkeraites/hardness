@@ -841,7 +841,133 @@
       "slug": "augerat-1995-set-a",
       "k": "full",
       "max_instances": 1,
-      "error": "attempted, honest failure: sirom's local builder guard was lifted and the full A-n32-k05 interval-LP builds (n=1023 vars, m=1119 constraints); the exact O(m) aggregated eta evaluates in 85 ms at this scale (verified). The binding cost is CBC candidate-route generation on the 1023-binary MTZ MILP: two runs (3 instances, then 1) were killed by the host after >1h each (SIGKILL/memory pressure, 120 s/solve cap). The tier's conclusion stands as a computational fact about eta (m~1100 is trivial for the exact value); route-pool construction at full scale needs a stronger MILP budget than this laptop run."
+      "alpha": 0.15,
+      "instance": "A-n32-k05",
+      "pool": "heuristic (savings+sweep), no MILP",
+      "pool_seed": 20260613,
+      "pool_routes_distinct": 90,
+      "pool_per_protection_level": {
+        "0.0": 24,
+        "0.25": 22,
+        "0.5": 24,
+        "0.75": 15,
+        "1.0": 5
+      },
+      "vehicles": 5,
+      "capacity": 100.0,
+      "customers": 31,
+      "milp_note": "MILP pool attempted first and exceeded budget: CBC on the 1023-binary MTZ MILP was killed by the host after >1h (120 s/solve cap). This entry scores a HEURISTIC pool instead (savings+sweep, no MILP); the exact O(m) aggregated eta itself evaluates in ~85 ms at m=1119.",
+      "modes": {
+        "demand": {
+          "pool_size": 90,
+          "pool_dropped_infeasible": 0,
+          "vars": 1023,
+          "constraints": 1119,
+          "n_scored": 1,
+          "exact_vs_sampling_max_abs_delta": 0.0104,
+          "brittleness": {
+            "median": 0.6964,
+            "ci_lower": 0.6964,
+            "ci_upper": 0.6964,
+            "n_rankable": 1,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": 0.1495,
+            "ci_lower": 0.1495,
+            "ci_upper": 0.1495,
+            "n_rankable": 1,
+            "nonranking_fraction": 0.0
+          },
+          "validity_rate": {
+            "median": 0.7088,
+            "ci_lower": 0.7088,
+            "ci_upper": 0.7088
+          },
+          "validity_magnitude": {
+            "median": 0.6958,
+            "ci_lower": 0.6958,
+            "ci_upper": 0.6958
+          },
+          "eta_exact_range": [
+            0.751,
+            1.0
+          ],
+          "realized_rate_range": [
+            0.0,
+            1.0
+          ]
+        },
+        "travel_time": {
+          "pool_size": 22,
+          "pool_dropped_infeasible": 68,
+          "vars": 1054,
+          "constraints": 2111,
+          "n_scored": 1,
+          "exact_vs_sampling_max_abs_delta": 0.0015,
+          "brittleness": {
+            "median": 0.6889,
+            "ci_lower": 0.6889,
+            "ci_upper": 0.6889,
+            "n_rankable": 1,
+            "nonranking_fraction": 0.0
+          },
+          "nvdic": {
+            "median": 0.6621,
+            "ci_lower": 0.6621,
+            "ci_upper": 0.6621,
+            "n_rankable": 1,
+            "nonranking_fraction": 0.0
+          },
+          "rrf": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "feasibility": {
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null,
+            "n_rankable": 0,
+            "nonranking_fraction": 1.0
+          },
+          "validity_rate": {
+            "median": 0.4592,
+            "ci_lower": 0.4592,
+            "ci_upper": 0.4592
+          },
+          "validity_magnitude": {
+            "median": 0.6889,
+            "ci_lower": 0.6889,
+            "ci_upper": 0.6889
+          },
+          "eta_exact_range": [
+            0.75,
+            0.9375
+          ],
+          "realized_rate_range": [
+            0.9852,
+            1.0
+          ]
+        }
+      },
+      "runtime_s": 21.2
     }
   ]
 }

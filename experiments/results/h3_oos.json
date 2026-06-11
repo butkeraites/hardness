@@ -57,14 +57,14 @@
       "verdict": "tie-eta-never-worse"
     },
     "chance": {
-      "mean_delta": 0.003946745562130178,
-      "ci_lower": 0.002454105029585799,
-      "ci_upper": 0.005574149408284021,
-      "wins": 25,
+      "mean_delta": 0.0036494082840236686,
+      "ci_lower": 0.0022603180473372785,
+      "ci_upper": 0.005156878698224851,
+      "wins": 24,
       "losses": 0,
-      "ties": 144,
+      "ties": 145,
       "discordant_win_rate": 1.0,
-      "baseline_nonranking_fraction": 0.15976331360946747,
+      "baseline_nonranking_fraction": 0.15384615384615385,
       "eta_never_worse": true,
       "verdict": "eta-wins-some-never-loses"
     },
@@ -144,14 +144,14 @@
         "verdict": "tie-eta-never-worse"
       },
       "chance": {
-        "mean_delta": 0.003946745562130178,
-        "ci_lower": 0.002454105029585799,
-        "ci_upper": 0.005574149408284021,
-        "wins": 25,
+        "mean_delta": 0.0036494082840236686,
+        "ci_lower": 0.0022603180473372785,
+        "ci_upper": 0.005156878698224851,
+        "wins": 24,
         "losses": 0,
-        "ties": 144,
+        "ties": 145,
         "discordant_win_rate": 1.0,
-        "baseline_nonranking_fraction": 0.15976331360946747,
+        "baseline_nonranking_fraction": 0.15384615384615385,
         "eta_never_worse": true,
         "verdict": "eta-wins-some-never-loses"
       },
@@ -230,14 +230,14 @@
         "verdict": "tie-eta-never-worse"
       },
       "chance": {
-        "mean_delta": 7.248520710059172e-05,
-        "ci_lower": 2.810650887573965e-05,
-        "ci_upper": 0.00012721893491124262,
-        "wins": 13,
+        "mean_delta": 6.213017751479291e-05,
+        "ci_lower": 2.2189349112426038e-05,
+        "ci_upper": 0.000113905325443787,
+        "wins": 12,
         "losses": 0,
-        "ties": 156,
+        "ties": 157,
         "discordant_win_rate": 1.0,
-        "baseline_nonranking_fraction": 0.15976331360946747,
+        "baseline_nonranking_fraction": 0.15384615384615385,
         "eta_never_worse": true,
         "verdict": "eta-wins-some-never-loses"
       },
@@ -316,14 +316,14 @@
         "verdict": "tie-eta-never-worse"
       },
       "chance": {
-        "mean_delta": 0.0014630177514792899,
-        "ci_lower": 0.0008579511834319528,
-        "ci_upper": 0.0021420857988165673,
-        "wins": 25,
+        "mean_delta": 0.0013150887573964497,
+        "ci_lower": 0.0007707100591715977,
+        "ci_upper": 0.0019245562130177515,
+        "wins": 24,
         "losses": 0,
-        "ties": 144,
+        "ties": 145,
         "discordant_win_rate": 1.0,
-        "baseline_nonranking_fraction": 0.15976331360946747,
+        "baseline_nonranking_fraction": 0.15384615384615385,
         "eta_never_worse": true,
         "verdict": "eta-wins-some-never-loses"
       },
@@ -402,14 +402,14 @@
         "verdict": "tie-eta-never-worse"
       },
       "chance": {
-        "mean_delta": 0.009048816568047336,
-        "ci_lower": 0.005774852071005919,
-        "ci_upper": 0.012535613905325442,
-        "wins": 25,
+        "mean_delta": 0.008775147928994082,
+        "ci_lower": 0.005539940828402367,
+        "ci_upper": 0.012259023668639053,
+        "wins": 24,
         "losses": 0,
-        "ties": 144,
+        "ties": 145,
         "discordant_win_rate": 1.0,
-        "baseline_nonranking_fraction": 0.15976331360946747,
+        "baseline_nonranking_fraction": 0.15384615384615385,
         "eta_never_worse": true,
         "verdict": "eta-wins-some-never-loses"
       },
@@ -488,14 +488,14 @@
         "verdict": "tie-eta-never-worse"
       },
       "chance": {
-        "mean_delta": 0.011449704142011834,
-        "ci_lower": 0.007237869822485208,
-        "ci_upper": 0.015965643491124244,
-        "wins": 25,
+        "mean_delta": 0.011180473372781066,
+        "ci_lower": 0.007054622781065089,
+        "ci_upper": 0.01573391272189349,
+        "wins": 24,
         "losses": 0,
-        "ties": 144,
+        "ties": 145,
         "discordant_win_rate": 1.0,
-        "baseline_nonranking_fraction": 0.15976331360946747,
+        "baseline_nonranking_fraction": 0.15384615384615385,
         "eta_never_worse": true,
         "verdict": "eta-wins-some-never-loses"
       },
@@ -574,14 +574,14 @@
         "verdict": "tie-eta-never-worse"
       },
       "chance": {
-        "mean_delta": 0.01635207100591716,
-        "ci_lower": 0.010529437869822484,
-        "ci_upper": 0.022513498520710055,
-        "wins": 25,
+        "mean_delta": 0.015795857988165678,
+        "ci_lower": 0.010029511834319528,
+        "ci_upper": 0.021858099112426012,
+        "wins": 24,
         "losses": 0,
-        "ties": 144,
+        "ties": 145,
         "discordant_win_rate": 1.0,
-        "baseline_nonranking_fraction": 0.15976331360946747,
+        "baseline_nonranking_fraction": 0.15384615384615385,
         "eta_never_worse": true,
         "verdict": "eta-wins-some-never-loses"
       },
@@ -660,14 +660,14 @@
         "verdict": "tie-eta-never-worse"
       },
       "chance": {
-        "mean_delta": 0.03504289940828403,
-        "ci_lower": 0.022656508875739646,
-        "ci_upper": 0.0481725221893491,
-        "wins": 25,
+        "mean_delta": 0.03409467455621302,
+        "ci_lower": 0.021724778106508875,
+        "ci_upper": 0.04732100591715976,
+        "wins": 24,
         "losses": 0,
-        "ties": 144,
+        "ties": 145,
         "discordant_win_rate": 1.0,
-        "baseline_nonranking_fraction": 0.15976331360946747,
+        "baseline_nonranking_fraction": 0.15384615384615385,
         "eta_never_worse": true,
         "verdict": "eta-wins-some-never-loses"
       },
@@ -720,5 +720,5 @@
     "adversarial_e10": true,
     "adversarial_e25": true
   },
-  "note": "H3 compares only each measure's TOP pick; train/scoring stays uniform/interval-based while the held-out test oracle varies over EVAL_DISTS (Major 3). The paper may keep a 'never worse' sentence ONLY if headline_eta_never_worse_all_dists is true; otherwise the W/T/L table speaks. NVDIC's positive Delta is against arbitrary tie-breaking where it is non-ranking, not a working ranking. The divergence among non-top solutions is the H1/H4 result (full-ranking tau_b), which a top-pick protocol cannot observe."
+  "note": "H3 compares only each measure's TOP pick; scoring is interval-based for every analytic measure (incl. the EXACT chance quantile, R4 Claim 7 amendment 2026-06-11) and train-sampled only for bw, while the held-out test oracle varies over EVAL_DISTS (Major 3). The paper may keep a 'never worse' sentence ONLY if headline_eta_never_worse_all_dists is true; otherwise the W/T/L table speaks. NVDIC's positive Delta is against arbitrary tie-breaking where it is non-ranking, not a working ranking. The divergence among non-top solutions is the H1/H4 result (full-ranking tau_b), which a top-pick protocol cannot observe."
 }

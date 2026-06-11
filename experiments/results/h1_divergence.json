@@ -25,13 +25,13 @@
     "chance": {
       "kendall_tau_b": {
         "n": 169,
-        "median": 0.818377945640727,
-        "ci_lower": 0.7983870967741935,
-        "ci_upper": 0.8573609935745663,
+        "median": 0.8157894736842105,
+        "ci_lower": 0.7968365468004737,
+        "ci_upper": 0.8509713731542452,
         "frac_below_0.95": 0.7100591715976331,
         "p_redundant": 0.0
       },
-      "spearman_rho_median": 0.9286926994906621,
+      "spearman_rho_median": 0.9287345785905161,
       "top1_disagreement_rate": 0.0
     },
     "bw": {

@@ -20,7 +20,7 @@ distinct feasible candidates):
 | **weak/strong feasibility** | **0.524** | [0.500, 0.577] | **non-redundant** (Holm-rejected) |
 | **bw-robustness** (Roy 2010 / Gabrel 2013) | **0.623** | [0.591, 0.657] | **non-redundant** (Holm-rejected) |
 | **RRF** (radius of robust feasibility) | **0.691** | [0.652, 0.732] | **non-redundant** (Holm-rejected) |
-| **chance-ε** (single (1−ε)-quantile, ε=0.05) | **0.818** | [0.798, 0.857] | **non-redundant** (Holm-rejected) |
+| **chance-ε** (single (1−ε)-quantile, ε=0.05; EXACT closed-form quantile since the R4 amendment) | **0.816** | [0.797, 0.851] | **non-redundant** (Holm-rejected) |
 | **brittleness** (worst-case β) | **0.842** | [0.816, 0.874] | **non-redundant** (Holm-rejected; CI ≪ 0.95) |
 | η_aggregated (cross-check) | 0.646 | [0.605, 0.689] | the two engines also diverge |
 
@@ -28,7 +28,7 @@ Redundancy threshold (fixed in advance in the analysis plan): η is redundant w.
 CI sits far below it and the Holm-corrected one-sided test rejects redundancy for **all six**
 baselines — the complete E4 set. NVDIC (the paper's closest threat) is the most divergent (0.489);
 even chance-ε, the nearest of all (it too reads the violation distribution, but at a single quantile),
-sits at 0.818, comfortably below the threshold.
+sits at 0.816 (exact quantile, R4 amendment), comfortably below the threshold.
 
 ### Against the closest threat (NVDIC)
 

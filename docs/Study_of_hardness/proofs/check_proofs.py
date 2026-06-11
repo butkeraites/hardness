@@ -551,6 +551,75 @@ def check_infeasible_x(rng, attempts=120, n_mc=8, N=150_000, tol=1e-9, tol_alg=1
     return tested, mg_infeasible, worst_alg, worst_scale, worst_mc
 
 
+def check_axioms(rng, trials=40, N=120_000, tol_affine=1e-9, tol_mc=8e-3):
+    """Teorema thm:axioms (10-axioms.md, R4): checks de NIVEL DE ENGINE dos axiomas.
+
+    (A3) afinidade de mistura a beta comum: duas restricoes de intervalo construidas com o
+    MESMO beta (mesmos endpoints superiores escalados por x, b identico); a eta da mistura
+    via E_mix[Z+] = lam*E_P + (1-lam)*E_Q (forma fechada por ramo, MVI) deve ser
+    lam*eta_P + (1-lam)*eta_Q EXATAMENTE, e bater com Monte Carlo da mistura.
+    (A4) proporcionalidade de severidade: escalar a lei por c mantendo o beta declarado
+    multiplica 1-eta por c (via MVI: E[(cZ)+] = c E[Z+]).
+    Contra-exemplos da Tabela tab:axioms: max e quantil NAO sao afins na testemunha
+    (P=delta_beta, Q=delta_0).
+    """
+    worst_aff = 0.0
+    worst_a4 = 0.0
+    worst_mc = 0.0
+    tested = 0
+    for _ in range(trials):
+        n = int(rng.integers(1, 4))
+        x = rng.uniform(0.2, 3.0, size=n)
+        # mesmo endpoint superior => mesmo sup Z = sum(a_hi*x) - b; shapes diferentes via a_lo
+        a_hi = rng.uniform(0.5, 2.0, size=n)
+        a_lo_P = a_hi - rng.uniform(0.2, 1.0, size=n)
+        a_lo_Q = a_hi - rng.uniform(0.2, 1.0, size=n)
+        b = float(rng.uniform(-1.0, 1.0))
+        cP = LPIntervalConstraint(a_lo_P, a_hi, b, b)
+        cQ = LPIntervalConstraint(a_lo_Q, a_hi, b, b)
+        dP, _ = cP.build_distribution(x)
+        dQ, _ = cQ.build_distribution(x)
+        beta = float(np.maximum(a_hi * x, a_lo_P * x).sum() - b)  # = sup de ambos
+        if beta <= 1e-9:
+            continue
+        tested += 1
+        # E[Z+] fechado por ramo: beta*(1 - eta_j) via integral_F_0_T
+        EP = beta - dP.integral_F_0_T(beta)  # E[Z+] = beta - int_0^beta F  (id. truncada)
+        EQ = beta - dQ.integral_F_0_T(beta)
+        etaP, etaQ = 1.0 - EP / beta, 1.0 - EQ / beta
+        lam = float(rng.uniform(0.1, 0.9))
+        eta_mix = 1.0 - (lam * EP + (1 - lam) * EQ) / beta
+        worst_aff = max(worst_aff, abs(eta_mix - (lam * etaP + (1 - lam) * etaQ)))
+        # (A4) NO ENGINE: escala os DADOS da restricao por c (lei de cZ), constroi a
+        # distribuicao escalada e mede E[(cZ)+] pela integral fechada; contra o beta
+        # DECLARADO (original), o deficit 1-eta deve sair multiplicado por c.
+        c = float(rng.uniform(0.2, 0.9))
+        cP_s = LPIntervalConstraint(c * a_lo_P, c * a_hi, c * b, c * b)
+        dP_s, _ = cP_s.build_distribution(x)
+        E_scaled = c * beta - dP_s.integral_F_0_T(c * beta)   # E[(cZ)+], engine
+        deficit_scaled = E_scaled / beta                      # 1 - h(P o S_c^-1, beta)
+        worst_a4 = max(worst_a4, abs(deficit_scaled - c * (1.0 - etaP)))
+        # MC da mistura (uma amostra por trial para custo controlado)
+        if tested <= 8:
+            keep = rng.random(N) < lam
+            AP = rng.uniform(a_lo_P, a_hi, size=(N, n))
+            AQ = rng.uniform(a_lo_Q, a_hi, size=(N, n))
+            Z = np.where(keep, AP @ x - b, AQ @ x - b)
+            eta_mc = 1.0 - np.maximum(Z, 0.0).mean() / beta
+            worst_mc = max(worst_mc, abs(eta_mc - eta_mix))
+    assert tested > 0
+    assert worst_aff < tol_affine, f"(A3) afinidade violada: {worst_aff}"
+    assert worst_a4 < tol_affine, f"(A4) proporcionalidade violada: {worst_a4}"
+    assert worst_mc < tol_mc, f"(A3) mistura vs MC: {worst_mc}"
+    # contra-exemplos da tabela: max e quantil nao sao afins na testemunha delta_beta/delta_0
+    beta_w = 2.0
+    samples = np.array([beta_w] * 500 + [0.0] * 500)  # mistura 1/2-1/2
+    assert max(beta_w, 0.0) != 0.5 * beta_w + 0.5 * 0.0        # sup nao e afim
+    assert float(np.quantile(samples, 0.95)) == beta_w          # quantil da mistura = beta
+    assert beta_w != 0.5 * beta_w + 0.5 * 0.0                   # != media dos quantis
+    return tested, worst_aff, worst_a4, worst_mc
+
+
 def check_complexity_counts():
     """09-complexity structural anchor: the closed form enumerates EXACTLY the 2^K subsets —
     powerset_indices(K) yields 2^K distinct subsets, and GeneralizedUniformSum precomputes
@@ -584,6 +653,7 @@ def main():
     mu0 = check_mu_zero_constancy(rng)
     f_w, f_a, f_eta3, f_p3 = check_farmer_regression()
     inf_n, inf_mg, inf_alg, inf_scale, inf_mc = check_infeasible_x(rng)
+    ax_n, ax_aff, ax_a4, ax_mc = check_axioms(rng)
     cc_kmax = check_complexity_counts()
     print("E2 proof cross-checks — all passed")
     print(f"  (IH-F)   vs code         max abs err = {eF:.2e}")
@@ -609,6 +679,8 @@ def main():
           f"K=3 sugarcane eta_3={f_eta3:.4f} (~0.763), P(Z_3>0)={f_p3:.4f} (~0.76)")
     print(f"  infeasible-x properties  {inf_n} random instances + microgrid plans {inf_mg}: "
           f"MVI={inf_alg:.1e}, scale={inf_scale:.1e}, MC={inf_mc:.1e}")
+    print(f"  axioms (thm:axioms)      {ax_n} equal-beta pairs: (A3) affinity={ax_aff:.1e}, "
+          f"(A4) severity={ax_a4:.1e}, mixture vs MC={ax_mc:.1e}")
     print(f"  complexity counts        2^K subsets and tau terms verified for K=1..{cc_kmax} (Theta(2^K))")
 
 

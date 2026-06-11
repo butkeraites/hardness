@@ -25,8 +25,18 @@ stratified by pool size — no median is quoted over 4-item pools again. The bre
 suite gains a full-instance tier (no subsampling) now that exact eta is O(m): the
 binding cost there is CBC candidate generation, time-boxed and reported honestly.
 
-Run: python experiments/case_cvrp.py            # full Augerat Set A
-Smoke: run(names=[...2 instances...], k=7)       # used by the CI test
+R4 (Claim 13): the full-instance tier's MILP candidate generation exceeded any laptop
+budget, so that tier is now scored on a HEURISTIC route pool — Clarke-Wright savings +
+polar sweep + randomized perturbations, no MILP anywhere, replicated across the k-tier's
+protection-level spectrum (routes at effective capacity Q/(1+g*alpha), schedules at the
+g-protected rate — what a CBC solve of the g-protected data satisfies)
+(``run_full_tier_heuristic``; seed ``FULL_POOL_SEED``). The point of the tier is scoring
+meaningful candidates at full scale, not optimal routing; the honest MILP-budget note is
+kept in the artifact.
+
+Run: python experiments/case_cvrp.py                  # full Augerat Set A
+     python experiments/case_cvrp.py --full-heuristic # only the full tier, in-place update
+Smoke: run(names=[...2 instances...], k=7)             # used by the CI test
 """
 
 from __future__ import annotations
@@ -443,8 +453,11 @@ SUITE = [
     # Larger subsample (k=12) probe on two families (k=12 CBC is ~100x slower):
     ("augerat-1995-set-a", 12, 5),
     ("augerat-1995-set-b", 12, 5),
-    # R1 full-instance tier (no subsample): exact eta is O(m); the binding cost is CBC
+    # R1 full-instance tier (no subsample): exact eta is O(m); the binding cost was CBC
     # candidate generation (time-boxed at SOLVE_TIME_LIMIT_FULL; failures reported).
+    # R4: the committed suite JSON's full-tier entry is produced by the heuristic pool
+    # (`--full-heuristic`, run_full_tier_heuristic) — re-running the whole suite still
+    # attempts the MILP path here and will overwrite it; re-apply --full-heuristic after.
     ("augerat-1995-set-a", None, 3),
 ]
 
@@ -483,6 +496,403 @@ def run_family_k(slug: str, k: Optional[int], max_instances: Optional[int] = Non
         out["modes"][mode] = _compact(run(slug=slug, k=k, mode=mode,
                                            max_instances=max_instances, alpha=alpha))
     return out
+
+
+# ------------- full-instance tier: heuristic route pools, no MILP (R4 Claim 13) -------------
+#
+# O tier full-instance do suite reportava "attempted; exceeded the MILP budget": gerar o
+# pool de rotas candidatas via CBC no MILP MTZ de ~1000 binarias estoura qualquer orcamento
+# de laptop. O ponto do tier, porem, e "pontuar candidatos significativos em escala real",
+# nao rotear otimamente — entao o pool aqui e construido por heuristicas classicas de
+# roteamento (Clarke-Wright savings + sweep polar + perturbacoes aleatorizadas), sem
+# nenhum MILP, e cada rota e pontuada pelo eta agregado EXATO O(m) + baselines + ground
+# truth amostrado (mesmas convencoes HARD_SEED/GT_SEED do resto do suite).
+
+FULL_POOL_SEED = 20260613    # semente do pool heuristico full-tier (registrada em REPRODUCE.md)
+FULL_POOL_TARGET = 20        # minimo de solucoes distintas e viaveis (nominal) no pool
+FULL_INSTANCE = "A-n32-k05"  # a mesma instancia que o tier MILP tentou (1a da familia Set A)
+# Espelho heuristico do espectro de protecao do k-tier (candidate_routes resolve o MILP em
+# A_g/b_g de nominal a Soyster): no nivel g, as rotas sao construidas com capacidade efetiva
+# Q/(1+g*alpha) e as cargas u / tempos t sao escalonados na taxa protegida (1+g*alpha) —
+# exatamente o que uma solucao CBC do solve protegido em g satisfaz.
+FULL_PROTECTION_LEVELS = (0.0, 0.25, 0.5, 0.75, 1.0)
+FULL_MILP_NOTE = ("MILP pool attempted first and exceeded budget: CBC on the 1023-binary "
+                  "MTZ MILP was killed by the host after >1h (120 s/solve cap). This entry "
+                  "scores a HEURISTIC pool instead (savings+sweep, no MILP); the exact O(m) "
+                  "aggregated eta itself evaluates in ~85 ms at m=1119.")
+
+
+def _full_instance_geometry(name: str = FULL_INSTANCE, slug: str = SLUG):
+    """Geometria nominal da instancia completa (sem subamostragem): coordenadas,
+    demandas, capacidade Q, frota K e a matriz de distancias euclidianas — os dados
+    que as heuristicas de roteamento consomem."""
+    vrprep, cvrp = _sirom()
+    inst = vrprep.load_instance(slug, name)
+    xs = np.array([inst.depot_cx] + [c.cx for c in inst.customers], dtype=float)
+    ys = np.array([inst.depot_cy] + [c.cy for c in inst.customers], dtype=float)
+    dem = np.array([0.0] + [c.demand for c in inst.customers], dtype=float)
+    D = np.hypot(xs[:, None] - xs[None, :], ys[:, None] - ys[None, :])
+    return inst.n, dem, float(inst.capacity), int(cvrp.vehicles_needed(inst)), D, xs, ys
+
+
+def _savings_routes(n: int, dem: np.ndarray, Q: float, D: np.ndarray,
+                    rng: Optional[np.random.Generator] = None,
+                    noise: float = 0.0) -> List[List[int]]:
+    """Clarke-Wright (savings, versao paralela): comeca com uma rota por cliente e funde
+    extremidades em ordem decrescente de saving s_ij = d_0i + d_0j - d_ij, respeitando a
+    capacidade Q. ``noise`` multiplica cada saving por (1 + noise*U[-1,1]) — a
+    randomizacao classica que gera roteamentos alternativos distintos por semente."""
+    routes = {c: [c] for c in range(1, n + 1)}
+    rid = {c: c for c in range(1, n + 1)}          # cliente -> id da rota
+    load = {c: float(dem[c]) for c in range(1, n + 1)}
+    pairs = [(i, j) for i in range(1, n + 1) for j in range(i + 1, n + 1)]
+    sav = np.array([D[0, i] + D[0, j] - D[i, j] for i, j in pairs])
+    if noise > 0.0 and rng is not None:
+        sav = sav * (1.0 + noise * (2.0 * rng.random(sav.size) - 1.0))
+    for idx in np.argsort(-sav):
+        i, j = pairs[idx]
+        ri, rj = rid[i], rid[j]
+        if ri == rj or load[ri] + load[rj] > Q:
+            continue
+        A, B = routes[ri], routes[rj]
+        if A[0] == i:                  # orienta A para terminar em i ...
+            A = A[::-1]
+        if A[-1] != i:
+            continue                   # i e interior: nao e fusao de extremidade
+        if B[-1] == j:                 # ... e B para comecar em j
+            B = B[::-1]
+        if B[0] != j:
+            continue
+        routes[ri] = A + B
+        for c in B:
+            rid[c] = ri
+        load[ri] += load[rj]
+        del routes[rj], load[rj]
+    return [list(r) for r in routes.values()]
+
+
+def _sweep_routes(n: int, dem: np.ndarray, Q: float, D: np.ndarray,
+                  xs: np.ndarray, ys: np.ndarray,
+                  start_angle: float, direction: int = 1) -> List[List[int]]:
+    """Sweep (varredura polar): ordena os clientes pelo angulo em torno do deposito a
+    partir de ``start_angle`` (sentido dado por ``direction``) e preenche rotas ate a
+    capacidade; cada rota e depois sequenciada por vizinho-mais-proximo."""
+    ang = np.arctan2(ys[1:] - ys[0], xs[1:] - xs[0])
+    shifted = (ang - start_angle) % (2.0 * np.pi)
+    if direction < 0:
+        shifted = (2.0 * np.pi - shifted) % (2.0 * np.pi)
+    routes: List[List[int]] = []
+    cur: List[int] = []
+    load = 0.0
+    for c in (np.argsort(shifted) + 1):
+        c = int(c)
+        if cur and load + dem[c] > Q:
+            routes.append(cur)
+            cur, load = [], 0.0
+        cur.append(c)
+        load += float(dem[c])
+    if cur:
+        routes.append(cur)
+    return [_nn_order(r, D) for r in routes]
+
+
+def _nn_order(route: List[int], D: np.ndarray) -> List[int]:
+    """Sequencia os clientes de uma rota por vizinho-mais-proximo a partir do deposito."""
+    rem, out, cur = list(route), [], 0
+    while rem:
+        nxt = min(rem, key=lambda c: D[cur, c])
+        out.append(nxt)
+        rem.remove(nxt)
+        cur = nxt
+    return out
+
+
+def _two_opt(route: List[int], D: np.ndarray) -> List[int]:
+    """2-opt (primeira-melhora) no tour fechado deposito -> rota -> deposito; encurta a
+    rota — o que tambem ajuda a viabilidade do limite de duracao no modo travel_time."""
+    r = [0] + list(route) + [0]
+    improved = True
+    while improved:
+        improved = False
+        for a in range(len(r) - 3):
+            for b in range(a + 2, len(r) - 1):
+                delta = (D[r[a], r[b]] + D[r[a + 1], r[b + 1]]
+                         - D[r[a], r[a + 1]] - D[r[b], r[b + 1]])
+                if delta < -1e-9:
+                    r[a + 1:b + 1] = r[a + 1:b + 1][::-1]
+                    improved = True
+    return r[1:-1]
+
+
+def _repair_route_count(routes: List[List[int]], dem: np.ndarray, Q: float,
+                        K: int) -> Optional[List[List[int]]]:
+    """Reduz o numero de rotas para <= K (a linha de grau de saida do deposito) fundindo
+    as rotas de menor carga quando a capacidade permite; None se nao conseguir."""
+    routes = [list(r) for r in routes]
+    while len(routes) > K:
+        routes.sort(key=lambda r: float(dem[r].sum()))
+        small = routes.pop(0)
+        host = next((r for r in routes
+                     if dem[r].sum() + dem[small].sum() <= Q), None)
+        if host is not None:
+            host.extend(small)
+            continue
+        for c in small:                       # realoca cliente a cliente
+            host = next((r for r in routes if dem[r].sum() + dem[c] <= Q), None)
+            if host is None:
+                return None
+            host.append(c)
+    return routes
+
+
+def _perturb_routes(routes: List[List[int]], dem: np.ndarray, Q: float,
+                    rng: np.random.Generator, n_moves: int = 3) -> List[List[int]]:
+    """Movimentos relocate/swap entre rotas (respeitando Q) — a perturbacao que
+    diversifica o empacotamento de carga (e portanto a folga/robustez) do pool."""
+    routes = [list(r) for r in routes]
+    for _ in range(n_moves):
+        if len(routes) < 2:
+            break
+        a, b = rng.choice(len(routes), size=2, replace=False)
+        ra, rb = routes[int(a)], routes[int(b)]
+        if not ra or not rb:
+            continue
+        ci = int(rng.integers(len(ra)))
+        if rng.random() < 0.5:                # relocate ra[ci] -> rb
+            c = ra[ci]
+            if len(ra) > 1 and dem[rb].sum() + dem[c] <= Q:
+                ra.pop(ci)
+                rb.insert(int(rng.integers(len(rb) + 1)), c)
+        else:                                 # swap ra[ci] <-> rb[cj]
+            cj = int(rng.integers(len(rb)))
+            c1, c2 = ra[ci], rb[cj]
+            if (dem[ra].sum() - dem[c1] + dem[c2] <= Q
+                    and dem[rb].sum() - dem[c2] + dem[c1] <= Q):
+                ra[ci], rb[cj] = c2, c1
+    return [r for r in routes if r]
+
+
+def _routes_key(routes: List[List[int]]):
+    """Chave canonica de dedup: cada rota orientada lexicograficamente (espelhos de
+    direcao nao inflam o pool) e o conjunto de rotas ordenado."""
+    return tuple(sorted(min(tuple(r), tuple(reversed(r))) for r in routes))
+
+
+def heuristic_route_pool(name: str = FULL_INSTANCE, seed: int = FULL_POOL_SEED,
+                         target: int = FULL_POOL_TARGET, slug: str = SLUG,
+                         alpha: float = ALPHA_UNC,
+                         levels=FULL_PROTECTION_LEVELS):
+    """Pool de solucoes heuristico (SEM MILP) para a instancia completa. Para cada nivel
+    de protecao g do espectro (o analogo heuristico do espectro CBC do k-tier): rotas por
+    Clarke-Wright deterministico + sweep polar (6 angulos x 2 sentidos) + Clarke-Wright
+    com savings ruidosos (2 niveis x 4 sorteios) + 12 perturbacoes relocate/swap, todas
+    com capacidade efetiva Q/(1+g*alpha) — a rota e viavel sob a demanda g-protegida.
+    Tudo deriva de UMA semente (``FULL_POOL_SEED``); dedup por chave canonica por nivel.
+    Toda solucao e viavel nos dados NOMINAIS por construcao: <= K rotas, carga (na taxa
+    g-protegida) <= Q por rota, cada cliente exatamente uma vez.
+    Retorna (lista de pares (g, rotas), meta)."""
+    n, dem, Q, K, D, xs, ys = _full_instance_geometry(name, slug)
+    rng = np.random.default_rng(seed)
+    pool: Dict[Any, Any] = {}
+    per_level: Dict[float, int] = {}
+
+    for g in levels:
+        q_eff = Q / (1.0 + g * alpha)
+        level_pool: Dict[Any, List[List[int]]] = {}
+
+        def _add(routes: Optional[List[List[int]]]) -> None:
+            if not routes:
+                return
+            routes = _repair_route_count(routes, dem, q_eff, K)
+            if routes is None:
+                return
+            if any(dem[r].sum() > q_eff + 1e-9 for r in routes):
+                return
+            if sorted(c for r in routes for c in r) != list(range(1, n + 1)):
+                return
+            routes = [_two_opt(r, D) for r in routes]
+            key = _routes_key(routes)
+            if key not in level_pool:
+                level_pool[key] = routes
+
+        _add(_savings_routes(n, dem, q_eff, D))                  # CW deterministico
+        for start in np.linspace(0.0, 2.0 * np.pi, 6, endpoint=False):
+            for direction in (1, -1):                            # sweep polar
+                _add(_sweep_routes(n, dem, q_eff, D, xs, ys, float(start), direction))
+        for noise in (0.1, 0.3):                                 # CW com savings ruidosos
+            for _ in range(4):
+                _add(_savings_routes(n, dem, q_eff, D, rng=rng, noise=noise))
+        base = [level_pool[k] for k in sorted(level_pool)]       # perturbacoes locais
+        for _ in range(12):
+            if not base:
+                break
+            src = base[int(rng.integers(len(base)))]
+            _add(_perturb_routes(src, dem, q_eff, rng, n_moves=int(rng.integers(1, 5))))
+
+        per_level[g] = len(level_pool)
+        for key in sorted(level_pool):
+            pool[(g, key)] = (g, level_pool[key])
+
+    meta = {"n": n, "dem": dem, "Q": Q, "K": K, "D": D, "alpha": alpha,
+            "pool_size": len(pool), "per_level": per_level,
+            "seed": seed, "target": target}
+    return [pool[k] for k in sorted(pool)], meta
+
+
+def _routes_to_x(routes: List[List[int]], n: int, dem: np.ndarray, D: np.ndarray,
+                 time_mode: bool, rate: float = 1.0) -> np.ndarray:
+    """Converte um conjunto de rotas no vetor de decisao do MILP do sirom (mesmo layout
+    de colunas de ``cvrp.build_request``): arcos binarios x_ij + cargas u_i cumulativas
+    (+ tempos t_i cumulativos no modo travel_time), escalonados na taxa ``rate`` —
+    ``rate = 1 + g*alpha`` e o agendamento g-protegido que uma solucao CBC do solve
+    protegido em g satisfaz (em g=0, o agendamento nominal)."""
+    n_arc = (n + 1) * n
+    x = np.zeros(n_arc + n + (n if time_mode else 0))
+
+    def arc(i: int, j: int) -> int:
+        return i * n + (j - 1 if j > i else j)
+
+    for r in routes:
+        prev, u, t = 0, 0.0, 0.0
+        for c in r:
+            x[arc(prev, c)] = 1.0
+            u += float(dem[c]) * rate
+            x[n_arc + (c - 1)] = u
+            if time_mode:
+                t += float(D[prev, c]) * rate
+                x[n_arc + n + (c - 1)] = t
+            prev = c
+        x[arc(prev, 0)] = 1.0
+    return x
+
+
+def _score_pool_full(prob: Problem, sols: List[np.ndarray]) -> Dict[str, np.ndarray]:
+    """O ``_score_pool`` da instancia completa: MESMO protocolo (mesmas sementes
+    HARD_SEED/GT_SEED, mesma caixa uniforme-independente, mesmas colunas), mas sorteando
+    apenas as celulas de A com largura positiva — o tensor denso (N, m, n) do sampler
+    generico ocuparia ~37 GB em (4000, 1119, 1023). Estatisticamente identico (a
+    distribuicao por celula e a mesma); apenas o stream de realizacoes difere."""
+    width_rows, width_cols = np.nonzero(prob.ub_A - prob.lb_A)
+    lo_cells = prob.lb_A[width_rows, width_cols]
+    hi_cells = prob.ub_A[width_rows, width_cols]
+
+    def draws(n_scen: int, seed: int):
+        rng = np.random.default_rng(seed)
+        dA = lo_cells + (hi_cells - lo_cells) * rng.random((n_scen, width_rows.size))
+        b = prob.lb_b + (prob.ub_b - prob.lb_b) * rng.random((n_scen, prob.m))
+        return dA, b
+
+    def violations(x: np.ndarray, dA: np.ndarray, b: np.ndarray) -> np.ndarray:
+        base = prob.lb_A @ x                       # parte certa (avaliada em lb_A)
+        g = base[None, :] - b                      # (N, m)
+        if width_rows.size:
+            w = (dA - lo_cells) * x[width_cols]    # contribuicao das celulas incertas
+            gT = np.ascontiguousarray(g.T)
+            np.add.at(gT, width_rows, w.T)         # acumula multiplas celulas por linha
+            g = gT.T
+        return g
+
+    hard = draws(HARD_SCEN, HARD_SEED)
+    gt = draws(GT_SCEN, GT_SEED)
+    cols: Dict[str, list] = {k: [] for k in
+                             ("eta", "eta_exact", "nvdic", "brittleness", "rrf",
+                              "feasibility", "vr", "mv")}
+    for x in sols:
+        g = violations(x, *hard)
+        cols["eta"].append(float(compute_hardness_from_violations(g)["hardness"][0]))
+        r = score(prob, x, ["hardness_aggregated", "brittleness", "nvdic", "rrf", "feasibility"])
+        cols["eta_exact"].append(r["hardness_aggregated"]["value"])
+        cols["brittleness"].append(-r["brittleness"]["value"])
+        cols["nvdic"].append(-r["nvdic"]["value"])
+        cols["rrf"].append(r["rrf"]["value"])
+        cols["feasibility"].append(r["feasibility"]["value"])
+        gg = violations(x, *gt)
+        cols["vr"].append(float((gg > 0.0).any(axis=1).mean()))
+        cols["mv"].append(float(np.maximum(gg, 0.0).sum(axis=1).mean()))
+    return {k: np.array(v) for k, v in cols.items()}
+
+
+def run_full_tier_heuristic(name: str = FULL_INSTANCE, alpha: float = ALPHA_UNC,
+                            seed: int = FULL_POOL_SEED, slug: str = SLUG) -> Dict[str, Any]:
+    """Tier full-instance com pool HEURISTICO (R4 Claim 13): pontua a instancia completa
+    nos DOIS regimes (demand: intervalos no RHS; travel_time: intervalos na matriz A,
+    ambos alpha=0.15 como no k-tier) com as mesmas estatisticas por instancia do suite —
+    tau_b do eta exato vs brittleness/NVDIC (onde rankeiam) e validade vs ground truth
+    independente (GT_SEED). Retorna uma entrada compativel com ``breadth_table_rows``."""
+    import time
+    t0 = time.time()
+    route_pool, meta = heuristic_route_pool(name, seed, slug=slug, alpha=alpha)
+    entry: Dict[str, Any] = {
+        "slug": slug, "k": "full", "max_instances": 1, "alpha": alpha,
+        "instance": name,
+        "pool": "heuristic (savings+sweep), no MILP",
+        "pool_seed": seed,
+        "pool_routes_distinct": meta["pool_size"],
+        "pool_per_protection_level": {str(g): c for g, c in meta["per_level"].items()},
+        "vehicles": meta["K"], "capacity": meta["Q"], "customers": meta["n"],
+        "milp_note": FULL_MILP_NOTE,
+        "modes": {},
+    }
+
+    def _one(v: Optional[float]) -> Dict[str, Any]:
+        """Estatistica de UMA instancia: mediana == valor (mesma convencao do _summ)."""
+        ok = v is not None and not np.isnan(v)
+        r = round(float(v), 4) if ok else None
+        return {"median": r, "ci_lower": r, "ci_upper": r}
+
+    for mode in ("demand", "travel_time"):
+        prob, _obj, _iset, _full_n = cvrp_problem(name, None, alpha, mode, slug)
+        time_mode = mode == "travel_time"
+        sols = []
+        for g, routes in route_pool:
+            x = _routes_to_x(routes, meta["n"], meta["dem"], meta["D"], time_mode,
+                             rate=1.0 + g * alpha)
+            # mesmo filtro do candidate_routes: descarta apenas o rotulo "infeasible"
+            if feasibility(prob, x)["label"] == "infeasible":
+                continue
+            sols.append(x)
+        block_base = {"pool_size": len(sols),
+                      "pool_dropped_infeasible": meta["pool_size"] - len(sols),
+                      "vars": int(prob.n), "constraints": int(prob.m)}
+        if len(sols) < MIN_CANDIDATES:
+            none3 = {"median": None, "ci_lower": None, "ci_upper": None,
+                     "n_rankable": 0, "nonranking_fraction": None}
+            entry["modes"][mode] = {
+                **block_base, "n_scored": 0,
+                "exact_vs_sampling_max_abs_delta": None,
+                "brittleness": dict(none3), "nvdic": dict(none3),
+                "rrf": dict(none3), "feasibility": dict(none3),
+                "validity_rate": _one(None), "validity_magnitude": _one(None),
+                "note": ("heuristic pool collapses under this regime's synthesized "
+                         "duration limit; reported honestly (no numbers)"),
+            }
+            continue
+        sc = _score_pool_full(prob, sols)
+
+        def block(t: str) -> Dict[str, Any]:
+            if np.ptp(sc[t]) == 0.0:        # baseline constante: nao rankeia (degenerado)
+                return {"median": None, "ci_lower": None, "ci_upper": None,
+                        "n_rankable": 0, "nonranking_fraction": 1.0}
+            tau = _tau(sc["eta_exact"], sc[t])
+            return {**_one(tau), "n_rankable": 1, "nonranking_fraction": 0.0}
+
+        t_rate = kendalltau(sc["eta_exact"], -sc["vr"]).statistic
+        t_mag = kendalltau(sc["eta_exact"], -sc["mv"]).statistic
+        entry["modes"][mode] = {
+            **block_base, "n_scored": 1,
+            "exact_vs_sampling_max_abs_delta":
+                round(float(np.max(np.abs(sc["eta_exact"] - sc["eta"]))), 4),
+            "brittleness": block("brittleness"), "nvdic": block("nvdic"),
+            "rrf": block("rrf"), "feasibility": block("feasibility"),
+            "validity_rate": _one(None if np.isnan(t_rate) else float(t_rate)),
+            "validity_magnitude": _one(None if np.isnan(t_mag) else float(t_mag)),
+            "eta_exact_range": [round(float(sc["eta_exact"].min()), 4),
+                                round(float(sc["eta_exact"].max()), 4)],
+            "realized_rate_range": [round(float(sc["vr"].min()), 4),
+                                    round(float(sc["vr"].max()), 4)],
+        }
+    entry["runtime_s"] = round(time.time() - t0, 1)
+    return entry
 
 
 def _run_worker_subprocess(job):
@@ -535,7 +945,10 @@ _FAMILY_LABEL = {
 
 
 def breadth_table_rows(suite_json: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Flatten the suite into one row per (family,k): the headline numbers for the paper table."""
+    """Flatten the suite into one row per (family,k): the headline numbers for the paper table.
+    Entries with ``"error"`` (a tier that produced no numbers) keep the legacy error row;
+    the heuristic-pool full tier (``"pool": "heuristic ..."``) carries a marker flag so the
+    emitters can annotate it (k printed as ``full^h``)."""
     rows = []
     for r in suite_json["suite"]:
         if "error" in r:
@@ -545,6 +958,7 @@ def breadth_table_rows(suite_json: Dict[str, Any]) -> List[Dict[str, Any]]:
         dm, tt = r["modes"]["demand"], r["modes"]["travel_time"]
         rows.append({
             "family": _FAMILY_LABEL.get(r["slug"], r["slug"]), "k": r["k"],
+            "heuristic_pool": str(r.get("pool", "")).startswith("heuristic"),
             "dem_n": dm["n_scored"], "dem_brit": dm["brittleness"]["median"],
             "dem_nvdic_nonrank": dm["nvdic"]["nonranking_fraction"],
             "tt_n": tt["n_scored"], "tt_brit": tt["brittleness"]["median"],
@@ -564,9 +978,11 @@ def _print_breadth(suite_json: Dict[str, Any]) -> None:
         if r.get("error"):
             print(f"  {r['family']:<13}{str(r['k']):>5} | (error)"); continue
         def f(v): return "  n/a" if v is None else f"{v:5.2f}"
-        print(f"  {r['family']:<13}{r['k']:>3} | {r['dem_n']:>10}{f(r['dem_brit']):>7}"
-              f"{100*r['dem_nvdic_nonrank']:>8.0f}% | {r['tt_n']:>10}{f(r['tt_brit']):>7}"
-              f"{f(r['tt_nvdic']):>7}{100*r['tt_nvdic_nonrank']:>8.0f}% | "
+        def pct(v): return "    n/a" if v is None else f"{100*v:>6.0f}%"
+        kd = f"{r['k']}^h" if r.get("heuristic_pool") else str(r["k"])
+        print(f"  {r['family']:<13}{kd:>6} | {r['dem_n']:>10}{f(r['dem_brit']):>7}"
+              f"{pct(r['dem_nvdic_nonrank']):>8} | {r['tt_n']:>10}{f(r['tt_brit']):>7}"
+              f"{f(r['tt_nvdic']):>7}{pct(r['tt_nvdic_nonrank']):>8} | "
               f"{f(r['dem_valid'])}/{f(r['tt_valid'])}")
 
 
@@ -649,6 +1065,9 @@ def _main() -> int:
                     help="subsample size, or 'full' for the no-subsample tier")
     ap.add_argument("--max", type=int, default=None, help="cap instances (large families)")
     ap.add_argument("--suite", action="store_true", help="run the whole breadth suite (parallel)")
+    ap.add_argument("--full-heuristic", action="store_true",
+                    help="run ONLY the full-instance tier with the heuristic (no-MILP) route "
+                         "pool and update results/case_cvrp_suite.json in place")
     ap.add_argument("--breadth-figure", metavar="JSON",
                     help="regenerate the breadth figure + table from an existing suite JSON")
     args = ap.parse_args()
@@ -656,6 +1075,30 @@ def _main() -> int:
     if args.family:                      # worker: print ONLY compact JSON for one (family, k)
         k = None if str(args.k) == "full" else int(args.k)
         print(json.dumps(run_family_k(args.family, k, args.max)))
+        return 0
+    if args.full_heuristic:              # R4 Claim 13: so o tier full, pool heuristico
+        import time
+        t0 = time.time()
+        suite_path = RESULTS_DIR / "case_cvrp_suite.json"
+        res = json.loads(suite_path.read_text())
+        entry = run_full_tier_heuristic()
+        for i, r in enumerate(res["suite"]):           # substitui a entrada full-tier
+            if r.get("k") == "full":
+                res["suite"][i] = entry
+                break
+        else:
+            res["suite"].append(entry)
+        suite_path.write_text(json.dumps(res, indent=2) + "\n")
+        print(f"full-instance tier (heuristic pool, no MILP) on {entry['instance']}: "
+              f"{entry['pool_routes_distinct']} distinct nominal-feasible solutions "
+              f"in {time.time()-t0:.0f}s -> {suite_path}")
+        for mode, blk in entry["modes"].items():
+            print(f"  [{mode}] scored {blk['pool_size']} candidates "
+                  f"(m={blk['constraints']}, n_vars={blk['vars']}): "
+                  f"tau_brit={blk['brittleness']['median']} tau_nvdic={blk['nvdic']['median']} "
+                  f"valid_mag={blk['validity_magnitude']['median']} "
+                  f"exact-vs-sampling delta={blk['exact_vs_sampling_max_abs_delta']}")
+        _print_breadth(res)
         return 0
     if args.breadth_figure:
         res = json.loads(Path(args.breadth_figure).read_text())

@@ -530,9 +530,9 @@ class OPUUHardness:
         active = [j for j in range(m) if betas[j] > 0.0]
         if len(active) > max_active:
             raise AggregateCDFIntractable(
-                f"F_S explicita e exponencial no numero de restricoes ativas "
-                f"(2^{len(active)} subconjuntos > 2^{max_active}); use mode='aggregated' "
-                "(caminho linear, valor identico) ou quantis por restricao."
+                f"F_S explicita (aggregated_fs) e exponencial no numero de restricoes "
+                f"ativas (2^{len(active)} subconjuntos > 2^{max_active}); use "
+                "mode='aggregated' (caminho linear, valor identico) ou quantis por restricao."
             )
         terms_by_j = {
             j: positive_part_terms(Ls[j], rs[j], Ks[j], Rs[j]) for j in active

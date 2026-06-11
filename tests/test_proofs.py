@@ -54,6 +54,14 @@ def test_width_monotonicity_weighted(rng):
     assert n_ok == n_total and n_multi > 0
 
 
+def test_characterization_axioms(rng):
+    """Teorema thm:axioms (10-axioms.md, R4): afinidade de mistura a beta comum (engine +
+    MC), proporcionalidade de severidade no engine, e os contra-exemplos de max/quantil
+    da tabela tab:axioms."""
+    tested, aff, a4, mc = checks.check_axioms(rng)
+    assert tested > 0 and aff < 1e-9 and a4 < 1e-9 and mc < 8e-3
+
+
 def test_width_monotonicity_aggregated_is_false(rng):
     """Regression for the audit finding: the AGGREGATED engine is NOT monotone in width even when
     every mu_j <= 0 (03-monotonicity.md Remark). Locks in the negative result so CI reflects reality

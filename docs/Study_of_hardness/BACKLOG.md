@@ -615,7 +615,7 @@ closure table (E8-S19) maps each comment to its artifact.
 - **Audit artifact:** updated `experiments/case_cvrp.py` + suite results + note.
 - **Depends on:** E8-S09
 - **Estimate:** L
-- **Status: DONE (code + detailed run); breadth-suite re-run regenerating artifacts** (eta_exact via O(m) path on every pool; pools >=8; stratified taus; full-instance tier; SIROM_BACKEND provenance).
+- **Status: DONE** (eta_exact via O(m) path on every pool — sampled conclusions survive, max|Δ|<=0.022 suite-wide; pools 29-43 routes; stratified taus; full-instance tier attempted and reported honestly: exact eta at m=1119 in 85 ms, CBC candidate generation exceeded the host budget; SIROM_BACKEND provenance).
 
 ### E8-S14 — Manuscript structural cuts (Blocks A/C/D)
 - **AC:** Block A dropped from the paper; Block C reduced to a statistic row in an existing table; Block D reduced to a short exploratory remark; section structure renumbered accordingly.
@@ -643,7 +643,7 @@ closure table (E8-S19) maps each comment to its artifact.
 - **Audit artifact:** the `main.tex` §6 diff + the closure rows referencing each artifact.
 - **Depends on:** E8-S10, E8-S11, E8-S12, E8-S13
 - **Estimate:** L
-- **Status: DONE except CVRP numbers** (S6.2 head-to-head + W/T/L, S6.3 signed Block B, S6.4 farmer corrected (Step-2/Example-2 arithmetic, 3a/3b models), S6.5 microgrid panels — all via generated table artifacts; S6.6 CVRP prose finalizes when the suite re-run lands).
+- **Status: DONE** (S6.2 head-to-head + W/T/L, S6.3 signed Block B, S6.4 farmer corrected (Step-2/Example-2 arithmetic, 3a/3b models), S6.5 microgrid panels, S6.6 CVRP exact recompute + suite + honest full-tier — all via generated table artifacts; zero DATA-PASS markers remain).
 
 ### E8-S18 — Notation & rigor fixes
 - **AC:** the referee's notation/rigor minors (symbol collisions, measure-theoretic statements, definition hygiene) fixed across the paper and proofs; one pass, itemized against the Minor list.
@@ -657,7 +657,7 @@ closure table (E8-S19) maps each comment to its artifact.
 - **Audit artifact:** the closure table in the revision letter + the green tagged commit.
 - **Depends on:** E8-S01…S18
 - **Estimate:** M
-- **Status: IN PROGRESS** (closure table written: docs/Study_of_hardness/CLAIMS_LEDGER.md; freeze pending CVRP suite + final gates + Obsidian mirror).
+- **Status: DONE (repo side)** (closure table: docs/Study_of_hardness/CLAIMS_LEDGER.md; all gates green at freeze. Remaining outside the repo: mirror E8 to the Obsidian board; supply a citable sirom URL via SIROM_URL).
 
 ---
 

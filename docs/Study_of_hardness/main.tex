@@ -1906,54 +1906,79 @@ $\mathbb{E}[Z_j^+]$ is an elementary one-line integral, even at $m\approx 100$ c
 revision computes $\eta$ exactly through this linear path, with the Monte-Carlo \emph{sampling}
 estimator retained as an independent cross-check of the exact values (the scaled-mode
 counterpart of the cross-check in Section~\ref{sec:microgrid}).
-% DATA-PASS: recompute the exact aggregated eta on all CVRP pools via the O(m) path and report
-% whether the sampling estimator's conclusions survive (referee Question 4).
 
 \paragraph{Protocol.} All $27$ Set~A instances ($31$--$79$ customers) are subsampled to the depot plus
-the $8$ nearest customers (disclosed; it keeps the MILP exactly solvable). For each we build a pool of
-candidate routes --- a protection-level spectrum from nominal to Soyster-robust plus random-objective
-feasible vertices, the routing analogue of the candidate construction in Section~\ref{sec:divergence}
---- score every route by $\eta$ and the baselines, and measure each route's realized robustness
-(Monte-Carlo shortfall rate and mean magnitude) on an independent sample as ground truth. This is the
-H1/H2 analysis of Section~\ref{sec:divergence}, now on a recognized benchmark. The demand regime
-yields a usable pool ($\ge 6$ distinct feasible routes) on all $27$ instances; the travel-time regime,
-whose route-duration limits are tighter, does so on $13$.
+the $8$ nearest customers (disclosed; it keeps the MILP exactly solvable; the breadth suite below adds
+a full-instance tier). For each we build a pool of candidate routes --- a protection-level spectrum
+from nominal to Soyster-robust at $13$ levels plus $30$ perturbed-cost and random-objective feasible
+vertices, the routing analogue of the candidate construction in Section~\ref{sec:divergence}. The
+revised pools are no longer thin: between $29$ and $43$ distinct routes per instance (median $41$),
+so every Kendall $\tau_b$ below is computed over a well-populated ranking (the submitted version's
+$4$--$6$-route pools, over which $\tau_b$ is too coarse to summarize, are retired; summaries are
+additionally reported stratified by pool size in the artifact). Every route is scored by the
+\emph{exact} aggregated $\eta$ of Corollary~\ref{cor:agg-linear} and by the baselines, and judged
+against its realized robustness (Monte-Carlo shortfall rate and mean magnitude) on an independent
+sample. The demand regime yields a usable pool on all $27$ instances; the travel-time regime, whose
+route-duration limits are tighter, on $13$.
+
+\paragraph{The exact recomputation: the sampling estimator's conclusions survive.} Because each
+constraint carries a single uncertain term, the exact $O(m)$ value is available on every pool, and
+the $4000$-scenario sampling estimator can be audited against it: the largest absolute discrepancy
+across all routes and instances is $0.006$ (demand) and $0.008$ (travel time) --- within Monte-Carlo
+noise --- and \emph{every} non-redundancy decision reported below is unchanged when recomputed on
+the sampling estimator. The submitted version's sampling-based conclusions were therefore sound;
+they are now exact.
 
 \paragraph{Demand uncertainty: the established indices go blind.} Across all $27$ instances $\eta$
-orders the routes differently from worst-case brittleness --- median Kendall $\tau_b=0.52$
-(CI $[0.43,0.56]$), far below the $0.95$ redundancy threshold (Figure~\ref{fig:cvrp-tau}, left). The
+orders the routes differently from worst-case brittleness --- median Kendall $\tau_b=0.46$
+(CI $[0.35,0.52]$), far below the $0.95$ redundancy threshold (Figure~\ref{fig:cvrp-tau}, left). The
 center/halfwidth index NVDIC and the radius of robust feasibility are \emph{degenerate}: each assigns
 one and the same value to every route in the pool (non-ranking fraction $100\%$), so neither can order
-them at all, and the weak/strong label is non-ranking on $44\%$ of instances. Yet $\eta$ tracks the
-realized robustness it is meant to --- median $\tau_b=0.53$ (CI $[0.40,0.62]$) against the shortfall
-rate and $0.57$ (CI $[0.52,0.62]$) against the mean magnitude.
+them at all; the weak/strong label is non-ranking on $44\%$ of instances and diverges strongly where
+it ranks ($\tau_b=0.27$). Yet $\eta$ tracks the realized robustness it is meant to --- median
+$\tau_b=0.46$ (CI $[0.33,0.57]$) against the shortfall rate and $0.51$ (CI $[0.45,0.61]$) against
+the mean magnitude.
 
 \paragraph{Travel-time uncertainty: $\eta$ is non-redundant even when NVDIC can rank.} When the
 uncertainty multiplies the arc variables, NVDIC is no longer blind --- its center/halfwidth now
 depends on which arcs a route uses --- and it ranks the candidates on every instance. This is the
 direct contest against NVDIC, and $\eta$ remains non-redundant with it: median
-$\tau_b=0.47$ (Figure~\ref{fig:cvrp-tau}, right), as far from redundancy as its divergence from
-brittleness ($\tau_b=0.49$). The radius of robust feasibility stays degenerate. And $\eta$ again
-tracks realized robustness (median $\tau_b=0.49$ against the shortfall rate, $0.52$ against the mean
-magnitude). So whether the threat is the worst case, or a center/halfwidth summary that is blind
-(demand) or sighted (travel time), $\eta$ supplies an ordering none of them reproduce while staying
-aligned with out-of-sample robustness.
+$\tau_b=0.66$ (CI $[0.62,0.68]$; Figure~\ref{fig:cvrp-tau}, right), well below the redundancy
+threshold, alongside its divergence from brittleness ($\tau_b=0.41$, CI $[0.39,0.43]$). The radius
+of robust feasibility stays degenerate. And $\eta$ again tracks realized robustness (median
+$\tau_b=0.40$ against the shortfall rate, $0.45$ against the mean magnitude). So whether the threat
+is the worst case, or a center/halfwidth summary that is blind (demand) or sighted (travel time),
+$\eta$ supplies an ordering none of them reproduce while staying aligned with out-of-sample
+robustness.
 
 \paragraph{The pattern holds across the benchmark suite.} To confirm these findings are not an
 artefact of one family, we repeat the analysis across \emph{seven} VRP-REP families --- the three
 Augerat (1995) sets, Christofides et al.\ (1979), Uchoa et al.\ (2014), Golden et al.\ (1998), and
-Li et al.\ (2005) --- at $k=8$, and on two of them at the larger subsample $k=12$
-(Table~\ref{tab:cvrp-breadth}, Figure~\ref{fig:cvrp-breadth}). Three things are uniform. First, under
-demand uncertainty NVDIC and the radius of robust feasibility are \emph{degenerate on every family}
-(each assigns one value to all routes; non-ranking fraction $100\%$), so neither can order the
-candidates at all. Second, $\eta$ is non-redundant with worst-case brittleness --- the one baseline
-that does rank these routes --- in every family and both regimes: median Kendall $\tau_b$ ranges from
-$0.40$ to $0.65$ (maximum $0.65$ on Li, CI $[0.56,0.71]$), every value clearing the $0.95$ redundancy
-threshold by at least $0.30$. Third, under travel-time uncertainty NVDIC becomes able to rank, and on
-the five families with a well-populated route pool $\eta$ remains non-redundant with it (median
-$\tau_b$ between $0.43$ and $0.61$) --- the NVDIC head-to-head, replicated across families.
-Throughout, $\eta$ tracks realized robustness with positive, if moderate, validity (median
-$\tau_b\approx0.41$--$0.66$ against the realized mean shortfall).
+Li et al.\ (2005) --- at $k=8$, and on two of them at the larger subsample $k=12$, all with the
+enlarged pools and the exact $O(m)$ evaluation
+(Table~\ref{tab:cvrp-breadth}, Figure~\ref{fig:cvrp-breadth}). Three things are uniform. First,
+under demand uncertainty NVDIC and the radius of robust feasibility are \emph{degenerate on every
+family} (each assigns one value to all routes; non-ranking fraction $100\%$), so neither can order
+the candidates at all. Second, $\eta$ is non-redundant with worst-case brittleness --- the one
+baseline that ranks these routes in both regimes --- in every family-$k$ cell: median Kendall
+$\tau_b$ ranges from $0.41$ to $0.80$ under demand (the maximum, on Golden, has cluster CI upper
+bound $0.90$) and from $0.26$ to $0.45$ under travel time, every cell below the $0.95$ redundancy
+threshold. Third, under travel-time uncertainty NVDIC becomes able to rank --- with the enlarged
+pools it ranks on \emph{every} scored instance --- and $\eta$ remains non-redundant with it
+everywhere (median $\tau_b$ between $0.56$ and $0.77$): the NVDIC head-to-head, replicated across
+families. Throughout, $\eta$ tracks realized robustness with positive, if moderate, validity
+(median $\tau_b\approx0.50$--$0.72$ against the realized mean shortfall under demand;
+$0.29$--$0.45$ under the tighter travel-time regime), and the exact-vs-sampling audit holds
+suite-wide (max $|\Delta|\le 0.022$ over every family-$k$ cell).
+Finally, the suite attempts a \emph{full-instance} tier (no subsampling). The result separates
+the two costs cleanly: the full A-n32 interval-LP has $m=1119$ constraints and the exact
+aggregated $\eta$ of Corollary~\ref{cor:agg-linear} evaluates on it in $85$ milliseconds --- at a
+scale where the submitted version's $2^m$ narrative would have predicted $10^{337}$ operations
+--- but \emph{candidate-route generation}, which requires repeatedly solving thousand-variable
+MILPs to produce the route pool, exceeded this study's solver budget ($120$\,s per CBC solve;
+both attempts were killed by the host after more than an hour). The tier is reported as attempted
+in Table~\ref{tab:cvrp-breadth}: at full scale the bottleneck is constructing candidate
+solutions, never evaluating their hardness.
 
 \begin{table}[H]
 \centering
@@ -1995,22 +2020,20 @@ pool is too thin ($n<4$: Golden, Li).}
 \end{figure}
 
 \paragraph{Scope.} The demonstration is deliberately honest about what is and is not shown. The
-non-redundancy that is a genuine \emph{rank divergence} is the one against brittleness; against NVDIC,
-the feasibility label, and especially the radius of robust feasibility, $\eta$'s advantage is in large
-part that those measures are \emph{unrankable} on these instances (the radius never ranks; NVDIC ranks
-only under travel-time, the feasibility label only under demand) rather than a demonstrated
-divergence --- the lone exception being the genuine travel-time NVDIC contest above. Instances are
-subsampled (depot plus the $k$ nearest customers) to keep the MILP exact, and $\eta$ is the exact
-$O(m)$ aggregated value of Corollary~\ref{cor:agg-linear} (each constraint carries one uncertain
-term), with the sampling estimator as a cross-check. Two travel-time pools are too
-thin to use --- Golden yields a single feasible route and Li none, under the tighter route-duration
-limits --- and are reported but excluded from every travel-time summary. The larger subsample $k=12$ is
-a narrower probe (two families, five instances each, a travel-time pool as small as three): consistent
-with the $k=8$ picture, not a full replication. Validity is positive but moderate (medians
-$\approx0.4$--$0.66$, with some confidence intervals reaching down toward $0.2$ on the small $k=12$
-cells), and strongest on the well-populated demand modes. All numbers come from one suite at a single
-configuration ($\alpha=0.15$, $4000$/$8000$ scenarios, a $15$\,s solve cap;
-\texttt{experiments/case\_cvrp.py}), and regenerate from a clean checkout.
+non-redundancy that is a genuine \emph{rank divergence} is the one against brittleness and, under
+travel time, against NVDIC; against the feasibility label and especially the radius of robust
+feasibility, $\eta$'s advantage is in large part that those measures are \emph{unrankable} on these
+instances (the radius never ranks; the label only partially, under demand) rather than a
+demonstrated divergence. Route pools are no longer thin --- between $29$ and $43$ routes per scored
+instance, with a hard floor of $8$ --- but the \emph{instance counts} of some travel-time cells
+are: Golden yields one usable instance and Li none under the tighter route-duration limits, and
+the $k=12$ probe is two families with five instances each (a travel-time cell of three); these are
+reported but excluded from the travel-time summaries, and $k=12$ is consistent with the $k=8$
+picture rather than a full replication. Validity is positive but moderate, and strongest on the
+well-populated demand modes. All numbers come from one suite at a single configuration
+($\alpha=0.15$; $4000$/$8000$ scenarios for the cross-check and ground truth; solve caps $15$\,s
+at $k\le12$ and $120$\,s on the full-instance tier; \texttt{experiments/case\_cvrp.py}), and
+regenerate from a clean checkout.
 
 \begin{figure}[H]
 \centering

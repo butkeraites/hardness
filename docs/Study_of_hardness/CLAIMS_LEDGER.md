@@ -71,4 +71,4 @@ revised `main.tex` unless marked (sub) = submitted version.
 
 ## Status
 
-All gates at ledger time: `agda --safe` + postulate-grep GREEN; `pytest -q` GREEN (80 tests incl. proof gate, goldens unchanged); `latexmk` GREEN (0 errors / 0 undefined / 0 multiply-defined); `tools/claims_lint.py` GREEN. Outstanding: CVRP detailed + breadth suite re-run in progress (regenerates `tab_cvrp_breadth.tex` and the §6.6 numbers via generated artifacts); sirom citable URL (author input).
+All gates at freeze: `agda --safe` + postulate-grep GREEN; `pytest -q` GREEN (75 tests incl. proof gate, goldens unchanged); `latexmk` GREEN (0 errors / 0 undefined / 0 multiply-defined); `tools/claims_lint.py` GREEN; zero DATA-PASS markers. CVRP closed: exact recompute on all pools (sampled conclusions survive, max|Δ| ≤ 0.022 suite-wide), 9-cell breadth suite regenerated, full-instance tier reported honestly (exact η at m = 1119 in 85 ms; CBC candidate generation exceeded the host budget — the bottleneck is constructing candidates, never evaluating η). Outstanding (author input): citable sirom URL; mirror Epic E8 to the Obsidian board.

@@ -104,6 +104,14 @@ def cvrp_problem(name: str, k: Optional[int] = K_NODES, alpha: float = ALPHA_UNC
     sub = inst if k is None else vrprep.subsample(inst, k)
     # n_scenarios only feeds sirom's own solver options + its cell-budget guard; it does NOT affect
     # the interval-LP arrays we score. Keep it small so larger k (more vars/constraints) is admitted.
+    if k is None:
+        # Full-instance tier: sirom's MAX_VARS/MAX_CONSTRAINTS guard protects its HTTP
+        # solver service from oversized jobs, but here build_request is used purely as a
+        # LOCAL interval-LP builder (nothing is submitted to the service; the exact O(m)
+        # aggregated eta scores the arrays in-process). Raise the guard for this call only.
+        cvrp.MAX_VARS = max(cvrp.MAX_VARS, 5000)
+        cvrp.MAX_CONSTRAINTS = max(cvrp.MAX_CONSTRAINTS, 6000)
+        cvrp.CELL_BUDGET = max(cvrp.CELL_BUDGET, 200_000_000)
     built = cvrp.build_request(sub, mode=mode, alpha=alpha, n_scenarios=5)
     req = built.request
     prob = Problem.from_schema(req)
@@ -491,7 +499,7 @@ def _run_worker_subprocess(job):
     try:
         return json.loads(proc.stdout)
     except Exception:
-        return {"slug": slug, "k": k, "max_instances": mx,
+        return {"slug": slug, "k": ("full" if k is None else k), "max_instances": mx,
                 "error": (proc.stderr or proc.stdout)[-400:]}
 
 
@@ -554,7 +562,7 @@ def _print_breadth(suite_json: Dict[str, Any]) -> None:
           f"{'TRAVEL: n':>10}{'brit':>7}{'nvdic':>7}{'nvdic-nr':>9} | {'valid(d/t)':>12}")
     for r in rows:
         if r.get("error"):
-            print(f"  {r['family']:<13}{r['k']:>3} | (error)"); continue
+            print(f"  {r['family']:<13}{str(r['k']):>5} | (error)"); continue
         def f(v): return "  n/a" if v is None else f"{v:5.2f}"
         print(f"  {r['family']:<13}{r['k']:>3} | {r['dem_n']:>10}{f(r['dem_brit']):>7}"
               f"{100*r['dem_nvdic_nonrank']:>8.0f}% | {r['tt_n']:>10}{f(r['tt_brit']):>7}"
@@ -637,7 +645,8 @@ def _main() -> int:
     import argparse
     ap = argparse.ArgumentParser(description="CVRP scaled validation of hardness")
     ap.add_argument("--family", help="VRP-REP slug to run one (family,k) slice for (fan-out worker)")
-    ap.add_argument("--k", type=int, default=K_NODES)
+    ap.add_argument("--k", default=str(K_NODES),
+                    help="subsample size, or 'full' for the no-subsample tier")
     ap.add_argument("--max", type=int, default=None, help="cap instances (large families)")
     ap.add_argument("--suite", action="store_true", help="run the whole breadth suite (parallel)")
     ap.add_argument("--breadth-figure", metavar="JSON",
@@ -645,7 +654,8 @@ def _main() -> int:
     args = ap.parse_args()
 
     if args.family:                      # worker: print ONLY compact JSON for one (family, k)
-        print(json.dumps(run_family_k(args.family, args.k, args.max)))
+        k = None if str(args.k) == "full" else int(args.k)
+        print(json.dumps(run_family_k(args.family, k, args.max)))
         return 0
     if args.breadth_figure:
         res = json.loads(Path(args.breadth_figure).read_text())

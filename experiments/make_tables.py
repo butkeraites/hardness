@@ -172,14 +172,24 @@ def tab_cvrp_breadth() -> None:
              r"\multicolumn{4}{c|}{travel: $n$, $\tau_\beta$, $\tau_{\mathrm{NVDIC}}$, nr} & "
              r"\multicolumn{2}{c}{validity (d/t)} \\",
              r"\hline"]
+    def _pct(v: Any) -> str:
+        try:
+            if v is None or v != v:  # None or NaN
+                return "--"
+            return f"{v:.0%}"
+        except TypeError:
+            return "--"
+
     for r in rows:
         if r.get("error"):
-            lines.append(f"{r['family']} & {r['k']} & \\multicolumn{{9}}{{c}}{{(failed)}} \\\\")
+            lines.append(
+                f"{r['family']} & {r['k']} & \\multicolumn{{9}}{{c}}{{attempted; "
+                "candidate-route generation exceeded the MILP budget (see artifact)} \\\\")
             continue
         lines.append(
             f"{r['family']} & {r['k']} & {r['dem_n']} & {_fmt(r['dem_brit'])} & "
-            f"{r['dem_nvdic_nonrank']:.0%} & {r['tt_n']} & {_fmt(r['tt_brit'])} & "
-            f"{_fmt(r['tt_nvdic'])} & {r['tt_nvdic_nonrank']:.0%} & "
+            f"{_pct(r['dem_nvdic_nonrank'])} & {r['tt_n']} & {_fmt(r['tt_brit'])} & "
+            f"{_fmt(r['tt_nvdic'])} & {_pct(r['tt_nvdic_nonrank'])} & "
             f"{_fmt(r['dem_valid'])} & {_fmt(r['tt_valid'])}".replace("%", r"\%") + r" \\")
     lines += [r"\hline", r"\end{tabular}"]
     _write("tab_cvrp_breadth.tex", "\n".join(lines) + "\n")

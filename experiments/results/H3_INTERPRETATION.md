@@ -9,7 +9,7 @@ deliberately does **not** claim more than the experiment shows.
 ## What the experiment does
 
 Each instance's uncertainty is split into disjoint **train** and **test** scenario sets. Each measure
-ranks the candidate solutions (analytic measures from the intervals; chance/bw from the *train*
+ranks the candidate solutions (analytic measures — incl. the exact chance quantile since the R4 amendment — from the intervals; bw from the *train*
 scenarios only), its **top** solution is taken, and that solution's realized violation rate is
 measured on the **held-out test** scenarios. For each baseline M,
 Δ_M = test violation of M's pick − test violation of η's pick (positive ⇒ η's pick generalizes
@@ -26,7 +26,7 @@ into three quite different cases, which must not be conflated:
 | brittleness | 0.000 | 0 / 169 / 0 | **tie** — η never worse |
 | RRF | 0.000 | 0 / 169 / 0 | **tie** — η never worse |
 | bw-robustness | 0.000 | 0 / 169 / 0 | **tie** — η never worse |
-| chance-ε | +0.004 | 25 / 144 / 0 | η wins some, loses none (modest) |
+| chance-ε (exact) | +0.004 | 24 / 145 / 0 | η wins some, loses none (modest) |
 | weak/strong label | +0.057 | 11 / 158 / 0 | η wins some, loses none |
 | NVDIC | +0.567 | 135 / 34 / 0 | **NVDIC cannot rank here** (see below) |
 

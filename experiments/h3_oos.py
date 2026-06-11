@@ -7,6 +7,11 @@ its realized violation rate on the HELD-OUT test scenarios. For each baseline M,
 Δ_M = test_violation(M's pick) − test_violation(η's pick); positive means η's pick generalizes
 better. Decision per ANALYSIS_PLAN.md.
 
+R4 amendment (Claim 7, 2026-06-11): the chance baseline is now EXACT (closed-form F_S
+quantile via the registry) and therefore moves from the train-sampled group to the analytic
+group — it scores from the intervals, like brittleness/NVDIC/RRF/gamma. Only bw remains
+train-sampled (it is defined on scenarios).
+
 R1 extension (referee Major 3/6): the held-out TEST oracle is additionally drawn from each
 MISSPECIFIED evaluation distribution in ``sampler.EVAL_DISTS`` (training/scoring stays
 uniform/interval-based — proper misspecification). The paper's "never worse than any
@@ -46,28 +51,26 @@ def _agg_pos(prob, x, A, b):
 
 
 def _top_by_measure(prob: Problem, sols, train, scores_analytic):
-    """Index of each measure's top (most robust) solution. Analytic measures use the intervals;
-    chance/bw use the TRAIN scenarios only (proper out-of-sample protocol)."""
+    """Index of each measure's top (most robust) solution. Analytic measures (incl. the exact
+    chance quantile, R4 Claim 7) use the intervals; only bw uses the TRAIN scenarios."""
     tr_A, tr_b = train
     picks = {}
-    # analytic: eta + brittleness/nvdic/rrf/feasibility/gamma (robustness-aligned, higher = better)
+    # analytic: eta + brittleness/nvdic/rrf/feasibility/gamma/chance (robustness-aligned,
+    # higher = better)
     score_arrays = {"eta": scores_analytic["eta"]}
     picks["eta"] = int(np.argmax(scores_analytic["eta"]))
-    for name in ("brittleness", "nvdic", "rrf", "feasibility", "gamma"):
+    for name in ("brittleness", "nvdic", "rrf", "feasibility", "gamma", "chance"):
         picks[name] = int(np.argmax(scores_analytic[name]))
         score_arrays[name] = scores_analytic[name]
-    # chance: lowest train (1-eps)-quantile of S ; bw: highest floor-gated train feasibility fraction
-    q, bwv = [], []
+    # bw: highest floor-gated train feasibility fraction (train-sampled by definition)
+    bwv = []
     for x in sols:
         S = _agg_pos(prob, x, tr_A, tr_b)
-        q.append(float(np.quantile(S, 0.95)))
         _, sup_g = prob.violation_bounds(x)
         B = float(np.maximum(sup_g, 0.0).sum())
         worst = float(S.max())
         bwv.append(0.0 if (B > 0 and worst > 0.8 * B) else float(np.mean(S <= 0.0)))
-    picks["chance"] = int(np.argmin(q))
     picks["bw"] = int(np.argmax(bwv))
-    score_arrays["chance"] = -np.array(q)     # robustness-aligned (higher = better)
     score_arrays["bw"] = np.array(bwv)
     # A baseline is "non-ranking" on this instance if its score is (near-)constant across candidates
     # -- it then cannot order them and its pick is arbitrary tie-breaking (notably NVDIC, whose
@@ -99,22 +102,23 @@ def run_h3(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
         if len(sols) < MIN_CANDIDATES:
             continue
         n_scored += 1
-        # Train/score side: unchanged uniform protocol (analytic measures use the
-        # intervals; chance/bw use the uniform TRAIN half only).
+        # Train/score side: analytic measures (incl. exact chance) use the intervals;
+        # bw uses the uniform TRAIN half only.
         train, test_uniform = train_test_split(prob, N_SCENARIOS,
                                                seed=master_seed + 1000 + idx, test_frac=0.5)
 
         analytic = {"eta": [], "brittleness": [], "nvdic": [], "rrf": [],
-                    "feasibility": [], "gamma": []}
+                    "feasibility": [], "gamma": [], "chance": []}
         for x in sols:
             r = score(prob, x, ["hardness_weighted", "brittleness", "nvdic", "rrf",
-                                "feasibility", "gamma"])
+                                "feasibility", "gamma", "chance"])
             analytic["eta"].append(r["hardness_weighted"]["value"])
             analytic["brittleness"].append(-r["brittleness"]["value"])
             analytic["nvdic"].append(-r["nvdic"]["value"])
             analytic["rrf"].append(r["rrf"]["value"])
             analytic["feasibility"].append(r["feasibility"]["value"])
             analytic["gamma"].append(r["gamma"]["value"])
+            analytic["chance"].append(-r["chance"]["value"])  # quantil menor = mais robusto
         analytic = {k: np.array(v) for k, v in analytic.items()}
 
         picks, nonranking = _top_by_measure(prob, sols, train, analytic)
@@ -180,14 +184,15 @@ def run_h3(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
         "headline_eta_never_worse_out_of_sample": never_worse_by_dist["uniform"],
         "headline_eta_never_worse_all_dists": bool(all(never_worse_by_dist.values())),
         "never_worse_by_dist": never_worse_by_dist,
-        "note": ("H3 compares only each measure's TOP pick; train/scoring stays uniform/"
-                 "interval-based while the held-out test oracle varies over EVAL_DISTS "
-                 "(Major 3). The paper may keep a 'never worse' sentence ONLY if "
-                 "headline_eta_never_worse_all_dists is true; otherwise the W/T/L table "
-                 "speaks. NVDIC's positive Delta is against arbitrary tie-breaking where "
-                 "it is non-ranking, not a working ranking. The divergence among non-top "
-                 "solutions is the H1/H4 result (full-ranking tau_b), which a top-pick "
-                 "protocol cannot observe."),
+        "note": ("H3 compares only each measure's TOP pick; scoring is interval-based for "
+                 "every analytic measure (incl. the EXACT chance quantile, R4 Claim 7 "
+                 "amendment 2026-06-11) and train-sampled only for bw, while the held-out "
+                 "test oracle varies over EVAL_DISTS (Major 3). The paper may keep a "
+                 "'never worse' sentence ONLY if headline_eta_never_worse_all_dists is "
+                 "true; otherwise the W/T/L table speaks. NVDIC's positive Delta is "
+                 "against arbitrary tie-breaking where it is non-ranking, not a working "
+                 "ranking. The divergence among non-top solutions is the H1/H4 result "
+                 "(full-ranking tau_b), which a top-pick protocol cannot observe."),
     }
 
 

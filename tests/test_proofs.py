@@ -46,10 +46,20 @@ def test_mean_violation_identity(rng):
 
 
 def test_width_monotonicity_weighted(rng):
-    """Weighted engine: sign(d eta/d width) = -sign(mu) per constraint, and H non-increasing on
-    nominally-feasible multi-constraint instances (03-monotonicity.md Proposition 3)."""
+    """Weighted engine: sign(d eta/d width) = sign(mu) per constraint (eta' = -mu*E/beta^2 with
+    E <= 0), and H non-increasing on nominally-feasible multi-constraint instances
+    (03-monotonicity.md; paper Proposition 4). The displayed formula itself is exercised by a
+    finite-difference sign check inside check_monotonicity (R4 corrective)."""
     n_ok, n_total, n_multi = checks.check_monotonicity(rng)
     assert n_ok == n_total and n_multi > 0
+
+
+def test_characterization_axioms(rng):
+    """Teorema thm:axioms (10-axioms.md, R4): afinidade de mistura a beta comum (engine +
+    MC), proporcionalidade de severidade no engine, e os contra-exemplos de max/quantil
+    da tabela tab:axioms."""
+    tested, aff, a4, mc = checks.check_axioms(rng)
+    assert tested > 0 and aff < 1e-9 and a4 < 1e-9 and mc < 8e-3
 
 
 def test_width_monotonicity_aggregated_is_false(rng):

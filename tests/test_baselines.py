@@ -119,17 +119,49 @@ def test_rrf_radius():
 
 
 def test_chance_quantiles():
-    """Chance-ε reports the (1-ε)-quantile of the aggregate violation (E4-S04)."""
+    """Chance-ε reports the (1-ε)-quantile of the aggregate violation, EXATO (E4-S04 + R4
+    Claim 7: a fixture analitica agora e asserida em precisao de bissecao, nao em tolerancia
+    Monte-Carlo)."""
     # deterministic strongly-feasible (no uncertainty): a=[1,1], x=1, b=[5,5] -> g=-4 always, S=0
     strong = Problem(lb_A=[[1.0]], ub_A=[[1.0]], lb_b=[5.0], ub_b=[5.0])
     rs = score(strong, [1.0])["chance"]
     assert rs["violation_prob"] == pytest.approx(0.0)
     assert all(rs["chance_feasible"].values())              # all quantiles <= 0
-    # partial: a in [0,2], x=1, b=[1,1] -> S=(a-1)^+ , a~U[0,2]; P(S>0)=0.5, q_0.95(S)=0.9
+    # partial: a in [0,2], x=1, b=[1,1] -> S=(a-1)^+ , a~U[0,2]; F_S(t)=(1+t)/2 em [0,1]:
+    # P(S>0)=0.5 exato, q_{0.95}(S)=0.9 exato
     part = Problem(lb_A=[[0.0]], ub_A=[[2.0]], lb_b=[1.0], ub_b=[1.0])
     rp = score(part, [1.0])["chance"]
-    assert rp["violation_prob"] == pytest.approx(0.5, abs=0.03)
-    assert rp["quantiles"]["0.05"] == pytest.approx(0.9, abs=0.03)   # value (ε=0.05 quantile)
+    assert rp["method"] == "exact_fs"
+    assert rp["violation_prob"] == pytest.approx(0.5, abs=1e-12)
+    assert rp["quantiles"]["0.05"] == pytest.approx(0.9, abs=1e-6)   # value (ε=0.05 quantile)
+
+
+def test_chance_exact_vs_sampled_and_fallback():
+    """R4 Claim 7: (i) exato ≈ Monte-Carlo de alta resolucao no farmer; (ii) o fallback
+    Bonferroni (>12 restricoes ativas) e um limitante superior do quantil amostrado;
+    (iii) chance_sampled permanece registrado como cross-check."""
+    import numpy as np
+    from baselines._sampling import aggregate_violations
+
+    prob = Problem.from_schema(FARMER)
+    exact = score(prob, FARMER_X, ["chance"])["chance"]
+    assert exact["method"] == "exact_fs"
+    S = aggregate_violations(prob, FARMER_X, n_scenarios=200_000, seed=20260611)
+    for eps in (0.01, 0.05, 0.10):
+        q_mc = float(np.quantile(S, 1.0 - eps))
+        q_ex = exact["quantiles"][str(eps)]
+        assert q_ex == pytest.approx(q_mc, rel=0.02), (eps, q_ex, q_mc)
+
+    # fallback: 13 restricoes identicas a~U[0,2], b=1 -> ativa o caminho Bonferroni
+    m13 = Problem(lb_A=[[0.0]] * 13, ub_A=[[2.0]] * 13, lb_b=[1.0] * 13, ub_b=[1.0] * 13)
+    fb = score(m13, [1.0], ["chance"])["chance"]
+    assert fb["method"] == "per_constraint_bonferroni"
+    S13 = aggregate_violations(m13, [1.0], n_scenarios=100_000, seed=7)
+    assert fb["quantiles"]["0.05"] >= float(np.quantile(S13, 0.95))  # limitante superior
+
+    smp = score(prob, FARMER_X, ["chance_sampled"])["chance_sampled"]
+    assert smp["method"] == "sampled"
+    assert smp["value"] == pytest.approx(exact["value"], rel=0.05)
 
 
 def test_bw_robustness():

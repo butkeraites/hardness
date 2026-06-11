@@ -61,7 +61,10 @@ MEASURES: Dict[str, Tuple[str, float]] = {
     "gamma": ("gamma", +1.0),
 }
 BASELINE_TARGETS = ["brittleness", "nvdic", "rrf", "chance", "bw", "feasibility", "gamma"]
-GT_METRICS = ("violation_rate", "mean_violation")
+# R4 Claim 6 (amendment 2026-06-11): terceiro oraculo, a magnitude NORMALIZADA realizada
+# E_Q[S]/B_x (B_x = soma das brittleness, livre de medida) — o alvo natural de uma medida
+# de severidade normalizada. Politica de flags em config["by_construction_flags"].
+GT_METRICS = ("violation_rate", "mean_violation", "normalized_violation")
 
 N_GT_SCENARIOS = 20_000
 GT_SEED_BASE = 20260610      # registered in REPRODUCE.md (R1)
@@ -107,15 +110,23 @@ def _infeasible_candidates(problem: Problem, c: np.ndarray, kind: str, seed: int
 
 
 def _gt_pool_metrics(problem: Problem, solutions: List[List[float]],
-                     A: np.ndarray, b: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-    """Realized violation rate and mean magnitude for every solution on ONE shared
-    scenario set (drawn once per instance x distribution — comparisons use identical
-    scenarios)."""
+                     A: np.ndarray, b: np.ndarray
+                     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Realized violation rate, mean magnitude, and NORMALIZED mean magnitude
+    (E_Q[S]/B_x; R4 Claim 6) for every solution on ONE shared scenario set (drawn once
+    per instance x distribution — comparisons use identical scenarios).
+
+    B_x = sum_j max(sup g_j, 0) e livre de medida (Problem.violation_bounds). Convencao
+    B_x = 0 -> norm = 0: cenarios dentro do box garantem mag = 0 nesse caso (0/0 := 0);
+    norm em [0, 1]."""
     X = np.asarray(solutions, dtype=float)                       # (S, n)
     viol = np.einsum("kmn,sn->skm", A, X) - b[None, :, :]        # (S, N, m)
     rate = (viol > 0.0).any(axis=2).mean(axis=1)                 # (S,)
     mag = np.maximum(viol, 0.0).sum(axis=2).mean(axis=1)         # (S,)
-    return rate, mag
+    B = np.array([float(np.maximum(problem.violation_bounds(x)[1], 0.0).sum())
+                  for x in X])                                   # (S,)
+    norm = np.divide(mag, B, out=np.zeros_like(mag), where=B > 0.0)
+    return rate, mag, norm
 
 
 def _tau(a: np.ndarray, gt_higher_better: np.ndarray) -> Optional[float]:
@@ -172,8 +183,9 @@ def run_h4(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
             kw = dict(EVAL_DISTS[dname]); dist = kw.pop("dist")
             seed = dist_seed(GT_SEED_BASE + idx, dname)
             A, b = sample_scenarios_dist(prob, n_scenarios, seed, dist=dist, **kw)
-            rate, mag = _gt_pool_metrics(prob, sols, A, b)
-            gt_aligned = {"violation_rate": -rate, "mean_violation": -mag}
+            rate, mag, norm = _gt_pool_metrics(prob, sols, A, b)
+            gt_aligned = {"violation_rate": -rate, "mean_violation": -mag,
+                          "normalized_violation": -norm}
             for gname, gt in gt_aligned.items():
                 for meas in MEASURES:
                     t = _tau(scores[meas], gt)
@@ -229,10 +241,28 @@ def run_h4(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
             "n_scored": n_scored, "n_dropped": n_dropped,
             "pool_size_median": float(np.median(pool_sizes)) if pool_sizes else None,
             "infeasible_stratum_target": N_INFEASIBLE,
-            "by_construction_flag": "head_to_head['uniform']['mean_violation']"
-                                    "['eta_aggregated'] is a near-tautology: eta_agg is "
-                                    "a deterministic transform of E[S] under the uniform "
-                                    "reference measure — flagged in the paper's caption.",
+            # Politica de flags (R4 Claim 6 amendment, 2026-06-11). eta_w NAO e flagueada:
+            # e normalizada POR RESTRICAO (eta_w = sum p_j (1 - E[Z_j+]/beta_j)), nao um
+            # transform deterministico de E[S]/B.
+            "by_construction_flags": [
+                {"cell": "['uniform']['mean_violation']['eta_aggregated']",
+                 "kind": "near-tautology",
+                 "why": "eta_agg e transform deterministico de E[S] sob a medida de "
+                        "referencia; o oraculo de magnitude bruta sob uniform mede quase "
+                        "a mesma quantidade.",
+                 "policy": "impressa com dagger; excluida de toda claim."},
+                {"cell": "['uniform']['normalized_violation']['eta_aggregated']",
+                 "kind": "full-tautology",
+                 "why": "eta_agg = 1 - E[S]/B exatamente; sob uniform o oraculo "
+                        "normalizado E a definicao de 1 - eta_agg, tau_b ~ 1 a menos de "
+                        "ruido MC (dobra como validacao closed-form vs MC).",
+                 "policy": "impressa com double-dagger; excluida de toda claim."},
+                {"cell": "[misspecified]['normalized_violation']['eta_aggregated']",
+                 "kind": "partial",
+                 "why": "normalizador B compartilhado, mas a esperanca e sob Q != "
+                        "referencia.",
+                 "policy": "elegivel apenas como degradacao por misspecificacao."},
+            ],
         },
         "head_to_head": head_to_head,
         "nonranking_fraction": {meas: (nonranking[meas] / n_scored if n_scored else None)

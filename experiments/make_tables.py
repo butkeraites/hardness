@@ -83,8 +83,18 @@ def tab_head_to_head() -> None:
     if not res:
         return
     dists = res["config"]["eval_dists"]
+    # marcadores de tautologia (politica em h4 config["by_construction_flags"], R4 Claim 6):
+    # dagger = quase-tautologia (magnitude bruta x eta_agg sob uniform);
+    # ddagger = tautologia plena (magnitude normalizada x eta_agg sob uniform).
+    flags = {("mean_violation", "uniform", "eta_aggregated"): r"$^{\dagger}$",
+             ("normalized_violation", "uniform", "eta_aggregated"): r"$^{\ddagger}$"}
     for metric, fname in (("violation_rate", "tab_head_to_head.tex"),
-                          ("mean_violation", "tab_head_to_head_magnitude.tex")):
+                          ("mean_violation", "tab_head_to_head_magnitude.tex"),
+                          ("normalized_violation", "tab_head_to_head_normalized.tex")):
+        # tolerante a artefato antigo: o bloco do terceiro oraculo so existe pos re-run R4
+        if not all(metric in res["head_to_head"].get(d, {}) for d in dists):
+            print(f"  [skip] metric '{metric}' not in artifact (pre-R4 run)")
+            continue
         lines = [r"\begin{tabular}{l" + "c" * len(dists) + "}", r"\hline",
                  "measure & " + " & ".join(DIST_LABELS.get(d, d) for d in dists) + r" \\",
                  r"\hline"]
@@ -93,8 +103,7 @@ def tab_head_to_head() -> None:
             for d in dists:
                 s = res["head_to_head"][d][metric].get(meas, {})
                 med = s.get("median")
-                flag = (r"$^{\dagger}$" if (metric == "mean_violation" and d == "uniform"
-                                            and meas == "eta_aggregated") else "")
+                flag = flags.get((metric, d, meas), "")
                 # 3 decimais: a 2 as colunas adversariais parecem duplicar a uniforme
                 # (referee R2, II.D) e o empate exato eta_w/chance fica invisivel.
                 cells.append(_fmt(med, 3) + flag)
@@ -208,8 +217,11 @@ def tab_cvrp_breadth() -> None:
                 f"{r['family']} & {r['k']} & \\multicolumn{{9}}{{c}}{{attempted; "
                 "candidate-route generation exceeded the MILP budget (see artifact)} \\\\")
             continue
+        # full^h: tier full-instance pontuado com pool heuristico (savings+sweep, sem
+        # MILP) apos a tentativa MILP estourar o orcamento (R4 Claim 13; nota no JSON).
+        k_cell = r"full$^{\mathrm{h}}$" if r.get("heuristic_pool") else r["k"]
         lines.append(
-            f"{r['family']} & {r['k']} & {r['dem_n']} & {_fmt(r['dem_brit'])} & "
+            f"{r['family']} & {k_cell} & {r['dem_n']} & {_fmt(r['dem_brit'])} & "
             f"{_pct(r['dem_nvdic_nonrank'])} & {r['tt_n']} & {_fmt(r['tt_brit'])} & "
             f"{_fmt(r['tt_nvdic'])} & {_pct(r['tt_nvdic_nonrank'])} & "
             f"{_fmt(r['dem_valid'])} & {_fmt(r['tt_valid'])}".replace("%", r"\%") + r" \\")

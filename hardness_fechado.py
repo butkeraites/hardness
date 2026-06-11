@@ -124,6 +124,30 @@ class GeneralizedUniformSum:
         val = num / (math.factorial(self.K) * self.R)
         return min(max(val, 0.0), 1.0)
 
+    def quantile(self, q: float, tol: Optional[float] = None) -> float:
+        """Inversa generalizada inf{t : F(t) >= q} por bissecao (F e monotona continua).
+
+        Suporte de Z e [L, L + sum r_k]; trechos planos sao tratados corretamente pela
+        bissecao de predicado. Usada pelo baseline de chance exato (quantis por restricao
+        no fallback de escala, R4 Claim 7)."""
+        if not 0.0 <= q <= 1.0:
+            raise ValueError("q deve estar em [0, 1].")
+        lo = self.L
+        hi = self.L + float(self.r.sum())
+        if q <= 0.0:
+            return lo
+        if q >= 1.0:
+            return hi
+        if tol is None:
+            tol = max(1e-12, 1e-9 * (hi - lo))
+        while hi - lo > tol:
+            mid = 0.5 * (lo + hi)
+            if self.F(mid) >= q:
+                hi = mid
+            else:
+                lo = mid
+        return hi
+
 
     def integral_F_0_T(self, T: float) -> float:
         """
@@ -145,6 +169,78 @@ class GeneralizedUniformSum:
     def params(self) -> Tuple[float, np.ndarray, int, float]:
         """Retorna (L, r, K, R)."""
         return self.L, self.r.copy(), self.K, self.R
+
+
+class AggregateCDFIntractable(ValueError):
+    """A construcao explicita de F_S excede os limites (restricoes ativas ou termos)."""
+
+
+@dataclass
+class AggregateViolationCDF:
+    """CDF agregada exata F_S de S = sum_j Z_j^+ (Teorema 1; Assuncao 1 de independencia).
+
+    Representacao: F_S(t) = atom + sum_i coef_i * [t - shift_i]_+^{expo_i} / expo_i!
+    em [0, B), com F_S(t) = 0 para t < 0 e = 1 para t >= B. ``atom`` = prod_j pi_j =
+    P(S = 0); ``coef`` ja inclui prefactor * prod(b_i * p_i!) de cada combinacao da
+    convolucao (a mesma algebra que ``hardness_aggregated_fs`` integrava inline; aqui ela
+    fica avaliavel ponto a ponto, o que da quantis exatos — R4 Claim 7).
+    """
+    atom: float
+    B: float
+    coef: np.ndarray
+    shift: np.ndarray
+    expo: np.ndarray  # inteiros
+
+    def __post_init__(self):
+        self.coef = np.asarray(self.coef, dtype=float).reshape(-1)
+        self.shift = np.asarray(self.shift, dtype=float).reshape(-1)
+        self.expo = np.asarray(self.expo, dtype=np.int64).reshape(-1)
+        # fatoriais pre-computados (expo e expo+1) para avaliacao vetorizada
+        self._inv_fact = np.array([1.0 / math.factorial(int(e)) for e in self.expo])
+        self._inv_fact1 = np.array([1.0 / math.factorial(int(e) + 1) for e in self.expo])
+
+    def F(self, t: float) -> float:
+        """F_S(t) exata; clip em [0,1] protege o cancelamento de sinais alternados."""
+        if t < 0.0:
+            return 0.0
+        if self.B <= 0.0 or t >= self.B:
+            return 1.0
+        if self.coef.size:
+            pos = np.maximum(t - self.shift, 0.0)
+            val = self.atom + float((self.coef * pos ** self.expo * self._inv_fact).sum())
+        else:
+            val = self.atom
+        return min(max(val, 0.0), 1.0)
+
+    def integral_0_to(self, T: float) -> float:
+        """∫_0^T F_S(t) dt exata (T <= B); e a mesma algebra de hardness_aggregated_fs."""
+        T = min(max(T, 0.0), self.B)
+        val = self.atom * T
+        if self.coef.size:
+            pos = np.maximum(T - self.shift, 0.0)
+            val += float((self.coef * pos ** (self.expo + 1) * self._inv_fact1).sum())
+        return max(val, 0.0)
+
+    def quantile(self, q: float, tol: Optional[float] = None) -> float:
+        """Quantil exato inf{t : F_S(t) >= q} por bissecao em [0, B].
+
+        S >= 0 q.c., entao q <= atom = P(S = 0) da quantil 0 (curto-circuito)."""
+        if not 0.0 <= q <= 1.0:
+            raise ValueError("q deve estar em [0, 1].")
+        if self.B <= 0.0 or q <= self.atom:
+            return 0.0
+        if q >= 1.0:
+            return self.B
+        if tol is None:
+            tol = max(1e-12, 1e-9 * self.B)
+        lo, hi = 0.0, self.B
+        while hi - lo > tol:
+            mid = 0.5 * (lo + hi)
+            if self.F(mid) >= q:
+                hi = mid
+            else:
+                lo = mid
+        return hi
 
 
 @dataclass
@@ -381,54 +477,17 @@ class OPUUHardness:
         cache = self._build_all(x)
         pis = cache["pis"]
         betas = cache["betas"]
-        Ls = cache["Ls"]
-        rs = cache["rs"]
-        Ks = cache["Ks"]
-        Rs = cache["Rs"]
 
         B = float(betas.sum())
         if B == 0.0:
             return dict(mode="aggregated_fs", eta=1.0, beta_sum=0.0, pis=pis, betas=betas, details=cache)
 
-        m = len(self.constraints)
+        try:
+            cdf = self.aggregate_cdf(x, _cache=cache)
+        except AggregateCDFIntractable as exc:
+            raise ValueError(str(exc)) from exc
 
-        # Restrições com β_j = 0 nunca são violadas (Z_j^+ ≡ 0, π_j = 1): puro átomo.
-        active = [j for j in range(m) if betas[j] > 0.0]
-        if len(active) > 12:
-            raise ValueError(
-                f"hardness_aggregated_fs é exponencial no número de restrições ativas "
-                f"(2^{len(active)} subconjuntos); use mode='aggregated' (caminho linear, "
-                "valor idêntico) — F_S só é necessária para quantis/P(S≤t)."
-            )
-        terms_by_j = {
-            j: positive_part_terms(Ls[j], rs[j], Ks[j], Rs[j]) for j in active
-        }
-
-        # Termo atômico (todos Z_j^+ = 0): ∫_0^B ∏_j π_j dt = (∏_j π_j)·B
-        integral_FS = float(np.prod(pis)) * B
-
-        # Percorre subconjuntos ativos não vazios (constraints estritamente positivas).
-        for n in range(1, len(active) + 1):
-            for Bset in it.combinations(active, n):
-                prefactor = float(np.prod([pis[j] for j in range(m) if j not in Bset]))
-                if prefactor == 0.0:
-                    continue
-                # Convolução das densidades truncadas: produto cartesiano dos termos.
-                for combo in it.product(*[terms_by_j[j] for j in Bset]):
-                    coef = prefactor
-                    Psum = 0
-                    shift_sum = 0.0
-                    for (b, a, p) in combo:
-                        coef *= b * math.factorial(p)
-                        Psum += p
-                        shift_sum += a
-                    expo = Psum + n  # grau de [t - shift_sum]_+ em F_S
-                    val = max(B - shift_sum, 0.0)
-                    if val > 0.0:
-                        # ∫_0^B [t-shift]_+^{expo} dt = [B-shift]_+^{expo+1}/(expo+1)
-                        integral_FS += coef * (val ** (expo + 1)) / math.factorial(expo + 1)
-
-        eta = float(integral_FS / B)
+        eta = float(cdf.integral_0_to(B) / B)
         return dict(
             mode="aggregated_fs",
             eta=eta,
@@ -437,6 +496,86 @@ class OPUUHardness:
             betas=betas,
             details=cache
         )
+
+    def aggregate_cdf(self, x: np.ndarray, max_active: int = 12,
+                      max_terms: int = 2_000_000, _cache: Optional[Dict] = None
+                      ) -> AggregateViolationCDF:
+        """Constroi a CDF agregada exata F_S como objeto avaliavel (Teorema 1).
+
+        Mesma enumeracao subconjuntos x produto-cartesiano de ``hardness_aggregated_fs``,
+        mas coletando os termos (coef, shift, expo) em vez de integra-los inline — assim
+        F_S(t), ∫_0^T F_S e o quantil exato ficam disponiveis (chance exato, R4 Claim 7).
+
+        Levanta ``AggregateCDFIntractable`` quando o numero de restricoes ativas excede
+        ``max_active`` OU o numero de termos achatados excede ``max_terms`` (o custo real
+        e o produto dos termos por restricao, nao so 2^|ativas|).
+        """
+        cache = self._build_all(x) if _cache is None else _cache
+        pis = cache["pis"]
+        betas = cache["betas"]
+        Ls = cache["Ls"]
+        rs = cache["rs"]
+        Ks = cache["Ks"]
+        Rs = cache["Rs"]
+
+        B = float(betas.sum())
+        atom = float(np.prod(pis))
+        if B == 0.0:
+            # Nenhuma restricao pode violar: S = 0 q.c., F_S(t >= 0) = 1.
+            return AggregateViolationCDF(atom=1.0, B=0.0, coef=np.empty(0),
+                                         shift=np.empty(0), expo=np.empty(0, dtype=np.int64))
+
+        m = len(self.constraints)
+        # Restricoes com beta_j = 0 nunca sao violadas (Z_j^+ = 0, pi_j = 1): puro atomo.
+        active = [j for j in range(m) if betas[j] > 0.0]
+        if len(active) > max_active:
+            raise AggregateCDFIntractable(
+                f"F_S explicita (aggregated_fs) e exponencial no numero de restricoes "
+                f"ativas (2^{len(active)} subconjuntos > 2^{max_active}); use "
+                "mode='aggregated' (caminho linear, valor identico) ou quantis por restricao."
+            )
+        terms_by_j = {
+            j: positive_part_terms(Ls[j], rs[j], Ks[j], Rs[j]) for j in active
+        }
+        n_flat = 0
+        for n in range(1, len(active) + 1):
+            for Bset in it.combinations(active, n):
+                prod = 1
+                for j in Bset:
+                    prod *= len(terms_by_j[j])
+                n_flat += prod
+        if n_flat > max_terms:
+            raise AggregateCDFIntractable(
+                f"F_S explicita teria {n_flat} termos achatados (> {max_terms}); "
+                "use mode='aggregated' ou quantis por restricao."
+            )
+
+        coefs: List[float] = []
+        shifts: List[float] = []
+        expos: List[int] = []
+        for n in range(1, len(active) + 1):
+            for Bset in it.combinations(active, n):
+                prefactor = float(np.prod([pis[j] for j in range(m) if j not in Bset]))
+                if prefactor == 0.0:
+                    continue
+                # Convolucao das densidades truncadas: produto cartesiano dos termos.
+                for combo in it.product(*[terms_by_j[j] for j in Bset]):
+                    coef = prefactor
+                    Psum = 0
+                    shift_sum = 0.0
+                    for (b, a, p) in combo:
+                        coef *= b * math.factorial(p)
+                        Psum += p
+                        shift_sum += a
+                    if shift_sum >= B:
+                        continue  # nao contribui em [0, B)
+                    coefs.append(coef)
+                    shifts.append(shift_sum)
+                    expos.append(Psum + n)  # grau de [t - shift]_+ em F_S
+
+        return AggregateViolationCDF(atom=atom, B=B,
+                                     coef=np.array(coefs), shift=np.array(shifts),
+                                     expo=np.array(expos, dtype=np.int64))
 
     def hardness(self, x: np.ndarray, mode: str = "weighted", weights: Optional[np.ndarray] = None) -> Dict:
         """

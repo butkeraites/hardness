@@ -223,12 +223,19 @@ class HardnessRequest(BaseModel):
                     "must not exceed upper bounds."
                 )
 
-        # Weights, if provided, are one per constraint.
-        if self.weights is not None and len(self.weights) != n_constraints:
-            raise ValueError(
-                f"weights has {len(self.weights)} entries; expected one per "
-                f"constraint ({n_constraints})."
-            )
+        # Weights, if provided, are one per constraint and strictly positive
+        # (paper Definition: p_j > 0 — every constraint contributes to the score).
+        if self.weights is not None:
+            if len(self.weights) != n_constraints:
+                raise ValueError(
+                    f"weights has {len(self.weights)} entries; expected one per "
+                    f"constraint ({n_constraints})."
+                )
+            if any(w <= 0 for w in self.weights):
+                raise ValueError(
+                    "weights must be strictly positive (p_j > 0); to drop a "
+                    "constraint, omit it from the problem instead."
+                )
 
         # Integer-variable indices must reference real variables.
         for idx in self.integer_variables:

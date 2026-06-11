@@ -76,7 +76,11 @@ These hold throughout unless a document explicitly relaxes one.
   and each $b_j\sim U[\underline b_j,\overline b_j]$. (Max-entropy choice under "interval known,
   nothing else"; `main.tex` §3.3.)
 - **(A4) Independence.** The parameters $\{a_{ji}\}_{j,i}\cup\{b_j\}_j$ are mutually independent.
-- **(A5) Weights.** $p\in\Delta^{m-1}$: $p_j\ge 0$ and $\sum_{j=1}^m p_j=1$.
+- **(A5) Weights.** $p_j>0$ and $\sum_{j=1}^m p_j=1$ (relative interior of $\Delta^{m-1}$;
+R4-cleanup: the paper now mandates strict positivity, so the $\eta=1$ endpoint characterization
+holds for *every* constraint. $p_j=0$ — dropping constraints — is an unpursued extension:
+boundedness (01) survives it, the endpoint characterization (02) does not without
+"positively-weighted" hedges).
 
 Under (A3)–(A4), $Z_j$ is a sum of $K_j=n+1$ independent — generally non-identical —
 uniform random variables; its law is a **generalized Irwin–Hall** distribution (lemma

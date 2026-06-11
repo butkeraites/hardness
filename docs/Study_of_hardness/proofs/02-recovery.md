@@ -1,4 +1,9 @@
-# 02 — Proposition: recovery of feasibility classes / limits (E2-S03)
+# 02 — Proposition: strong-feasibility endpoint / limits (E2-S03)
+
+> R4-cleanup renaming: the paper's Prop. 3 is now titled "Strong-feasibility endpoint" (the
+> claim recovers only the strong class at $\eta=1$; $\eta\in(0,1)$ does NOT classify weak
+> feasibility). With (A5) now mandating $p_j>0$ (see 00-model.md), the "positively-weighted"
+> hedges below are vacuous but kept harmlessly — every constraint is positively weighted.
 
 **Backlog:** E2-S03. **Status:** draft, pending internal referee pass (E2-S10).
 **Depends on:** `00-model.md`. **Mechanized by:** E3-S10 (`formal/Theorems/Recovery.agda`).

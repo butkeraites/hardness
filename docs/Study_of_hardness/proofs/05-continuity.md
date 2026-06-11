@@ -1,7 +1,10 @@
 # 05 — Proposition: continuity in the data (E2-S06)
 
-**Backlog:** E2-S06. **Status:** draft, pending internal referee pass (E2-S10).
-**Depends on:** `00-model.md`, `02-recovery.md` (Lemma 0, MVI), `06-irwin-hall.md` (CDF form).
+**Backlog:** E2-S06. **Status:** rewritten R4-cleanup (coupling + dominated convergence; the
+former Irwin–Hall route was fragile near degenerate ranges, where $R(\theta)=\prod_k r_k$
+vanishes — exactly the regime a continuity proof must cover).
+**Depends on:** `00-model.md`, `02-recovery.md` (Lemma 0, MVI). The CDF form
+(`06-irwin-hall.md`) is *not* used by this proof; it remains the computational tool.
 **Mechanized by:** E3-S13 (`formal/Theorems/Continuity.agda`, the XL story).
 
 The AC asks for continuity of η in $(\vec x,\text{interval endpoints})$ on $\{\beta_j>0\}$, and a
@@ -24,27 +27,25 @@ and $\beta_j=\widehat\beta_j^{\,+}$. (Here $\underline a_{ji}x_i$ is the lower e
 continuous; $\beta_j=\max\{\widehat\beta_j,0\}$ is continuous as the max of two continuous functions.
 $L_j$ is likewise continuous. $\qquad\square$
 
-**Lemma B ($\mathbb{E}[Z_j^+]$ continuous).** The map $\theta\mapsto\mathbb{E}[Z_j^+]$ is continuous
-on all of $\Theta$.
+**Lemma B ($\mathbb{E}[Z_j^+]$ continuous, by coupling + dominated convergence).** The map
+$\theta\mapsto\mathbb{E}[Z_j^+]$ is continuous on all of $\Theta$.
 
-*Proof.* Write $\mathbb{E}[Z_j^+]=\int_0^{\infty}\Pr(Z_j>t)\,dt=\int_0^{\widehat\beta_j^{\,+}}\bigl(1-F_{Z_j}(t)\bigr)\,dt$
-(using $Z_j\le\widehat\beta_j$, so the integrand vanishes for $t>\widehat\beta_j$). By the
-generalized Irwin–Hall lemma (`06-irwin-hall.md`), on $\{\widehat\beta_j>0\}$
-$$F_{Z_j}(t)=\frac{1}{K!\,R(\theta)}\sum_{J}(-1)^{|J|}[\,t-\tau_J(\theta)\,]_+^{K},$$
-where the breakpoints $\tau_J(\theta)$ and the widths/products $R(\theta)$ depend continuously on
-$\theta$ (they are continuous functions of the interval endpoints and $\vec x$). The integrand
-$(t,\theta)\mapsto 1-F_{Z_j}(t)$ is jointly continuous, and the upper limit
-$\widehat\beta_j^{\,+}(\theta)$ is continuous (Lemma A); continuity of a parametric integral with
-continuous integrand and continuous limits gives continuity of $\mathbb{E}[Z_j^+]$ on
-$\{\widehat\beta_j>0\}$. On $\{\widehat\beta_j\le 0\}$, $Z_j\le 0$ so $\mathbb{E}[Z_j^+]=0$; and as
-$\widehat\beta_j\downarrow0$ the integral $\int_0^{\widehat\beta_j^+}(1-F)\to0$ (vanishing domain,
-bounded integrand), matching the value $0$. So $\mathbb{E}[Z_j^+]$ is continuous across the
-boundary too. $\qquad\square$
+*Proof.* **Coupling.** Realize every parameter value on one probability space: let
+$V_1,\dots,V_n,V_{n+1}$ be i.i.d. $U[0,1]$, fixed once, and set
+$$Z_j(\theta)=\sum_{i=1}^n\Bigl(\underline a_{ji}x_i+(\overline a_{ji}-\underline a_{ji})\,x_i\,V_i\Bigr)
+-\Bigl(\underline b_j+(\overline b_j-\underline b_j)\,V_{n+1}\Bigr),$$
+which has the model's law for every $\theta$ (the RHS sign convention only relabels
+$V_{n+1}\mapsto 1-V_{n+1}$). For each fixed realization of the $V$'s, $\theta\mapsto
+Z_j(\theta)$ is a polynomial map, so $\theta_n\to\theta$ implies $Z_j(\theta_n)\to
+Z_j(\theta)$ surely, hence almost surely. **Domination.** On a bounded neighborhood of
+$\theta$ the coefficients are uniformly bounded, so $|Z_j(\theta_n)|\le M$. Since $z\mapsto
+z^+$ is continuous, $Z_j(\theta_n)^+\to Z_j(\theta)^+$ a.s., and dominated convergence gives
+$\mathbb{E}[Z_j(\theta_n)^+]\to\mathbb{E}[Z_j(\theta)^+]$. $\qquad\square$
 
-(Degenerate-width care: when some random widths vanish, `build_distribution` folds them into the
-deterministic offset and $K$ drops; the resulting $F_{Z_j}$ is the lower-$K$ Irwin–Hall form, and
-$\mathbb{E}[Z_j^+]$ varies continuously through that reduction because both one-sided limits equal
-the value of the reduced distribution. This is the only place the piecewise structure of `K` shows.)
+> No closed-form expression enters: in particular not the Irwin–Hall normalizer
+> $R(\theta)=\prod_k r_k$, which vanishes as any range degenerates — the regime where the old
+> parametric-integral route needed delicate $K$-drop bookkeeping. Under the coupling, degenerate
+> widths are just coefficients equal to zero; nothing is piecewise.
 
 ---
 
@@ -58,10 +59,14 @@ the single point $0$ — zero effective width *and* exactly tight). Then:
    is a ratio of continuous functions (Lemmas A–B) with nonzero denominator.
 2. **On $\{\widehat\beta_j<0\}$**, $\eta_j\equiv1$, trivially continuous.
 3. **At a boundary point $\widehat\beta_j=0$ with $L_j<0$** (strong feasibility, non-degenerate),
-   $\eta_j$ extends continuously with value $1$: as $\widehat\beta_j\downarrow0$,
-   $$\frac{\mathbb{E}[Z_j^+]}{\beta_j}=\frac1{\widehat\beta_j}\int_0^{\widehat\beta_j}\!\bigl(1-F_{Z_j}(t)\bigr)dt\ \longrightarrow\ \bigl(1-F_{Z_j}(0^+)\bigr)=0,$$
-   because $L_j<0$ forces $F_{Z_j}(0)=\Pr(Z_j\le0)\to1$ (the mass above $0$ vanishes with the
-   shrinking top of the support). Hence $\eta_j\to1$, the convention value.
+   $\eta_j$ extends continuously with value $1$. Since some range is positive ($L_j<0$ with
+   $\widehat\beta_j=0$ forces positive total width), $Z_j(\theta)$ has a density, so
+   $\Pr(Z_j(\theta)=0)=0$ and $t=0$ is a continuity point of its CDF; a.s. convergence (Lemma B's
+   coupling) gives convergence in distribution, hence
+   $\Pr(Z_j(\theta_n)>0)\to\Pr(Z_j(\theta)>0)=0$. For $\theta_n$ with $\beta_j(\theta_n)>0$,
+   the elementary bound $\mathbb{E}[Z^+]=\mathbb{E}[Z\,\mathbf 1\{Z>0\}]\le\beta\,\Pr(Z>0)$
+   gives $1-\eta_j(\theta_n)\le\Pr(Z_j(\theta_n)>0)\to0$; for $\theta_n$ with
+   $\beta_j(\theta_n)=0$, $\eta_j=1$ by convention. Either way $\eta_j(\theta_n)\to1$.
 4. **The only discontinuities lie in $\bigcup_j D_j$.** There $Z_j\equiv0$: the constraint has no
    effective uncertainty and is exactly tight. $\eta_j$ is set to $1$ by convention, but the limit
    along a *proportional collapse* — single uniform $Z_j\sim U[-c\,\widehat\beta_j,\ \widehat\beta_j]$
@@ -69,9 +74,18 @@ the single point $0$ — zero effective width *and* exactly tight). Then:
    $1-\frac{1}{2(c+1)}$, a shape-dependent constant $<1$, not $1$ (for $c=1$ this is $\tfrac34$).
    So $\eta_j$ is genuinely discontinuous on $D_j$.
 
-Consequently $\eta$ (weighted or aggregated, a continuous combination of the $\eta_j$) is
-**continuous on $\Theta\setminus\bigcup_j D_j$** — i.e. everywhere except the measure-zero set of
-totally degenerate, exactly-tight constraints. $\qquad\blacksquare$
+Consequently the **weighted** $\eta=\sum_j p_j\eta_j$ — a finite convex combination of
+functions continuous off $\bigcup_j D_j$ — is **continuous on
+$\Theta\setminus\bigcup_j D_j$**, everywhere except the measure-zero set of totally
+degenerate, exactly-tight constraints. The **aggregated** variant is *not* a combination of the
+$\eta_j$ and needs its own two lines: where $B=\sum_j\beta_j>0$,
+$\eta_{agg}=1-\sum_j\mathbb{E}[Z_j^+]/B$ is a ratio of continuous functions (Lemmas A–B) with
+nonzero denominator; at a boundary point with $B(\theta)=0$, every constraint is at its own
+boundary, and if none lies in $D_j$ the bound
+$1-\eta_{agg}(\theta_n)=\sum_j\mathbb{E}[Z_j^+]/B\le\max_j\Pr(Z_j>0)\to0$ (each term by
+the Case-3a argument; strictly-feasible constraints contribute $0$) gives
+$\eta_{agg}\to1$, the convention value. So $\eta_{agg}$ is likewise continuous off
+$\bigcup_j D_j$. $\qquad\blacksquare$
 
 > **Worked discontinuity.** $Z\sim U[-\widehat\beta,\widehat\beta]$ gives $\mathbb{E}[Z^+]=\widehat\beta/4$,
 > so $\eta=1-\frac14=\tfrac34$ for *every* $\widehat\beta>0$; the limit as $\widehat\beta\downarrow0$
@@ -104,5 +118,6 @@ never occupies.
   dominated-convergence / continuity-of-parametric-integral lemma, E3-S13 should be scoped to the
   *boundedness-style* algebraic facts and the continuity theorem flagged in `POSTULATES.md` as the
   one analytic result pending — consistent with the E3-S13 AC's escape hatch.
-- The "$L_j<0\Rightarrow F_{Z_j}(0)\to1$" step reuses the support lemma flagged in `02-recovery.md`;
-  state it once and cite.
+- The boundary step now runs through $\Pr(Z_j>0)\to0$ at a continuity point of the limit CDF
+  (atomless because some range is positive), replacing the former
+  "$L_j<0\Rightarrow F_{Z_j}(0)\to1$" closed-form step.

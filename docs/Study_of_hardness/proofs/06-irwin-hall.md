@@ -118,8 +118,31 @@ From (IH-F), under (A2)–(A4):
   These are the only facts boundedness (`01-boundedness.md`) consumes — it needs just
   $0\le F_Y\le 1$.
 - **Piecewise polynomial of degree $K$**, with knots at the breakpoints $\{\tau_J\}$.
-- **Attribution.** With all $r_k=1$, $\ell_k=0$ this is the classical Irwin–Hall CDF
-  \citep{Irwin1927, Hall1927}; (IH-F) is its generalization to unequal widths.
+
+### Attribution (referee Minor 10)
+
+Irwin (1927) and Hall (1927) treat only the **identically-distributed** case ($\ell_k\equiv 0$,
+$r_k\equiv 1$), for which (IH-F) reduces to the classical Irwin–Hall CDF. The
+**heterogeneous-range** formula (IH-F) itself is *not* theirs: the CDF of a sum of independent
+uniforms with unequal ranges goes back at least to **Olds (1952)**, with modern treatments and
+alternative derivations by **Bradley & Gupta (2002)** and **Sadooghi-Alvandi, Nematollahi &
+Habibi (2009)**. The paper must cite these as the sources of eq. `\eqref{cdf_irwinhall}` and
+reserve the Irwin/Hall citations for the iid special case; the Laplace-transform proof above is
+included for self-containment and to lock the code's conventions (`L`, `R`, `tau`, `sign`), not
+as a novelty claim.
+
+- Irwin, J. O. (1927). On the frequency distribution of the means of samples from a population
+  having any law of frequency with finite moments. *Biometrika* 19(3/4):225–239.
+- Hall, P. (1927). The distribution of means for samples of size $N$ drawn from a population in
+  which the variate takes values between 0 and 1, all such values being equally probable.
+  *Biometrika* 19(3/4):240–245.
+- Olds, E. G. (1952). A note on the convolution of uniform distributions.
+  *Annals of Mathematical Statistics* 23(2):282–285.
+- Bradley, D. M., Gupta, R. C. (2002). On the distribution of the sum of $n$ non-identically
+  distributed uniform random variables. *Annals of the Institute of Statistical Mathematics*
+  54(3):689–700.
+- Sadooghi-Alvandi, S. M., Nematollahi, A. R., Habibi, R. (2009). On the distribution of the
+  sum of independent uniform random variables. *Statistical Papers* 50:171–175.
 
 ## Notes for referee (E2-S10)
 

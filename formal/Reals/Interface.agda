@@ -19,6 +19,8 @@
 
 module Reals.Interface where
 
+open import Relation.Binary.PropositionalEquality using (_≡_)
+
 -- | The ordered-field carrier and its order laws (E3-S02). This is the
 --   *algebraic* layer: everything the hardness theory needs that does NOT depend
 --   on completeness or analysis. It is genuinely constructible over a concrete
@@ -64,3 +66,19 @@ record RealsWithIntegral : Set₁ where
     ∫-mono      : ∀ {f g} → (∀ x → f x ≤ g x) → ∫ f ≤ ∫ g
     ∫-nonneg    : ∀ {f}   → (∀ x → 0ℝ ≤ f x) → 0ℝ ≤ ∫ f
     ∫-bounded-1 : ∀ {f}   → (∀ x → f x ≤ 1ℝ) → ∫ f ≤ 1ℝ
+
+    ----------------------------------------------------------------------
+    -- Equational laws of the integral (interface refinement recorded in
+    -- ADR 0002 / POSTULATES.md): congruence, additivity, and the constant
+    -- pinning law. These are what the mean-violation identity (paper
+    -- Lemma 1, Hardness.MeanViolation) consumes.
+    ----------------------------------------------------------------------
+    -- Pointwise-equal integrands integrate equally. Under `--safe` there is
+    -- no function extensionality, so congruence of ∫ must be a law, not a
+    -- `cong` on the function argument.
+    ∫-cong      : ∀ {f g} → (∀ x → f x ≡ g x) → ∫ f ≡ ∫ g
+    -- Additivity — the linearity fragment Lemma 1 needs.
+    ∫-add       : ∀ {f g} → ∫ (λ x → f x + g x) ≡ ∫ f + ∫ g
+    -- Pinning law (the spike finding in POSTULATES.md): the integral of a
+    -- constant over [0,1] is that constant.
+    ∫-const     : ∀ c → ∫ (λ _ → c) ≡ c

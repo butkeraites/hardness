@@ -158,3 +158,21 @@ def test_from_schema_accepts_extra_keys():
                    objective=[1, 0, 1, 0, 1])
     prob = Problem.from_schema(payload)
     assert prob.m == 3 and prob.n == 5
+
+
+def test_gamma_protection_farmer_and_basic():
+    """Gamma-protection (R1): nominal-infeasible -> 0; strong feasibility -> full budget;
+    fractional crossing interpolated exactly."""
+    prob = Problem.from_schema(FARMER)
+    g = score(prob, FARMER_X, ["gamma"])["gamma"]
+    # farmer constraint 2 is nominally violated (mu_2 = +60) -> protection budget 0
+    assert g["value"] == pytest.approx(0.0)
+
+    # single constraint v*x <= b, v in [1,3], x=1, b=4: mu = 2-4 = -2, dev = 1
+    # -> absorbs the full single deviation: gamma = 1 (strongly feasible)
+    strong = Problem(lb_A=[[1.0]], ub_A=[[3.0]], lb_b=[4.0], ub_b=[4.0])
+    assert score(strong, [1.0], ["gamma"])["gamma"]["value"] == pytest.approx(1.0)
+
+    # same but b=2.5: mu = -0.5, dev = 1 -> fractional gamma = 0.5
+    frac = Problem(lb_A=[[1.0]], ub_A=[[3.0]], lb_b=[2.5], ub_b=[2.5])
+    assert score(frac, [1.0], ["gamma"])["gamma"]["value"] == pytest.approx(0.5)

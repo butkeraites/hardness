@@ -7,14 +7,23 @@ demand. It reuses the sibling ``sirom`` project to turn each benchmark instance 
 interval-LP schema (``cvrp.build_request`` → ``lb_A/ub_A/lb_b/ub_b/integer_variables``), generates
 a pool of candidate routes by CBC (a protection-level spectrum from nominal to Soyster-robust, plus
 random feasible vertices), scores each candidate, and applies the *same* non-redundancy /
-validity analysis as the pre-registered H1/H2/H3 (``h1_divergence.py``) — now on real instances.
+validity analysis as the committed analysis plan's H1/H2/H3 (``h1_divergence.py``) — now on
+real instances.
 
-Demand uncertainty is additive on the right-hand side, so each constraint carries a single
-uncertain term and the aggregated closed form (cost ``2^m`` over ``m≈100`` constraints) is
-intractable: η is therefore computed by the **sampling** estimator (``compute_hardness_from_
-violations``), the scaled-mode counterpart of the exact value. Findings: η is non-redundant with
-the worst-case and center/halfwidth indices and tracks the realized Monte-Carlo robustness, on a
-benchmark a routing audience recognizes.
+Demand uncertainty is additive on the right-hand side, so each constraint carries a
+single uncertain term (K_j = 1) and the EXACT aggregated hardness is linear in m via the
+mean-violation identity (eta_agg = 1 - sum_j E[Z_j+] / sum_j beta_j; Lemma 1 + linearity
+of expectation — see proofs/07-aggregated.md and 09-complexity.md). The submitted
+manuscript justified the sampling estimator with a "2^m intractable" claim that its own
+Lemma 1 refutes (referee Major 4 / Q4); this revision computes ``eta_exact`` on every
+pool, re-runs every analysis on the exact value, and keeps the sampling estimator as a
+cross-checked column so the paper can report whether the sampled conclusions survive.
+
+R1 pool hygiene (referee Major 7): pools enlarged (protection spectrum 13 levels +
+30 perturbed/random objectives, minimum pool 8) and every tau summary is also reported
+stratified by pool size — no median is quoted over 4-item pools again. The breadth
+suite gains a full-instance tier (no subsampling) now that exact eta is O(m): the
+binding cost there is CBC candidate generation, time-boxed and reported honestly.
 
 Run: python experiments/case_cvrp.py            # full Augerat Set A
 Smoke: run(names=[...2 instances...], k=7)       # used by the CI test
@@ -23,6 +32,8 @@ Smoke: run(names=[...2 instances...], k=7)       # used by the CI test
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -31,30 +42,48 @@ import numpy as np
 from scipy.stats import bootstrap, kendalltau
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path("/Users/butkeraites/Documents/sirom/demo/vrp/backend")))
 
 from baselines import Problem, score
 from baselines.feasibility import feasibility
+from experiments._stats import holm as _holm  # centralized Holm step-down (R1)
 from experiments.sampler import sample_scenarios, violation_tensor
 from hardness_com_sampling import compute_hardness_from_violations
-from experiments.h1_divergence import _holm  # reuse the Holm step-down
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
-SIROM_BACKEND = Path("/Users/butkeraites/Documents/sirom/demo/vrp/backend")
+# Sibling-project provenance (referee Minor 7): the path is configuration, not a
+# hardcoded absolute; the name/commit land in every result JSON's config block.
+SIROM_BACKEND = Path(os.environ.get(
+    "SIROM_BACKEND", str(Path.home() / "Documents" / "sirom" / "demo" / "vrp" / "backend")))
 
 SLUG = "augerat-1995-set-a"
-K_NODES = 8            # subsample to depot + k nearest customers (keeps CBC fast; honest, disclosed)
+K_NODES = 8            # subsample to depot + k nearest customers (honest, disclosed)
 ALPHA_UNC = 0.15       # demand interval half-width: d_j in [q(1-a), q(1+a)]
 MODE = "demand"
-L_LEVELS = 7           # protection-level CBC solves (nominal -> Soyster)
-R_RANDOM = 10          # random-objective feasible vertices
-MIN_CANDIDATES = 6
+L_LEVELS = 13          # protection-level CBC solves (nominal -> Soyster); R1: 7 -> 13
+R_RANDOM = 30          # perturbed-cost + random-objective vertices; R1: 10 -> 30
+MIN_CANDIDATES = 8     # R1: 6 -> 8 (no tau medians over 4-6-item pools)
+POOL_STRATA = ((8, 11), (12, 15), (16, 10**9))   # pool-size-stratified reporting (Major 7)
 HARD_SCEN, HARD_SEED = 4000, 20260608      # eta sampling estimator
 GT_SCEN, GT_SEED = 8000, 4242              # realized-robustness ground truth (independent seed)
 TAU_REDUNDANT = 0.95
 ALPHA = 0.05
 N_BOOT = 5000
 TARGETS = ["nvdic", "brittleness", "rrf", "feasibility"]
+
+
+def sirom_provenance() -> Dict[str, Any]:
+    """Name + path + commit of the sibling project that builds the interval-LPs
+    (cited in the paper; referee Minor 7)."""
+    commit = None
+    try:
+        commit = subprocess.run(
+            ["git", "-C", str(SIROM_BACKEND), "rev-parse", "--short", "HEAD"],
+            capture_output=True, text=True, timeout=10).stdout.strip() or None
+    except Exception:
+        pass
+    return {"name": "SIROM (sampling-based iterative robust optimization; VRP-REP CVRP backend)",
+            "backend_path": str(SIROM_BACKEND), "commit": commit,
+            "url": os.environ.get("SIROM_URL", "https://doi.org/10.1016/j.eswa.2022.117337")}
 
 
 def _sirom():
@@ -66,25 +95,35 @@ def _sirom():
     return vrprep, cvrp
 
 
-def cvrp_problem(name: str, k: int = K_NODES, alpha: float = ALPHA_UNC, mode: str = MODE,
-                 slug: str = SLUG):
-    """Load a VRP-REP benchmark instance, subsample to k customers, and emit the interval-LP."""
+def cvrp_problem(name: str, k: Optional[int] = K_NODES, alpha: float = ALPHA_UNC,
+                 mode: str = MODE, slug: str = SLUG):
+    """Load a VRP-REP benchmark instance, subsample to k customers (``k=None`` keeps the
+    FULL instance — the R1 no-subsample tier), and emit the interval-LP."""
     vrprep, cvrp = _sirom()
     inst = vrprep.load_instance(slug, name)
-    sub = vrprep.subsample(inst, k)
+    sub = inst if k is None else vrprep.subsample(inst, k)
     # n_scenarios only feeds sirom's own solver options + its cell-budget guard; it does NOT affect
     # the interval-LP arrays we score. Keep it small so larger k (more vars/constraints) is admitted.
+    if k is None:
+        # Full-instance tier: sirom's MAX_VARS/MAX_CONSTRAINTS guard protects its HTTP
+        # solver service from oversized jobs, but here build_request is used purely as a
+        # LOCAL interval-LP builder (nothing is submitted to the service; the exact O(m)
+        # aggregated eta scores the arrays in-process). Raise the guard for this call only.
+        cvrp.MAX_VARS = max(cvrp.MAX_VARS, 5000)
+        cvrp.MAX_CONSTRAINTS = max(cvrp.MAX_CONSTRAINTS, 6000)
+        cvrp.CELL_BUDGET = max(cvrp.CELL_BUDGET, 200_000_000)
     built = cvrp.build_request(sub, mode=mode, alpha=alpha, n_scenarios=5)
     req = built.request
     prob = Problem.from_schema(req)
     return prob, np.array(req["objective"], dtype=float), set(req["integer_variables"]), inst.n
 
 
-SOLVE_TIME_LIMIT = 15   # s/solve; k<=8 solves finish in ~1s so the detailed result is unaffected;
-                        # this only bounds the slower large-k (k=12) solves in the breadth suite.
+SOLVE_TIME_LIMIT = 15        # s/solve at k<=12 (solves finish in ~1s at k=8)
+SOLVE_TIME_LIMIT_FULL = 120  # s/solve on full instances (no subsample) — attempted, honest
 
 
-def _solve(obj: np.ndarray, A: np.ndarray, b: np.ndarray, iset: set, n: int) -> Optional[np.ndarray]:
+def _solve(obj: np.ndarray, A: np.ndarray, b: np.ndarray, iset: set, n: int,
+           time_limit: int = SOLVE_TIME_LIMIT) -> Optional[np.ndarray]:
     import warnings
     import pulp
     with warnings.catch_warnings():
@@ -97,16 +136,20 @@ def _solve(obj: np.ndarray, A: np.ndarray, b: np.ndarray, iset: set, n: int) -> 
             nz = np.nonzero(A[r])[0]
             if nz.size:
                 p += pulp.lpSum(A[r, c] * xs[c] for c in nz) <= b[r]
-        p.solve(pulp.PULP_CBC_CMD(msg=0, timeLimit=SOLVE_TIME_LIMIT))
+        p.solve(pulp.PULP_CBC_CMD(msg=0, timeLimit=time_limit))
         if pulp.LpStatus[p.status] != "Optimal":   # drop timed-out / infeasible solves (honest)
             return None
         return np.array([v.value() or 0.0 for v in xs])
 
 
 def candidate_routes(prob: Problem, obj: np.ndarray, iset: set, seed: int,
-                     l_levels: int = L_LEVELS, r_random: int = R_RANDOM) -> List[np.ndarray]:
-    """Protection-level spectrum (nominal -> Soyster) + random-objective feasible vertices;
-    deduplicated, weakly-feasible only — the CVRP analogue of h1's _candidate_solutions."""
+                     l_levels: int = L_LEVELS, r_random: int = R_RANDOM,
+                     time_limit: int = SOLVE_TIME_LIMIT) -> List[np.ndarray]:
+    """Protection-level spectrum (nominal -> Soyster) + perturbed-cost/random-objective
+    feasible vertices; deduplicated, weakly-feasible only — the CVRP analogue of h1's
+    _candidate_solutions. R1: half the random draws perturb the TRUE cost vector
+    (sigma in {0.1, 0.3, 1.0}), which yields near-optimal *distinct* routes far more
+    reliably than pure random directions — the pool-enlargement fix for Major 7."""
     rng = np.random.default_rng(seed)
     A_mid = 0.5 * (prob.lb_A + prob.ub_A)
     b_mid = 0.5 * (prob.lb_b + prob.ub_b)
@@ -114,12 +157,17 @@ def candidate_routes(prob: Problem, obj: np.ndarray, iset: set, seed: int,
     for g in np.linspace(0.0, 1.0, l_levels):
         A_g = (1 - g) * A_mid + g * prob.ub_A
         b_g = (1 - g) * b_mid + g * prob.lb_b
-        x = _solve(obj, A_g, b_g, iset, prob.n)
+        x = _solve(obj, A_g, b_g, iset, prob.n, time_limit)
         if x is not None:
             raw.append(x)
-    for _ in range(r_random):
-        d = rng.normal(size=prob.n)
-        x = _solve(d, A_mid, b_mid, iset, prob.n)
+    sigmas = (0.1, 0.3, 1.0)
+    for i in range(r_random):
+        if i % 2 == 0:  # perturbed true cost: near-optimal alternative routes
+            sigma = sigmas[(i // 2) % len(sigmas)]
+            d = obj * (1.0 + sigma * rng.normal(size=prob.n))
+        else:           # pure random direction: feasible-vertex diversity
+            d = rng.normal(size=prob.n)
+        x = _solve(d, A_mid, b_mid, iset, prob.n, time_limit)
         if x is not None:
             raw.append(x)
     seen, kept = set(), []
@@ -135,16 +183,19 @@ def candidate_routes(prob: Problem, obj: np.ndarray, iset: set, seed: int,
 
 
 def _score_pool(prob: Problem, sols: List[np.ndarray]) -> Dict[str, np.ndarray]:
-    """η (sampling) + baselines, sign-aligned so higher == more robust, plus realized
-    Monte-Carlo violation rate on an independent ground-truth sample."""
+    """eta_exact (the O(m) closed form — Q4's recompute) + eta (sampling estimator,
+    kept as the cross-checked column) + baselines, sign-aligned so higher == more
+    robust, plus realized Monte-Carlo robustness on an independent ground-truth sample."""
     A, b = sample_scenarios(prob, HARD_SCEN, HARD_SEED)
     Ag, bg = sample_scenarios(prob, GT_SCEN, GT_SEED)
     cols: Dict[str, list] = {k: [] for k in
-                             ("eta", "nvdic", "brittleness", "rrf", "feasibility", "vr", "mv")}
+                             ("eta", "eta_exact", "nvdic", "brittleness", "rrf",
+                              "feasibility", "vr", "mv")}
     for x in sols:
         g = violation_tensor(prob, x, A, b)
         cols["eta"].append(float(compute_hardness_from_violations(g)["hardness"][0]))
-        r = score(prob, x, ["brittleness", "nvdic", "rrf", "feasibility"])
+        r = score(prob, x, ["hardness_aggregated", "brittleness", "nvdic", "rrf", "feasibility"])
+        cols["eta_exact"].append(r["hardness_aggregated"]["value"])  # linear path, exact
         cols["brittleness"].append(-r["brittleness"]["value"])   # lower beta == more robust
         cols["nvdic"].append(-r["nvdic"]["value"])               # lower NVDIC == more robust
         cols["rrf"].append(r["rrf"]["value"])                    # higher RRF == more robust
@@ -201,9 +252,10 @@ def load_vendored(path: Path):
             set(d["integer_variables"]), int(d["full_customers"]))
 
 
-def run(names: Optional[List[str]] = None, k: int = K_NODES, alpha: float = ALPHA_UNC,
+def run(names: Optional[List[str]] = None, k: Optional[int] = K_NODES, alpha: float = ALPHA_UNC,
         mode: str = MODE, problems: Optional[list] = None, slug: str = SLUG,
-        max_instances: Optional[int] = None) -> Dict[str, Any]:
+        max_instances: Optional[int] = None, l_levels: Optional[int] = None,
+        r_random: Optional[int] = None) -> Dict[str, Any]:
     """Score and analyse a set of CVRP instances. By default builds them from the benchmark via
     sirom; pass ``problems`` as a list of ``(name, Problem, objective, integer_set, full_n)`` to
     bypass sirom (e.g. vendored instances in CI).
@@ -212,7 +264,13 @@ def run(names: Optional[List[str]] = None, k: int = K_NODES, alpha: float = ALPH
     puts it on the arc coefficients in the A matrix (multiplying the route variables) — the regime in
     which NVDIC's center/halfwidth depends on the route and can therefore rank candidates.
     ``slug`` selects the VRP-REP family; ``max_instances`` caps how many of its instances are used
-    (an even stride over the sorted list — for the large families)."""
+    (an even stride over the sorted list — for the large families). ``k=None`` runs FULL instances
+    (no subsample): candidate generation gets the long CBC time box and a smaller pool budget —
+    exact eta stays O(m) there (the whole point of the R1 engine fix)."""
+    full_tier = k is None
+    time_limit = SOLVE_TIME_LIMIT_FULL if full_tier else SOLVE_TIME_LIMIT
+    l_levels = l_levels if l_levels is not None else (9 if full_tier else L_LEVELS)
+    r_random = r_random if r_random is not None else (20 if full_tier else R_RANDOM)
     if problems is None:
         vrprep, _ = _sirom()
         if names is None:
@@ -224,34 +282,45 @@ def run(names: Optional[List[str]] = None, k: int = K_NODES, alpha: float = ALPH
         problems = [(nm,) + cvrp_problem(nm, k, alpha, mode, slug) for nm in names]
     else:
         names = [p[0] for p in problems]
-    tau = {t: [] for t in TARGETS}          # tau_b only over instances where the baseline can rank
-    nonranking = {t: 0 for t in TARGETS}    # instances where the baseline is constant (can't order)
-    eta_vs_rate: List[float] = []           # eta vs realized shortfall rate
-    eta_vs_mag: List[float] = []            # eta vs realized mean violation magnitude
+    # All tau analyses run on eta_exact (the O(m) closed form). The sampling estimator's
+    # taus are kept side by side so the paper reports whether its conclusions survive (Q4).
+    tau = {t: [] for t in TARGETS}            # exact-eta taus (rankable instances only)
+    tau_smp = {t: [] for t in TARGETS}        # sampling-eta taus (same instances)
+    pool_sizes_rankable = {t: [] for t in TARGETS}
+    nonranking = {t: 0 for t in TARGETS}      # instances where the baseline is constant
+    eta_vs_rate: List[float] = []             # exact eta vs realized shortfall rate
+    eta_vs_mag: List[float] = []              # exact eta vs realized mean magnitude
+    exact_vs_sampling: List[float] = []       # per-instance max |eta_exact - eta_sampling|
     per_instance: List[Dict[str, Any]] = []
     n_dropped = 0
 
     for idx, (name, prob, obj, iset, full_n) in enumerate(problems):
-        sols = candidate_routes(prob, obj, iset, seed=1000 + idx)
+        sols = candidate_routes(prob, obj, iset, seed=1000 + idx,
+                                l_levels=l_levels, r_random=r_random, time_limit=time_limit)
         if len(sols) < MIN_CANDIDATES:
             n_dropped += 1
             continue
         sc = _score_pool(prob, sols)
+        exact_vs_sampling.append(float(np.max(np.abs(sc["eta_exact"] - sc["eta"]))))
         for t in TARGETS:
             if np.ptp(sc[t]) == 0.0:        # baseline assigns one value to every candidate
                 nonranking[t] += 1
             else:
-                tau[t].append(_tau(sc["eta"], sc[t]))
-        t_rate = kendalltau(sc["eta"], -sc["vr"]).statistic
-        t_mag = kendalltau(sc["eta"], -sc["mv"]).statistic
+                tau[t].append(_tau(sc["eta_exact"], sc[t]))
+                tau_smp[t].append(_tau(sc["eta"], sc[t]))
+                pool_sizes_rankable[t].append(len(sols))
+        t_rate = kendalltau(sc["eta_exact"], -sc["vr"]).statistic
+        t_mag = kendalltau(sc["eta_exact"], -sc["mv"]).statistic
         if not np.isnan(t_rate):
             eta_vs_rate.append(float(t_rate))
         if not np.isnan(t_mag):
             eta_vs_mag.append(float(t_mag))
         per_instance.append({
-            "instance": name, "full_customers": int(full_n), "subsampled_to": int(k),
+            "instance": name, "full_customers": int(full_n),
+            "subsampled_to": (int(k) if k is not None else "full"),
             "vars": int(prob.n), "constraints": int(prob.m), "n_candidates": len(sols),
-            "tau_vs_brittleness": round(_tau(sc["eta"], sc["brittleness"]), 4),
+            "eta_exact_vs_sampling_max_abs_delta": round(exact_vs_sampling[-1], 4),
+            "tau_vs_brittleness": round(_tau(sc["eta_exact"], sc["brittleness"]), 4),
             "nvdic_can_rank": bool(np.ptp(sc["nvdic"]) > 0.0),
             "eta_vs_realized_rate_tau": round(float(t_rate), 4) if not np.isnan(t_rate) else None,
             "eta_vs_realized_magnitude_tau": round(float(t_mag), 4) if not np.isnan(t_mag) else None,
@@ -263,6 +332,17 @@ def run(names: Optional[List[str]] = None, k: int = K_NODES, alpha: float = ALPH
         s = _summ(tau[t])
         s["nonranking_fraction"] = round(nonranking[t] / n_scored, 4) if n_scored else float("nan")
         s["n_rankable"] = len(tau[t])
+        s["sampling_estimator"] = _summ(tau_smp[t])   # Q4: do sampled conclusions survive?
+        # Pool-size-stratified medians (Major 7: tau over 4-6 items is too coarse to pool).
+        strata = {}
+        sizes = np.array(pool_sizes_rankable[t])
+        vals = np.array(tau[t])
+        for lo, hi in POOL_STRATA:
+            mask = (sizes >= lo) & (sizes <= hi)
+            label = f"{lo}-{hi if hi < 10**9 else 'plus'}"
+            strata[label] = {"n": int(mask.sum()),
+                             "median": float(np.median(vals[mask])) if mask.any() else None}
+        s["by_pool_size"] = strata
         summary[t] = s
     pvals = {t: summary[t]["p_redundant"] for t in TARGETS
              if not np.isnan(summary[t].get("p_redundant", float("nan")))}
@@ -282,17 +362,26 @@ def run(names: Optional[List[str]] = None, k: int = K_NODES, alpha: float = ALPH
             "non_redundant": bool(differs or degenerate),
             "reason": "degenerate (cannot rank)" if degenerate else
                       ("orders differently (low tau_b)" if differs else "not established"),
+            "survives_on_sampling_estimator": (
+                None if not tau_smp[t] else
+                bool((np.median(tau_smp[t]) < TAU_REDUNDANT) == (s["median"] < TAU_REDUNDANT))),
         }
     validity = {"vs_realized_shortfall_rate": _summ(eta_vs_rate),
                 "vs_realized_mean_magnitude": _summ(eta_vs_mag)}
 
     return {
         "config": {"benchmark": slug, "mode": mode, "n_instances": len(names), "n_scored": n_scored,
-                   "n_dropped_lt6": n_dropped, "subsample_k": k, "alpha": alpha,
+                   "n_dropped_below_min": n_dropped, "min_candidates": MIN_CANDIDATES,
+                   "subsample_k": (k if k is not None else "full"), "alpha": alpha,
+                   "l_levels": l_levels, "r_random": r_random, "solve_time_limit_s": time_limit,
                    "uncertainty": ("interval demand on the RHS (additive)" if mode == "demand"
                                    else "interval travel time in the A matrix (multiplies arcs)")
-                                  + "; eta via sampling estimator",
-                   "hardness_scenarios": HARD_SCEN, "gt_scenarios": GT_SCEN},
+                                  + "; eta_exact via the O(m) closed form (K_j small), "
+                                    "sampling estimator kept as cross-check",
+                   "hardness_scenarios": HARD_SCEN, "gt_scenarios": GT_SCEN,
+                   "sirom": sirom_provenance()},
+        "exact_vs_sampling_max_abs_delta": (round(float(np.max(exact_vs_sampling)), 4)
+                                            if exact_vs_sampling else None),
         "summary_kendall_tau_b_vs_eta": summary,
         "decisions_non_redundancy": decisions,
         "validity_eta_vs_realized_robustness": validity,
@@ -354,6 +443,9 @@ SUITE = [
     # Larger subsample (k=12) probe on two families (k=12 CBC is ~100x slower):
     ("augerat-1995-set-a", 12, 5),
     ("augerat-1995-set-b", 12, 5),
+    # R1 full-instance tier (no subsample): exact eta is O(m); the binding cost is CBC
+    # candidate generation (time-boxed at SOLVE_TIME_LIMIT_FULL; failures reported).
+    ("augerat-1995-set-a", None, 3),
 ]
 
 
@@ -372,6 +464,7 @@ def _compact(res: Dict[str, Any]) -> Dict[str, Any]:
 
     v = res["validity_eta_vs_realized_robustness"]
     return {"n_scored": res["config"]["n_scored"],
+            "exact_vs_sampling_max_abs_delta": res.get("exact_vs_sampling_max_abs_delta"),
             "brittleness": b("brittleness"), "nvdic": b("nvdic"),
             "rrf": b("rrf"), "feasibility": b("feasibility"),
             "validity_rate": {q: round(v["vs_realized_shortfall_rate"][q], 4)
@@ -380,10 +473,12 @@ def _compact(res: Dict[str, Any]) -> Dict[str, Any]:
                                    for q in ("median", "ci_lower", "ci_upper")}}
 
 
-def run_family_k(slug: str, k: int, max_instances: Optional[int] = None,
+def run_family_k(slug: str, k: Optional[int], max_instances: Optional[int] = None,
                  alpha: float = ALPHA_UNC) -> Dict[str, Any]:
-    """Run both uncertainty regimes for one (family, k) and return the compact summary."""
-    out = {"slug": slug, "k": k, "max_instances": max_instances, "alpha": alpha, "modes": {}}
+    """Run both uncertainty regimes for one (family, k) and return the compact summary.
+    ``k=None`` is the full-instance (no-subsample) tier."""
+    out = {"slug": slug, "k": ("full" if k is None else k),
+           "max_instances": max_instances, "alpha": alpha, "modes": {}}
     for mode in ("demand", "travel_time"):
         out["modes"][mode] = _compact(run(slug=slug, k=k, mode=mode,
                                            max_instances=max_instances, alpha=alpha))
@@ -393,11 +488,9 @@ def run_family_k(slug: str, k: int, max_instances: Optional[int] = None,
 def _run_worker_subprocess(job):
     """Run one (family,k) job as a fresh CLI subprocess (avoids the spawn-import pitfalls of a
     process pool; each subprocess is exactly the reproducible ``--family`` command)."""
-    import os
-    import subprocess
     slug, k, mx = job
     script = str(Path(__file__).resolve())
-    cmd = [sys.executable, script, "--family", slug, "--k", str(k)]
+    cmd = [sys.executable, script, "--family", slug, "--k", ("full" if k is None else str(k))]
     if mx:
         cmd += ["--max", str(mx)]
     proc = subprocess.run(cmd, capture_output=True, text=True,
@@ -406,7 +499,7 @@ def _run_worker_subprocess(job):
     try:
         return json.loads(proc.stdout)
     except Exception:
-        return {"slug": slug, "k": k, "max_instances": mx,
+        return {"slug": slug, "k": ("full" if k is None else k), "max_instances": mx,
                 "error": (proc.stderr or proc.stdout)[-400:]}
 
 
@@ -469,7 +562,7 @@ def _print_breadth(suite_json: Dict[str, Any]) -> None:
           f"{'TRAVEL: n':>10}{'brit':>7}{'nvdic':>7}{'nvdic-nr':>9} | {'valid(d/t)':>12}")
     for r in rows:
         if r.get("error"):
-            print(f"  {r['family']:<13}{r['k']:>3} | (error)"); continue
+            print(f"  {r['family']:<13}{str(r['k']):>5} | (error)"); continue
         def f(v): return "  n/a" if v is None else f"{v:5.2f}"
         print(f"  {r['family']:<13}{r['k']:>3} | {r['dem_n']:>10}{f(r['dem_brit']):>7}"
               f"{100*r['dem_nvdic_nonrank']:>8.0f}% | {r['tt_n']:>10}{f(r['tt_brit']):>7}"
@@ -552,7 +645,8 @@ def _main() -> int:
     import argparse
     ap = argparse.ArgumentParser(description="CVRP scaled validation of hardness")
     ap.add_argument("--family", help="VRP-REP slug to run one (family,k) slice for (fan-out worker)")
-    ap.add_argument("--k", type=int, default=K_NODES)
+    ap.add_argument("--k", default=str(K_NODES),
+                    help="subsample size, or 'full' for the no-subsample tier")
     ap.add_argument("--max", type=int, default=None, help="cap instances (large families)")
     ap.add_argument("--suite", action="store_true", help="run the whole breadth suite (parallel)")
     ap.add_argument("--breadth-figure", metavar="JSON",
@@ -560,7 +654,8 @@ def _main() -> int:
     args = ap.parse_args()
 
     if args.family:                      # worker: print ONLY compact JSON for one (family, k)
-        print(json.dumps(run_family_k(args.family, args.k, args.max)))
+        k = None if str(args.k) == "full" else int(args.k)
+        print(json.dumps(run_family_k(args.family, k, args.max)))
         return 0
     if args.breadth_figure:
         res = json.loads(Path(args.breadth_figure).read_text())

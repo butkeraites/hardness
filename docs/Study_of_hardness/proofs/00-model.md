@@ -59,6 +59,17 @@ These hold throughout unless a document explicitly relaxes one.
 - **(A1) Sign.** $\vec{x}\ge 0$ is fixed (the decision is given; hardness *scores* it). The
   randomness lives in the coefficients, not in $\vec{x}$ — so integrality of $\vec{x}$ does
   not change any distribution (cf. `assert_integer_solution`).
+
+> **Remark (A1′) — feasibility of $\vec{x}$ is not assumed.** No feasibility of $\vec{x}$ —
+> nominal (midpoint), weak, or strong — is assumed anywhere in `proofs/*.md`. Every property
+> holds for *any* fixed $\vec{x}\ge 0$: the sign condition is the only part of (A1) ever used,
+> and it is used solely to identify the box corner attaining the supremum in (β̂) below.
+> In particular, nominally or weakly **infeasible** candidates are covered — they are scored,
+> not excluded. This matters twice downstream: in `03-monotonicity.md`, $\mu_j>0$ *is* the
+> nominally-infeasible case and the sign law covers it; and the paper's experiments (e.g. the
+> microgrid plans) legitimately score infeasible solutions. Paper §4 statements should
+> therefore read "for every $\vec{x}\ge 0$", not "for every feasible $\vec{x}$".
+> [Referee Minor 4.]
 - **(A2) Bounded intervals.** Every interval $[\underline a_{ji},\overline a_{ji}]$,
   $[\underline b_j,\overline b_j]$ is bounded with $\underline\cdot\le\overline\cdot$.
 - **(A3) Uniform priors.** Conditional on the box, each $a_{ji}\sim U[\underline a_{ji},\overline a_{ji}]$
@@ -122,6 +133,16 @@ $$\eta(\vec{x}) \;=\;\begin{cases}
 1, & B=0,\\[4pt]
 \dfrac{1}{B}\displaystyle\int_0^{B} F_S(t)\,dt, & B>0.
 \end{cases} \tag{η-a}$$
+
+> **Primary engine (paper convention).** The **weighted** form (η-w), with the **default
+> uniform weights $p_j=1/m$**, is the paper's *primary* measure: every abstract-level claim
+> (boundedness, recovery, width-monotonicity under the $\mu_j\le 0$ hypothesis, scaling
+> invariance, continuity) is stated for it, with its hypotheses. The **aggregated** form (η-a)
+> is a clearly *labeled weight-free variant*: it shares boundedness, recovery, and
+> uniform-scaling invariance, but it is **not** width-monotone (`03-monotonicity.md`), and it
+> is computed in $O(m)$ via the aggregate mean-violation identity
+> (`07-aggregated.md`, `09-complexity.md` C-3) — *not* via the explicit $F_S$, which is needed
+> only for distributional functionals of $S$ (`09-complexity.md` C-4). [Referee Major 9.]
 
 ## 6. Formalization hooks (E3)
 

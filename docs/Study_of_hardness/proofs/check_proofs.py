@@ -10,6 +10,12 @@ Each proof in this directory asserts that its stated formula matches
   * boundedness eta in [0,1] (weighted & aggregated) on random + farmer instances
   * (MVI)   — mean-violation identity eta_j = 1 - E[Z^+]/beta (02-recovery Lemma 0)
   * monotonicity direction vs. uncertainty width, by sign of nominal violation (03-monotonicity)
+  * the O(m) aggregated path == the exponential F_S path == 1 - E[S]/B (07-aggregated corollary)
+  * per-constraint diagnostics: E[Z_j^+] = beta_j (1 - eta_j) and P(viol) = 1 - F_j(0)
+  * mu = 0 boundary: eta invariant under centered width scaling (03-monotonicity edge case)
+  * farmer regression pins (interval model + the manuscript's K=3 sugarcane variant)
+  * properties survive nominally-INFEASIBLE x (referee Minor 4), incl. microgrid plans
+  * structural Theta(2^K) term counts (09-complexity)
 
 Run from the repo root:  python docs/Study_of_hardness/proofs/check_proofs.py
 Exit code 0 = all proofs agree with the code within tolerance.
@@ -25,7 +31,13 @@ import numpy as np
 # Import the closed-form module from the repo root regardless of CWD.
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from hardness_fechado import GeneralizedUniformSum, LPIntervalConstraint, OPUUHardness  # noqa: E402
+from hardness_fechado import (  # noqa: E402
+    GeneralizedUniformSum,
+    LPIntervalConstraint,
+    OPUUHardness,
+    microgrid_sizing_problem,
+    powerset_indices,
+)
 from hardness_com_sampling import compute_hardness_from_violations  # noqa: E402
 
 
@@ -323,6 +335,217 @@ def check_mc_consistency(rng, tol=2e-2):
     return eta_cf, errs
 
 
+def check_aggregated_linear(rng, trials_per_m=3, n_mc=200_000, tol_fs=1e-9, tol_mc=5e-3):
+    """07-aggregated corollary (the O(m) engine path; referee Q4): on random m in {2..6}
+    instances, mode="aggregated" (linear, eta = 1 - sum_j E[Z_j^+] / sum_j beta_j) equals
+    mode="aggregated_fs" (explicit F_S, exponential) EXACTLY, and both equal the Monte-Carlo
+    1 - E[S]/B. The variable count is capped for large m only to keep the fs cross-check
+    tractable (its cost is a product of per-constraint term counts)."""
+    worst_fs = worst_mc = 0.0
+    for m in range(2, 7):
+        for _ in range(trials_per_m):
+            n = 1 if m >= 5 else int(rng.integers(1, 4))
+            x = rng.uniform(0.1, 4, size=n)
+            cons = _rand_constraints(rng, n, m)
+            calc = OPUUHardness(cons)
+            eta_lin = calc.hardness(x, mode="aggregated")["eta"]
+            eta_fs = calc.hardness(x, mode="aggregated_fs")["eta"]
+            worst_fs = max(worst_fs, abs(eta_lin - eta_fs))
+            V = _sample_violations(rng, cons, x, n_mc)
+            S = np.maximum(V, 0.0).sum(axis=1)
+            B = sum(max(float(c.a_hi @ x - c.b_lo), 0.0) for c in cons)
+            mvi = 1.0 if B == 0.0 else 1.0 - S.mean() / B
+            worst_mc = max(worst_mc, abs(eta_lin - mvi))
+    assert worst_fs < tol_fs, f"O(m) aggregated path != F_S path: {worst_fs}"
+    assert worst_mc < tol_mc, f"O(m) aggregated path vs MC 1-E[S]/B off by {worst_mc}"
+    return worst_fs, worst_mc
+
+
+def check_truncated_mean(rng, trials=30, N=200_000, tol_alg=1e-12, tol_mc=5e-3):
+    """Per-constraint truncated mean: the engine's expected_violation_per_constraint must equal
+    beta_j (1 - eta_j) algebraically (the per-constraint MVI as the engine reports it) AND match
+    the Monte-Carlo mean(max(Z_j, 0)). The MC error is normalised by max(beta_j, 1) so the
+    tolerance is meaningful at any scale (Z_j^+ in [0, beta_j])."""
+    worst_alg = worst_mc = 0.0
+    for _ in range(trials):
+        n = int(rng.integers(1, 4)); m = int(rng.integers(2, 5))
+        x = rng.uniform(0.1, 4, size=n)
+        cons = _rand_constraints(rng, n, m)
+        res = OPUUHardness(cons, weights=np.ones(m) / m).hardness(x, mode="weighted")
+        e = np.asarray(res["expected_violation_per_constraint"], dtype=float)
+        betas = np.asarray(res["betas"], dtype=float)
+        etas = np.asarray(res["etas_per_constraint"], dtype=float)
+        worst_alg = max(worst_alg, float(np.max(np.abs(e - betas * (1.0 - etas)))))
+        V = _sample_violations(rng, cons, x, N)
+        emp = np.maximum(V, 0.0).mean(axis=0)
+        worst_mc = max(worst_mc, float(np.max(np.abs(e - emp) / np.maximum(betas, 1.0))))
+    assert worst_alg < tol_alg, f"E[Z_j^+] != beta_j(1-eta_j): {worst_alg}"
+    assert worst_mc < tol_mc, f"E[Z_j^+] vs MC mean(max(Z,0)) off by {worst_mc}"
+    return worst_alg, worst_mc
+
+
+def check_violation_probability(rng, trials=30, N=200_000, tol_exact=1e-12, tol_mc=5e-3):
+    """Per-constraint violation probability: p_violation_per_constraint must equal 1 - F_j(0)
+    (via GeneralizedUniformSum.pi_at_zero, rebuilt independently) and match the Monte-Carlo
+    violation fraction mean(Z_j > 0)."""
+    worst_exact = worst_mc = 0.0
+    for _ in range(trials):
+        n = int(rng.integers(1, 4)); m = int(rng.integers(2, 5))
+        x = rng.uniform(0.1, 4, size=n)
+        cons = _rand_constraints(rng, n, m)
+        res = OPUUHardness(cons, weights=np.ones(m) / m).hardness(x, mode="weighted")
+        p = np.asarray(res["p_violation_per_constraint"], dtype=float)
+        for j, c in enumerate(cons):
+            gus, _ = c.build_distribution(x)
+            worst_exact = max(worst_exact, abs(p[j] - (1.0 - gus.pi_at_zero())))
+        V = _sample_violations(rng, cons, x, N)
+        emp = (V > 0.0).mean(axis=0)
+        worst_mc = max(worst_mc, float(np.max(np.abs(p - emp))))
+    assert worst_exact < tol_exact, f"P(viol) != 1 - F_j(0): {worst_exact}"
+    assert worst_mc < tol_mc, f"P(viol) vs MC violation fraction off by {worst_mc}"
+    return worst_exact, worst_mc
+
+
+def check_mu_zero_constancy(rng, trials=40, tol=1e-9):
+    """Proposition 03 boundary case mu_j = 0: a single-constraint centered family with nominal
+    mean violation EXACTLY 0 (center_b := center_a @ x) has Z_s = s*Y in distribution for a fixed
+    centered Y, so eta_j(s) = int_0^1 F_Y(u sup Y) du is CONSTANT across the width grid s."""
+    worst = 0.0
+    for _ in range(trials):
+        n = int(rng.integers(1, 4))
+        x = rng.uniform(0.1, 4, size=n)
+        center_a = rng.uniform(-2, 2, size=n); half_a = rng.uniform(0.1, 1.0, size=n)
+        half_b = float(rng.uniform(0.1, 1.0))
+        center_b = float(center_a @ x)  # mu = center_a @ x - center_b = 0 exactly
+        etas = []
+        for s in np.linspace(0.05, 8, 25):
+            c = LPIntervalConstraint(center_a - s * half_a, center_a + s * half_a,
+                                     center_b - s * half_b, center_b + s * half_b)
+            etas.append(OPUUHardness([c], weights=np.array([1.0])).hardness(x, mode="weighted")["eta"])
+        worst = max(worst, max(etas) - min(etas))
+    assert worst < tol, f"eta not constant on a mu=0 family: spread {worst}"
+    return worst
+
+
+def check_farmer_regression(tol=1e-9, tol_k3=5e-3):
+    """Regression pins for the paper's running example.
+
+    (a) INTERVAL-MODEL farmer (x = [100, 0, 50, 30, 300]), exactly as the engine computes it:
+        eta_weighted = 0.6944444444444444, eta_agg = 0.7209302325581395 (the golden value, byte
+        identical on the O(m) path), per-constraint etas [1, 1/3, 3/4], E[Z_j^+] = [0, 60, 300],
+        P(viol) = [0, 1, 1/2].
+
+    (b) The manuscript's K=3 sugarcane variant (the paper's interpretability illustration):
+        constraint 6000 - v3*x3 <= 0 with v3 the AVERAGE of three independent uniforms
+        U1~U[16,18], U2~U[18,21], U3~U[21,24] and x3 = 300. Then
+            Z_3 = 6000 - x3 (U1+U2+U3)/3 = 6000 - 100 (U1+U2+U3),
+        a sum of three independent uniforms with supports [-1800,-1600], [-2100,-1800],
+        [-2400,-2100] (widths x3*2/3 = 200, x3*3/3 = 300, x3*3/3 = 300) plus the constant 6000,
+        so Z_3 in [-300, 500] and beta_3 = 500. Encoded via LPIntervalConstraint with
+        x = (100, 100, 100), a_i = -U_i intervals, b = -6000. Exact closed-form values
+        eta_3 = 0.76296..., P(Z_3 > 0) = 0.75926..., matching the referee's own verification
+        numbers eta_3 ~ 0.763 and P(Z_3 > 0) ~ 0.76."""
+    calc = _farmer()
+    x = np.array([100.0, 0.0, 50.0, 30.0, 300.0])
+    rw = calc.hardness(x, mode="weighted")
+    ra = calc.hardness(x, mode="aggregated")
+    assert abs(rw["eta"] - 0.6944444444444444) < tol, rw["eta"]
+    assert abs(ra["eta"] - 0.7209302325581395) < tol, ra["eta"]
+    assert np.max(np.abs(np.asarray(rw["etas_per_constraint"]) - np.array([1.0, 1.0 / 3.0, 0.75]))) < tol
+    assert np.max(np.abs(np.asarray(rw["expected_violation_per_constraint"]) - np.array([0.0, 60.0, 300.0]))) < tol
+    assert np.max(np.abs(np.asarray(rw["p_violation_per_constraint"]) - np.array([0.0, 1.0, 0.5]))) < tol
+    # the aggregated path must expose the SAME per-constraint diagnostics
+    assert np.max(np.abs(np.asarray(ra["expected_violation_per_constraint"]) - np.array([0.0, 60.0, 300.0]))) < tol
+    assert np.max(np.abs(np.asarray(ra["p_violation_per_constraint"]) - np.array([0.0, 1.0, 0.5]))) < tol
+
+    c3 = LPIntervalConstraint(np.array([-18.0, -21.0, -24.0]),
+                              np.array([-16.0, -18.0, -21.0]), -6000.0, -6000.0)
+    r3 = OPUUHardness([c3], weights=np.array([1.0])).hardness(np.array([100.0, 100.0, 100.0]), mode="weighted")
+    eta3 = float(np.asarray(r3["etas_per_constraint"])[0])
+    p3 = float(np.asarray(r3["p_violation_per_constraint"])[0])
+    assert abs(float(np.asarray(r3["betas"])[0]) - 500.0) < tol
+    assert abs(eta3 - 0.763) < tol_k3, f"K=3 sugarcane eta_3 = {eta3}, expected ~0.763"
+    assert abs(p3 - 0.76) < tol_k3, f"K=3 sugarcane P(Z_3>0) = {p3}, expected ~0.76"
+    return rw["eta"], ra["eta"], eta3, p3
+
+
+def _nominal_mean_violation(cons, x):
+    """mu_j = E[Z_j] under the interval model: interval midpoints (nominal mean violation)."""
+    return np.array([float(((c.a_lo + c.a_hi) / 2.0) @ x - (c.b_lo + c.b_hi) / 2.0) for c in cons])
+
+
+def check_infeasible_x(rng, attempts=120, n_mc=8, N=150_000, tol=1e-9, tol_alg=1e-12, tol_mc=8e-3):
+    """Referee Minor 4 (extend branch): boundedness, the mean-violation identity and
+    per-constraint scale invariance must HOLD on nominally-INFEASIBLE x (mu_j > 0 for some j) —
+    on random instances and on the nominally-infeasible plans of microgrid_sizing_problem()."""
+    tested = mc_done = 0
+    worst_alg = worst_scale = worst_mc = 0.0
+
+    def _check_one(calc, cons, x):
+        nonlocal worst_alg, worst_mc, mc_done
+        res_w = calc.hardness(x, mode="weighted")
+        res_a = calc.hardness(x, mode="aggregated")
+        for eta in (res_w["eta"], res_a["eta"]):
+            assert -tol <= eta <= 1 + tol, f"eta out of [0,1] on infeasible x: {eta}"
+        e = np.asarray(res_w["expected_violation_per_constraint"], dtype=float)
+        betas = np.asarray(res_w["betas"], dtype=float)
+        etas = np.asarray(res_w["etas_per_constraint"], dtype=float)
+        worst_alg = max(worst_alg, float(np.max(np.abs(e - betas * (1.0 - etas)))))
+        if mc_done < n_mc:
+            mc_done += 1
+            V = _sample_violations(rng, cons, x, N)
+            S = np.maximum(V, 0.0).sum(axis=1)
+            B = float(betas.sum())
+            mvi = 1.0 if B == 0.0 else 1.0 - S.mean() / B
+            worst_mc = max(worst_mc, abs(res_a["eta"] - mvi))
+        return res_w
+
+    for _ in range(attempts):
+        n = int(rng.integers(1, 4)); m = int(rng.integers(2, 4))
+        x = rng.uniform(0.1, 4, size=n)
+        cons = _rand_constraints(rng, n, m)
+        if not np.any(_nominal_mean_violation(cons, x) > 0):
+            continue
+        tested += 1
+        w = np.ones(m) / m
+        res_w = _check_one(OPUUHardness(cons, weights=w), cons, x)
+        lam = rng.uniform(0.2, 5, size=m)
+        cons_s = [LPIntervalConstraint(c.a_lo * lam[j], c.a_hi * lam[j], c.b_lo * lam[j], c.b_hi * lam[j])
+                  for j, c in enumerate(cons)]
+        eta_ws = OPUUHardness(cons_s, weights=w).hardness(x, mode="weighted")["eta"]
+        worst_scale = max(worst_scale, abs(eta_ws - res_w["eta"]))
+    assert tested > 0, "no nominally-infeasible random instance generated (some mu_j > 0 required)"
+
+    mg = microgrid_sizing_problem()
+    mg_infeasible = []
+    for name, xp in mg["plans"].items():
+        if not np.any(_nominal_mean_violation(mg["constraints"], xp) > 0):
+            continue
+        mg_infeasible.append(name)
+        mc_done = min(mc_done, n_mc - 1)  # always Monte-Carlo the microgrid plans
+        _check_one(mg["calc"], mg["constraints"], xp)
+    assert len(mg_infeasible) >= 1, "expected at least one nominally-infeasible microgrid plan"
+    assert worst_alg < tol_alg, f"(MVI) broken on infeasible x: {worst_alg}"
+    assert worst_scale < tol, f"per-constraint scale invariance broken on infeasible x: {worst_scale}"
+    assert worst_mc < tol_mc, f"aggregated MVI vs MC on infeasible x off by {worst_mc}"
+    return tested, mg_infeasible, worst_alg, worst_scale, worst_mc
+
+
+def check_complexity_counts():
+    """09-complexity structural anchor: the closed form enumerates EXACTLY the 2^K subsets —
+    powerset_indices(K) yields 2^K distinct subsets, and GeneralizedUniformSum precomputes
+    exactly 2^K tau_J shifts (and signs) for K = 1..4. Anchors the Theta(2^K) cost claim."""
+    k_max = 4
+    for K in range(1, k_max + 1):
+        subsets = list(powerset_indices(K))
+        assert len(subsets) == 2 ** K, f"powerset_indices({K}) yielded {len(subsets)} != 2^{K}"
+        assert len(set(subsets)) == 2 ** K, f"powerset_indices({K}) yielded duplicate subsets"
+        gus = GeneralizedUniformSum(l=np.zeros(K), r=np.ones(K))
+        assert gus._tau.size == 2 ** K, f"GeneralizedUniformSum K={K}: {gus._tau.size} tau terms != 2^{K}"
+        assert gus._sign.size == 2 ** K, f"GeneralizedUniformSum K={K}: {gus._sign.size} signs != 2^{K}"
+    return k_max
+
+
 def main():
     rng = np.random.default_rng(20260605)
     eF, eInt = check_irwin_hall(rng)
@@ -335,6 +558,13 @@ def main():
     c_pert, c_fixed, c_prop = check_continuity(rng)
     agg = check_aggregated(rng)
     eta_cf, mc_errs = check_mc_consistency(rng)
+    lin_fs, lin_mc = check_aggregated_linear(rng)
+    tm_alg, tm_mc = check_truncated_mean(rng)
+    pv_exact, pv_mc = check_violation_probability(rng)
+    mu0 = check_mu_zero_constancy(rng)
+    f_w, f_a, f_eta3, f_p3 = check_farmer_regression()
+    inf_n, inf_mg, inf_alg, inf_scale, inf_mc = check_infeasible_x(rng)
+    cc_kmax = check_complexity_counts()
     print("E2 proof cross-checks — all passed")
     print(f"  (IH-F)   vs code         max abs err = {eF:.2e}")
     print(f"  (IH-int) vs code         max abs err = {eInt:.2e}")
@@ -351,6 +581,15 @@ def main():
     print(f"  aggregated eta=1-E[S]/B  max abs err = {agg:.2e}")
     print(f"  MC consistency           eta_cf={eta_cf:.4f}, |eta_hat-eta_cf| over N=[2e3,2e4,2e5] = "
           f"[{', '.join(f'{e:.1e}' for e in mc_errs)}]")
+    print(f"  aggregated O(m) path     |lin - F_S| = {lin_fs:.2e} (exact); |lin - MC 1-E[S]/B| = {lin_mc:.2e}")
+    print(f"  truncated mean E[Z_j^+]  = beta_j(1-eta_j): {tm_alg:.2e}; vs MC mean(max(Z,0)): {tm_mc:.2e}")
+    print(f"  P(viol) = 1 - F_j(0)     exact = {pv_exact:.2e}; vs MC violation fraction = {pv_mc:.2e}")
+    print(f"  mu=0 width constancy     max eta spread over s-grid = {mu0:.2e}")
+    print(f"  farmer regression        eta_w={f_w:.16f}, eta_agg={f_a:.16f}; "
+          f"K=3 sugarcane eta_3={f_eta3:.4f} (~0.763), P(Z_3>0)={f_p3:.4f} (~0.76)")
+    print(f"  infeasible-x properties  {inf_n} random instances + microgrid plans {inf_mg}: "
+          f"MVI={inf_alg:.1e}, scale={inf_scale:.1e}, MC={inf_mc:.1e}")
+    print(f"  complexity counts        2^K subsets and tau terms verified for K=1..{cc_kmax} (Theta(2^K))")
 
 
 if __name__ == "__main__":

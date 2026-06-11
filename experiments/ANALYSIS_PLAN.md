@@ -1,9 +1,59 @@
-# Experiment pre-registration (backlog E6-S00)
+# Analysis plan (backlog E6-S00; renamed from `PREREGISTER.md` in revision R1, E8-S06)
 
-**Committed BEFORE any H-experiment is run.** The commit timestamp of this file is the audit
-artifact that the falsification thresholds were fixed in advance, not chosen after seeing results.
-Outcomes are recorded in the per-experiment result files (`experiments/results/`), **never** edited
-back into this file.
+**Analysis plan — decision thresholds fixed before the runs; the commit timestamp is repository
+evidence, NOT a third-party registration.** The thresholds and metrics below were committed before
+the corresponding experiments were run; the git history is the audit trail for that ordering, and
+no external registry was involved. Outcomes are recorded in the per-experiment result files
+(`experiments/results/`), **never** edited back into this file.
+
+## Statistical specification (revision R1)
+
+The revision-R1 experiments (h1 re-analysis, h4 head-to-head, Block-B regeneration) implement
+**this** specification; the per-hypothesis decision rules further below are the original (pre-R1)
+plan, kept for the record (only the retired "pre-registered" headings are reworded).
+
+- **Redundancy decision.** For each baseline `M`: an **exact one-sided binomial sign test at the
+  grid-CELL level** of H0 "median τ_b(η, M) ≥ 0.95". Each cell (kind × mode × width) contributes
+  one observation (its median per-instance τ_b); under H0 a cell-median falls strictly below 0.95
+  with probability ≤ 1/2, and the test rejects when too many cells do. Cells, not instances, are
+  the exchangeable units — instances within a cell share a generator configuration.
+- **Multiple comparisons.** **Holm step-down** across baselines at family α = 0.05.
+- **Confidence intervals.** **Cluster (cell-blocked) bootstrap percentile CIs** for medians:
+  resample *cells* with replacement (keeping each resampled cell's instances intact), never
+  individual instances — instance-level resampling understates variance because instances within a
+  cell are not independent.
+- **Sensitivity.** Every redundancy decision is reported at τ₀ ∈ {0.90, 0.95, 0.99}, not only at
+  the headline 0.95.
+- **Material reversal (formal definition).** For a candidate pair (i, j) within one instance's
+  pool: a *material reversal* occurs when the baseline strictly prefers i by **more than 1 % of
+  its in-pool range** (max − min of the baseline's values over the pool) while η strictly prefers
+  j by **more than 0.01 absolute**. This replaces the informal "interior reversal" wording of the
+  pre-R1 interpretation notes.
+
+### H4 — head-to-head validity (the decisive comparison; referee Major 6, Q3)
+
+Protocol (fixed with this specification; implemented by `experiments/h4_head_to_head.py`):
+
+- **Question.** Not "does η order differently?" (divergence) but "who orders *better*?": for
+  EVERY measure M ∈ {η_w, η_agg, brittleness, NVDIC, RRF, chance, bw, feasibility label,
+  Γ-protection}, the per-instance Kendall τ_b between M's ranking and the realized-robustness
+  ranking, summarized per evaluation distribution.
+- **Ground truths.** Monte-Carlo violation rate and mean violation magnitude on one shared
+  scenario set per (instance × distribution), drawn from each registered evaluation measure in
+  `sampler.EVAL_DISTS` (uniform reference + truncated normals + one-factor Gaussian copulas with
+  uniform marginals + adversarial mixtures). The scored measures stay interval-based throughout —
+  only the oracle moves; how fast each measure's validity degrades under misspecification is a
+  reported outcome (referee Major 3).
+- **Pools.** The common protocol's pools PLUS a deliberately included nominally-infeasible
+  stratum (labels kept; no feasibility filter) so Proposition 3's μ_j > 0 branch is exercised.
+- **Degeneracy.** A measure constant on a pool is *unrankable* there: excluded from its own τ
+  summaries and reported as a non-ranking fraction — degeneracy is never scored as agreement.
+- **Flagged cell.** The (uniform oracle, mean-magnitude) column for η_agg is near-tautological
+  (η_agg is a deterministic transform of E[S] under the reference measure) and is flagged
+  "by construction" wherever printed.
+- **Claim discipline (fixed before the run).** The full matrix is printed whatever it shows; the
+  paper's claim is calibration + within-class resolution + measured degradation — dominance may
+  be claimed only column-wise where the cluster-bootstrap CIs separate.
 
 ## Common protocol
 
@@ -44,7 +94,7 @@ back into this file.
   Spearman `ρ` distribution; and, on a seeded subset, the correlation of η with the Monte-Carlo
   realized violation rate (validity check).
 
-### Pre-registered decision rule (fixed now)
+### Decision rule (fixed in advance of the run)
 
 For a baseline `M`:
 
@@ -70,7 +120,7 @@ the ties of coarse baselines (it separates solutions that share an identical bas
   class members) and the within-class Spearman ρ(η, −violation rate). Aggregate medians across
   instances with ≥ 5 members in the class.
 
-### Pre-registered decision rule (fixed now)
+### Decision rule (fixed in advance of the run)
 
 H2 is **SUPPORTED** iff both hold:
 - **(H2a) agreement:** median Spearman ρ(η, −violation rate) ≥ **0.70** across instances;
@@ -95,7 +145,7 @@ any baseline — η's ranking generalizes to unseen realizations.
   Δ_M = (test violation of M's pick) − (test violation of η's pick); positive Δ_M means η's pick is
   more robust out-of-sample.
 
-### Pre-registered decision rule (fixed now)
+### Decision rule (fixed in advance of the run)
 
 H3 is **SUPPORTED vs baseline M** iff both hold:
 - **(a) not worse on average:** mean Δ_M ≥ 0 with the bootstrap 95 % CI lower bound ≥ 0;

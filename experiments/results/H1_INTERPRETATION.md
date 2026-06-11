@@ -1,8 +1,10 @@
 # H1 — Non-redundancy / divergence: interpretation
 
-**Experiment:** `experiments/h1_divergence.py` · **Protocol:** `experiments/PREREGISTER.md`
-(pre-registered at commit `262ac0c`, sampler amended pre-run at the next commit — thresholds
-unchanged) · **Result data:** `h1_divergence.json`, `h1_tau_distribution.png`. Adversarially
+**Experiment:** `experiments/h1_divergence.py` · **Protocol:** `experiments/ANALYSIS_PLAN.md`
+(renamed from `PREREGISTER.md` in revision R1; thresholds fixed in advance at commit `262ac0c`,
+sampler amended pre-run at the next commit — thresholds unchanged; the commit timestamp is
+repository evidence, not a third-party registration) · **Result data:** `h1_divergence.json`,
+`h1_tau_distribution.png`. Adversarially
 audited (4 independent skeptics) before commit; this note reflects their corrections.
 
 ## Headline
@@ -22,7 +24,7 @@ distinct feasible candidates):
 | **brittleness** (worst-case β) | **0.842** | [0.816, 0.874] | **non-redundant** (Holm-rejected; CI ≪ 0.95) |
 | η_aggregated (cross-check) | 0.646 | [0.605, 0.689] | the two engines also diverge |
 
-Redundancy threshold (pre-registered): η is redundant w.r.t. a baseline iff median τ_b ≥ 0.95. Every
+Redundancy threshold (fixed in advance in the analysis plan): η is redundant w.r.t. a baseline iff median τ_b ≥ 0.95. Every
 CI sits far below it and the Holm-corrected one-sided test rejects redundancy for **all six**
 baselines — the complete E4 set. NVDIC (the paper's closest threat) is the most divergent (0.489);
 even chance-ε, the nearest of all (it too reads the violation distribution, but at a single quantile),
@@ -40,13 +42,13 @@ confront — and it confronts it head-on with a large, Holm-significant divergen
 radial robustness, `baselines/rrf.py`) is likewise non-redundant (τ_b = 0.691): η's distributional
 content is not captured by a single robustness radius.
 
-> **The decision rests on the rank correlation, not on top-1 disagreement.** The pre-registered rule
+> **The decision rests on the rank correlation, not on top-1 disagreement.** The analysis-plan rule
 > also named a "top-1 disagreement ≥ 10 %" conjunct. An audit showed that conjunct is **degenerate**:
 > near the feasible frontier many solutions are near-perfect (η ≈ 1, β ≈ 0), so the η-best and β-best
 > differ only by floating-point noise (gaps 10⁻⁹–10⁻⁷). Under any meaningful tie tolerance the top-1
 > rate is ≈ 0 %, so it carries no signal and is **not** used in the decision. It is reported honestly
 > (`top1 ~ 0 %, degenerate`) and replaced, as evidence of "frequent disagreements", by the *material
-> interior reversal* rate below — which is what the pre-registration's intent ("disagreements frequent
+> interior reversal* rate below — which is what the analysis plan's intent ("disagreements frequent
 > and interpretable") actually requires.
 
 ## The substantive divergence: interior worst-case-vs-distribution reversals
@@ -111,7 +113,7 @@ at every problem size.
   bw-robustness + chance-ε (E4-S04). η is non-redundant with every one. No baseline is outstanding.
 - **Protocol provenance.** The candidate-solution sampler was changed from random box points to
   feasible-vertex sampling after a 32-instance pilot (the former were almost always infeasible);
-  **decision thresholds were unchanged** (see `PREREGISTER.md`). The pre-registered top-1 conjunct
+  **decision thresholds were unchanged** (see `ANALYSIS_PLAN.md`). The analysis-plan top-1 conjunct
   was found degenerate and dropped from the decision (above), with the material-reversal rate reported
   in its place.
 - **What is and isn't claimed.** The robust evidence is the rank correlation, the interior reversals,

@@ -16,7 +16,7 @@ Authors: Butkeraites, Salles Neto, Lodwick. Created June 2026.
 
 ## How to read this backlog
 
-- **Epic** = a coherent body of work with one owner and one definition of done. Labelled `E0`–`E7`.
+- **Epic** = a coherent body of work with one owner and one definition of done. Labelled `E0`–`E8`.
 - **Story** = a unit of work completable and reviewable on its own. Labelled `E3-S04`, etc.
 - Each story carries:
   - **Intent** — one line: what and why.
@@ -432,9 +432,12 @@ figures/tables §6 uses, with the falsification threshold pre-registered *before
 > **Pre-registration rule.** For each of H1–H6, commit the falsification threshold (e.g., "η is redundant if
 > median Kendall τ vs. NVDIC > 0.95") in `experiments/PREREGISTER.md` *before* running the experiment. The
 > commit timestamp is the audit artifact that the threshold was not chosen after seeing results.
+> *(R1 note: `experiments/PREREGISTER.md` was renamed `experiments/ANALYSIS_PLAN.md` in E8-S06, and the
+> paper now says "analysis plan", not "pre-registered" — the commit timestamp is repository evidence,
+> not a third-party registration.)*
 
 ### E6-S00 — Pre-registration of thresholds & analysis plan
-- **AC:** `experiments/PREREGISTER.md` fixes, per hypothesis, the metric, the decision threshold, the number of instances per cell (≥30), and the multiple-comparison correction. Committed before E6-S01.
+- **AC:** `experiments/PREREGISTER.md` (since E8-S06: `experiments/ANALYSIS_PLAN.md`) fixes, per hypothesis, the metric, the decision threshold, the number of instances per cell (≥30), and the multiple-comparison correction. Committed before E6-S01.
 - **Audit artifact:** the committed, dated file.
 - **Depends on:** E5-S04
 - **Estimate:** S
@@ -504,6 +507,157 @@ figures/tables §6 uses, with the falsification threshold pre-registered *before
 - **Audit artifact:** completed `TRACEABILITY.md` + passing link-checker on the tagged commit.
 - **Depends on:** E1 (all), E3 (all), E6 (all)
 - **Estimate:** M
+
+---
+
+## E8 — Referee revision R1
+
+**Definition of done:** every Major and Minor comment in `docs/Study_of_hardness/REFEREE_REPORT.md`
+is closed by a concrete artifact (proof edit, code path, experiment, or manuscript diff) and the
+closure table (E8-S19) maps each comment to its artifact.
+
+> **E8 is the active epic; E1–E7 frozen at their landed state. `BACKLOG.md` is the source of truth;
+> after E8 lands, mirror to the Obsidian board at `~/Documents/my-brain/Academia/Hardness Backlog/`
+> (vault edits happen outside the repo).**
+>
+> Binding decisions for R1: weighted η (default p_j = 1/m) is the PRIMARY engine — all claims stated
+> for it, with the μ_j ≤ 0 hypothesis for monotonicity; aggregated η is a labeled variant computed in
+> O(m) via the mean-violation identity; the Agda claim is restated honestly with Lemma 1 mechanized
+> over the existing interface; the deliverable is paper+code, so every "pre-registered" becomes
+> "analysis plan"; Block A dropped, Block C becomes a statistic row, Block D a short exploratory remark.
+
+### E8-S01 — Proof-layer edits for the weighted-primary reframe
+- **AC:** `docs/Study_of_hardness/proofs/*.md` restated for weighted η as primary (p_j = 1/m default, μ_j ≤ 0 monotonicity hypothesis); aggregated identity proof updated to the O(m) mean-violation form.
+- **Audit artifact:** the proof diffs + green `tests/test_proofs.py`.
+- **Depends on:** —
+- **Estimate:** M
+- **Status: DONE** (proofs/00,02,03,06,07 updated; green test_proofs).
+
+### E8-S02 — Complexity documentation (09-complexity.md)
+- **AC:** a proofs-layer note stating exact costs: per-constraint closed form exponential in K (terms), weighted η linear in m, aggregated η linear in m via the identity, `aggregated_fs` exponential cross-check capped at 12 constraints.
+- **Audit artifact:** `docs/Study_of_hardness/proofs/09-complexity.md`.
+- **Depends on:** E8-S01
+- **Estimate:** S
+- **Status: DONE** (proofs/09-complexity.md; HKW 2016 #P citation verified against the paper).
+
+### E8-S03 — New numerical checks in check_proofs.py
+- **AC:** `check_proofs.py` asserts the O(m) aggregated path equals the exponential `aggregated_fs` path bit-tight on the goldens, plus the new per-constraint diagnostics (`E_Zplus`, `p_viol`, `int_F`) against independent quadrature.
+- **Audit artifact:** extended `check_proofs.py` + mirroring `tests/test_proofs.py` cases, green in CI.
+- **Depends on:** E8-S09
+- **Estimate:** S
+- **Status: DONE** (7 new checks incl. three-way linear==fs==MC identity; mirrored in tests/test_proofs.py).
+
+### E8-S04 — Agda: interface laws + mean-violation identity (Lemma 1)
+- **AC:** `formal/` mechanizes Lemma 1 (mean-violation identity) over the existing `RealsWithIntegral` interface; `Everything.agda` imports it; `agda --safe` green; no postulates.
+- **Audit artifact:** `formal/MeanViolation.agda` (or equivalent) in the green CI agda job.
+- **Depends on:** E8-S01
+- **Estimate:** M
+- **Status: DONE** (formal/Hardness/MeanViolation.agda + ∫-cong/∫-add/∫-const interface laws; agda --safe green; zero postulates).
+
+### E8-S05 — Honest-claim wording ledger
+- **AC:** a ledger of every retired overclaim (banned literal) and its replacement wording, used by the Phase-2 rewrite; the claims-lint banned list (E8-S08) is its executable form.
+- **Audit artifact:** the ledger section in the revision notes + `tools/claims_lint.py` banned list.
+- **Depends on:** —
+- **Estimate:** S
+- **Status: DONE** (docs/Study_of_hardness/CLAIMS_LEDGER.md Part 1; executable form in tools/claims_lint.py).
+
+### E8-S06 — ANALYSIS_PLAN rename + R1 statistical specification
+- **AC:** `experiments/PREREGISTER.md` → `experiments/ANALYSIS_PLAN.md` via `git mv`; header states the commit timestamp is repository evidence, not a third-party registration; "Statistical specification (revision R1)" fixes the cell-level binomial sign test, Holm step-down, cell-blocked bootstrap CIs, τ₀ ∈ {0.90, 0.95, 0.99} sensitivity, and the formal material-reversal definition. All repo references updated (main.tex handled in E8-S14/S17).
+- **Audit artifact:** the rename in git history + `grep -rn PREREGISTER --include='*.py'` empty.
+- **Depends on:** —
+- **Estimate:** S
+- **Status: DONE** (this commit).
+
+### E8-S07 — Seed registry completion + automated audit
+- **AC:** `REPRODUCE.md` lists every master seed in the codebase today (h1/h2/h3, case studies, check_proofs) with offset rules, plus an R1 placeholder for h4/block_b/block_d; `tests/test_process.py` asserts every seeded `experiments/*.py` is registered.
+- **Audit artifact:** the `REPRODUCE.md` table + the green audit test.
+- **Depends on:** —
+- **Estimate:** S
+- **Status: DONE** (this commit).
+
+### E8-S08 — CI gates: postulate-grep + claims-lint
+- **AC:** the agda CI job fails on any `postulate` in `formal/` (grep gate, closing E3-S15); the paper job runs `tools/claims_lint.py` before latexmk and fails on any banned literal without a `CLAIMS-LINT-ALLOW` waiver.
+- **Audit artifact:** the two new steps in `.github/workflows/ci.yml` + the lint script + its unit tests.
+- **Depends on:** E8-S05
+- **Estimate:** S
+- **Status: DONE** (this commit; the paper job stays red until the Phase-2 rewrite removes the banned literals — intentional).
+
+### E8-S09 — O(m) aggregated engine path
+- **AC:** `hardness_aggregated` computes η_agg = 1 − Σ_j E[Z_j⁺] / Σ_j β_j in O(m); the old exponential body survives as `hardness_aggregated_fs` (≤ 12 active constraints, `mode="aggregated_fs"`); both modes expose per-constraint diagnostics; farmer golden η_agg = 0.7209302325581395 bit-identical on both paths.
+- **Audit artifact:** `hardness_fechado.py` diff + green pytest (goldens unchanged).
+- **Depends on:** —
+- **Estimate:** M
+- **Status: DONE.**
+
+### E8-S10 — Misspecified ground truths + head-to-head H4
+- **AC:** ground truth re-evaluated under non-uniform scenario distributions (misspecification stress); a new `h4_head_to_head.py` runs the R1 statistical spec (E8-S06) for η vs every baseline, including the Γ/Bertsimas-Sim-style scorer.
+- **Audit artifact:** `experiments/h4_head_to_head.py` + committed results + interpretation note.
+- **Depends on:** E8-S06
+- **Estimate:** L
+- **Status: DONE** (sampler.EVAL_DISTS + h4_head_to_head.py + gamma scorer; results/h4_head_to_head.json: eta_w leads every column, CI-separated under the reference measure).
+
+### E8-S11 — Block-B regeneration + signed diagnosis
+- **AC:** the Block-B figures regenerate from a committed, seeded script; the signed (not absolute) divergence diagnosis replaces the old presentation; seeds appended to the registry (E8-S07).
+- **Audit artifact:** `experiments/block_b.py` + regenerated `figures_blockB/` + registry row.
+- **Depends on:** E8-S07, E8-S10
+- **Estimate:** M
+- **Status: DONE** (experiments/block_b.py; signed law confirmed in both directions in every cell; figures regenerated; registry row).
+
+### E8-S12 — Microgrid iso-cost comparison + cost scorer
+- **AC:** the microgrid case study compares candidates at (approximately) equal cost — a cost scorer joins the comparison so the η-reversal is not a cost artifact; claims restated accordingly.
+- **Audit artifact:** updated `experiments/case_microgrid.py` + results + note.
+- **Depends on:** E8-S07
+- **Estimate:** M
+- **Status: DONE** (microgrid_isocost_plans + baselines/cost.py; frontier primary panel: eta_w pick = realized best at identical cost; legacy confound rho=1.00 printed).
+
+### E8-S13 — CVRP exact recompute + pool stratification + full-instance tier
+- **AC:** CVRP η recomputed exactly where feasible (closed form on the route constraints), the candidate pool stratified (not only near-optimal routes), and a full-instance tier added beyond the subset instances.
+- **Audit artifact:** updated `experiments/case_cvrp.py` + suite results + note.
+- **Depends on:** E8-S09
+- **Estimate:** L
+- **Status: DONE** (eta_exact via O(m) path on every pool — sampled conclusions survive, max|Δ|<=0.022 suite-wide; pools 29-43 routes; stratified taus; full-instance tier attempted and reported honestly: exact eta at m=1119 in 85 ms, CBC candidate generation exceeded the host budget; SIROM_BACKEND provenance).
+
+### E8-S14 — Manuscript structural cuts (Blocks A/C/D)
+- **AC:** Block A dropped from the paper; Block C reduced to a statistic row in an existing table; Block D reduced to a short exploratory remark; section structure renumbered accordingly.
+- **Audit artifact:** the `main.tex` diff + green paper build.
+- **Depends on:** E8-S05
+- **Estimate:** M
+- **Status: DONE** (M0 surgery: 2724->2163 lines; clean cold build).
+
+### E8-S15 — Reframe + ICC positioning
+- **AC:** §1–§2 reframed around weighted η as the primary engine and positioned against interval-coefficient-constraint (ICC) literature per the referee; the "closest threat" narrative updated to the data.
+- **Audit artifact:** the `main.tex` §1–§2 diff.
+- **Depends on:** E8-S14
+- **Estimate:** M
+- **Status: DONE** (Phase-2 rewrite: abstract/S1/S2 on the MVI framing, ICC-led related work; claims-lint green).
+
+### E8-S16 — Complexity statements + Theorem-1 demotion
+- **AC:** the paper's complexity claims match E8-S02 exactly (O(m) aggregated, exponential-in-K per constraint, `aggregated_fs` cap); Theorem 1 demoted to its honest status (proposition/lemma with the μ_j ≤ 0 hypothesis explicit).
+- **Audit artifact:** the `main.tex` §4–§5 diff + `tools/claims_lint.py` green on those sections.
+- **Depends on:** E8-S02
+- **Estimate:** M
+- **Status: DONE** (S4 three-computational-problems + Assumption 1 + cost table; Theorem 1 statement compact, proof in App. FS).
+
+### E8-S17 — Data-dependent results prose
+- **AC:** §6 rewritten to the R1 results (h4, regenerated Block B, revised case studies) with analysis-plan wording; every number traceable to a committed `results/` artifact.
+- **Audit artifact:** the `main.tex` §6 diff + the closure rows referencing each artifact.
+- **Depends on:** E8-S10, E8-S11, E8-S12, E8-S13
+- **Estimate:** L
+- **Status: DONE** (S6.2 head-to-head + W/T/L, S6.3 signed Block B, S6.4 farmer corrected (Step-2/Example-2 arithmetic, 3a/3b models), S6.5 microgrid panels, S6.6 CVRP exact recompute + suite + honest full-tier — all via generated table artifacts; zero DATA-PASS markers remain).
+
+### E8-S18 — Notation & rigor fixes
+- **AC:** the referee's notation/rigor minors (symbol collisions, measure-theoretic statements, definition hygiene) fixed across the paper and proofs; one pass, itemized against the Minor list.
+- **Audit artifact:** the itemized diff list in the closure table.
+- **Depends on:** E8-S01
+- **Estimate:** M
+- **Status: DONE** (Eq.2/Def.1/single-beta-convention/H-elimination/amsthm/attribution; itemized in CLAIMS_LEDGER.md Part 2).
+
+### E8-S19 — Referee closure table + freeze
+- **AC:** a table mapping all 12 Major + 11 Minor comments to their closing artifacts (story, file, commit); all CI gates green including claims-lint on `main.tex`; E8 frozen and mirrored to the Obsidian board.
+- **Audit artifact:** the closure table in the revision letter + the green tagged commit.
+- **Depends on:** E8-S01…S18
+- **Estimate:** M
+- **Status: DONE** (closure table: docs/Study_of_hardness/CLAIMS_LEDGER.md; all gates green at freeze; SIROM cited by its published DOI; E8 mirrored to the Obsidian board on 2026-06-10).
 
 ---
 

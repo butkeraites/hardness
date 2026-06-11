@@ -81,3 +81,54 @@ def test_mc_consistency(rng):
     """Sampling estimator converges to the closed-form aggregated eta (08-mc-consistency.md)."""
     eta_cf, errs = checks.check_mc_consistency(rng)
     assert errs[-1] < 2e-2 and errs[-1] <= errs[0] + 1e-9
+
+
+def test_aggregated_linear_identity(rng):
+    """The O(m) aggregated path equals the exponential F_S path exactly and the MC 1-E[S]/B
+    on random m in {2..6} instances (07-aggregated.md O(m) corollary; referee Q4)."""
+    err_fs, err_mc = checks.check_aggregated_linear(rng, trials_per_m=2, n_mc=60_000, tol_mc=1e-2)
+    assert err_fs < 1e-9 and err_mc < 1e-2
+
+
+def test_truncated_mean(rng):
+    """expected_violation_per_constraint == beta_j(1-eta_j) algebraically and matches the MC
+    mean(max(Z_j,0)) (per-constraint MVI, 02-recovery.md)."""
+    err_alg, err_mc = checks.check_truncated_mean(rng, trials=10, N=60_000, tol_mc=1e-2)
+    assert err_alg < 1e-12 and err_mc < 1e-2
+
+
+def test_violation_probability(rng):
+    """p_violation_per_constraint == 1 - F_j(0) (pi_at_zero) and matches the MC violation
+    fraction."""
+    err_exact, err_mc = checks.check_violation_probability(rng, trials=10, N=60_000, tol_mc=1e-2)
+    assert err_exact < 1e-12 and err_mc < 1e-2
+
+
+def test_mu_zero_constancy(rng):
+    """mu_j = 0 boundary of Proposition 3: eta constant under centered width scaling
+    (03-monotonicity.md edge case)."""
+    assert checks.check_mu_zero_constancy(rng, trials=15) < 1e-9
+
+
+def test_farmer_regression():
+    """Pins the interval-model farmer values and the manuscript's K=3 sugarcane variant
+    (eta_3 ~ 0.763, P(Z_3>0) ~ 0.76 — the referee's verification numbers)."""
+    eta_w, eta_agg, eta3, p3 = checks.check_farmer_regression()
+    assert abs(eta_w - 0.6944444444444444) < 1e-9
+    assert abs(eta_agg - 0.7209302325581395) < 1e-9
+    assert abs(eta3 - 0.763) < 5e-3 and abs(p3 - 0.76) < 5e-3
+
+
+def test_infeasible_x(rng):
+    """Boundedness + MVI + scale invariance hold on nominally-infeasible x, including the
+    infeasible microgrid plans (referee Minor 4 extend-branch)."""
+    tested, mg_names, err_alg, err_scale, err_mc = checks.check_infeasible_x(
+        rng, attempts=60, n_mc=4, N=60_000, tol_mc=1.5e-2)
+    assert tested > 0 and len(mg_names) >= 1
+    assert err_alg < 1e-12 and err_scale < 1e-9 and err_mc < 1.5e-2
+
+
+def test_complexity_counts():
+    """powerset_indices(K) and GeneralizedUniformSum enumerate exactly 2^K terms for K=1..4
+    (Theta(2^K) anchor for 09-complexity.md)."""
+    assert checks.check_complexity_counts() == 4

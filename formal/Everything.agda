@@ -9,5 +9,6 @@ module Everything where
 import Smoke
 import Reals.Interface
 import Hardness.Bounded
+import Hardness.MeanViolation
 import Reals.Trivial
 import Reals.Rational

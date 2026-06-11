@@ -67,5 +67,5 @@ intended starting point.
 | `HARDNESS_JOB_STORE` | `memory` | `memory` \| `redis` (set for multi-worker) |
 | `HARDNESS_REDIS_URL` | `redis://localhost:6379/0` | Redis connection |
 | `HARDNESS_WORKERS` | `min(cpu, 4)` | Executor pool size |
-| `HARDNESS_CLOSED_FORM_MAX_VARS` | `20` | Cap for the exponential closed-form engine |
+| `HARDNESS_CLOSED_FORM_MAX_TERMS` | `20` | Cap on uncertain terms per constraint (the closed form is exponential in K_j, not in the variable count; `aggregated_fs` is additionally capped at 12 constraints) |
 | `HARDNESS_MAX_VARS` / `_MAX_CONSTRAINTS` / `_MAX_SOLUTIONS` / `_MAX_SCENARIOS` | 200 / 500 / 200 / 100000 | Request size caps |

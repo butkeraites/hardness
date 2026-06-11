@@ -40,6 +40,20 @@ expectations gives (MVI). $\qquad\blacksquare$
 Since $0\le Z^+\le\beta$ a.s., (MVI) immediately re-proves $\eta_j\in[0,1]$ (cf. `01-boundedness.md`),
 and exposes $\eta_j$ as **one minus the expected violation, normalized by the worst-case violation**.
 
+> **Cross-reference — paper Lemma 1 (`lem:mvi`), the load-bearing lemma.** (MVI) is stated in
+> the manuscript as **Lemma 1** (label `lem:mvi`). It is the load-bearing lemma of the whole
+> theory: recovery (this note), width-monotonicity (`03-monotonicity.md`), the $O(m)$
+> aggregated engine (`07-aggregated.md`, `09-complexity.md` C-3), and the sampling bridge
+> (`08-mc-consistency.md`) all run through it. It also pins down exactly *what* hardness is —
+> a **two-number sufficiency**: $\eta_j$ depends on the law of $Z_j$ **only through the pair
+> $(\mathbb{E}[Z_j^+],\,\beta_j)$**; two violation laws with the same truncated mean and the
+> same worst case are **indistinguishable to $\eta$**, no matter how different their shapes,
+> tails, or quantiles. Hardness is therefore *the expected positive violation, normalized by
+> the worst-case violation* (under the uniform reference measure (A3)–(A4)) — not a functional
+> of the entire violation distribution. This sentence is quoted by the manuscript reframe of
+> the abstract and §1 (referee Major 1): the paper must claim the normalization, calibration,
+> and exactness — not "integrates the entire distribution".
+
 > Numerically corroborated to Monte-Carlo error in `check_proofs.py` (`check_identity`).
 
 ---

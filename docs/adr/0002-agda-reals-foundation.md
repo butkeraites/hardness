@@ -121,6 +121,31 @@ refinement + a complete-reals/integration provider.**
 Toolchain note: CI's `setup-agda` tops out at Agda 2.7.0.1, so CI stays on 2.6.4.3 while local dev runs
 2.8.0; the `formal/` code is kept within the common stdlib API subset (see `REPRODUCE.md`).
 
+**2026-06-10 — interface refinement (equational pinning laws) + second downstream theorem (Lemma 1,
+complementarity half).** Part of the major-revision response: the paper's formalization claim is
+restated honestly, and the load-bearing mean-violation identity is mechanized over the interface.
+
+- `Reals/Interface.agda` — `RealsWithIntegral` gains three equational fields, the first slice of the
+  pinning-law refinement called for by finding 1: `∫-cong` (pointwise congruence — stands in for
+  function extensionality, unavailable under `--safe`), `∫-add` (additivity), and `∫-const`
+  (`∫ (λ _ → c) ≡ c`). `OrderedField` is untouched (still no negation).
+- `formal/Hardness/MeanViolation.agda` — the **second downstream theorem**: `mvi`, the
+  complementarity form of paper Lemma 1 (`η_j = 1 − E[Z_j⁺]/β_j`). Stated subtraction-free —
+  `η F β + M F G β ≡ 1ℝ` whenever `F t + G t ≡ 1ℝ` pointwise — and proved from exactly the three new
+  laws (`sym ∫-add`, then `∫-cong` on the complementarity hypothesis, then `∫-const 1ℝ`).
+  Scope is explicit in the module header: the Fubini/layer-cake identification of `G` with the
+  normalized expected-violation integrand (`proofs/02-recovery.md`) is *not* mechanized; it stays a
+  numerical check in `check_proofs.py`.
+- `Reals/Trivial.agda` — supplies the three new fields (all `refl` on the one-point carrier) and an
+  end-to-end `mvi`-on-`trivialR` witness next to the existing boundedness one. Notably the trivial
+  model **still satisfies the new pinning laws** (everything collapses to `tt ≡ tt`), confirming
+  finding 1's remaining half: only non-triviality (`0ℝ ≢ 1ℝ` / apartness) and the `sup`
+  least-upper-bound laws will exclude collapse models.
+
+Status update: **mechanism GO; algebraic layer GO (ℚ); equational ∫ laws specified and consumed by a
+real theorem; analytic instance (sup/∫ on a meaningful carrier) still PENDING** — both downstream
+theorems remain relative to the interface until that instance lands.
+
 ## Consequences
 
 - Downstream Agda work is unblocked today: modules compile against `Reals/Interface.agda` while the

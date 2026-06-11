@@ -1,9 +1,9 @@
 """H1 — non-redundancy / divergence, the headline experiment (backlog E6-S01).
 
-Runs exactly the protocol pre-registered in experiments/PREREGISTER.md (committed first):
+Runs exactly the protocol fixed in advance in experiments/ANALYSIS_PLAN.md (committed first):
 for >=30 instances per (kind x mode x width) cell, build a spectrum of feasible candidate
 solutions, rank them by eta_weighted and by each baseline, and measure rank divergence
-(Kendall tau_b, Spearman rho) plus the top-1 disagreement rate. The pre-registered decision
+(Kendall tau_b, Spearman rho) plus the top-1 disagreement rate. The analysis-plan decision
 rule is applied mechanically and written to experiments/results/.
 
 Non-redundancy targets: brittleness and the weak/strong feasibility label. eta_weighted vs
@@ -31,7 +31,7 @@ from experiments.ground_truth import ground_truth
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
-# Pre-registered constants (PREREGISTER.md).
+# Analysis-plan constants (ANALYSIS_PLAN.md; thresholds fixed before the run).
 L_LEVELS = 9          # protection-level CBC solves nominal -> worst-case
 R_RANDOM = 15         # random box points
 MIN_CANDIDATES = 6    # drop instances with fewer distinct feasible candidates
@@ -43,7 +43,7 @@ N_BOOT = 5000
 
 def _candidate_solutions(problem: Problem, c: np.ndarray, kind: str, seed: int) -> List[List[float]]:
     """Protection-level spectrum (CBC) + random-objective feasible vertices; deduplicated,
-    weakly-feasible only. See PREREGISTER.md (amended) for the protocol."""
+    weakly-feasible only. See ANALYSIS_PLAN.md (amended) for the protocol."""
     rng = np.random.default_rng(seed)
     U = 1.0 if kind == "binary" else 10.0
     cat = {"continuous": "Continuous", "integer": "Integer", "binary": "Binary"}[kind]
@@ -223,7 +223,7 @@ def run_h1(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
                      "spearman_rho_median": float(np.median(rho[col])),
                      "top1_disagreement_rate": float(np.mean(top1[col]))} for col in cols}
 
-    # Holm across the non-redundancy targets. The SUBSTANTIVE non-redundancy test is the pre-registered
+    # Holm across the non-redundancy targets. The SUBSTANTIVE non-redundancy test is the analysis-plan
     # primary metric (median tau_b < 0.95, Holm-rejected) — top-1 is NOT used in the decision because
     # it proved degenerate near the feasible frontier (reported honestly, near-zero, alongside the
     # material interior-reversal rate which is the meaningful 'frequent disagreements' evidence).

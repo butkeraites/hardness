@@ -35,9 +35,15 @@ MAX_VARS = _env_int("HARDNESS_MAX_VARS", 200)
 MAX_CONSTRAINTS = _env_int("HARDNESS_MAX_CONSTRAINTS", 500)
 MAX_SOLUTIONS = _env_int("HARDNESS_MAX_SOLUTIONS", 200)
 MAX_SCENARIOS = _env_int("HARDNESS_MAX_SCENARIOS", 100_000)
-# The exact closed form is exponential in the number of uncertain terms per
-# constraint (~2^(n+1)); cap variables hard when that engine is selected.
-CLOSED_FORM_MAX_VARS = _env_int("HARDNESS_CLOSED_FORM_MAX_VARS", 20)
+# The exact closed form is exponential in the number of *uncertain terms per
+# constraint* (2^K_j: interval coefficients hit by a nonzero solution entry,
+# plus an interval rhs) — evaluating F_{Z_j} for large K_j is a hypercube-slice
+# volume, #P-hard in general. The honest cap is therefore on max_j K_j, not on
+# the variable count: a 100-variable row with one uncertain term is trivial.
+CLOSED_FORM_MAX_TERMS = _env_int("HARDNESS_CLOSED_FORM_MAX_TERMS", 20)
+# The aggregated F_S cross-validation mode additionally enumerates subsets of
+# active constraints (2^m); the math layer guards at 12, mirror it here.
+AGGREGATED_FS_MAX_CONSTRAINTS = 12
 # Multiplicative guard for the sampling engine: scenarios x vars x constraints
 # x solutions.
 CELL_BUDGET = _env_int("HARDNESS_CELL_BUDGET", 200_000_000)
@@ -51,6 +57,7 @@ class Engine(str, Enum):
 class Mode(str, Enum):
     weighted = "weighted"
     aggregated = "aggregated"
+    aggregated_fs = "aggregated_fs"
 
 
 class HardnessOptions(BaseModel):
@@ -66,7 +73,10 @@ class HardnessOptions(BaseModel):
         default=Mode.weighted,
         description="Closed-form only. `weighted` sums per-constraint hardness "
         "with the given weights; `aggregated` uses S = sum of positive-part "
-        "violations (weight-free).",
+        "violations (weight-free; computed exactly in O(m) via per-constraint "
+        "truncated means); `aggregated_fs` recomputes the same value through "
+        "the explicit aggregate CDF F_S (exponential in constraints; "
+        "cross-validation only).",
     )
     binary: bool = Field(
         default=False,
@@ -237,12 +247,39 @@ class HardnessRequest(BaseModel):
 
         # Engine-specific work guards.
         if self.options.engine == Engine.closed_form:
-            if n_vars > CLOSED_FORM_MAX_VARS:
+            # K_j = uncertain coefficients in row j that some candidate solution
+            # actually activates (x_i != 0), plus an interval rhs. The exact
+            # evaluation costs 2^K_j per constraint, so the cap is on max_j K_j.
+            active_col = [
+                any(sol.x[i] != 0.0 for sol in self.solutions)
+                for i in range(n_vars)
+            ]
+            k_max = 0
+            for j in range(n_constraints):
+                k = sum(
+                    1
+                    for i in range(n_vars)
+                    if active_col[i] and self.lb_A[j][i] != self.ub_A[j][i]
+                )
+                if self.lb_b[j] != self.ub_b[j]:
+                    k += 1
+                k_max = max(k_max, k)
+            if k_max > CLOSED_FORM_MAX_TERMS:
                 raise ValueError(
-                    f"The closed_form engine is exponential in variables; "
-                    f"{n_vars} > {CLOSED_FORM_MAX_VARS} "
-                    "(HARDNESS_CLOSED_FORM_MAX_VARS). Use engine='sampling' for "
-                    "larger problems."
+                    f"The closed_form engine is exponential in the number of "
+                    f"uncertain terms per constraint (2^K_j); max K_j = {k_max} "
+                    f"> {CLOSED_FORM_MAX_TERMS} (HARDNESS_CLOSED_FORM_MAX_TERMS). "
+                    "Use engine='sampling' for constraints with many uncertain "
+                    "coefficients."
+                )
+            if (
+                self.options.mode == Mode.aggregated_fs
+                and n_constraints > AGGREGATED_FS_MAX_CONSTRAINTS
+            ):
+                raise ValueError(
+                    f"mode='aggregated_fs' enumerates subsets of constraints "
+                    f"(2^m); {n_constraints} > {AGGREGATED_FS_MAX_CONSTRAINTS}. "
+                    "Use mode='aggregated' (linear in m, identical value)."
                 )
         else:
             cells = (
@@ -269,14 +306,33 @@ class HardnessResult(BaseModel):
         default=None, description="Per-constraint worst-case violation (brittleness)."
     )
     etas_per_constraint: Optional[List[float]] = Field(
-        default=None, description="Closed-form weighted: per-constraint hardness."
+        default=None,
+        description="Closed-form (weighted and aggregated): per-constraint "
+        "hardness eta_j = 1 - E[Z_j+]/beta_j.",
+    )
+    expected_violation_per_constraint: Optional[List[float]] = Field(
+        default=None,
+        description="Closed-form: exact truncated mean E[Z_j+] per constraint "
+        "(the mean-violation identity gives eta_j = 1 - E[Z_j+]/beta_j).",
+    )
+    p_violation_per_constraint: Optional[List[float]] = Field(
+        default=None,
+        description="Closed-form: exact violation probability "
+        "P(Z_j > 0) = 1 - F_j(0) per constraint. Report alongside eta: hardness "
+        "is a magnitude statement, not a protection probability.",
+    )
+    p_violation_any: Optional[float] = Field(
+        default=None,
+        description="Closed-form: P(at least one constraint violated) = "
+        "1 - prod_j pi_j, valid under row-wise independence of the coefficient "
+        "intervals (paper Assumption 1).",
     )
     beta_sum: Optional[float] = Field(
         default=None, description="Closed-form aggregated: sum of brittleness."
     )
     pis: Optional[List[float]] = Field(
         default=None,
-        description="Closed-form aggregated: per-constraint P(no violation).",
+        description="Closed-form: per-constraint P(no violation) = F_j(0).",
     )
     beta_S_plus: Optional[float] = Field(
         default=None, description="Sampling: aggregated brittleness estimate."

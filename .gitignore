@@ -224,3 +224,7 @@ experiments/data/instances.json
 
 # Related-work PDFs — reference material kept local (see CLAUDE.md)
 docs/Papers/
+
+# R1 transient experiment artifacts
+experiments/results/logs/
+experiments/results/*_smoke.json

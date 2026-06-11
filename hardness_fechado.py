@@ -242,29 +242,34 @@ class OPUUHardness:
         infos: List[Dict] = []
         pis = np.zeros(m)
         betas = np.zeros(m)
+        int_F = np.zeros(m)    # ∫_0^{β_j} F_{Z_j}(t) dt (0 quando β_j = 0)
+        E_Zplus = np.zeros(m)  # E[Z_j^+] = β_j − ∫_0^{β_j} F_{Z_j}  (identidade da violação média)
         Ls: List[float] = []
         rs: List[np.ndarray] = []
         Ks: List[int] = []
         Rs: List[float] = []
 
-        for cj in self.constraints:
+        for j, cj in enumerate(self.constraints):
             gus, info = cj.build_distribution(x)
             dists.append(gus)
             infos.append(info)
-            pis[len(Ls)] = gus.pi_at_zero()
-            betas[len(Ls)] = info["beta"]
+            pis[j] = gus.pi_at_zero()
+            betas[j] = info["beta"]
+            if betas[j] > 0.0:
+                int_F[j] = gus.integral_F_0_T(betas[j])
+                E_Zplus[j] = max(betas[j] - int_F[j], 0.0)
             Ls.append(info["L"])
             rs.append(info["r"])
             Ks.append(info["K"])
             Rs.append(info["R"])
 
-        return dict(dists=dists, infos=infos, pis=pis, betas=betas, Ls=Ls, rs=rs, Ks=Ks, Rs=Rs)
+        return dict(dists=dists, infos=infos, pis=pis, betas=betas, int_F=int_F,
+                    E_Zplus=E_Zplus, p_viol=1.0 - pis, Ls=Ls, rs=rs, Ks=Ks, Rs=Rs)
 
     # ---------- Modo "weighted" ----------
     def hardness_weighted(self, x: np.ndarray, weights: Optional[np.ndarray] = None) -> Dict:
         cache = self._build_all(x)
         betas = cache["betas"]
-        dists = cache["dists"]
         m = len(self.constraints)
 
         if weights is None:
@@ -285,7 +290,7 @@ class OPUUHardness:
             if beta_j == 0.0:
                 etas_j[j] = 1.0
             else:
-                etas_j[j] = dists[j].integral_F_0_T(beta_j) / beta_j
+                etas_j[j] = cache["int_F"][j] / beta_j
 
         return dict(
             mode="weighted",
@@ -293,13 +298,74 @@ class OPUUHardness:
             etas_per_constraint=etas_j,
             betas=betas,
             weights=w,
+            pis=cache["pis"],
+            expected_violation_per_constraint=cache["E_Zplus"],
+            p_violation_per_constraint=cache["p_viol"],
             details=cache
         )
 
-    # ---------- Modo "aggregated" ----------
+    # ---------- Modo "aggregated" (caminho linear em m) ----------
     def hardness_aggregated(self, x: np.ndarray) -> Dict:
         """
-        Calcula η = (1/B) ∫_0^{B} F_S(t) dt para S = Σ_j Z_j^+, com B = Σ_j β_j.
+        Calcula η_agg = 1 − E[S]/B = 1 − (Σ_j E[Z_j^+]) / (Σ_j β_j), com S = Σ_j Z_j^+.
+
+        Pela identidade da violação média (Lema 1 do artigo; ``proofs/02-recovery.md``) e
+        pela *linearidade da esperança* (``proofs/07-aggregated.md``, corolário O(m)),
+        η_agg não precisa da CDF agregada F_S: bastam as m médias truncadas por restrição,
+        E[Z_j^+] = β_j − ∫_0^{β_j} F_{Z_j}, cada uma exata via ``integral_F_0_T``
+        (custo O(2^{K_j})). O custo total é O(Σ_j 2^{K_j}) — linear em m com K_j limitado —
+        e a linearidade NÃO exige independência entre restrições.
+
+        O valor é matematicamente idêntico ao do caminho exponencial via F_S
+        (``hardness_aggregated_fs``), mantido apenas como validação cruzada do Teorema 1.
+        """
+        cache = self._build_all(x)
+        pis = cache["pis"]
+        betas = cache["betas"]
+        E_Zplus = cache["E_Zplus"]
+        m = len(self.constraints)
+
+        B = float(betas.sum())
+        if B == 0.0:
+            return dict(
+                mode="aggregated", eta=1.0, beta_sum=0.0, pis=pis, betas=betas,
+                etas_per_constraint=np.ones(m),
+                expected_violation_per_constraint=E_Zplus,
+                p_violation_per_constraint=cache["p_viol"],
+                details=cache,
+            )
+
+        eta = 1.0 - float(E_Zplus.sum()) / B
+        eta = min(max(eta, 0.0), 1.0)
+
+        etas_j = np.ones(m)
+        for j in range(m):
+            if betas[j] > 0.0:
+                etas_j[j] = 1.0 - E_Zplus[j] / betas[j]
+
+        return dict(
+            mode="aggregated",
+            eta=eta,
+            beta_sum=B,
+            pis=pis,
+            betas=betas,
+            etas_per_constraint=etas_j,
+            expected_violation_per_constraint=E_Zplus,
+            p_violation_per_constraint=cache["p_viol"],
+            details=cache,
+        )
+
+    # ---------- Modo "aggregated_fs" (CDF agregada exata; validação cruzada) ----------
+    def hardness_aggregated_fs(self, x: np.ndarray) -> Dict:
+        """
+        Calcula η = (1/B) ∫_0^{B} F_S(t) dt para S = Σ_j Z_j^+, com B = Σ_j β_j,
+        construindo a CDF agregada F_S explicitamente (Teorema 1 do artigo).
+
+        ATENÇÃO: custo exponencial no número de restrições *ativas* (2^|ativas|) e no
+        produto dos termos por restrição — use apenas como validação cruzada do caminho
+        linear ``hardness_aggregated`` (valor idêntico) ou quando F_S em si for necessária
+        (quantis, P(S ≤ t)). Nenhum experimento usa este caminho. Requer independência
+        entre restrições (Assunção 1 do artigo).
 
         F_S é a CDF da soma das *partes positivas* das violações. Para obtê-la corretamente,
         cada Z_j^+ é tratada como átomo π_j em 0 mais densidade f_{Z_j}(y) restrita a y>0.
@@ -322,12 +388,18 @@ class OPUUHardness:
 
         B = float(betas.sum())
         if B == 0.0:
-            return dict(mode="aggregated", eta=1.0, beta_sum=0.0, pis=pis, betas=betas, details=cache)
+            return dict(mode="aggregated_fs", eta=1.0, beta_sum=0.0, pis=pis, betas=betas, details=cache)
 
         m = len(self.constraints)
 
         # Restrições com β_j = 0 nunca são violadas (Z_j^+ ≡ 0, π_j = 1): puro átomo.
         active = [j for j in range(m) if betas[j] > 0.0]
+        if len(active) > 12:
+            raise ValueError(
+                f"hardness_aggregated_fs é exponencial no número de restrições ativas "
+                f"(2^{len(active)} subconjuntos); use mode='aggregated' (caminho linear, "
+                "valor idêntico) — F_S só é necessária para quantis/P(S≤t)."
+            )
         terms_by_j = {
             j: positive_part_terms(Ls[j], rs[j], Ks[j], Rs[j]) for j in active
         }
@@ -358,7 +430,7 @@ class OPUUHardness:
 
         eta = float(integral_FS / B)
         return dict(
-            mode="aggregated",
+            mode="aggregated_fs",
             eta=eta,
             beta_sum=B,
             pis=pis,
@@ -370,14 +442,18 @@ class OPUUHardness:
         """
         Interface única:
           - mode="weighted": definição somando por restrição (requer pesos).
-          - mode="aggregated": usa S = sum Z_j^+ (não requer pesos).
+          - mode="aggregated": η_agg = 1 − E[S]/B via médias truncadas (linear em m; sem pesos).
+          - mode="aggregated_fs": idem via CDF agregada F_S explícita (exponencial em m;
+            apenas validação cruzada do Teorema 1).
         """
         if mode == "weighted":
             return self.hardness_weighted(x, weights=weights)
         elif mode == "aggregated":
             return self.hardness_aggregated(x)
+        elif mode == "aggregated_fs":
+            return self.hardness_aggregated_fs(x)
         else:
-            raise ValueError('mode deve ser "weighted" ou "aggregated".')
+            raise ValueError('mode deve ser "weighted", "aggregated" ou "aggregated_fs".')
 
     # ---------- Programas inteiros ----------
     def hardness_integer(
@@ -677,6 +753,35 @@ def microgrid_sizing_problem():
         lb_A=np.array(lb_A), ub_A=np.array(ub_A),
         lb_b=np.array(lb_b), ub_b=np.array(ub_b),
     )
+
+
+def microgrid_isocost_plans(budget: float = 50.0, n_plans: int = 7) -> Dict[str, np.ndarray]:
+    """Fronteira iso-custo para o estudo de microrrede (R1; árbitro Major 7).
+
+    Os cinco planos originais tinham custos 50.5–56.2 (≈11% de dispersão) e o ranking
+    de robustez realizada coincidia com o ranking de custo — um experimento assim não
+    separa η de "gastou mais, mais robusto". Esta fronteira fixa o custo de capital
+    EXATAMENTE em ``budget`` por construção: o backbone firme [diesel=3, bateria=1]
+    custa 3·1.3 + 1·1.6 = 5.5; o orçamento renovável Cr = budget − 5.5 é varrido pela
+    fração solar s ∈ [0, 1] com
+
+        x_solar = s·Cr/1.0,   x_eólica = (1−s)·Cr/1.1
+        ⇒ custo = s·Cr + (1−s)·Cr + 5.5 = budget   (exato, capacidades contínuas).
+
+    Sobre a fronteira, o ranking por custo é constante (formalmente "não-ordenador",
+    o mesmo tratamento de degenerescência dado ao NVDIC) e qualquer separação entre
+    planos vem da estrutura de incerteza — o único desenho defensável para o estudo.
+    """
+    cost = np.array([1.0, 1.1, 1.3, 1.6])
+    backbone = np.array([3.0, 1.0])           # [diesel, bateria], fixo
+    cr = float(budget - cost[2:] @ backbone)  # orçamento renovável
+    if cr <= 0:
+        raise ValueError(f"budget {budget} não cobre o backbone (custo 5.5).")
+    plans: Dict[str, np.ndarray] = {}
+    for s in np.linspace(0.0, 1.0, n_plans):
+        x = np.array([s * cr / cost[0], (1.0 - s) * cr / cost[1], backbone[0], backbone[1]])
+        plans[f"share_solar_{s:.2f}"] = np.round(x, 6)
+    return plans
 
 
 if __name__ == "__main__":

@@ -94,3 +94,82 @@ def test_committed_manifest_reproduces():
     committed = json.loads(man_path.read_text())
     regenerated = generate.manifest(generate.generate_grid())  # default master_seed + per_cell
     assert [r["hash"] for r in regenerated] == [r["hash"] for r in committed]
+
+
+# --- misspecified evaluation distributions (R1, referee Major 3) ---
+
+def test_eval_dists_uniform_byte_identical():
+    """dist='uniform' must reproduce the historical sampler byte-for-byte."""
+    from experiments.sampler import sample_scenarios_dist
+    p = Problem.from_schema(FARMER)
+    A1, b1 = sample_scenarios(p, 300, 7)
+    A2, b2 = sample_scenarios_dist(p, 300, 7, dist="uniform")
+    assert np.array_equal(A1, A2) and np.array_equal(b1, b2)
+
+
+def test_eval_dists_deterministic_and_in_box():
+    """Every registered evaluation distribution is seeded-deterministic and in-box."""
+    from experiments.sampler import EVAL_DISTS, sample_scenarios_dist
+    p = Problem.from_schema(FARMER)
+    for name, kw in EVAL_DISTS.items():
+        A1, b1 = sample_scenarios_dist(p, 400, 11, **kw)
+        A2, b2 = sample_scenarios_dist(p, 400, 11, **kw)
+        assert np.array_equal(A1, A2) and np.array_equal(b1, b2), name
+        assert (A1 >= p.lb_A - 1e-12).all() and (A1 <= p.ub_A + 1e-12).all(), name
+        assert (b1 >= p.lb_b - 1e-12).all() and (b1 <= p.ub_b + 1e-12).all(), name
+
+
+def test_copula_marginals_stay_uniform():
+    """The factor copula misspecifies only the dependence: marginals stay U[lb,ub]."""
+    from scipy.stats import kstest
+    from experiments.sampler import sample_scenarios_dist
+    p = Problem.from_schema(FARMER)
+    A, _ = sample_scenarios_dist(p, 8000, 23, dist="factor_copula", rho=0.9)
+    # First uncertain coefficient of row 0: A[:,0,0] ~ U[-3,-2].
+    u = (A[:, 0, 0] - (-3.0)) / 1.0
+    assert kstest(u, "uniform").pvalue > 0.01
+
+
+def test_dist_seed_stable():
+    from experiments.sampler import dist_seed
+    assert dist_seed(100, "copula_r05") == dist_seed(100, "copula_r05")
+    assert dist_seed(100, "copula_r05") != dist_seed(100, "adversarial_e10")
+
+
+def test_ground_truth_dist_passthrough():
+    """Adversarial evaluation cannot make solutions look MORE feasible."""
+    p = Problem.from_schema(FARMER)
+    base = gt_mod.ground_truth(p, FARMER_X, n_scenarios=4000, seed=3, n_boot=1)
+    adv = gt_mod.ground_truth(p, FARMER_X, n_scenarios=4000, seed=3, n_boot=1,
+                              dist="adversarial", dist_params={"eps": 0.25})
+    assert base["dist"] == "uniform" and adv["dist"] == "adversarial"
+    assert adv["mean_violation"] >= base["mean_violation"] - 1e-9
+
+
+# --- shared stats utilities (R1, referee Major 6) ---
+
+def test_cluster_bootstrap_and_sign_test():
+    from experiments._stats import (cluster_bootstrap_median, per_cell_medians,
+                                    sign_test_redundancy)
+    rng = np.random.default_rng(0)
+    cells = np.repeat(np.arange(8), 25)
+    vals = rng.normal(0.7, 0.1, size=cells.size)
+    summ, boot = cluster_bootstrap_median(vals, cells, n_boot=500, seed=1)
+    assert summ["ci_lower"] <= summ["median"] <= summ["ci_upper"]
+    assert summ["n_cells"] == 8 and boot.size == 500
+    cm = per_cell_medians(vals, cells)
+    st = sign_test_redundancy(cm, tau0=0.95)
+    assert st["test"].startswith("exact binomial sign test")
+    assert st["p_value"] < 0.05  # all 8 cell medians ~0.7 < 0.95
+    st_high = sign_test_redundancy(np.full(8, 0.99), tau0=0.95)
+    assert st_high["p_value"] == 1.0
+
+
+def test_material_reversals_definition():
+    from experiments._stats import material_reversals
+    eta = np.array([0.2, 0.9])
+    other = np.array([1.0, 0.0])  # baseline prefers solution 0, eta prefers solution 1
+    res = material_reversals(eta, other)
+    assert res["n_reversals"] == 1 and res["best"]["i_other_prefers"] == 0
+    none = material_reversals(np.array([0.2, 0.9]), np.array([0.0, 1.0]))
+    assert none["n_reversals"] == 0

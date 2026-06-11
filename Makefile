@@ -4,7 +4,9 @@
 
 PYTHON ?= $(shell [ -x .venv/bin/python ] && echo .venv/bin/python || echo python)
 
-.PHONY: help ci repro-check test agda paper install install-experiments
+.PHONY: help ci repro-check test agda paper install install-experiments \
+        experiments experiments-grid experiments-h experiments-blocks \
+        experiments-cases experiments-suite experiments-tables
 
 help:
 	@echo "Targets:"
@@ -15,6 +17,15 @@ help:
 	@echo "  make ci            all four checks (repro-check, test, agda, paper)"
 	@echo "  make install       editable install with api+dev extras"
 	@echo "  make install-experiments   add the experiment toolchain (PuLP/CBC, scipy)"
+	@echo ""
+	@echo "Campaign (R1; full regeneration of every paper artifact — hours, run manually):"
+	@echo "  make experiments-grid     regenerate + verify the instance manifest"
+	@echo "  make experiments-h        h1 (divergence), h2, h3 (OOS, all eval dists), h4 (head-to-head)"
+	@echo "  make experiments-blocks   block_b (signed Block-B regen), block_d (runtime, exploratory)"
+	@echo "  make experiments-cases    microgrid (iso-cost frontier) + CVRP detailed"
+	@echo "  make experiments-suite    CVRP breadth suite (parallel; longest job)"
+	@echo "  make experiments-tables   emit docs/Study_of_hardness/tables/*.tex from results/"
+	@echo "  make experiments          all of the above, in order"
 
 # Executable reproducibility gate (E0-S03): one small deterministic result, diffed.
 repro-check:
@@ -36,3 +47,30 @@ install:
 
 install-experiments:
 	pip install -e ".[experiments]"
+
+# ------------- R1 experiment campaign (manual; CI runs only the fast smokes) -------------
+
+experiments-grid:
+	$(PYTHON) experiments/generate.py --check
+
+experiments-h:
+	$(PYTHON) experiments/h1_divergence.py
+	$(PYTHON) experiments/h2_correlation.py
+	$(PYTHON) experiments/h3_oos.py
+	$(PYTHON) experiments/h4_head_to_head.py
+
+experiments-blocks:
+	$(PYTHON) experiments/block_b.py
+	$(PYTHON) experiments/block_d.py
+
+experiments-cases:
+	$(PYTHON) experiments/case_microgrid.py
+	$(PYTHON) experiments/case_cvrp.py
+
+experiments-suite:
+	$(PYTHON) experiments/case_cvrp.py --suite
+
+experiments-tables:
+	$(PYTHON) experiments/make_tables.py
+
+experiments: experiments-grid experiments-h experiments-blocks experiments-cases experiments-suite experiments-tables

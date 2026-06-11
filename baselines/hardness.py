@@ -32,6 +32,14 @@ def _hardness(problem: Problem, x: np.ndarray, mode: str) -> Dict[str, Any]:
     out: Dict[str, Any] = {"value": float(res["eta"]), "eta": float(res["eta"]), "mode": mode}
     if "betas" in res:
         out["betas"] = [float(v) for v in res["betas"]]
+    # Per-constraint diagnostics (Major 8: report eta jointly with P(violation)).
+    for key in (
+        "etas_per_constraint",
+        "expected_violation_per_constraint",
+        "p_violation_per_constraint",
+    ):
+        if key in res:
+            out[key] = [float(v) for v in res[key]]
     return out
 
 

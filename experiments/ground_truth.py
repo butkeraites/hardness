@@ -24,7 +24,7 @@ import numpy as np
 from scipy.stats import bootstrap
 
 from baselines import Problem
-from experiments.sampler import sample_scenarios, violation_tensor
+from experiments.sampler import sample_scenarios_dist, violation_tensor
 
 
 def _mean_ci(sample: np.ndarray, ci: float, n_boot: int, seed: int) -> Dict[str, float]:
@@ -51,10 +51,19 @@ def ground_truth(
     seed: int = 0,
     n_boot: int = 1_000,
     ci: float = 0.95,
+    dist: str = "uniform",
+    dist_params: Dict[str, Any] | None = None,
 ) -> Dict[str, Any]:
-    """Monte-Carlo realized robustness of ``x`` under the interval uncertainty, with
-    bootstrap CIs. Lower violation rate / magnitude == more robust."""
-    A, b = sample_scenarios(problem, n_scenarios, seed)
+    """Monte-Carlo realized robustness of ``x``, with bootstrap CIs. Lower violation
+    rate / magnitude == more robust.
+
+    ``dist``/``dist_params`` select the *evaluation* measure (see
+    ``sampler.EVAL_DISTS``): the default ``"uniform"`` reproduces the historical
+    behavior byte-for-byte; the alternatives implement the misspecification study
+    (revision R1, referee Major 3) — the scored measures stay interval-based, only
+    this oracle moves."""
+    A, b = sample_scenarios_dist(problem, n_scenarios, seed, dist=dist,
+                                 **(dist_params or {}))
     g = violation_tensor(problem, x, A, b)                 # (N, m)
     infeasible = (g > 0.0).any(axis=1)                     # (N,) any constraint violated
     total_pos = np.maximum(g, 0.0).sum(axis=1)             # (N,) S = sum_j g_j^+
@@ -69,4 +78,6 @@ def ground_truth(
         "per_constraint_rate": (g > 0.0).mean(axis=0).tolist(),
         "n_scenarios": int(n_scenarios),
         "seed": int(seed),
+        "dist": dist,
+        "dist_params": dict(dist_params or {}),
     }

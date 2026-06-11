@@ -46,6 +46,10 @@ $\widehat\beta_j(s)=\mu_j+sH_j$, and $\beta_j(s)=(\mu_j+sH_j)^+$.
 >   box never increases hardness.*
 > - **$\mu_j>0$ (nominal infeasible):** $\eta_j$ is **non-decreasing** in $s$ — the inequality
 >   **reverses**.
+>
+> Moreover: for $\mu_j=0$ the sign law reads $\eta_j'\equiv 0$ — $\eta_j(s)$ is **constant** in
+> $s$ (see *Boundary case $\mu_j=0$* below); and for $\mu_j\ne 0$ the monotonicity is **strict**
+> on the interval-LP family (see *Strictness of the sign law* below).
 
 ### Proof
 
@@ -73,6 +77,60 @@ Equivalently $\operatorname{sign}\eta_j'(s)=-\operatorname{sign}(\mu_j)$. $\qqua
 The single geometric fact doing the work is $D\le\sup D=H$: **the worst case anchors the top of
 the support**, so growing the spread can only pull probability mass *down* from $\beta$ when the
 center is below $0$, raising expected satisfaction is impossible there.
+
+### Boundary case $\mu_j=0$ (η constant in $s$)
+
+When the midpoint violation is exactly zero, the sign statement silently absorbs a degenerate
+but instructive case (referee Minor 3): the two homogeneous pieces of the ratio scale together,
+$$\varphi(s)=\mathbb{E}\bigl[(sD)^+\bigr]=s\,\mathbb{E}[D^+],\qquad
+\beta_j(s)=s\,\sup D=sH,$$
+so for every $s>s_j^\ast=0$
+$$\eta_j(s)=1-\frac{s\,\mathbb{E}[D^+]}{sH}=1-\frac{\mathbb{E}[D^+]}{H},$$
+i.e. $\eta_j(s)$ is **constant** in $s$.
+This is consistent with the sign law ($\operatorname{sign}\eta_j'=-\operatorname{sign}(0)=0$),
+and it is genuinely attained: a constraint exactly tight at the nominal data has an $\eta_j$
+that widening cannot move. The paper's Prop. 3 statement must say this explicitly rather than
+let the sign convention absorb it.
+
+### Strictness of the sign law
+
+As displayed, $\operatorname{sign}\eta_j'(s)=-\operatorname{sign}(\mu_j)$ is an *identity of
+signs* only when the factor
+$$E(s)\;:=\;\mathbb{E}\bigl[(D-H)\,\mathbf 1\{\mu_j+sD>0\}\bigr]$$
+is **nonzero**; if $E(s)=0$ then $N=\mu_j E(s)=0$ and the displayed identity degenerates to the
+weak inequality $\eta_j'(s)=0$ (referee Minor 3). The strict statement is:
+$$\eta_j'(s)\;=\;-\,\frac{\mu_j\,E(s)}{\beta_j(s)^2},\qquad
+\text{strictly monotone}\iff \mu_j\ne 0\ \text{and}\ E(s)\ne 0.$$
+
+**On the interval-LP family the strictness condition holds automatically** wherever
+$\beta_j(s)>0$ and $D$ is non-degenerate — which is exactly the proposition's standing setup,
+since $H_j>0$ forces at least one positive half-width, making $D$ a non-degenerate sum of
+uniforms with a density:
+
+1. *The indicator event has positive probability.* $\sup(\mu_j+sD)=\mu_j+sH=\beta_j(s)>0$, and
+   the generalized Irwin–Hall density of $D$ is strictly positive in a left neighborhood of the
+   right endpoint $H$ of its support (`06-irwin-hall.md`; the same support fact used in
+   `02-recovery.md`). Hence $\Pr(\mu_j+sD>0)>0$.
+2. *$D<H$ on that event, up to a null set.* $D$ has a density, so $\Pr(D=H)=0$ and $D-H<0$
+   almost surely.
+
+Together, $(D-H)\mathbf 1\{\mu_j+sD>0\}$ is $\le 0$ a.s. and strictly negative on a set of
+positive probability, so $E(s)<0$ **strictly**. Therefore $\eta_j'(s)<0$ strictly for
+$\mu_j<0$, and $\eta_j'(s)>0$ strictly for $\mu_j>0$, on the whole range $s>s_j^\ast$. The only
+degenerate escape would be a zero-width constraint ($H_j=0$), which the setup excludes (and for
+which $\eta_j$ is trivially the step function of the deterministic sign of $\mu_j$).
+
+### No feasibility assumption (referee Minor 3, Minor 4)
+
+Nothing in the proof uses feasibility of $\vec x$ — neither nominal, weak, nor strong. Only
+$\vec x\ge 0$ is consumed (assumption (A1)/(A1′) of `00-model.md`), and only to anchor
+$H_j=\sup D_j$ at the box corner. Indeed, **$\mu_j>0$ *is* the nominally-infeasible case**, and
+the sign law covers it as a first-class citizen: $\eta_j$ is (strictly) *increasing* in the
+width there — widening the box gives an infeasible midpoint more scenarios in which the
+constraint happens to hold. So the proposition needs no "for every feasible $\vec x$"
+qualifier; the paper's §4 statements should be phrased "for every $\vec x\ge 0$", which also
+licenses scoring nominally infeasible candidates in the experiments (e.g. the microgrid plans),
+and is the mechanism behind the Block-B "η increases with δ" cells (referee Major 5).
 
 ### Boundary at $s=s_j^\ast$
 

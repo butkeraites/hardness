@@ -1,0 +1,1127 @@
+{
+  "config": {
+    "seed": 20260612,
+    "per_cell": 10,
+    "sizes": [
+      [
+        10,
+        6
+      ],
+      [
+        14,
+        8
+      ],
+      [
+        18,
+        10
+      ]
+    ],
+    "widths": [
+      0.05,
+      0.2
+    ],
+    "densities": [
+      0.3,
+      0.5
+    ],
+    "repeats": 3
+  },
+  "analysis": {
+    "n_instances": 120,
+    "raw_spearman_eta_vs_logT": {
+      "rho": -0.18177955821547417,
+      "p": 0.04691796187930846
+    },
+    "partial_pearson_controlling_width_density_m_n": {
+      "rho": -0.048515318247712845,
+      "p": 0.5987451074297468
+    },
+    "partial_spearman_on_residuals": {
+      "rho": -0.11566820952611723,
+      "p": 0.2083748979173823
+    },
+    "definition": "eta_inst = eta_weighted(nominal CBC solution); T = median CBC time of the Soyster worst-case MILP; partial = OLS residualization on (width, density, m, n)"
+  },
+  "rows": [
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 1570448713,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.019519584020599723
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 644702879,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.0178163331001997
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 1172269253,
+      "eta_nominal": 0.98186199469763,
+      "robust_solve_time_s": 0.022011916851624846
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 775025687,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.015935291070491076
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 1597550721,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.01716749998740852
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 480434751,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.013918624958023429
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 687827693,
+      "eta_nominal": 0.9998973868919961,
+      "robust_solve_time_s": 0.0171208749525249
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 2032095364,
+      "eta_nominal": 0.9965804653387433,
+      "robust_solve_time_s": 0.01745870802551508
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 505809842,
+      "eta_nominal": 0.9729375470536737,
+      "robust_solve_time_s": 0.01639645895920694
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 1115661783,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.016117417020723224
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 568036768,
+      "eta_nominal": 0.9999997298135539,
+      "robust_solve_time_s": 0.02343508298508823
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1172087075,
+      "eta_nominal": 0.9971007011224461,
+      "robust_solve_time_s": 0.02202191692776978
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 290338571,
+      "eta_nominal": 0.9922886898741871,
+      "robust_solve_time_s": 0.02087675011716783
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1268380828,
+      "eta_nominal": 0.9934964961309887,
+      "robust_solve_time_s": 0.02266262494958937
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1921051189,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.02052512508817017
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1004603700,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.01901725004427135
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 12304697,
+      "eta_nominal": 0.9998199382760296,
+      "robust_solve_time_s": 0.019992333836853504
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 709899419,
+      "eta_nominal": 0.9894588539497794,
+      "robust_solve_time_s": 0.019662250066176057
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 245554888,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.01890937495045364
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 262418002,
+      "eta_nominal": 0.9999947696445138,
+      "robust_solve_time_s": 0.019096208969131112
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 438273404,
+      "eta_nominal": 0.9678400042524501,
+      "robust_solve_time_s": 0.01649295794777572
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1195301567,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.017414249945431948
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 735761368,
+      "eta_nominal": 0.9667053582857794,
+      "robust_solve_time_s": 0.01879141596145928
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1838400005,
+      "eta_nominal": 0.9809236079216297,
+      "robust_solve_time_s": 0.016390542034059763
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 779057277,
+      "eta_nominal": 0.9746496287747967,
+      "robust_solve_time_s": 0.019511499907821417
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1590888027,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.016052500111982226
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 473914754,
+      "eta_nominal": 0.9622147450500693,
+      "robust_solve_time_s": 0.018419708125293255
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1241376139,
+      "eta_nominal": 0.9676984428193843,
+      "robust_solve_time_s": 0.017616166034713387
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1774310450,
+      "eta_nominal": 0.9879561055154364,
+      "robust_solve_time_s": 0.02401816681958735
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1434622934,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.016308417078107595
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 546375725,
+      "eta_nominal": 0.9999062205617285,
+      "robust_solve_time_s": 0.018422541907057166
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 57253061,
+      "eta_nominal": 0.9880970580750728,
+      "robust_solve_time_s": 0.01923762494698167
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 173598090,
+      "eta_nominal": 0.9647343888926658,
+      "robust_solve_time_s": 0.028206792194396257
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 959131452,
+      "eta_nominal": 0.9732060840392891,
+      "robust_solve_time_s": 0.023567582946270704
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 902139863,
+      "eta_nominal": 0.988929127306493,
+      "robust_solve_time_s": 0.022231042152270675
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 752562196,
+      "eta_nominal": 0.9999999999999999,
+      "robust_solve_time_s": 0.019475874956697226
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 739443596,
+      "eta_nominal": 0.9992386890326487,
+      "robust_solve_time_s": 0.020720875123515725
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 243473716,
+      "eta_nominal": 0.9854130595574397,
+      "robust_solve_time_s": 0.02041275007650256
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 2010951145,
+      "eta_nominal": 0.9784528602010678,
+      "robust_solve_time_s": 0.017307708971202374
+    },
+    {
+      "n": 10,
+      "m": 6,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 97064761,
+      "eta_nominal": 0.9814346912092334,
+      "robust_solve_time_s": 0.022512542083859444
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 2013151256,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.019115374889224768
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 1033446767,
+      "eta_nominal": 0.982969504560324,
+      "robust_solve_time_s": 0.02186791691929102
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 634907818,
+      "eta_nominal": 0.9804591829676546,
+      "robust_solve_time_s": 0.026147332973778248
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 1501400464,
+      "eta_nominal": 0.9761158552057495,
+      "robust_solve_time_s": 0.020878209033980966
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 1918389751,
+      "eta_nominal": 0.9945240537809334,
+      "robust_solve_time_s": 0.021386042004451156
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 842889595,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.018911459017544985
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 1293375170,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.018890416948124766
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 263056359,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.021053000120446086
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 2063095945,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.018584165954962373
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 1856742524,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.02068037516437471
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 900889174,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.024936458095908165
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 416956621,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.02188449981622398
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1144101103,
+      "eta_nominal": 0.985805670597194,
+      "robust_solve_time_s": 0.021797165973111987
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 2033621223,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.043715624837204814
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1965210886,
+      "eta_nominal": 0.9995310372704314,
+      "robust_solve_time_s": 0.028418832924216986
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1748399315,
+      "eta_nominal": 0.9815091332398136,
+      "robust_solve_time_s": 0.021075458033010364
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1891344927,
+      "eta_nominal": 0.9852640855072419,
+      "robust_solve_time_s": 0.019098332850262523
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1200438991,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.01836500014178455
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1780925149,
+      "eta_nominal": 0.9816132903415141,
+      "robust_solve_time_s": 0.021240040892735124
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 705967115,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.02095991699025035
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 569217038,
+      "eta_nominal": 0.9887555324711979,
+      "robust_solve_time_s": 0.0170012922026217
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1449147273,
+      "eta_nominal": 0.9912724481697702,
+      "robust_solve_time_s": 0.02364925015717745
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1956880445,
+      "eta_nominal": 0.9916456508054428,
+      "robust_solve_time_s": 0.0188639999832958
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 282211508,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.017740458017215133
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 439022379,
+      "eta_nominal": 0.9749996352804575,
+      "robust_solve_time_s": 0.01991162495687604
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 128133374,
+      "eta_nominal": 0.9506212924490822,
+      "robust_solve_time_s": 0.016005625016987324
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1998119181,
+      "eta_nominal": 0.98235831526886,
+      "robust_solve_time_s": 0.016610292019322515
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1817775293,
+      "eta_nominal": 0.9968170774186563,
+      "robust_solve_time_s": 0.017671374836936593
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1846070081,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.030033333925530314
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1814671155,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.023339041974395514
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 2108544944,
+      "eta_nominal": 0.9747867450402823,
+      "robust_solve_time_s": 0.023706624982878566
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 2007268469,
+      "eta_nominal": 0.9804908214027834,
+      "robust_solve_time_s": 0.05625787493772805
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 2043792348,
+      "eta_nominal": 0.9807139396353625,
+      "robust_solve_time_s": 0.025488459039479494
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 226162454,
+      "eta_nominal": 0.9984258537167288,
+      "robust_solve_time_s": 0.0275715000461787
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 1933194793,
+      "eta_nominal": 0.9816726697975642,
+      "robust_solve_time_s": 0.020124916918575764
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 1441783794,
+      "eta_nominal": 0.9700977499419056,
+      "robust_solve_time_s": 0.02772329212166369
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 705702117,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.019263541093096137
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 1571819361,
+      "eta_nominal": 0.967801445138182,
+      "robust_solve_time_s": 0.025334791047498584
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 2053228682,
+      "eta_nominal": 0.9875471613779773,
+      "robust_solve_time_s": 0.026866375003010035
+    },
+    {
+      "n": 14,
+      "m": 8,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 1212368770,
+      "eta_nominal": 0.947541942952898,
+      "robust_solve_time_s": 0.026860374957323074
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 997808226,
+      "eta_nominal": 0.9999572353349063,
+      "robust_solve_time_s": 0.025628875009715557
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 2114150025,
+      "eta_nominal": 0.9998921273528929,
+      "robust_solve_time_s": 0.026475208112969995
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 2049368325,
+      "eta_nominal": 0.9939312686460948,
+      "robust_solve_time_s": 0.0333598752040416
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 1998287377,
+      "eta_nominal": 0.9991870371859819,
+      "robust_solve_time_s": 0.024050959153100848
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 1626791858,
+      "eta_nominal": 0.9869134136664078,
+      "robust_solve_time_s": 0.027557625202462077
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 981578478,
+      "eta_nominal": 0.9858032580242435,
+      "robust_solve_time_s": 0.07378774997778237
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 867203504,
+      "eta_nominal": 0.9867681626493966,
+      "robust_solve_time_s": 0.02282308298163116
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 783405357,
+      "eta_nominal": 0.9990552587062669,
+      "robust_solve_time_s": 0.02307975012809038
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 1583630113,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.021590917138382792
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.3,
+      "seed": 413919322,
+      "eta_nominal": 0.991834561186357,
+      "robust_solve_time_s": 0.03384170914068818
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 243013917,
+      "eta_nominal": 0.9969546288521274,
+      "robust_solve_time_s": 0.04966191598214209
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1078851589,
+      "eta_nominal": 0.9861633895011042,
+      "robust_solve_time_s": 0.02566704200580716
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1018120020,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.028357999864965677
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1965471035,
+      "eta_nominal": 0.9999915157712962,
+      "robust_solve_time_s": 0.029865042073652148
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1341021443,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.02114941691979766
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 576301155,
+      "eta_nominal": 0.9823025963477092,
+      "robust_solve_time_s": 0.0316365419421345
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 967233310,
+      "eta_nominal": 0.9915671548601446,
+      "robust_solve_time_s": 0.02411858388222754
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1435059128,
+      "eta_nominal": 0.9899832140164699,
+      "robust_solve_time_s": 0.03725933306850493
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1675687693,
+      "eta_nominal": 1.0,
+      "robust_solve_time_s": 0.026020624907687306
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.05,
+      "density": 0.5,
+      "seed": 1861514067,
+      "eta_nominal": 0.9992481988810044,
+      "robust_solve_time_s": 0.025672500021755695
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 2098538601,
+      "eta_nominal": 0.9859243315251065,
+      "robust_solve_time_s": 0.02154429187066853
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 208198738,
+      "eta_nominal": 0.9639139913177944,
+      "robust_solve_time_s": 0.02155020786449313
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 825359672,
+      "eta_nominal": 0.9766044581503497,
+      "robust_solve_time_s": 0.023312666919082403
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1484143284,
+      "eta_nominal": 0.9824575650942571,
+      "robust_solve_time_s": 0.026339874835684896
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1401506046,
+      "eta_nominal": 0.9999801017807002,
+      "robust_solve_time_s": 0.02153454185463488
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1439536401,
+      "eta_nominal": 0.9861451828275427,
+      "robust_solve_time_s": 0.020340458024293184
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 616338638,
+      "eta_nominal": 0.9992755485382071,
+      "robust_solve_time_s": 0.01949858316220343
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 355642887,
+      "eta_nominal": 0.9812301140296616,
+      "robust_solve_time_s": 0.020628208061680198
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 131848980,
+      "eta_nominal": 0.9791304535792984,
+      "robust_solve_time_s": 0.024710708064958453
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.3,
+      "seed": 1177501956,
+      "eta_nominal": 0.9652345211154477,
+      "robust_solve_time_s": 0.02579441713169217
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 425565946,
+      "eta_nominal": 0.9838557922751304,
+      "robust_solve_time_s": 0.026973416795954108
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 15850513,
+      "eta_nominal": 0.9854263009232769,
+      "robust_solve_time_s": 0.047032833099365234
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 491996700,
+      "eta_nominal": 0.9882037686455553,
+      "robust_solve_time_s": 0.05448629194870591
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 698692361,
+      "eta_nominal": 0.9661399986072757,
+      "robust_solve_time_s": 0.023873457917943597
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 442952658,
+      "eta_nominal": 0.9873824423991154,
+      "robust_solve_time_s": 0.061397749930620193
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 863817892,
+      "eta_nominal": 0.965155559659884,
+      "robust_solve_time_s": 0.028789459029212594
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 1448851432,
+      "eta_nominal": 0.9743017220797932,
+      "robust_solve_time_s": 0.027343374909833074
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 1264932861,
+      "eta_nominal": 0.979088363875004,
+      "robust_solve_time_s": 0.08227287488989532
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 1889224797,
+      "eta_nominal": 0.9908769967696958,
+      "robust_solve_time_s": 0.045143541879951954
+    },
+    {
+      "n": 18,
+      "m": 10,
+      "width": 0.2,
+      "density": 0.5,
+      "seed": 1333613434,
+      "eta_nominal": 0.9889335780116649,
+      "robust_solve_time_s": 0.02876304113306105
+    }
+  ]
+}

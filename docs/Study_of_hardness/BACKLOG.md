@@ -657,7 +657,7 @@ closure table (E8-S19) maps each comment to its artifact.
 - **Audit artifact:** the closure table in the revision letter + the green tagged commit.
 - **Depends on:** E8-S01…S18
 - **Estimate:** M
-- **Status: DONE (repo side)** (closure table: docs/Study_of_hardness/CLAIMS_LEDGER.md; all gates green at freeze. Remaining outside the repo: mirror E8 to the Obsidian board; supply a citable sirom URL via SIROM_URL).
+- **Status: DONE** (closure table: docs/Study_of_hardness/CLAIMS_LEDGER.md; all gates green at freeze; SIROM cited by its published DOI; E8 mirrored to the Obsidian board on 2026-06-10).
 
 ---
 

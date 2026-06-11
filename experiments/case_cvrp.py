@@ -81,9 +81,9 @@ def sirom_provenance() -> Dict[str, Any]:
             capture_output=True, text=True, timeout=10).stdout.strip() or None
     except Exception:
         pass
-    return {"name": "sirom (robust interval-LP solver; VRP-REP CVRP backend)",
+    return {"name": "SIROM (sampling-based iterative robust optimization; VRP-REP CVRP backend)",
             "backend_path": str(SIROM_BACKEND), "commit": commit,
-            "url": os.environ.get("SIROM_URL")}
+            "url": os.environ.get("SIROM_URL", "https://doi.org/10.1016/j.eswa.2022.117337")}
 
 
 def _sirom():

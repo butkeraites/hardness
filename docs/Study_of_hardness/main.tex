@@ -1889,12 +1889,14 @@ Worst-case ranking fixates on the tail; $\eta$ rewards the bulk, matching realiz
 \label{sec:scaled-validation}
 
 The microgrid study is compact, which lets the exact closed form do the work. To show the same
-conclusions survive at scale --- on instances far too large for the closed form, and in a domain a
+conclusions survive at scale --- on benchmarks with hundreds of constraints, in a domain a
 different community recognizes --- we validate $\eta$ on robust \emph{capacitated vehicle routing},
-using the Augerat (1995) Set~A benchmark from the VRP-REP repository \citep{Augerat1995,VRPREP}. We
-reuse the sibling project (which shares this paper's interval-LP schema) to turn each benchmark
-instance into the arc-based routing MILP, and study \emph{two} uncertainty regimes that stress $\eta$
-differently. In the first, customer \emph{demand} is interval,
+using the Augerat (1995) Set~A benchmark from the VRP-REP repository \citep{Augerat1995,VRPREP}.
+The interval-LP instances are built by SIROM, the sampling-based iterative robust optimization
+method of \citet{Butkeraites2022}, whose companion implementation shares this paper's interval-LP
+schema (the exact backend commit is stamped into every result artifact); SIROM turns each
+benchmark instance into the arc-based routing MILP, and we study \emph{two} uncertainty regimes
+that stress $\eta$ differently. In the first, customer \emph{demand} is interval,
 $d_j\in[q_j(1-\alpha),q_j(1+\alpha)]$: the uncertainty enters additively on the right-hand side. In
 the second, \emph{travel times} are interval, $\tau_{ij}\in[c_{ij}(1-\alpha),c_{ij}(1+\alpha)]$: the
 uncertainty multiplies the arc variables in the constraint matrix, so a measure built from the

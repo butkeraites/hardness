@@ -738,5 +738,99 @@
       "nvdic_all_zero_feasible": true
     },
     "note": "secondary panel: the submitted cost-graded plans; the cost column makes the referee's confound explicit"
+  },
+  "optimization": {
+    "taus": [
+      0.5,
+      0.7,
+      0.8,
+      0.9,
+      0.95,
+      0.99
+    ],
+    "costs": [
+      33.0,
+      41.94252,
+      47.402341,
+      56.342298,
+      65.34134,
+      83.774168
+    ],
+    "soyster_cost": 108.7,
+    "soyster_z": [
+      68.0,
+      32.0
+    ],
+    "lambdas_per_tau": [
+      [
+        5.592932,
+        0.0
+      ],
+      [
+        7.352549,
+        0.0
+      ],
+      [
+        10.709316,
+        0.0
+      ],
+      [
+        25.421147,
+        0.0
+      ],
+      [
+        59.841344,
+        0.0
+      ],
+      [
+        391.371036,
+        0.000622
+      ]
+    ],
+    "prices_per_tau": [
+      [
+        41.946993,
+        0.0
+      ],
+      [
+        48.066871,
+        0.0
+      ],
+      [
+        64.211376,
+        0.0
+      ],
+      [
+        130.575585,
+        0.0
+      ],
+      [
+        255.559483,
+        0.0
+      ],
+      [
+        969.93767,
+        0.000222
+      ]
+    ],
+    "stationarity_residual": [
+      0.028221,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      0.0
+    ],
+    "lambda_tau": 0.9,
+    "maximin": {
+      "budget": 50.0,
+      "bisect_iters": 20,
+      "tau_star": 0.836822,
+      "z_star": [
+        23.066928,
+        19.484611
+      ],
+      "solar_cost_share": 0.518358
+    }
   }
 }

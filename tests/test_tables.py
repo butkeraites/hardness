@@ -39,6 +39,33 @@ def test_manuscript_tables_match_artifacts():
     )
 
 
+def test_microgrid_epilogue_quotes_match_artifact():
+    """Os numeros citados na prosa do epilogo de otimizacao da microrrede (E9-S14)
+    regeneram do artefato — mesma classe de gate de test_eta_opt."""
+    import json
+    artifact = RESULTS / "case_microgrid.json"
+    if not artifact.exists():
+        pytest.skip("case_microgrid artifact not present")
+    res = json.loads(artifact.read_text())
+    if "optimization" not in res:
+        pytest.skip("optimization block not yet in artifact (pre-R5 run)")
+    opt = res["optimization"]
+    text = (TABLES.parent / "main.tex").read_text()
+
+    soyster = f"{opt['soyster_cost']:.1f}"
+    assert soyster in text, f"Soyster cost {soyster} not quoted as in artifact"
+    mm = opt["maximin"]
+    assert f"\\tau^*={mm['tau_star']:.3f}" in text, "maximin tau* diverges from artifact"
+    assert f"{mm['solar_cost_share']:.2f}" in text, "solar cost share diverges from artifact"
+    z = mm["z_star"]
+    assert f"{z[0]:.1f}" in text and f"{z[1]:.1f}" in text, "maximin z* diverges from artifact"
+    # precos duais no tau citado (lambda_tau)
+    i = opt["taus"].index(opt["lambda_tau"])
+    p_summer, p_winter = opt["prices_per_tau"][i]
+    assert f"{p_summer:.1f}" in text and f"{p_winter:.1f}" in text, (
+        "dual prices at the quoted tau diverge from artifact")
+
+
 def test_every_emitted_table_is_input_by_main_tex():
     """Toda tabela emitida deve ser consumida via \\input pelo main.tex — uma tabela
     gerada mas nao impressa foi exatamente o buraco da R2 (a companion de magnitude

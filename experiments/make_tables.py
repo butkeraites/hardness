@@ -250,6 +250,27 @@ def tab_eta_opt() -> None:
     _write("tab_eta_opt.tex", "\n".join(lines) + "\n")
 
 
+def tab_microgrid_opt() -> None:
+    """Epilogo de otimizacao da microrrede: curva RC(tau) + precos duais (E9-S14)."""
+    res = _load("case_microgrid.json")
+    if not res or "optimization" not in res:
+        print("  [skip] optimization block not in case_microgrid.json (pre-R5 run)")
+        return
+    opt = res["optimization"]
+    taus = opt["taus"]
+    lines = [r"\begin{tabular}{l" + "c" * len(taus) + "c}", r"\hline",
+             r"$\tau$ & " + " & ".join(f"${t:g}$" for t in taus) + r" & Soyster \\",
+             r"\hline",
+             r"$c^*(\tau)$ & " + " & ".join(f"{c:.1f}" for c in opt["costs"]) +
+             f" & {opt['soyster_cost']:.1f}" + r" \\"]
+    period_labels = ("summer afternoon", "winter evening")
+    for j, lbl in enumerate(period_labels):
+        cells = " & ".join(f"{p[j]:.1f}" for p in opt["prices_per_tau"])
+        lines.append(rf"$\partial c^*/\partial\tau_j$ ({lbl}) & " + cells + r" & -- \\")
+    lines += [r"\hline", r"\end{tabular}"]
+    _write("tab_microgrid_opt.tex", "\n".join(lines) + "\n")
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     global CHECK_MODE
     args = list(sys.argv[1:] if argv is None else argv)
@@ -263,6 +284,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     tab_microgrid()
     tab_cvrp_breadth()
     tab_eta_opt()
+    tab_microgrid_opt()
     if CHECK_MODE and _CHECK_FAILURES:
         print(f"FAIL: {len(_CHECK_FAILURES)} stale table(s): {', '.join(_CHECK_FAILURES)}")
         print("Run `python experiments/make_tables.py` and commit the regenerated tables.")

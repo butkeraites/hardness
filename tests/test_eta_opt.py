@@ -30,7 +30,7 @@ def _res():
 
 def test_all_blocks_pass():
     res = _res()
-    failing = [k for k in ("T1", "T2", "T3", "T4", "T5", "T6")
+    failing = [k for k in ("T1", "T2", "T3", "T4", "T5", "T6", "T7")
                if k in res and not res[k]["pass"]]
     assert res["all_pass"] and not failing, f"failing harness blocks: {failing}"
 
@@ -67,3 +67,9 @@ def test_section_quotes_match_artifact():
     # razoes de criticalidade: spread interior
     spread_pct = f"{t5['interior_spread'] * 100:.2f}"
     assert spread_pct in text, f"interior KKT spread {spread_pct}% not quoted as in artifact"
+
+    # eta_DR: curva RC_DR citada na subsecao (T7)
+    if "T7" in res:
+        for cost in res["T7"]["rc_dr_costs"]:
+            assert money(cost) in text, (
+                f"RC_DR cost {money(cost)} in prose diverges from artifact")

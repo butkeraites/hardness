@@ -137,8 +137,9 @@ a conventional reference measure and not as a claim of objectivity --- to make `
 the box violates, and by how much'' a well-posed question. The tension between the two commitments is named and
 stated and managed: \S\ref{sec:def-hardness} states the modeling choice, the computational
 study measures how every measure's validity degrades when the evaluation measure is
-misspecified, and a distributionally robust variant $\eta_{\mathrm{DR}}$ is developed as future
-work (\S\ref{sec:discussion}).
+misspecified, and a distributionally robust variant $\eta_{\mathrm{DR}}$ over a density band
+around the reference measure is developed as a delivered result
+(\S\ref{sec:eta-dr}), with the residual dependence stated there.
 
 \paragraph{Contributions.}
 \begin{enumerate}
@@ -534,8 +535,9 @@ misspecified --- truncated normals, correlated coefficients, adversarial mixture
 (\S\ref{sec:hardness-01lp}). Second, the dependence on $P_{\mathrm{ref}}$ invites a
 distributionally robust variant,
 $\eta_{\mathrm{DR}}=\inf_{Q\in\mathcal Q}\bigl(1-\mathbb{E}_Q[Z^+]/\beta\bigr)$ over a band
-$\mathcal Q$ of measures around $P_{\mathrm{ref}}$, which we take up as a concrete future-work
-item in Section~\ref{sec:discussion}.
+$\mathcal Q$ of measures around $P_{\mathrm{ref}}$, which \S\ref{sec:eta-dr} delivers: the
+band's worst case is a CVaR functional in closed form, the optimization theory survives it,
+and the width-monotonicity law carries over.
 
 \paragraph{What hardness is.}
 The first structural fact about $\eta$ is also the most important one for reading this paper:
@@ -2367,13 +2369,14 @@ Several limitations qualify these findings.
 reference measure $P_{\mathrm{ref}}$ of Definition~\ref{def:refmeasure} --- a normalization
 device, not a claim about nature (\S\ref{sec:def-hardness}). Correlated or non-uniform data
 would change the violation law and hence $\eta$, though the worst-case brittleness $\beta$ and
-the feasibility classes are measure-free. The computational study addresses this dependence
-empirically, by evaluating all measures against ground truths generated under misspecified
-evaluation measures; a principled theoretical answer is the distributionally robust variant
-$\eta_{\mathrm{DR}}=\inf_{Q\in\mathcal Q}\bigl(1-\mathbb{E}_Q[Z^+]/\beta\bigr)$ over a band
-$\mathcal Q$ of measures around $P_{\mathrm{ref}}$ --- by Lemma~\ref{lem:mvi} it only requires
-controlling one truncated mean over $\mathcal Q$, which makes it a concrete and, we believe,
-tractable future-work item.
+the feasibility classes are measure-free. The paper addresses this dependence twice: empirically,
+by evaluating all measures against ground truths generated under misspecified evaluation
+measures; and theoretically, by the delivered distributionally robust variant
+$\eta_{\mathrm{DR}}^\kappa$ of \S\ref{sec:eta-dr} (Theorem~\ref{thm:eta-dr}) --- by
+Lemma~\ref{lem:mvi} only one truncated mean needs robustifying, the band's worst case is an
+exact CVaR, and the convexity, endpoint, and sign-law properties survive. What remains is
+honesty about the band itself: $\mathcal Q_\kappa$ is centered on $P_{\mathrm{ref}}$, so the
+declared reference measure is robustified around, not eliminated.
 \emph{(ii) Tractability, stated per problem.} The three evaluation problems of
 \S\ref{sec:threeproblems} have different costs, and the limitation attaches to the first only:
 the per-constraint quantities are \#P-hard in the per-constraint dimension $K_j$
@@ -2457,10 +2460,11 @@ per-constraint scores averaged by strictly positive weights $p_j$ (default $1/m$
 \paragraph{Future directions.}
 Three extensions follow directly from the structure of the measure:
 \begin{enumerate}
-    \item \textbf{The distributionally robust variant $\eta_{\mathrm{DR}}$:} an infimum of the
-          normalized truncated mean over a band of measures around $P_{\mathrm{ref}}$, removing
-          the single-measure commitment that limitation (i) names; by Lemma~\ref{lem:mvi} it
-          reduces to robustifying one expectation.
+    \item \textbf{Richer ambiguity sets for $\eta_{\mathrm{DR}}$:} the density band of
+          \S\ref{sec:eta-dr} keeps every closed form; moment-based or divergence-ball sets
+          \citep{WiesemannKuhnSim2014,BenTal2013} would decenter the robustification from
+          $P_{\mathrm{ref}}$ at the price of leaving the Irwin--Hall family --- whether any
+          exactness survives there is open.
     \item \textbf{Beyond linear programs:} extending the closed forms, or the sampling
           estimator with the same normalization, to mixed-integer and nonlinear constraints,
           where brittleness remains well-defined but the violation law loses the Irwin--Hall
@@ -2695,6 +2699,124 @@ so continuity fails, and fails \emph{only} here, matching the exception named in
 proposition. Finally, $\eta=\sum_j p_j\eta_j$ is a finite convex combination, so it is
 continuous at every $\theta$ at which each $\eta_j$ is.
 \hfill$\square$
+
+\subsection{Distributionally robust hardness (Theorem~\ref{thm:eta-dr})}
+\label{app:dr-proof}
+
+Throughout, fix $\vec x$ and a constraint $j$; write $Z=Z_j(\vec x)$, $Y=Z^+$,
+$\phi=\mathbb{E}[Y]$, $\hat g=\hat g_j(\vec x)$, $\beta=[\hat g]^+$, $\alpha=1-1/\kappa$, and
+let $\rho=dQ/dP_{\mathrm{ref}}$, so $\mathcal Q_\kappa=\{\rho:0\le\rho\le\kappa,\
+\mathbb{E}[\rho]=1\}$.
+
+\emph{(i) CVaR identity.} For admissible $\rho$ and $t\ge0$,
+$\mathbb{E}[\rho\,\mathbf 1\{Y>t\}]\le\min\bigl(\kappa\Pr(Y>t),\,1\bigr)$, so by the layer-cake
+formula
+$\mathbb{E}_Q[Y]=\int_0^\infty\mathbb{E}[\rho\mathbf 1\{Y>t\}]\,dt
+\le\int_0^\infty\min(\kappa\Pr(Y>t),1)\,dt$.
+Let $q^*=\inf\{q\ge0:\Pr(Y>q)\le1/\kappa\}$, an $\alpha$-quantile of $Y$ (when $Y$ has an atom
+at $q^*$ the $\alpha$-quantile set is an interval; any choice gives the same value below, the
+Rockafellar--Uryasev objective being flat on it). By right-continuity of $q\mapsto\Pr(Y>q)$
+the survival function exceeds $1/\kappa$ on $[0,q^*)$ and is $\le1/\kappa$ on $[q^*,\infty)$,
+so the bound evaluates exactly --- atoms included --- to
+$q^*+\kappa\int_{q^*}^\infty\Pr(Y>t)\,dt=q^*+\kappa\,\mathbb{E}[(Y-q^*)^+]$, which is the
+Rockafellar--Uryasev value $\mathrm{CVaR}_\alpha(Y)$
+\citep{RockafellarUryasev2000,RockafellarUryasev2002} (the displayed derivation is
+self-contained, so the citation supplies only the name); it is
+attained by $\rho^*=\kappa\mathbf 1\{Y>q^*\}+\gamma\mathbf 1\{Y=q^*\}$ with
+$\gamma\in[0,\kappa]$ chosen so $\mathbb{E}[\rho^*]=1$ (possible because
+$\kappa\Pr(Y>q^*)\le1\le\kappa\Pr(Y\ge q^*)$). \emph{Convexity:}
+$\phi^\kappa(\vec x)=\sup_\rho\mathbb{E}[\rho\,Z(\vec x)^+]$ is a pointwise supremum of convex
+functions of $\vec x$ (each integrand is convex and $\rho\ge0$), finite because $Z$ is
+bounded; this clause alone is global. \emph{Closed form (on $\vec x\ge0$):}
+$q^*=\max\bigl(0,F_Z^{-1}(\alpha)\bigr)$ with $F_Z^{-1}(\alpha):=\inf\{t:F_Z(t)\ge\alpha\}$
+the generalized inverse of the piecewise-polynomial CDF, located by bracketing among the
+$2^{K_j}$ breakpoints (or bisection on the closed form), and, for $q^*\ge0$, using
+$Z\le\hat g$ a.s.\ on the orthant (the step of Lemma~\ref{lem:opt-cvx}(iv)),
+$\mathbb{E}[(Z-q^*)^+]=(\hat g-q^*)-\int_0^{\hat g}F_Z+\int_0^{q^*}F_Z$, two evaluations of
+Eq.~\eqref{eq:intF}.
+
+\emph{(ii) Sandwich and endpoints (on $\vec x\ge0$).} $\rho\equiv1$ is admissible, so
+$\phi\le\phi^\kappa$; $\rho\le\kappa$ gives $\mathbb{E}[\rho Y]\le\kappa\phi$; and
+$\mathbb{E}_Q[Y]\le\operatorname{ess\,sup}_PY$ for every $Q\ll P$, where
+$\operatorname{ess\,sup}_PY=\beta$ on the orthant (again the step of
+Lemma~\ref{lem:opt-cvx}(iv)). The squeeze
+$\phi\le\phi^\kappa\le\kappa\phi$ gives $\phi^\kappa\to\phi$ as $\kappa\downarrow1$, and
+dividing by $\beta>0$ gives the $\eta$ inequalities. Endpoint: $\phi^\kappa_j=0\iff\phi_j=0$
+(the squeeze) $\iff\hat g_j\le0$ (Lemma~\ref{lem:opt-cvx}(iv)). For the aggregate: a convex
+combination with strictly positive weights of values in $[0,1]$ equals $1$ iff every term
+does, i.e.\ iff $\hat g_j\le0$ for every $j$ --- strong feasibility --- mirroring the proof of
+Proposition~\ref{prop:recovery}; the case $\beta_j=0$ is the definition.
+
+\emph{(iii) Transfer of the optimization theory.} The proofs of
+Theorem~\ref{thm:opt-quasiconcave}, of parts (i)--(ii) of Theorem~\ref{thm:opt-rc}, and of
+Theorem~\ref{thm:opt-maximin} use exactly four properties of $\phi_j$: finiteness--convexity
+(hence continuity), $\phi_j=0\iff\hat g_j\le0$ on the orthant, the recovery
+$\eta_j=1\iff\beta_j=0$, and the bound $\phi_j\le\beta_j$ on the orthant (which gives
+$\eta_j\in[0,1]$, used for the trivial superlevel sets and the initial bisection bracket);
+(i)--(ii) establish all four for $\phi_j^\kappa$. One substitution is silent and should not
+be: where the proof of Theorem~\ref{thm:opt-quasiconcave} invokes Lemma~\ref{lem:mvi} for the
+set identity on the $\beta_j>0$ branch, the identity
+$\{\eta_{\mathrm{DR},j}\ge\tau\}=\{\phi^\kappa_j\le(1-\tau)\beta_j\}$ holds by the
+\emph{definition} of $\eta_{\mathrm{DR},j}$, and on $\beta_j=0$ it follows from
+$\phi^\kappa_j=0$. With these, the proofs apply with
+$\psi^\kappa_\tau:=\phi^\kappa_j-(1-\tau)\hat g_j$ in place of
+$\psi_\tau$. For the reweighting class: any $w$ with $0\le w\le\kappa$, $\mathbb{E}[w]\le1$
+satisfies $\mathbb{E}[wZ]\le\mathbb{E}[wZ^+]\le\phi^\kappa$ (top up $w$ to an admissible
+$\rho\ge w$, using $\mathbb{E}[\kappa-w]\ge\kappa-1\ge0$, and $Z^+\ge0$), with equality at
+$w^*=\rho^*\mathbf 1\{Z>0\}$ (on $\{Z\le0\}$ the indicator discrepancy costs nothing since
+$Z^+=0$ there); substituting $Z_j(\vec x)$ makes each fixed-$w$ row affine. The
+generated-cut argument transfers because it uses only the attainment
+$\mathbb{E}[w^*Z(\hat{\vec x})]=\phi^\kappa(\hat{\vec x})$, the class membership
+$0\le w^*\le\kappa$ with $\mathbb{E}[w^*]\le1$, and $Z\le\hat g$ a.s.\ on the orthant: at a
+violated $\hat{\vec x}\ge0$,
+$\phi^\kappa(\hat{\vec x})\le\hat g(\hat{\vec x})\,\mathbb{E}[w^*]$ forces
+$\mathbb{E}[w^*]>1-\tau$, and for $\vec x\in\mathbb{R}^n_+$ with $\hat g(\vec x)\le0$,
+$\mathbb{E}[w^*Z(\vec x)]\le\hat g(\vec x)\,\mathbb{E}[w^*]\le(1-\tau)\hat g(\vec x)$.
+Finally, $\phi_j\le\phi^\kappa_j\le\phi^{\kappa'}_j$ for $\kappa\le\kappa'$ (the $\rho$-classes
+are nested) nests the feasible sets, giving
+$c^*(\tau)\le c^*_{\mathrm{DR}}(\tau)\le c^*_{\mathrm{Soyster}}$, nondecreasing in $\kappa$.
+
+\emph{(iv) Sign law.} Write $Y_s=(\mu+sD)^+$ with $d_u$ the $u$-quantile of $D$. Since
+$z\mapsto z^+$ is nondecreasing and continuous, $q_u(Y_s)=(\mu+s\,d_u)^+$, and the
+Acerbi integral representation gives
+\[
+\phi^\kappa(s)\;=\;\mathrm{CVaR}_\alpha(Y_s)\;=\;\kappa\!\int_{1-1/\kappa}^{1}
+(\mu+s\,d_u)^+\,du .
+\]
+Indeed, with $q^*$ from (i) ($F_{Y_s}(q^{*-})\le\alpha\le F_{Y_s}(q^*)$), the quantile
+coupling $Y_s\overset{d}{=}q_U(Y_s)$, $U\sim U(0,1)$, gives
+$\mathbb{E}[(Y_s-q^*)^+]=\int_0^1(q_u(Y_s)-q^*)^+du=\int_\alpha^1(q_u(Y_s)-q^*)\,du$ because
+$q_u\le q^*$ for $u<\alpha$ and $q_u\ge q^*$ for $u>\alpha$; hence
+$\kappa\int_\alpha^1q_u\,du=q^*+\kappa\,\mathbb{E}[(Y_s-q^*)^+]=\mathrm{CVaR}_\alpha(Y_s)$,
+valid for arbitrary laws --- in particular across the atom of $Y_s$ at $0$, where $q^*=0$ and
+the identity reads $\kappa\int_\alpha^1q_u\,du=\kappa\,\mathbb{E}[Y_s]$. The integrand is
+uniformly Lipschitz in $s$ with constant $\sup|D|=\bar D_j$ (the centered fluctuation is
+symmetric, each uniform term being centered at its midpoint); under genuine uncertainty $D$
+has a density positive on the interior of its (interval) support, so $u\mapsto d_u$ is
+strictly increasing and, for each $s>0$, the kink set $\{u:\mu+s\,d_u=0\}$ is at most a
+point; dominated convergence then gives
+$(\phi^\kappa)'(s)=\kappa\int_{1-1/\kappa}^1 d_u\,\mathbf 1\{\mu+s\,d_u>0\}\,du$. With
+$\beta(s)=\mu+s\bar D_j$ and $\beta'(s)=\bar D_j$, the quotient rule for
+$\eta_{\mathrm{DR}}=1-\phi^\kappa/\beta$ gives
+$\eta_{\mathrm{DR}}'=-(\,(\phi^\kappa)'\beta-\phi^\kappa\beta'\,)/\beta^2$, and per $u$ the
+integrand of $(\phi^\kappa)'\beta-\phi^\kappa\beta'$ factors exactly as in
+Proposition~\ref{prop:monotone}:
+\[
+d_u\mathbf 1\{\cdot>0\}(\mu+s\bar D_j)-(\mu+s\,d_u)\mathbf 1\{\cdot>0\}\bar D_j
+\;=\;\mathbf 1\{\mu+s\,d_u>0\}\;\mu\,(d_u-\bar D_j),
+\]
+whence $\eta_{\mathrm{DR}}'(s)=-\mu\,E^\kappa(s)/\beta(s)^2$ with the displayed
+$E^\kappa(s)\le0$ ($d_u\le\bar D_j$). Strictness: on the range
+$\mu+s\bar D_j>0$ one has $-\mu/s<\bar D_j$, and $F_D(t)<1$ for every $t<\bar D_j$ (the
+density is positive on a left neighbourhood of $\bar D_j$, even though it vanishes at the
+endpoint itself), so $d_u\uparrow\bar D_j$ and the violation set
+$\{u:d_u>-\mu/s\}\supseteq(u_0,1)$ for some $u_0<1$; its intersection with $(1-1/\kappa,1)$
+has positive measure since both intervals end at $1$, and $d_u<\bar D_j$ there (strictly
+increasing quantile), so $E^\kappa(s)<0$ and the sign is strict exactly when $\mu\ne0$; at
+$\mu=0$ the integrand vanishes identically ($\eta_{\mathrm{DR}}$ is scale-invariant there).
+At $\kappa=1$ the tail is all of $(0,1)$ and
+$E^1(s)=\mathbb{E}[(D-\bar D_j)\mathbf 1\{\mu+sD>0\}]=E_j(s)$, recovering
+Proposition~\ref{prop:monotone}. \hfill$\square$
 
 \section{The aggregate CDF: full statement and proof of Theorem~\ref{thm:FS}}
 \label{app:FS}

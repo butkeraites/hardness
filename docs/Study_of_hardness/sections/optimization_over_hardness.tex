@@ -366,6 +366,7 @@ multiplying through by the positive scalar $\hat g_j(\vec x^*)$ yields the displ
 \end{proof}
 
 \subsection{Worked numbers}
+\label{sec:opt-worked}
 
 All quantities below are produced by the seeded harness \texttt{experiments/eta\_opt.py}
 (artifact \texttt{experiments/results/eta\_opt.json}), which also verifies each theorem of this
@@ -401,8 +402,100 @@ by the Rockafellar--Uryasev representation \citep{RockafellarUryasev2000}, and s
 vanishes exactly where $\hat g_j\le0$, Theorem~\ref{thm:opt-quasiconcave}, parts (i)--(ii) of
 Theorem~\ref{thm:opt-rc}, and Theorem~\ref{thm:opt-maximin} survive the replacement of
 $P_{\mathrm{ref}}$ by the density band; in Theorem~\ref{thm:opt-rc}(iii) the reweighting class
-becomes $\{0\le w\le\kappa,\ \mathbb{E}[w]\le1\}$ with optimal
-$w^*=\kappa\,\mathbf 1\{Z>q^*\}$ at the $(1-1/\kappa)$-quantile $q^*$, so exact separation
-needs one closed-form quantile of the piecewise-polynomial CDF. We take up
-$\eta_{\mathrm{DR}}$ as a concrete extension in Section~\ref{sec:discussion}.
+becomes $\{0\le w\le\kappa,\ \mathbb{E}[w]\le1\}$ with the optimal weight $\kappa$ on
+$\{Z>q^*\}$ at the $(1-1/\kappa)$-quantile $q^*$ of $Z^+$ (a possible atom at $q^*$ takes
+fractional weight), so exact separation needs one closed-form quantile of the
+piecewise-polynomial CDF. We develop $\eta_{\mathrm{DR}}$ next.
 \end{remark}
+
+\subsection{Distributionally robust hardness}
+\label{sec:eta-dr}
+
+Every hardness value is a statement under the declared reference measure
+(Definition~\ref{def:refmeasure}); the natural robustification replaces $P_{\mathrm{ref}}$ by a
+band of measures around it. For $\kappa\ge1$ let
+\[
+\mathcal Q_\kappa\;=\;\bigl\{Q\ll P_{\mathrm{ref}}:\ dQ/dP_{\mathrm{ref}}\le\kappa\bigr\},
+\qquad
+\phi_j^\kappa(\vec x)\;:=\;\sup_{Q\in\mathcal Q_\kappa}\mathbb{E}_Q[Z_j(\vec x)^+],
+\qquad
+\eta_{\mathrm{DR},j}^\kappa\;:=\;1-\frac{\phi_j^\kappa}{\beta_j}\ \ (\beta_j>0),\quad
+:=1\ \text{otherwise},
+\]
+so that $\eta_{\mathrm{DR},j}^\kappa=\inf_{Q\in\mathcal Q_\kappa}
+\bigl(1-\mathbb{E}_Q[Z_j^+]/\beta_j\bigr)$: the brittleness $\beta_j$ is measure-free and stays
+fixed; only the truncated mean is robustified --- exactly the one quantity
+Lemma~\ref{lem:mvi} says the measure enters through. The aggregate is
+$\eta_{\mathrm{DR}}^\kappa:=\sum_jp_j\,\eta_{\mathrm{DR},j}^\kappa$ with the strictly positive
+weights of Definition~\ref{def:hardness}.
+
+\begin{theorem}[Distributionally robust hardness]
+\label{thm:eta-dr}
+Fix $\kappa\ge1$. Then:
+\emph{(i) (CVaR identity, convexity, closed form.)}
+$\phi_j^\kappa(\vec x)=\mathrm{CVaR}_{1-1/\kappa}\bigl(Z_j(\vec x)^+\bigr)$ under
+$P_{\mathrm{ref}}$ \citep{RockafellarUryasev2000,RockafellarUryasev2002}; $\phi_j^\kappa$ is
+finite and convex on $\mathbb{R}^n$; and, on $\mathbb{R}^n_+$, it is evaluated exactly by one
+quantile of the piecewise-polynomial CDF (e.g.\ bracketing among the $2^{K_j}$ breakpoints or
+bisection on the closed-form CDF) plus two evaluations of the $\int F$ machinery of
+Eq.~\eqref{eq:intF} --- one of which $\phi_j$ already requires --- still $\Theta(2^{K_j})$.
+\emph{(ii) (Sandwich, limit, endpoints.)}
+On $\mathbb{R}^n_+$: $\phi_j\le\phi_j^\kappa\le\min(\kappa\,\phi_j,\;\beta_j)$, hence
+$1-\kappa(1-\eta_j)\le\eta_{\mathrm{DR},j}^\kappa\le\eta_j$,
+$\eta_{\mathrm{DR},j}^\kappa\to\eta_j$ as $\kappa\downarrow1$,
+$\eta_{\mathrm{DR}}^\kappa\in[0,1]$, and $\eta_{\mathrm{DR}}^\kappa(\vec x)=1$ if and only if
+$\vec x$ is strongly feasible.
+\emph{(iii) (The optimization theory survives.)}
+On $\mathbb{R}^n_+$, $\phi_j^\kappa(\vec x)=0\iff\hat g_j(\vec x)\le0$, so, writing
+$S_j^\kappa(\tau):=\{\vec x\in\mathbb{R}^n_+:\eta_{\mathrm{DR},j}^\kappa(\vec x)\ge\tau\}$,
+Theorem~\ref{thm:opt-quasiconcave} (closed convex superlevel sets, with the same gluing),
+parts (i)--(ii) of Theorem~\ref{thm:opt-rc} (the counterpart
+$\mathrm{RC}_{\mathrm{DR}}(\tau)$ and its Soyster interpolation), and
+Theorem~\ref{thm:opt-maximin} hold with $\phi_j$ replaced by $\phi_j^\kappa$; moreover
+$\phi_j\le\phi_j^\kappa\le\phi_j^{\kappa'}$ for $\kappa\le\kappa'$ nests the feasible sets, so
+$c^*(\tau)\le c^*_{\mathrm{DR}}(\tau)\le c^*_{\mathrm{Soyster}}$, nondecreasing in $\kappa$.
+In Theorem~\ref{thm:opt-rc}(iii) the reweighting class becomes
+$\{0\le w\le\kappa,\ \mathbb{E}[w]\le1\}$ with optimal
+$w^*=\bigl(\kappa\,\mathbf 1\{Z_j>q^*\}+\gamma\,\mathbf 1\{Z_j=q^*\}\bigr)\mathbf 1\{Z_j>0\}$,
+where $q^*=\max\bigl(0,F_{Z_j}^{-1}(1-1/\kappa)\bigr)$ and $\gamma\in[0,\kappa]$ absorbs a
+possible atom at $q^*$ (under genuine interval uncertainty at the separation point the law is
+atomless and $w^*=\kappa\,\mathbf 1\{Z_j>q^*\}$ a.s.); every generated cut is again valid on
+the whole of $S_j^\kappa(\tau)$.
+\emph{(iv) (The width-monotonicity sign law carries.)}
+Under the centered enlargement of Proposition~\ref{prop:monotone} (midpoints fixed,
+half-widths scaled by $s$; $Z_j(s)=\mu_j+sD$ with $D$ the mean-zero fluctuation,
+$\bar D_j=\sup D>0$ --- which within the interval family already entails genuine interval
+uncertainty, Definition~\ref{def:genuine} --- and $d_u$ the $u$-quantile of $D$), at every
+$s>0$ with $\beta_j(s)>0$,
+\[
+\frac{d}{ds}\,\eta_{\mathrm{DR},j}^\kappa(s)\;=\;-\,\frac{\mu_j\,E_j^\kappa(s)}{\beta_j(s)^2},
+\qquad
+E_j^\kappa(s)\;=\;\kappa\!\int_{1-1/\kappa}^{1}\!\!\bigl(d_u-\bar D_j\bigr)\,
+\mathbf 1\{\mu_j+s\,d_u>0\}\,du\;\le\;0 ,
+\]
+so $\mathrm{sign}\,\bigl(\eta_{\mathrm{DR},j}^\kappa\bigr)'(s)=\mathrm{sign}(\mu_j)$ whenever
+$E_j^\kappa(s)\neq0$ --- and $E_j^\kappa(s)<0$ throughout the range $\beta_j(s)>0$, so the
+monotonicity is strict exactly when $\mu_j\ne0$; at $\mu_j=0$,
+$\eta_{\mathrm{DR},j}^\kappa$ is constant in $s$. The case $\kappa=1$ recovers
+Proposition~\ref{prop:monotone}.
+\end{theorem}
+
+\noindent\emph{Proof: Appendix~\ref{app:dr-proof}. Every clause is verified numerically by
+block T7 of the harness (exact CVaR against the numerically constructed extremal density;
+convexity segments; the sandwich; the $\kappa\to1$ limit; the gluing segment; both branches of
+the sign law; the $\mathrm{RC}_{\mathrm{DR}}$ solve).} On the farmer instance with
+$\kappa=3$, the robustified price-of-hardness curve is
+$c^*_{\mathrm{DR}}(0.5)=116{,}143$, $c^*_{\mathrm{DR}}(0.9)=147{,}545$,
+$c^*_{\mathrm{DR}}(0.99)=155{,}199$ --- uniformly above the $\mathrm{RC}(\tau)$ curve of
+\S\ref{sec:opt-worked} and still below the Soyster cost $156{,}050$: the band buys
+distributional robustness at a premium that the curve prices exactly.
+
+In the taxonomy of distributionally robust optimization, $\mathcal Q_\kappa$ is a density-band
+(likelihood-ratio) ambiguity set --- an $L^\infty$ constraint on $dQ/dP_{\mathrm{ref}}$, the
+dual representation of CVaR \citep{RockafellarUryasev2000}. Unlike the moment-based sets of
+\citet{WiesemannKuhnSim2014} or the $\phi$-divergence balls of \citet{BenTal2013}, the band
+keeps the worst case inside the closed-form family --- one quantile of the
+piecewise-polynomial CDF --- which is what lets every theorem above survive with its exact
+oracle intact. The residual honesty is unchanged in kind: $\mathcal Q_\kappa$ is itself
+centered on $P_{\mathrm{ref}}$, so $\eta_{\mathrm{DR}}$ robustifies \emph{around} the declared
+reference measure rather than dispensing with it.

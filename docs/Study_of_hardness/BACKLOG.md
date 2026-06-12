@@ -796,7 +796,7 @@ strongly recommended for a top venue, skippable for a strong-OR venue).
 
 ### E11-S20 — The mathematics
 - **AC:** for the density band Q_κ = {Q ≪ P_ref : dQ/dP_ref ≤ κ}, sup_Q E_Q[Z⁺] = CVaR_{1−1/κ}(Z⁺) under P_ref (Rockafellar–Uryasev); proved and re-derived: (i) convexity of x ↦ CVaR(Z_j(x)⁺); (ii) gluing survives (CVaR of Z⁺ = 0 ⟺ ĝ ≤ 0), so superlevel convexity, RC_DR(τ), maximin hold verbatim; (iii) φ ≤ φ^κ ≤ β hence η_DR ≤ η, equality as κ→1, η_DR = 1 ⟺ strong feasibility; (iv) closed form via piecewise-polynomial F_Z (VaR by per-piece root-finding, tail integral via ∫F machinery, Θ(2^K)); (v) width-monotonicity attempted — scoped honestly if the sign law does not carry. New subsection with appendix proofs; positioning sentence vs Wiesemann–Kuhn–Sim-style DRO with web-verified citations.
-- **Audit artifact:** `proofs/11-dr.md` + the manuscript subsection.
+- **Audit artifact:** `proofs/12-dr.md` + the manuscript subsection (numbered 12: `11-optimization.md` is the E9-S10 record).
 - **Depends on:** E9-S19
 - **Estimate:** L
 

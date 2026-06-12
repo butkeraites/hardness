@@ -17,7 +17,11 @@ Blocos (cada afirmacao da secao e re-verificada, nao assumida):
   T5  condicao KKT de razao de criticalidade no maximo de eta sob orcamento:
       (E[a_i 1{Z>0}] - (1-eta) abar_i)/c_i igualadas (newsvendor generalizado);
       canto -> desigualdade, interior -> igualdade.
-  T6  dual layer-cake: E[Z^+] = sup_{0<=w<=1} E[wZ], atingido em w*=1{Z>0}.
+  T6  dual layer-cake: E[Z^+] = sup_{0<=w<=1} E[wZ], atingido em w*=1{Z>0};
+      validade global dos cortes gerados pelo oraculo de separacao.
+  T7  eta_DR (kappa-banda de densidade): phi^kappa = CVaR_{1-1/kappa}(Z^+) exato
+      vs banda extremal MC; convexidade; sanduiche phi <= phi^kappa <= min(kappa phi,
+      beta); limite kappa->1; lei do sinal de largura; RC_DR(tau) no fazendeiro.
 
 Determinismo: os numeros-manchete (c*(tau), custo Soyster, tau* maximin) sao
 deterministicos (LP/SLSQP com partida fixa, sem RNG); os diagnosticos Monte-Carlo
@@ -352,16 +356,174 @@ def block_t6() -> Dict[str, Any]:
             "cut_worst_slack": round(float(worst_cut_slack), RD)}
 
 
+# ------------------------------------------------------------------ T7
+DR_KAPPA = 3.0                      # banda de densidade de referencia para RC_DR
+DR_TAUS = (0.50, 0.90, 0.99)
+
+
+def phi_kappa(c: LPIntervalConstraint, x: np.ndarray, kappa: float) -> float:
+    """phi^kappa = sup_{dQ/dP <= kappa} E_Q[Z^+] = CVaR_{1-1/kappa}(Z^+), exato.
+
+    Rockafellar-Uryasev: CVaR_alpha(Y) = q* + kappa E[(Y-q*)^+], q* = VaR_alpha(Y).
+    Para Y = Z^+: q* = max(0, F_Z^{-1}(alpha)) (bissecao na CDF fechada) e o integral
+    de cauda vem da mesma maquinaria int_0^T F (eq:intF):
+    E[(Z-q)^+] = (sup Z - q) - int_0^{sup Z} F + int_0^q F, q >= 0."""
+    g = ghat(c, x)
+    if g <= 0:
+        return 0.0
+    dist, _ = c.build_distribution(np.asarray(x, float))
+    alpha = 1.0 - 1.0 / kappa
+    qstar = max(0.0, float(dist.quantile(alpha)))
+    hi = dist.L + float(dist.r.sum())
+    tail = (hi - qstar) - dist.integral_F_0_T(hi) + dist.integral_F_0_T(qstar)
+    return qstar + kappa * max(tail, 0.0)
+
+
+def eta_dr(c: LPIntervalConstraint, x: np.ndarray, kappa: float) -> float:
+    g = ghat(c, x)
+    if g <= 0:
+        return 1.0
+    return 1.0 - phi_kappa(c, x, kappa) / g
+
+
+def _scaled_constraint(s: float) -> LPIntervalConstraint:
+    """C1 do fazendeiro com meias-larguras escaladas por s em torno dos centros fixos
+    (a parametrizacao da lei de monotonicidade): a1 ~ U[-2.5-0.5s, -2.5+0.5s]."""
+    return LPIntervalConstraint(np.array([-2.5 - 0.5 * s, -1.0]),
+                                np.array([-2.5 + 0.5 * s, -1.0]),
+                                -200.0, -200.0)
+
+
+def block_t7() -> Dict[str, Any]:
+    print("T7: eta_DR — CVaR exato vs banda extremal MC; convexidade; sanduiche; "
+          "limite kappa->1; lei do sinal; RC_DR(tau)")
+    rng = np.random.default_rng(SEED + 7)
+    x0 = np.array([80.0, 10.0, 50.0, 30.0, 300.0])
+
+    # (a) CVaR exato vs densidade extremal construida numericamente: kappa na pior
+    #     fracao 1/kappa da cauda de Z^+ (peso fracionario na fronteira).
+    ok_a, worst_rel = True, 0.0
+    for kappa in (1.5, 3.0, 10.0):
+        exact = phi_kappa(C2, x0, kappa)
+        Z = sample_Z(C2, x0, 600_000, rng)
+        Y = np.sort(np.maximum(Z, 0.0))[::-1]
+        N = Y.size
+        m = int(N / kappa)
+        frac = N / kappa - m
+        mc = kappa * (Y[:m].sum() + frac * (Y[m] if m < N else 0.0)) / N
+        rel = abs(exact - mc) / max(abs(exact), 1e-12)
+        worst_rel = max(worst_rel, rel)
+        if rel > 1e-2:
+            ok_a = False
+    p_a = check("CVaR fechado = sup_Q E_Q[Z^+] (banda extremal MC, 3 kappas)", ok_a,
+                f"pior erro rel {worst_rel:.2e}")
+
+    # (b) convexidade de phi^kappa em segmentos aleatorios
+    ok_b = True
+    for _ in range(80):
+        xa = rng.uniform(0, 400, size=5)
+        xb = rng.uniform(0, 400, size=5)
+        lam = rng.uniform()
+        for c in CONS:
+            pa, pb = phi_kappa(c, xa, DR_KAPPA), phi_kappa(c, xb, DR_KAPPA)
+            pm = phi_kappa(c, lam * xa + (1 - lam) * xb, DR_KAPPA)
+            if pm > lam * pa + (1 - lam) * pb + 1e-6 * (1 + abs(pa) + abs(pb)):
+                ok_b = False
+    p_b = check("phi^kappa convexa (80 segmentos x 3 restricoes)", ok_b)
+
+    # (c) sanduiche: phi <= phi^kappa <= min(kappa phi, beta); eta_DR em [1-k(1-eta), eta]
+    ok_c = True
+    for _ in range(200):
+        x = rng.uniform(0, 400, size=5)
+        for c in CONS:
+            g = ghat(c, x)
+            if g <= 0:
+                continue
+            phi = eta_phi(c, x)[1]
+            pk = phi_kappa(c, x, DR_KAPPA)
+            if not (phi - 1e-9 <= pk <= min(DR_KAPPA * phi, g) + 1e-7 * (1 + g)):
+                ok_c = False
+    p_c = check("phi <= phi^kappa <= min(kappa phi, beta) (200 pontos)", ok_c)
+
+    # (d) kappa -> 1: phi^kappa -> phi
+    pk1 = phi_kappa(C2, x0, 1.0 + 1e-4)
+    phi0 = eta_phi(C2, x0)[1]
+    rel_d = abs(pk1 - phi0) / phi0
+    p_d = check("limite kappa->1: phi^kappa -> phi", rel_d < 1e-3, f"err rel {rel_d:.2e}")
+
+    # (e) colagem/superniveis de eta_DR: segmento forte<->exposto (analogo do T2)
+    xs = np.array([150.0, 0, 120.0, 0, 400.0])
+    xe = np.array([60.0, 0, 120.0, 0, 400.0])
+    tau_g = eta_dr(C1, xe, DR_KAPPA)
+    ok_e = all(eta_dr(C1, t * xs + (1 - t) * xe, DR_KAPPA) >= tau_g - 1e-9
+               for t in np.linspace(0, 1, 41))
+    p_e = check("superniveis de eta_DR: gluing forte<->exposto", ok_e,
+                f"tau={tau_g:.4f}")
+
+    # (f) lei do sinal de largura para eta_DR: sign d(eta_DR)/ds = sign(mu)
+    #     (mesma parametrizacao da Prop. de monotonicidade; FD central em s)
+    h = 1e-4
+    signs_ok = True
+    details = []
+    for x1, mu_sign in ((85.0, -1.0), (75.0, +1.0)):   # mu = 200 - 2.5*x1
+        x = np.array([x1, 0.0])
+        for kappa in (1.5, DR_KAPPA):
+            for s in (0.6, 1.0, 1.4):
+                ep = eta_dr(_scaled_constraint(s + h), x, kappa)
+                em = eta_dr(_scaled_constraint(s - h), x, kappa)
+                d = (ep - em) / (2 * h)
+                details.append(round(float(d), RD))
+                if d * mu_sign <= 0:
+                    signs_ok = False
+    p_f = check("lei do sinal: sign(d eta_DR/ds) = sign(mu) (2 ramos x 2 kappas x 3 s)",
+                signs_ok)
+
+    # (g) RC_DR(tau) no fazendeiro: mais conservador que RC(tau), monotono, <= Soyster
+    x_soy, cost_soy = solve_soyster()
+
+    def solve_rc_dr(tau: float, x_init: np.ndarray) -> float:
+        cons = [{"type": "ineq",
+                 "fun": (lambda x, cj=cj: (1 - tau) * max(ghat(cj, x), 0.0)
+                         - phi_kappa(cj, x, DR_KAPPA))}
+                for cj in CONS]
+        cons.append({"type": "ineq", "fun": lambda x: 500.0 - LAND @ x})
+        r = minimize(lambda x: COST @ x, x_init, method="SLSQP", bounds=[(0, 1000)] * 5,
+                     constraints=cons, options={"maxiter": 400, "ftol": 1e-10})
+        return float(r.fun)
+
+    rc_costs = {tau: solve_rc_tau(tau, x_soy * 1.0)[1] for tau in DR_TAUS}
+    dr_costs = []
+    xprev = x_soy * 1.0
+    for tau in DR_TAUS:
+        ct = solve_rc_dr(tau, xprev)
+        dr_costs.append(ct)
+    ok_g = (all(dr_costs[i] <= dr_costs[i + 1] + 1e-3 for i in range(len(dr_costs) - 1))
+            and all(dr_costs[i] >= rc_costs[tau] - 1e-3 for i, tau in enumerate(DR_TAUS))
+            and dr_costs[-1] <= cost_soy * (1 + 1e-3))
+    p_g = check("RC_DR(tau): monotono, >= RC(tau), <= Soyster", ok_g,
+                "c*_DR=" + ", ".join(f"{v:,.0f}" for v in dr_costs))
+
+    return {"pass": all((p_a, p_b, p_c, p_d, p_e, p_f, p_g)),
+            "kappa": DR_KAPPA, "cvar_mc_worst_rel_err": round(float(worst_rel), RD),
+            "kappa_to_1_rel_err": round(float(rel_d), RD),
+            "sign_law_derivatives": details,
+            "dr_taus": list(DR_TAUS),
+            "rc_costs": [round(float(rc_costs[t]), RD) for t in DR_TAUS],
+            "rc_dr_costs": [round(float(v), RD) for v in dr_costs],
+            "soyster_cost": round(float(cost_soy), RD)}
+
+
 # ------------------------------------------------------------------ main
 def run() -> Dict[str, Any]:
     results: Dict[str, Any] = {
         "config": {"seed": SEED, "taus": list(TAUS), "rounding_decimals": RD,
                    "budget_loose_factor": BUDGET_LOOSE, "budget_tight_factor": BUDGET_TIGHT,
-                   "bisect_iters": BISECT_ITERS},
+                   "bisect_iters": BISECT_ITERS, "dr_kappa": DR_KAPPA},
         "T1": block_t1(), "T2": block_t2(), "T3": block_t3(),
-        "T4": block_t4(), "T5": block_t5(), "T6": block_t6(),
+        "T4": block_t4(), "T5": block_t5(), "T6": block_t6(), "T7": block_t7(),
     }
-    results["all_pass"] = all(results[k]["pass"] for k in ("T1", "T2", "T3", "T4", "T5", "T6"))
+    results["all_pass"] = all(results[k]["pass"]
+                              for k in ("T1", "T2", "T3", "T4", "T5", "T6", "T7"))
     return results
 
 
@@ -374,7 +536,7 @@ def main() -> int:
     if FAILURES:
         print("FALHAS:", FAILURES)
         return 1
-    print("Todos os blocos T1-T6 verificados.")
+    print("Todos os blocos T1-T7 verificados.")
     return 0
 
 

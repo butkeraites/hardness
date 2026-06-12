@@ -61,11 +61,48 @@
     "phi_mc": 59.99296,
     "sup_indicator": 59.99296
   },
+  "T7": {
+    "cvar_mc_worst_rel_err": 0.000727,
+    "dr_taus": [
+      0.5,
+      0.9,
+      0.99
+    ],
+    "kappa": 3.0,
+    "kappa_to_1_rel_err": 5e-05,
+    "pass": true,
+    "rc_costs": [
+      90333.333327,
+      130554.545452,
+      153497.821779
+    ],
+    "rc_dr_costs": [
+      116142.85714,
+      147545.160649,
+      155199.202646
+    ],
+    "sign_law_derivatives": [
+      -0.306373,
+      -0.110294,
+      -0.056273,
+      -0.612745,
+      -0.196759,
+      -0.080164,
+      0.255102,
+      0.124998,
+      0.063776,
+      0.127551,
+      0.0625,
+      0.036982
+    ],
+    "soyster_cost": 156050.0
+  },
   "all_pass": true,
   "config": {
     "bisect_iters": 20,
     "budget_loose_factor": 1.06,
     "budget_tight_factor": 0.93,
+    "dr_kappa": 3.0,
     "rounding_decimals": 6,
     "seed": 20260611,
     "taus": [

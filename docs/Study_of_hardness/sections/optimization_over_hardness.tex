@@ -42,6 +42,13 @@ rather than an exogenous tolerance --- and it is this endogeneity, the budget va
 exactly on the strong-feasibility boundary, that produces the two-branch gluing geometry of
 Theorem~\ref{thm:opt-quasiconcave}.
 
+Throughout, the distinction between reporting and design of \S\ref{sec:measure} is in force:
+the weighted scalar $\eta=\sum_jp_j\eta_j$ is the reporting measure the computational study
+tabulates, while every formulation in this section is built from the \emph{vector}
+$(\eta_j)_j$ --- componentwise thresholds $\eta_j(\vec x)\ge\tau_j$ or maximin hardness ---
+because weighted sums of ratios are not quasi-concave in general
+(\S\ref{sec:bg-convex-risk}); the design formulations need no weights.
+
 \paragraph{Standing assumptions and notation.}
 $X\subseteq\mathbb{R}^n_+$ is a polyhedron. For each constraint $j$ write
 $Z_j(\vec x)=\sum_i a_{ji}x_i-b_j$ for the violation under the reference measure of
@@ -111,6 +118,45 @@ below consumes, and it comes for free from the existing engine.
 
 \subsection{Hardness is quasi-concave: superlevel sets are convex}
 
+The geometric mechanism deserves its own statement; Figure~\ref{fig:opt-gluing} is the
+picture.
+
+\begin{lemma}[Convex gluing along a hyperplane]
+\label{lem:opt-gluing}
+Let $D\subseteq\mathbb{R}^n$ be convex, $h:D\to\mathbb{R}$ affine, and $\psi:D\to\mathbb{R}$
+convex, with $\psi(x)\le0$ for every $x\in D$ with $h(x)=0$. Then
+$\{x\in D: h(x)\le0\}\,\cup\,\{x\in D:\psi(x)\le0\}$ is convex.
+\end{lemma}
+\begin{proof}
+Take $x_1,x_2$ in the union; if both lie in the same member, the segment stays there (a
+halfspace intersected with $D$, resp.\ a convex sublevel set). Otherwise, say
+$h(x_1)\le0<h(x_2)$, so $\psi(x_2)\le0$. Since $h$ is affine, the segment crosses $\{h=0\}$ at
+a unique $x_0\in D$, where $\psi(x_0)\le0$ by hypothesis. On $[x_1,x_0]$, $h\le0$; on
+$[x_0,x_2]$, $\psi\le0$ by convexity from $\psi(x_0)\le0$ and $\psi(x_2)\le0$.
+\end{proof}
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[scale=0.85]
+  \fill[blue!12] (0,0) -- (2.2,0) -- (2.2,3.2) -- (0,3.2) -- cycle;            % protected
+  \fill[orange!15] (2.2,0) .. controls (3.0,1.0) and (3.4,2.4) .. (2.2,3.2)    % exposed sublevel
+                   -- cycle;
+  \draw[thick] (2.2,-0.2) -- (2.2,3.4) node[above] {$\hat g_j=0$};
+  \draw[thick,orange!60!black] (2.2,0) .. controls (3.0,1.0) and (3.4,2.4) .. (2.2,3.2)
+       node[midway,right] {$\psi_\tau=0$};
+  \node at (1.0,1.6) {\small $\hat g_j\le0$ ($\eta_j=1$)};
+  \node at (2.75,0.9) {\small $\psi_\tau\le0$};
+  \draw[very thick,red!70!black] (0.6,0.6) -- node[pos=0.71,below right] {\small $x_0$} (2.85,2.0);
+  \fill (0.6,0.6) circle (1.4pt) node[below left] {\small $x_1$};
+  \fill (2.85,2.0) circle (1.4pt) node[right] {\small $x_2$};
+  \fill (2.2,1.6) circle (1.4pt);
+\end{tikzpicture}
+\caption{The two branches of $S_j(\tau)$ and a mixed segment: the protected halfspace
+$\{\hat g_j\le0\}$ and the convex exposed branch $\{\psi_\tau\le0\}$ meet along
+$\{\hat g_j=0\}$, where $\phi_j=\beta_j=0$ forces $\psi_\tau=0$
+(Lemma~\ref{lem:opt-gluing}). Schematic; the curved boundary is piecewise polynomial.}
+\label{fig:opt-gluing}
+\end{figure}
+
 \begin{theorem}[Superlevel convexity, with gluing across the strong-feasibility boundary]
 \label{thm:opt-quasiconcave}
 For every $\tau\in[0,1]$ and every constraint $j$, the superlevel set
@@ -148,15 +194,10 @@ two convex sets intersected with the orthant.
 $\eta_j\ge\tau\iff\phi_j\le(1-\tau)\hat g_j\iff\psi_\tau\le0$: the exposed branch is exactly a
 convex sublevel set.
 
-\emph{Step 5 (mixed segments via the crossing point).} Segments within one piece are
-immediate. For a mixed segment $[\vec x_1,\vec x_2]$ with
-$\hat g_j(\vec x_1)\le0<\hat g_j(\vec x_2)$: $\hat g_j$ is affine on the segment with a sign
-change, so it has a unique zero $\vec x_0$ there (with $\vec x_0=\vec x_1$ if
-$\hat g_j(\vec x_1)=0$); membership of $\vec x_2$ in $S_j(\tau)$ with $\hat g_j(\vec x_2)>0$
-forces $\psi_\tau(\vec x_2)\le0$. Then $[\vec x_1,\vec x_0]\subseteq\{\hat g_j\le0\}$, and on
-$[\vec x_0,\vec x_2]$ the convex function $\psi_\tau$ satisfies
-$\psi_\tau(\vec x_0)=\phi_j(\vec x_0)-0=0$ (Lemma~\ref{lem:opt-cvx}(iv)) and
-$\psi_\tau(\vec x_2)\le0$, hence $\psi_\tau\le0$ on the whole subsegment.
+\emph{Step 5 (gluing).} Apply Lemma~\ref{lem:opt-gluing} with $D=\mathbb{R}^n_+$,
+$h=\hat g_j$, and $\psi=\psi_\tau$: the hypothesis ``$\psi_\tau\le0$ on $\{\hat g_j=0\}$'' is
+exactly Lemma~\ref{lem:opt-cvx}(iv) --- there $\phi_j=0$, so
+$\psi_\tau=\phi_j-(1-\tau)\cdot0=0$. The union is convex.
 
 \emph{Step 6 (wrap-up).} For $\tau\le0$ the superlevel set is all of $\mathbb{R}^n_+$ and for
 $\tau>1$ it is empty (Proposition~\ref{prop:bounded}), so all superlevel sets are convex and
@@ -297,6 +338,16 @@ $\partial\psi_{\tau_j}/\partial\tau_j=\hat g_j$ gives the sensitivity via the en
 under the stated uniqueness. Nonnegativity: $\lambda_j>0$ requires constraint $j$ active, which
 forces $\hat g_j(\vec x^*)>0$.
 \end{proof}
+
+\paragraph{What ``exact'' means.}
+Exactness here is deterministic evaluation of finite closed-form expressions: no Monte Carlo
+and no numerical integration enter the value or separation oracles. It does not mean
+polynomial-time bit-complexity --- per-constraint evaluation is $\Theta(2^{K_j})$ and \#P-hard
+in $K_j$ (Proposition~\ref{prop:cost-perconstraint}, Remark~\ref{rem:sharpP}) --- nor a
+rational closed form: the DR separation additionally performs one deterministic quantile solve
+on a piecewise-polynomial CDF (a root of a univariate polynomial on a bracketed piece). The
+outer cutting-plane scheme has the standard oracle-complexity guarantees, which we do not
+analyze here.
 
 \begin{remark}[What the duals are for]
 \label{rem:opt-duals}

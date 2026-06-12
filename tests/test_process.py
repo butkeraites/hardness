@@ -197,3 +197,31 @@ def test_abstract_contains_dr_qualifier():
     flat = re.sub(r"\s+", " ", m.group(1))
     assert "likelihood-ratio band" in flat, \
         "abstract missing the 'likelihood-ratio band' DR qualifier"
+
+
+# ---------------------------------------------------------------------------
+# (e) R7 manuscript grep gates (E14-P11)
+# ---------------------------------------------------------------------------
+
+def test_no_r7_banned_phrases():
+    """R7: a identidade foi reconstruida em torno do teorema de convexidade; o
+    enquadramento 'narrow' e a forma DRO nao-qualificada nao podem regressar."""
+    banned = re.compile(
+        r"contribution of the present paper is narrow"
+        r"|extends distributionally robustly",
+        re.IGNORECASE)
+    hits = [f"{i}: {line.strip()}"
+            for i, line in enumerate(_manuscript_text().splitlines(), 1)
+            if banned.search(line)]
+    assert not hits, f"R7-banned phrasing found in manuscript: {hits[:5]}"
+
+
+def test_abstract_contains_hyphenated_band_variant():
+    """R7 (reviewer 4.6): o abstract nomeia a variante DR como
+    'likelihood-ratio-band distributionally robust variant'."""
+    m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}",
+                  MAIN_TEX.read_text(), re.S)
+    assert m, "abstract not found"
+    flat = re.sub(r"\s+", " ", m.group(1))
+    assert "likelihood-ratio-band" in flat, \
+        "abstract missing the hyphenated 'likelihood-ratio-band' DR variant naming"

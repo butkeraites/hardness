@@ -239,6 +239,31 @@ $(\nabla\phi_j(\bar x)-(1-\tau_j)\overline a_j)^\top\vec x\le\mathbb E[b_j\mathb
 x)>0\}]-(1-\tau_j)\underline b_j$ — exactly the (c) coefficients of the three-case oracle
 spec now displayed in Theorem `thm:opt-rc`(iii). ✓
 
+## R7 re-derivation (E14-P3, 2026-06-12): the extracted gluing lemma
+
+**Lemma `lem:opt-gluing`.** $D\subseteq\mathbb R^n$ convex, $h:D\to\mathbb R$ affine,
+$\psi:D\to\mathbb R$ convex, $\psi\le0$ on $\{x\in D:h(x)=0\}$. Then
+$\{h\le0\}\cup\{\psi\le0\}$ (within $D$) is convex.
+
+*Fresh derivation.* Same-member segments: $\{h\le0\}\cap D$ is a halfspace intersected with a
+convex set; $\{\psi\le0\}\cap D$ is a convex sublevel set. Mixed segment, WLOG $h(x_1)\le0<
+h(x_2)$ (so $x_2\notin\{h\le0\}$ forces $x_2\in\{\psi\le0\}$): $t\mapsto h((1-t)x_1+tx_2)$ is
+affine from $\le0$ to $>0$, hence has a **unique** zero $t_0$ ($t_0=0$ iff $h(x_1)=0$; for
+$h(x_1)<0$ the affine map is injective on the relevant range), giving $x_0\in D$ (convexity of
+$D$) with $h(x_0)=0$, so $\psi(x_0)\le0$ by hypothesis. On $[x_1,x_0]$, $h$ is affine with both
+endpoint values $\le0$, hence $\le0$ throughout; on $[x_0,x_2]$, $\psi$ is convex with both
+endpoint values $\le0$, hence $\le0$ throughout (below the chord). ∎
+
+*Application audit (the refactor changes nothing).* In Theorem `thm:opt-quasiconcave`:
+$D=\mathbb R^n_+$ (convex ✓), $h=\hat g_j$ (affine ✓), $\psi=\psi_\tau=\phi_j-(1-\tau)\hat g_j$
+(convex by lem:opt-cvx(i) ✓); the lemma's hypothesis is supplied by **lem:opt-cvx(iv) and
+nothing else** (on $\{\hat g_j=0\}\cap\mathbb R^n_+$: $\phi_j=0$, so $\psi_\tau=0\le0$), per
+the plan's Do-NOT requirement. The previous inline Step-5 argument is the lemma's proof
+specialized to these data — no hypothesis was added or dropped; closedness and the
+exposed-branch equivalence are untouched. Numerical coverage unchanged: harness T2
+(500 random midpoints + the explicit strong↔exposed segment) and `check_proofs.check_gluing`
+(30 segments) both exercise exactly this statement.
+
 ## Findings log (hostile verification pass, 2026-06-12)
 
 Six independent verifier agents (one per result) + cross-reference and bibliography auditors;

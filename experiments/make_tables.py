@@ -229,6 +229,27 @@ def tab_cvrp_breadth() -> None:
     _write("tab_cvrp_breadth.tex", "\n".join(lines) + "\n")
 
 
+def tab_eta_opt() -> None:
+    """Curva preco-da-hardness de RC(tau) (secao Optimization over hardness, E9-S13)."""
+    res = _load("eta_opt.json")
+    if not res:
+        return
+    t3 = res["T3"]
+
+    def _money(v: float) -> str:
+        return f"{v:,.0f}".replace(",", "{,}")
+
+    taus = t3["taus"]
+    lines = [r"\begin{tabular}{l" + "c" * len(taus) + "c}", r"\hline",
+             r"$\tau$ & " + " & ".join(f"${t:g}$" for t in taus) +
+             r" & Soyster \\",
+             r"\hline",
+             r"$c^*(\tau)$ & " + " & ".join(_money(c) for c in t3["costs"]) +
+             f" & {_money(t3['soyster_cost'])}" + r" \\",
+             r"\hline", r"\end{tabular}"]
+    _write("tab_eta_opt.tex", "\n".join(lines) + "\n")
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     global CHECK_MODE
     args = list(sys.argv[1:] if argv is None else argv)
@@ -241,6 +262,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     tab_h3()
     tab_microgrid()
     tab_cvrp_breadth()
+    tab_eta_opt()
     if CHECK_MODE and _CHECK_FAILURES:
         print(f"FAIL: {len(_CHECK_FAILURES)} stale table(s): {', '.join(_CHECK_FAILURES)}")
         print("Run `python experiments/make_tables.py` and commit the regenerated tables.")

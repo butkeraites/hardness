@@ -23,6 +23,7 @@ EXPECTED_SOURCES = [
     "h3_oos.json",
     "case_microgrid.json",
     "case_cvrp_suite.json",
+    "eta_opt.json",
 ]
 
 
@@ -41,8 +42,11 @@ def test_manuscript_tables_match_artifacts():
 def test_every_emitted_table_is_input_by_main_tex():
     """Toda tabela emitida deve ser consumida via \\input pelo main.tex — uma tabela
     gerada mas nao impressa foi exatamente o buraco da R2 (a companion de magnitude
-    existia e nao era citada; a cvrp-breadth existia e a impressa era hardcoded)."""
+    existia e nao era citada; a cvrp-breadth existia e a impressa era hardcoded).
+    Secoes \\input-adas por main.tex (sections/*.tex) contam como parte dele."""
     main_tex = (TABLES.parent / "main.tex").read_text()
+    for sec in sorted((TABLES.parent / "sections").glob("*.tex")):
+        main_tex += sec.read_text()
     emitted = sorted(p.stem for p in TABLES.glob("*.tex"))
     # a tabela de non-ranking e citada em caption (numeros ja impressos na caption da
     # Table 3); nao precisa de \input proprio

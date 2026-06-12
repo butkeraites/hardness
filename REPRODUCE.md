@@ -87,6 +87,7 @@ scenario set). H1/H3/H4 chance rows regenerate under the same master seeds above
 | Artifact | Master seed(s) | Notes |
 |---|---|---|
 | CVRP full-instance tier, heuristic pool (`experiments/case_cvrp.py --full-heuristic` → full-tier entry of `results/case_cvrp_suite.json`) | `20260613` | `FULL_POOL_SEED = 20260613` drives the no-MILP route pool on the full A-n32-k05 (Clarke–Wright savings noise, relocate/swap moves and pool-member picks, across the protection-level spectrum `FULL_PROTECTION_LEVELS`); scoring reuses `HARD_SEED`/`GT_SEED` above via the structure-aware sparse sampler (same box/independence; only interval-width cells are drawn). The flag updates ONLY the suite JSON's full-tier entry, in place. |
+| Optimization-over-hardness harness (`experiments/eta_opt.py` → `results/eta_opt.json`, `tables/tab_eta_opt.tex`) | `20260611` | `SEED = 20260611`; each Monte-Carlo diagnostic block uses its own `default_rng(SEED + block)` (T1→+1, T2→+2, T5→+5, T6→+6), so block order does not affect draws. The headline numbers (price-of-hardness curve `c*(τ)`, Soyster cost, maximin `τ*`) are RNG-free (HiGHS LP + SLSQP from fixed starts). Artifact values rounded to 6 dp (cross-arch); gated by `tests/test_eta_opt.py` + `make_tables.py --check`. |
 
 The generated `experiments/data/instances.json` is git-ignored (regenerable from the master seed via
 `python experiments/generate.py`); the manifest of per-instance hashes is committed.

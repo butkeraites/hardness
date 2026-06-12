@@ -167,6 +167,16 @@ work (\S\ref{sec:discussion}).
         in Agda against an explicitly axiomatized integration interface (Appendix~\ref{app:repro}
         states the exact scope); all propositions are verified by a seeded numerical
         cross-check harness.
+  \item \textbf{An optimization theory} (\S\ref{sec:opt-hardness}): the per-constraint
+        superlevel sets $\{\eta_j\ge\tau\}$ are closed and convex --- a gluing argument across
+        the strong-feasibility boundary, where the truncated mean vanishes together with its
+        normalizer --- so hardness admits a $\tau$-hardness robust counterpart
+        $\mathrm{RC}(\tau)$ that is a convex program interpolating continuously from the
+        unprotected problem to Soyster's worst-case counterpart, maximin hardness solvable by
+        bisection on convex feasibility problems with an exact closed-form separation oracle,
+        single-ratio maximization convex after a Charnes--Cooper transformation, and dual
+        prices: a per-constraint marginal cost of severity protection, an adversarial
+        reweighting supported on the violation event, and a criticality-ratio allocation law.
   \item \textbf{A computational study under a committed analysis plan}
         (\S\ref{sec:hardness-01lp}): divergence from seven baselines with the closed-form
         weighted engine (hypothesis H1; six on the feasible-pool protocol of
@@ -182,8 +192,9 @@ work (\S\ref{sec:discussion}).
 \end{enumerate}
 The remainder reviews related work (\S\ref{sec:background}), defines the measure and its
 variants (\S\ref{sec:measure}), develops the closed forms and complexity statements
-(\S\ref{sec:closedform}), establishes the properties (\S\ref{sec:blockC}), reports the
-computational study (\S\ref{sec:hardness-01lp}), and discusses limitations and conclusions
+(\S\ref{sec:closedform}), establishes the properties (\S\ref{sec:blockC}), develops the
+optimization theory (\S\ref{sec:opt-hardness}), reports the computational study
+(\S\ref{sec:hardness-01lp}), and discusses limitations and conclusions
 (\S\ref{sec:discussion}--\ref{sec:blockE}).
 
 \section{Background and related work}
@@ -1406,6 +1417,8 @@ These properties make $\eta(x)$ a normalized severity scale anchored at strong f
 a dimensionless invariant that allows consistent comparison across models and uncertainty
 regimes, resolving solutions that the categorical classes tie.
 
+\input{sections/optimization_over_hardness}
+
 \section{Computational study}
 \label{sec:hardness-01lp}
 
@@ -1414,6 +1427,7 @@ The computational study evaluates $\eta(x)\in[0,1]$ on the interval $0$--$1$ pro
 at the strong-feasibility endpoint of their categorical classification.
 
 \subsection{Overview}
+\label{sec:study-overview}
 
 We evaluate hardness on seeded interval-LP instances generated across a grid of size, density, and
 uncertainty width (continuous and $0$--$1$ variables; uncertain right-hand side and uncertain matrix).
@@ -1545,7 +1559,7 @@ under misspecified ones.}
 Low $\tau_b$ against a baseline shows only that $\eta$ orders solutions \emph{differently}; the
 decisive comparison is $\tau_b$(measure, ground truth) for \emph{every} measure, side by side.
 Tables~\ref{tab:headtohead}--\ref{tab:headtoheadnorm} report it under the three declared
-ground-truth families of \S6.1 --- realized violation \emph{rate}, realized raw
+ground-truth families of \S\ref{sec:study-overview} --- realized violation \emph{rate}, realized raw
 \emph{magnitude}, and realized \emph{normalized} magnitude: for each measure, the median
 per-instance Kendall $\tau_b$ between the measure's ranking and the realized ranking, where the
 Monte-Carlo oracle draws from the uniform reference measure \emph{and} from each misspecified
@@ -1710,7 +1724,7 @@ table, and figure — regenerates from one seeded script.
 
 \paragraph{The signed law, confirmed in both directions.}
 Table~\ref{tab:blockB-summary} reports the per-cell stratified means together with the
-strongly-feasible candidate share (the calibration column of \S6.1; the instance-level
+strongly-feasible candidate share (the calibration column of \S\ref{sec:study-overview}; the instance-level
 weak/strong existence rates are $1.00$ throughout this grid and live in the artifact). Two
 sweeps are
 run: a \emph{field} sweep, in which candidate pools are re-solved at every width (pool composition

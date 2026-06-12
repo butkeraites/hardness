@@ -677,7 +677,7 @@ executable check, and the seeded harness + tables regenerating every number quot
 ### E9-S10 — Re-derive and harden the draft section
 - **Intent:** turn `sections/optimization_over_hardness.tex` (verified prototype draft) into manuscript-grade material.
 - **AC:** every displayed identity re-derived (gluing via φ_j(x)=0 ⟺ ĝ_j(x)≤0; criticality-ratio law via ∇(φ/ĝ) = (∇φ − (1−η)ā)/ĝ); hypotheses hardened (closedness of S_j(τ) via lower semicontinuity or restricted to the genuine-uncertainty region citing `prop:continuity`; cone(X°) defined precisely with recovery x\* = y\*/t\*; Slater condition stated for the KKT system); cross-references reconciled to audited labels (`prop:perconstraint` → `prop:cost-perconstraint`; `eq:intF` verified as the ∫F closed form); sum-of-ratios honesty paragraph kept.
-- **Audit artifact:** `docs/Study_of_hardness/proofs/10-optimization.md` recording the re-derivations + the section diff.
+- **Audit artifact:** `docs/Study_of_hardness/proofs/11-optimization.md` recording the re-derivations + the section diff (numbered 11: `10-axioms.md` already existed when the plan was written).
 - **Depends on:** —
 - **Estimate:** M
 

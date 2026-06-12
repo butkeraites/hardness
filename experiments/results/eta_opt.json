@@ -1,0 +1,78 @@
+{
+  "T1": {
+    "convexity_segments": 120,
+    "grad_oracle_max_err": 5.6e-05,
+    "pass": true
+  },
+  "T2": {
+    "gluing_tau": 0.375,
+    "pass": true,
+    "segments": 500,
+    "worst_slack": 0.0
+  },
+  "T3": {
+    "costs": [
+      90333.333327,
+      130554.545454,
+      153497.820702,
+      155794.739079
+    ],
+    "gap_at_tau_max": 0.001636,
+    "pass": true,
+    "soyster_cost": 156050.0,
+    "taus": [
+      0.5,
+      0.9,
+      0.99,
+      0.999
+    ]
+  },
+  "T4": {
+    "budget_loose_factor": 1.06,
+    "budget_tight_factor": 0.93,
+    "pass": true,
+    "tau_star_loose": 0.999999,
+    "tau_star_tight": 0.957182
+  },
+  "T5": {
+    "corner_eta": 0.75,
+    "corner_ratios": [
+      -0.004155,
+      -0.001047
+    ],
+    "corner_z": [
+      80.0,
+      0.0
+    ],
+    "interior_eta": 0.950617,
+    "interior_spread": 0.001186,
+    "interior_z": [
+      31.914959,
+      25.531856
+    ],
+    "pass": true
+  },
+  "T6": {
+    "cut_eta_xhat": 0.571429,
+    "cut_p_viol": 0.857675,
+    "cut_tau": 0.8,
+    "cut_worst_slack": 2.84617,
+    "pass": true,
+    "phi_mc": 59.99296,
+    "sup_indicator": 59.99296
+  },
+  "all_pass": true,
+  "config": {
+    "bisect_iters": 20,
+    "budget_loose_factor": 1.06,
+    "budget_tight_factor": 0.93,
+    "rounding_decimals": 6,
+    "seed": 20260611,
+    "taus": [
+      0.5,
+      0.9,
+      0.99,
+      0.999
+    ]
+  }
+}

@@ -766,6 +766,7 @@ gates are active in CI (Phases 0 and 4 of `R5_PLAN.md`).
 - **Audit artifact:** the decision note (+ title diff if accepted).
 - **Depends on:** —
 - **Estimate:** S
+- **Status: DONE** (Renan confirmed 2026-06-12: suggested title adopted; main.tex \title updated).
 
 ### E10-S40 — Grep gates in CI
 - **AC:** a test (or `repro_check.py` extension) failing on `submitted version|revised analysis|the revision computes` in main.tex; failing if `hidelinks` absent; failing on the negated sign pattern near `eta_j'`.

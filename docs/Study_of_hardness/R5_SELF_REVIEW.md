@@ -46,8 +46,9 @@ identity is asserted *as displayed* by an executable check (`check_proofs.py` mo
 - [x] **Agda demoted from abstract** — absent from the abstract; one short clause in each
   contribution list; one sentence-scale scope statement in the reproducibility appendix
   (R5-S31).
-- [ ] **Subtitle disambiguating "hardness"** — DEFERRED to Renan (E10-S06; suggested title
-  recorded in BACKLOG; non-blocking per plan).
+- [x] **Subtitle disambiguating "hardness"** — adopted (Renan, 2026-06-12): "Hardness in
+  Linear Programming under Interval Uncertainty: A Brittleness-Normalized Expected-Violation
+  Measure and its Optimization".
 - [x] **Farmer compressed, microgrid promoted** — R5-S30 (farmer ≈1 p. in main text, rest in
   Appendix `app:farmer`) + R5-S14 (microgrid optimization epilogue: the diversified mix
   emerges as the maximin optimizer; dual prices identify the summer peak).
@@ -90,7 +91,6 @@ identity is asserted *as displayed* by an executable check (`check_proofs.py` mo
 - [x] `REPRODUCE.md` — eta_opt seed-registry row added (E9-S13); no other toolchain change.
 
 ## Open items, deliberately not closed here
-- **E10-S06 title/subtitle** — Renan's call; suggested wording in BACKLOG.
 - **Page budget** — main text is 50 pp against the plan's ≤40 target after the prescribed
   cuts (the R5 round itself added ~9 pp of theory). Further cuts need unprescribed surgery
   on §§2–5 or the remaining study subsections — Renan's call.

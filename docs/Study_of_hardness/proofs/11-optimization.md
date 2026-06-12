@@ -197,6 +197,48 @@ for affine ratios* (Freund–Jarre; Schaible–Shi); no hardness claim for the $
 
 ---
 
+## R6 re-derivations (E13-A2 / E13-B1 / E13-B2, 2026-06-12)
+
+**B1 Step-6 remark — the plan's drafted nonconvexity claim is FALSE; no witness exists.**
+The R6 plan drafted a remark asserting that for a normalizer "not vanishing on the
+strong-feasibility boundary (e.g. a positive affine $h$)" the analogue of $S_j(\tau)$ —
+$\{\hat g_j\le0\}\cup\{\phi_j\le(1-\tau)h\}$ — loses convexity ("the mixed-segment argument
+fails ... convexity of the union is no longer guaranteed"). Re-derivation: with $C=\{\phi_j\le
+(1-\tau)h\}$ convex (sublevel of the convex $\phi_j-(1-\tau)h$) and $h\ge0$ on
+$\{\hat g_j=0\}$, every mixed segment's crossing point $x_0$ satisfies
+$\phi_j(x_0)=0\le(1-\tau)h(x_0)$, so $x_0\in C$ and convexity of $C$ carries $[x_0,x_2]
+\subseteq C$ — **the union is convex**. Stronger: for $h>0$ everywhere, $A=\{\hat g_j\le0\}
+\subseteq C$ (since $\phi_j=0$ there), so the superlevel set is the single convex sublevel set
+$C$ and no union arises at all; with the case-split score the same chord argument
+($\psi_h(x_0)=-(1-\tau)h(x_0)<0$ strictly, $\psi_h(x_2)\le0$, convex-below-chord) closes the
+mixed segment. Hence the plan's anticipated fallback applies: the committed
+Remark `rem:opt-gluing` states the truthful content — exogenous normalizers make convexity
+*immediate* (one-piece sublevel sets); the theorem's content is that convexity *survives* the
+vanishing denominator, the crossing-point equality $0=0$ being the load-bearing step; what
+endogeneity buys is calibration and the dial, not convexity. T8 was NOT added (the plan
+permits it only for a found counterexample; none exists).
+
+**A2 endogenous-ICC sentence — the drafted recovery contrast is not clean.** The plan's
+draft: "an exogenous-ρ ICC feasible set is convex but cannot recover strong feasibility at
+any finite ρ, while RC(τ) reaches Soyster exactly in the limit τ→1." Re-derivation:
+$\{\phi_j\le\rho\}\downarrow\{\phi_j\le0\}=\{\hat g_j\le0\}$ as $\rho\downarrow0$ — the
+exogenous family also reaches the Soyster set at its budget endpoint, exactly as RC(τ) does
+at $\tau=1$; at interior parameters both contain Soyster strictly. The committed sentence
+keeps the true distinctions: endogeneity (budget $(1-\tau)\beta_j(x)$ scales with the
+solution's own exposure), the dimensionless bounded dial with exact endpoints uniform across
+constraints, and the geometry (the endogenous budget vanishes on the boundary, making the
+superlevel set a two-branch union whose convexity is the gluing rather than a one-piece
+sublevel argument). The plan's own AC ("no claim that ICC sets are non-convex") is honored.
+
+**B2 oracle cut constant — re-derived.** The generated cut is
+$\mathbb E[w^*Z_j(\vec x)]\le(1-\tau_j)\hat g_j(\vec x)$ with $w^*=\mathbf 1\{Z_j(\bar
+x)>0\}$. Expanding both sides in $\vec x$: LHS $=\mathbb E[a_jw^*]^\top\vec x-\mathbb
+E[b_jw^*]=\nabla\phi_j(\bar x)^\top\vec x-\mathbb E[b_j\mathbf 1\{Z_j(\bar x)>0\}]$; RHS
+$=(1-\tau_j)(\overline a_j^\top\vec x-\underline b_j)$. Collecting:
+$(\nabla\phi_j(\bar x)-(1-\tau_j)\overline a_j)^\top\vec x\le\mathbb E[b_j\mathbf 1\{Z_j(\bar
+x)>0\}]-(1-\tau_j)\underline b_j$ — exactly the (c) coefficients of the three-case oracle
+spec now displayed in Theorem `thm:opt-rc`(iii). ✓
+
 ## Findings log (hostile verification pass, 2026-06-12)
 
 Six independent verifier agents (one per result) + cross-reference and bibliography auditors;

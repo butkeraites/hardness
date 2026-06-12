@@ -24,7 +24,9 @@ The preceding sections treat $\eta$ as a \emph{score}: a solution is given, and 
 This section treats $\eta$ as an \emph{objective and a constraint}: we show that the interval-LP
 structure makes hardness optimization convex in the formulations a designer actually needs, that the
 resulting robust counterpart interpolates continuously between the unprotected problem and Soyster's
-worst-case counterpart, and that its dual variables carry decision-relevant information --- a price of
+worst-case counterpart, and that at regular optima --- the constraint qualification and
+active-constraint differentiability stated in Theorem~\ref{thm:opt-rc}(iv) --- its multipliers
+admit a decision-relevant interpretation: a price of
 severity protection per constraint, an adversarial reweighting supported exactly on the violation
 event, and an equalization law for budget allocation. The single structural fact driving everything
 is elementary but, to our knowledge, unexploited in this role: \emph{the truncated mean
@@ -124,35 +126,67 @@ every step holds for arbitrary, possibly degenerate $Z_j$.
 \end{theorem}
 
 \begin{proof}
-The set equality holds pointwise on both branches: for $\beta_j>0$ it is
-Lemma~\ref{lem:mvi}; for $\beta_j=0$, $\eta_j=1\ge\tau$ always while
-$\phi_j=0\le(1-\tau)\cdot0$. \emph{Closedness:} $\phi_j$ is continuous
-(Lemma~\ref{lem:opt-cvx}(i)) and $\beta_j=[\hat g_j]^+$ is continuous, so $S_j(\tau)$ is the
-intersection of $\mathbb{R}^n_+$ with a sublevel set of a continuous function. (Note $\eta_j$
-itself need not be continuous at the degenerate exactly-tight corner of
-Proposition~\ref{prop:continuity}; the closed-set characterization through $\phi_j$ and
-$\beta_j$ sidesteps this.) \emph{Convexity:} write $\psi_\tau:=\phi_j-(1-\tau)\hat g_j$ (convex,
-by Lemma~\ref{lem:opt-cvx}). On $\{\hat g_j>0\}$, $\eta_j\ge\tau\iff\psi_\tau\le0$; on
+\emph{Step 1 (objects and the set identity).} The relevant objects are the truncated mean
+$\phi_j$, the un-truncated worst case $\hat g_j$ --- the essential supremum of $Z_j$ on the
+orthant --- and $\beta_j=[\hat g_j]^+$. The displayed set equality holds pointwise on both
+branches: for $\beta_j>0$ it is Lemma~\ref{lem:mvi}; for $\beta_j=0$, $\eta_j=1\ge\tau$ always
+while $\phi_j=0\le(1-\tau)\cdot0$.
+
+\emph{Step 2 (convexity, affinity, closedness).} $\phi_j$ is finite convex, hence continuous,
+and $\hat g_j$ is affine (Lemma~\ref{lem:opt-cvx}(i)); $\beta_j=[\hat g_j]^+$ is continuous,
+so $S_j(\tau)$ is the intersection of $\mathbb{R}^n_+$ with a sublevel set of a continuous
+function: closed. (Note $\eta_j$ itself need not be continuous at the degenerate
+exactly-tight corner of Proposition~\ref{prop:continuity}; the characterization through
+$\phi_j$ and $\beta_j$ sidesteps this.)
+
+\emph{Step 3 (branch split).} Write $\psi_\tau:=\phi_j-(1-\tau)\hat g_j$, convex by Step 2. On
 $\{\hat g_j\le0\}$, $\eta_j=1\ge\tau$ always, so
-$S_j(\tau)=\bigl(\{\hat g_j\le0\}\cup\{\psi_\tau\le0\}\bigr)\cap\mathbb{R}^n_+$, a union of two
-convex sets intersected with the orthant. Convexity of the union: segments within one piece are
+$S_j(\tau)=\bigl(\{\hat g_j\le0\}\cup\{\psi_\tau\le0\}\bigr)\cap\mathbb{R}^n_+$, a union of
+two convex sets intersected with the orthant.
+
+\emph{Step 4 (exposed branch).} On $\{\hat g_j>0\}$,
+$\eta_j\ge\tau\iff\phi_j\le(1-\tau)\hat g_j\iff\psi_\tau\le0$: the exposed branch is exactly a
+convex sublevel set.
+
+\emph{Step 5 (mixed segments via the crossing point).} Segments within one piece are
 immediate. For a mixed segment $[\vec x_1,\vec x_2]$ with
-$\hat g_j(\vec x_1)\le0<\hat g_j(\vec x_2)$: since $\hat g_j$ is affine on the segment with
-$\hat g_j(\vec x_1)\le0<\hat g_j(\vec x_2)$, it has a unique zero $\vec x_0$ there (with
-$\vec x_0=\vec x_1$ if $\hat g_j(\vec x_1)=0$); membership of $\vec x_2$ in $S_j(\tau)$ with
-$\hat g_j(\vec x_2)>0$ forces $\psi_\tau(\vec x_2)\le0$. Then
-$[\vec x_1,\vec x_0]\subseteq\{\hat g_j\le0\}$, and on $[\vec x_0,\vec x_2]$ the convex function
-$\psi_\tau$ satisfies $\psi_\tau(\vec x_0)=\phi_j(\vec x_0)-0=0$
-(Lemma~\ref{lem:opt-cvx}(iv)) and $\psi_\tau(\vec x_2)\le0$, hence $\psi_\tau\le0$ on the whole
-subsegment. For $\tau\le0$ the superlevel set is all of $\mathbb{R}^n_+$ and for $\tau>1$ it is
-empty (Proposition~\ref{prop:bounded}), so all superlevel sets are convex and $\eta_j$,
-$\min_j\eta_j$ are quasi-concave; superlevel sets of $\min_j\eta_j$ are intersections of the
-$S_j$.
+$\hat g_j(\vec x_1)\le0<\hat g_j(\vec x_2)$: $\hat g_j$ is affine on the segment with a sign
+change, so it has a unique zero $\vec x_0$ there (with $\vec x_0=\vec x_1$ if
+$\hat g_j(\vec x_1)=0$); membership of $\vec x_2$ in $S_j(\tau)$ with $\hat g_j(\vec x_2)>0$
+forces $\psi_\tau(\vec x_2)\le0$. Then $[\vec x_1,\vec x_0]\subseteq\{\hat g_j\le0\}$, and on
+$[\vec x_0,\vec x_2]$ the convex function $\psi_\tau$ satisfies
+$\psi_\tau(\vec x_0)=\phi_j(\vec x_0)-0=0$ (Lemma~\ref{lem:opt-cvx}(iv)) and
+$\psi_\tau(\vec x_2)\le0$, hence $\psi_\tau\le0$ on the whole subsegment.
+
+\emph{Step 6 (wrap-up).} For $\tau\le0$ the superlevel set is all of $\mathbb{R}^n_+$ and for
+$\tau>1$ it is empty (Proposition~\ref{prop:bounded}), so all superlevel sets are convex and
+$\eta_j$, $\min_j\eta_j$ are quasi-concave; superlevel sets of $\min_j\eta_j$ are
+intersections of the $S_j$. Remark~\ref{rem:opt-gluing} isolates what the normalization
+contributes to this argument.
 \end{proof}
 
-The gluing step is where the brittleness normalization earns its keep: the two branches meet exactly
-on the strong-feasibility boundary, where the truncated mean vanishes \emph{together with} its
-normalizer, so the union is seamless. The weighted score $\sum_j p_j\eta_j$, by contrast, is a sum of
+\begin{remark}[What the gluing establishes]
+\label{rem:opt-gluing}
+For an \emph{exogenous} normalizer the convexity is immediate and no gluing arises: with a
+fixed budget $\rho>0$, or any affine $h$ positive on the region of interest, the score
+$1-\phi_j/h$ has superlevel sets $\{\phi_j\le(1-\tau)h\}$ --- single sublevel sets of a
+convex function. The brittleness normalization is the case such arguments do not cover: the
+denominator $\beta_j=[\hat g_j]^+$ vanishes exactly on the strong-feasibility boundary, the
+score is defined by cases there, and $S_j(\tau)$ is a genuine union of two pieces. The
+content of the theorem is that the union is nevertheless convex, and Step~5 uses precisely
+the simultaneous vanishing $\phi_j=\beta_j=0$ on $\{\hat g_j=0\}$: at the crossing point the
+exposed-branch inequality holds as the equality $0=0$ --- the weakest admissible value ---
+and convexity of $\psi_\tau$ then carries it along the rest of the segment. Thus the
+normalization is essential to the geometry --- both $\phi_j$ and $\beta_j$ vanish on the
+strong-feasibility boundary, making the protected and exposed branches join convexly ---
+while what it buys over the exogenous family is not convexity (both families are convex) but
+the calibration of Theorem~\ref{thm:axioms} and the dial of \S\ref{sec:bg-convex-risk}: a
+dimensionless $\tau$ with exact endpoints, an admissible violation that scales with the
+solution's own exposure, and an optimization variable that is the same calibrated measure
+used in the scoring role.
+\end{remark}
+
+The weighted score $\sum_j p_j\eta_j$, by contrast, is a sum of
 ratios and is \emph{not} quasi-concave in general; its global maximization belongs to the
 sum-of-ratios class, NP-hard in general already for ratios of affine functions
 \citep{FreundJarre2001,SchaibleShi2003} --- we make no hardness claim for the $\eta$ instances
@@ -172,7 +206,9 @@ with the convention that the infimum over an empty feasible set is $+\infty$.
 
 \begin{theorem}[A convex interpolation from no protection to Soyster]
 \label{thm:opt-rc}
-(i) $\mathrm{RC}(\tau)$ is a convex program for every $\tau\in[0,1)^m$, and its feasible sets are
+(i) $\mathrm{RC}(\tau)$ is an \emph{exact-oracle convex program} for every $\tau\in[0,1)^m$
+--- convex optimization with closed-form value and separation oracles, not a conic or
+tractable-reformulation claim --- and its feasible sets are
 nested and nonincreasing in $\tau$ (componentwise), so the optimal value $c^*(\tau)$ is
 nondecreasing --- the \emph{price-of-hardness curve}. (ii) At $\tau=\mathbf 0$ the hardness
 constraints are vacuous; as $\tau_j\uparrow1$,
@@ -190,7 +226,8 @@ $\phi_j(\vec x)=\sup\{\mathbb{E}[w\,Z_j(\vec x)]:\ w:\mathcal V\to[0,1]\ \text{m
 (1-\tau_j)\bigl(\hat g_j(\vec x)\bigr)
 \quad\text{for all such } w,
 \]
-valid on $\{\hat g_j\ge0\}$ --- never present this system as describing the full $S_j(\tau_j)$.
+the semi-infinite system describes $S_j(\tau_j)\cap\{\hat g_j\ge0\}$; the full superlevel set
+is its union with the Soyster half-space $\{\hat g_j\le0\}$.
 The most violated row at $\hat{\vec x}$ is $w^*=\mathbf 1\{Z_j(\hat{\vec x})>0\}$, whose
 coefficients $(\nabla\phi_j(\hat{\vec x}),\ \mathbb{E}[b_j\mathbf 1\{Z_j>0\}])$ are closed-form,
 so separation is exact and cutting-plane schemes run with no sampling. Moreover, although a
@@ -202,7 +239,14 @@ $\phi_j\le\hat g_j\Pr(Z_j>0)$ forces $p:=\Pr(Z_j(\hat{\vec x})>0)>1-\tau_j$, and
 $\vec x\in\mathbb{R}^n_+$ with $\hat g_j(\vec x)\le0$ one has
 $\mathbb{E}[Z_j(\vec x)\,w^*]\le\hat g_j(\vec x)\,p\le(1-\tau_j)\hat g_j(\vec x)$ --- so the cut
 holds on both branches, and the union set $S_j(\tau_j)$ admits an exact separation oracle
-despite its two-piece description. (iv) Call $\vec x^*$ a \emph{regular optimum} if a constraint
+despite its two-piece description. Explicitly, for a candidate $\bar{\vec x}$ the oracle
+returns: (a) if $\hat g_j(\bar{\vec x})\le0$, ``feasible for $j$''; (b) if
+$\hat g_j(\bar{\vec x})>0$ and $\phi_j(\bar{\vec x})\le(1-\tau_j)\hat g_j(\bar{\vec x})$,
+``feasible for $j$''; (c) otherwise the globally valid affine cut
+$\bigl(\nabla\phi_j(\bar{\vec x})-(1-\tau_j)\overline a_j\bigr)^{\!\top}\vec x\;\le\;
+\mathbb{E}[b_j\mathbf 1\{Z_j(\bar{\vec x})>0\}]-(1-\tau_j)\underline b_j$. Each call costs
+$\Theta(2^{K_j})$ under the closed-form engine; the iteration complexity of the outer
+cutting-plane scheme is standard and not analyzed here. (iv) Call $\vec x^*$ a \emph{regular optimum} if a constraint
 qualification holds (e.g.\ a point $\bar{\vec x}\in X$ with, for each $j$, either
 $\hat g_j(\bar{\vec x})<0$ or $\psi_{\tau_j}(\bar{\vec x})<0$ --- a strongly feasible point in
 $X$ suffices via the first branch) and constraint $j$ has genuine interval uncertainty at
@@ -256,7 +300,8 @@ forces $\hat g_j(\vec x^*)>0$.
 
 \begin{remark}[What the duals are for]
 \label{rem:opt-duals}
-Three dual objects are decision-relevant. The product
+At a regular optimum in the sense of Theorem~\ref{thm:opt-rc}(iv), three dual objects are
+decision-relevant. The product
 $\lambda_j\,\hat g_j(\vec x^*)=\partial c^*/\partial\tau_j$ is the marginal cost of severity
 protection on constraint $j$ --- denominated per unit of the dimensionless target $\tau_j$,
 hence comparable across constraints, it identifies where robustness is expensive; the
@@ -320,7 +365,7 @@ $X^\circ\cap\{\hat g_j=0\ \forall j\}$ (LP-checkable) $\eta_{\mathrm{agg}}=1$ at
 maximum trivially, and we exclude it. Maximizing $\eta_{\mathrm{agg}}$ on $X^{\circ+}$ (or a
 single $\eta_j$, on $X\cap\{\hat g_j>0\}$ --- the slab condition is needed only for the row
 being maximized) is then a single-ratio convex--affine fractional program. The Charnes--Cooper change of variables $t>0$, $\vec y=t\vec x$ yields the
-equivalent \emph{convex} program
+equivalent exact-oracle convex program
 \[
 \min_{(\vec y,t)\in\operatorname{cl}\operatorname{cone}(X^{\circ+})}\
 \sum_{j}\mathbb{E}\Bigl[\bigl(a_j^{\!\top}\vec y-t\,b_j\bigr)^{+}\Bigr]

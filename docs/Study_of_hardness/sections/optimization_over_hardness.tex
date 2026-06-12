@@ -32,7 +32,13 @@ $\phi_j(\vec x)=\mathbb{E}[Z_j(\vec x)^+]$ is convex in the decision, while its 
 $\hat g_j(\vec x)=\sum_i\overline a_{ji}x_i-\underline b_j$ is affine}. Hardness is therefore a
 ratio of a convex violation functional to an affine worst-case margin --- the geometry of fractional
 programming \citep{CharnesCooper1962,Schaible1974}, with the closed forms of \S\ref{sec:closedform}
-supplying exact oracles.
+supplying exact oracles. In the language of \S\ref{sec:bg-convex-risk}: since
+$\eta_j(\vec x)\ge\tau\iff\mathbb{E}[Z_j(\vec x)^+]\le(1-\tau)\,\beta_j(\vec x)$
+(Lemma~\ref{lem:mvi}), every constraint below is an integrated chance constraint whose
+violation budget is \emph{endogenous} --- a fixed fraction of the solution's own worst case
+rather than an exogenous tolerance --- and it is this endogeneity, the budget vanishing
+exactly on the strong-feasibility boundary, that produces the two-branch gluing geometry of
+Theorem~\ref{thm:opt-quasiconcave}.
 
 \paragraph{Standing assumptions and notation.}
 $X\subseteq\mathbb{R}^n_+$ is a polyhedron. For each constraint $j$ write

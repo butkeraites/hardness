@@ -43,21 +43,22 @@ A Brittleness-Normalized Expected-Violation Measure and its Optimization}
 
 \begin{abstract}
 We introduce \emph{hardness}, a robustness measure for linear programs under interval
-uncertainty: the expected positive constraint violation, normalized by its worst case (the
-\emph{brittleness}), under a declared uniform reference measure --- one minus a normalized
-integrated chance constraint, with the normalization supplying a calibrated $[0,1]$ scale. A
-representation theorem singles the score out among declared-normalizer severity scores;
-$\eta=1$ exactly at strong feasibility, and a signed width-monotonicity law gives the
-direction of $\eta$ under widening. For the interval-LP family the measure is
-computed in closed form; per-constraint evaluation is \#P-hard in the number of
-uncertain terms, while a weight-free aggregated variant is linear in the number of
-constraints. Hardness also \emph{optimizes}: its superlevel sets are convex, the
-$\tau$-hardness robust counterpart is a convex program interpolating from the unprotected
-problem to Soyster's worst case with closed-form separation and dual prices, maximin hardness
-reduces to bisection, and the theory survives a distributionally robust extension over a
-density band. A seeded computational study shows complementarity, not dominance:
-hardness ranks where center/half-width and worst-case scores degenerate, and is reported
-jointly with the violation probability throughout.
+uncertainty: the expected positive violation, normalized by its worst case (the
+\emph{brittleness}), under a declared reference measure. Requiring
+$\eta_j\ge\tau$ is an integrated chance constraint with an \emph{endogenous} budget, a
+fixed fraction of the solution's worst case, and a representation theorem singles the
+score out among declared-normalizer severity scores, with $\eta=1$ exactly at strong
+feasibility. The measure is computed in closed form for interval LPs;
+per-constraint evaluation is \#P-hard in the number of uncertain terms; a weight-free
+aggregated variant is linear in the constraint count. The superlevel sets are convex
+despite the ratio, so the $\tau$-hardness robust counterpart is an exact-oracle convex
+program interpolating from the unprotected problem to Soyster's worst case; maximin hardness
+reduces to bisection; single-ratio maximization is convex after Charnes--Cooper on the
+exposed positive-denominator slab; the theory extends distributionally robustly. This does
+not remove the reference-measure commitment; it robustifies it within a likelihood-ratio
+band. A computational study shows complementarity, not dominance: hardness ranks where
+center/half-width and worst-case scores degenerate, reported jointly with the violation
+probability.
 \end{abstract}
 
 
@@ -97,94 +98,90 @@ the weighted average $\eta=\sum_j p_j\eta_j$ with default weights $p_j=1/m$ --- 
 measure of the paper, alongside an explicitly-labeled weight-free aggregated variant. Hardness
 depends on the violation law only through $\mathbb{E}[Z_j^+]$ and $\beta_j$.
 
-\paragraph{Contributions of the normalization.}
-The novelty is narrow and lies in the denominator. \emph{(a) Calibration:}
-dividing by the brittleness yields a dimensionless score in $[0,1]$ that recovers strong
-feasibility exactly at the upper endpoint ($\eta=1$ iff strongly feasible) and grades expected
-violation severity continuously below it --- without classifying weak feasibility: $\eta<1$
-does not distinguish a weakly feasible solution from one violated in every scenario --- with
-positive scale invariance and continuity in the data away from a named degenerate corner.
-\emph{(b) Exact
-evaluation:} for the interval-LP family, $\eta$ --- and the violation probability
-$\Pr(Z_j>0)$, which the same machinery yields free and which we report jointly with $\eta$
-throughout --- is computed exactly through piecewise-polynomial closed forms, with the
-complexity of each evaluation problem stated and attributed (\#P-hardness in the per-constraint
-dimension; an $O(m)$ exact path for the aggregated variant). \emph{(c) A property suite with a
-signed monotonicity law and a representation theorem:} widening the intervals lowers $\eta_j$ when
-the constraint is strictly nominally feasible ($\mu_j<0$) and raises it when it is nominally
-infeasible --- a sign law with explicit boundary and strictness conditions, claimed for the
-weighted form only --- and the brittleness normalization is the unique weakly-continuous score
-satisfying calibration, scale invariance, mixture affinity, and severity proportionality
-(Theorem~\ref{thm:axioms}).
+\paragraph{The central mathematical fact.}
+The central mathematical fact of this paper is that the brittleness-normalized expected
+violation has convex superlevel sets on the nonnegative orthant, despite being a ratio: the
+truncated mean and its worst-case normalizer vanish \emph{together} on the strong-feasibility
+boundary, so the protected and exposed branches join convexly
+(Theorem~\ref{thm:opt-quasiconcave}). This single property turns the score into a constraint
+system: it yields a convex family of robust counterparts $\mathrm{RC}(\tau)$ indexed by a
+severity-protection level, interpolating continuously from the unprotected problem to
+Soyster's worst-case counterpart, with exact value and separation oracles from the closed
+forms of \S\ref{sec:closedform}, dual prices at regular optima, and a distributionally robust
+extension over a likelihood-ratio band (\S\ref{sec:eta-dr}). Around this fact the
+normalization supplies calibration --- a dimensionless score in $[0,1]$ with $\eta=1$ exactly
+at strong feasibility and expected-violation severity graded continuously below it, without
+classifying weak feasibility --- and exact evaluation: for the interval-LP family, $\eta$ and
+the violation probability $\Pr(Z_j>0)$, reported jointly throughout, are computed through
+piecewise-polynomial closed forms with the complexity of each evaluation problem stated and
+attributed.
 
 \paragraph{Relation to integrated chance constraints.}
-Hardness's nearest relative is the \emph{integrated chance constraint} of
+Hardness's nearest relative is the \emph{integrated chance constraint} (ICC) of
 \citet{KleinHaneveld1986,KleinHaneveld2006}, which constrains precisely the truncated mean
 $\mathbb{E}[Z^+]$ that hardness normalizes. We claim no novelty for integrating the violation
-distribution; the contribution is the brittleness normalization and what it buys
-(\S\ref{sec:bg-positioning}).
+distribution; the contribution is the normalization and what it buys. Since
+$\eta_j(\vec x)\ge\tau\iff\mathbb{E}[Z_j(\vec x)^+]\le(1-\tau)\,\beta_j(\vec x)$, the
+$\tau$-hardness counterpart of \S\ref{sec:opt-hardness} is an integrated chance constraint
+whose violation budget is \emph{endogenous}: the admissible expected violation is a fixed
+fraction of the solution's own worst case, rather than an exogenous tolerance $\rho$ carrying
+the units of each constraint. Both feasible-set families are convex; the endogeneity changes
+the dial and the geometry. The dial: $\tau$ is dimensionless and bounded, both endpoints
+exact ($\tau=0$ imposes nothing; $\tau=1$ is precisely Soyster's counterpart), and one value
+of $\tau$ means the same protection fraction in every constraint. The geometry: the
+endogenous budget $(1-\tau)\beta_j(\vec x)$ vanishes on the strong-feasibility boundary, so
+the superlevel set is a genuine two-branch union there, and the gluing of
+Theorem~\ref{thm:opt-quasiconcave} --- not a one-piece sublevel argument, as for an exogenous
+budget --- is the substance of the convexity proof (\S\ref{sec:bg-positioning},
+\S\ref{sec:bg-convex-risk}).
 
-\paragraph{A named tension.}
+\paragraph{The reference measure.}
 The interval model is usually motivated by the wish to avoid distributional commitments, and we
 keep the intervals as the modeling primitive: the feasibility classes and the brittleness are
 measure-free. The analysis then equips the box with a declared uniform reference
 measure --- the maximum-entropy distribution on the box given support information only, used as
 a conventional reference measure and not as a claim of objectivity --- to make ``how much of
-the box violates, and by how much'' a well-posed question. The tension between the two commitments is named and
-stated and managed: \S\ref{sec:def-hardness} states the modeling choice, the computational
-study measures how every measure's validity degrades when the evaluation measure is
-misspecified, and a distributionally robust variant $\eta_{\mathrm{DR}}$ over a density band
-around the reference measure is developed as a delivered result
-(\S\ref{sec:eta-dr}), with the residual dependence stated there.
+the box violates, and by how much'' a well-posed question. \S\ref{sec:def-hardness} states the
+modeling choice, the computational study measures how every measure's validity degrades when
+the evaluation measure is misspecified, and a distributionally robust variant
+$\eta_{\mathrm{DR}}$ over a density band around the reference measure is delivered
+(\S\ref{sec:eta-dr}); this does not remove the reference-measure commitment --- it robustifies
+it within a likelihood-ratio band.
 
 \paragraph{Contributions.}
+Three main results organize the paper:
 \begin{enumerate}
-  \item \textbf{A calibrated violation-magnitude measure} (\S\ref{sec:measure}): the
-        brittleness-normalized expected violation, defined with its reference measure inside
-        the definition, with the mean-violation identity (Lemma~\ref{lem:mvi}) stated and
-        proved where the measure is defined, and a reading guide that separates $\eta$ from a
-        protection probability (\S\ref{sec:reading}).
-  \item \textbf{Exact computation with attributed complexity} (\S\ref{sec:closedform}):
-        closed forms for $F_{Z_j}$, $\mathbb{E}[Z_j^+]$, $\eta$, and $\Pr(Z_j>0)$; three
-        formally separated computational problems --- per-constraint evaluation
-        ($\Theta(2^{K_j})$, \#P-hard in $K_j$), the aggregated variant ($O(m)$ given the
-        per-constraint means, Corollary~\ref{cor:agg-linear}), and the optional aggregate CDF
-        $F_S$ (Theorem~\ref{thm:FS}, exponential, under an explicit cross-constraint
-        independence assumption).
-  \item \textbf{An analytical characterization} (\S\ref{sec:blockC}), stated for the weighted
-        form for every $x\ge0$: boundedness, the strong-feasibility endpoint ($\eta=1$ iff
-        strongly feasible, with continuous severity grading below it), the signed
-        width-monotonicity law with boundary and strictness conditions, positive scale
-        invariance, and continuity away from the degenerate exactly-tight corner
-        (Proposition~\ref{prop:continuity}); a representation theorem (Theorem~\ref{thm:axioms})
-        showing the brittleness normalization is the \emph{unique} weakly-continuous,
-        calibrated, scale-invariant, mixture-affine, severity-proportional score of a violation
-        law against its declared worst case; the aggregated variant is shown \emph{not} width-monotone.
-        All propositions are verified by a seeded numerical cross-check harness, and two are
-        machine-checked in Agda (scope in Appendix~\ref{app:repro}).
-  \item \textbf{An optimization theory} (\S\ref{sec:opt-hardness}): the per-constraint
-        superlevel sets $\{\eta_j\ge\tau\}$ are closed and convex --- a gluing argument across
-        the strong-feasibility boundary, where the truncated mean vanishes together with its
-        normalizer --- so hardness admits a $\tau$-hardness robust counterpart
-        $\mathrm{RC}(\tau)$ that is a convex program interpolating continuously from the
-        unprotected problem to Soyster's worst-case counterpart, maximin hardness solvable by
-        bisection on convex feasibility problems with an exact closed-form separation oracle,
-        single-ratio maximization convex after a Charnes--Cooper transformation, and dual
-        prices: a per-constraint marginal cost of severity protection, an adversarial
-        reweighting supported on the violation event, and a criticality-ratio allocation law.
-  \item \textbf{A computational study under a committed analysis plan}
-        (\S\ref{sec:hardness-01lp}): divergence from seven baselines with the closed-form
-        weighted engine (hypothesis H1; six on the feasible-pool protocol of
-        Table~\ref{tab:h1}, the $\Gamma$ protection level via the mixed-pool sign test of
-        \S\ref{sec:blockC-comparison}); head-to-head rank validity for \emph{all} measures
-        against Monte-Carlo ground truths under the reference measure and under misspecified
-        evaluation measures; an iso-cost microgrid case study with capital cost as an explicit
-        competitor; and CVRP benchmarks scored by the exact $O(m)$ aggregated engine with the
-        sampling estimator as cross-check.
-  \item \textbf{A reproducible harness}: seeded instances, baseline scorers, a Monte-Carlo
-        ground truth, and three continuous-integration gates, so every reported number
-        regenerates from a clean checkout.
+  \item \textbf{Representation and calibration --- what hardness is}
+        (\S\ref{sec:measure}, \S\ref{sec:blockC}): the mean-violation identity
+        (Lemma~\ref{lem:mvi}) reduces the measure to one truncated mean against one declared
+        worst case, and the representation theorem (Theorem~\ref{thm:axioms}) shows the
+        brittleness normalization is the \emph{unique} weakly-continuous, calibrated,
+        scale-invariant, mixture-affine, severity-proportional score of a violation law
+        against its declared worst case.
+  \item \textbf{Convex superlevel sets --- why hardness optimizes}
+        (Theorem~\ref{thm:opt-quasiconcave}): $\{\eta_j\ge\tau\}$ is closed and convex on the
+        nonnegative orthant despite the ratio, by the gluing across the strong-feasibility
+        boundary, where the truncated mean vanishes together with its normalizer.
+  \item \textbf{The robust counterpart and its distributionally robust extension --- what
+        optimization model the score yields} (Theorems~\ref{thm:opt-rc} and~\ref{thm:eta-dr}):
+        the exact-oracle convex family $\mathrm{RC}(\tau)$, interpolating from the unprotected
+        problem ($\tau=0$) to Soyster's worst-case counterpart ($\tau=1$) with closed-form
+        value and separation oracles and dual prices at regular optima; and
+        $\eta_{\mathrm{DR}}$ over a likelihood-ratio band, under which the convexity,
+        endpoint, and sign-law properties survive.
 \end{enumerate}
+The remaining material supports these three. The exact piecewise-polynomial closed forms carry
+attributed complexity (\#P-hard per constraint, $O(m)$ for the aggregated variant;
+\S\ref{sec:closedform}), and the aggregate CDF is an optional exponential object
+(Theorem~\ref{thm:FS}). The property suite of \S\ref{sec:blockC} adds boundedness, the
+strong-feasibility endpoint, the signed width-monotonicity law, scale invariance, and
+continuity away from a named degenerate corner. Maximin hardness reduces to bisection
+(Theorem~\ref{thm:opt-maximin}), and single-ratio maximization is convex after Charnes--Cooper
+on the exposed positive-denominator slab (Theorem~\ref{thm:opt-ratio}). A computational study
+under a committed analysis plan reports divergence, head-to-head validity, an iso-cost
+microgrid study with the $\mathrm{RC}(\tau)$ epilogue, and CVRP scoring at benchmark scale
+(\S\ref{sec:hardness-01lp}). A seeded reproducibility harness regenerates every reported
+number from a clean checkout (Appendix~\ref{app:repro}).
 The remainder reviews related work (\S\ref{sec:background}), defines the measure and its
 variants (\S\ref{sec:measure}), develops the closed forms and complexity statements
 (\S\ref{sec:closedform}), establishes the properties (\S\ref{sec:blockC}), develops the
@@ -197,7 +194,9 @@ optimization theory (\S\ref{sec:opt-hardness}), reports the computational study
 
 We review the interval model and its feasibility classes (\S\ref{sec:bg-interval}); the family of
 \emph{violation-magnitude} measures to which hardness belongs (\S\ref{sec:bg-magnitude}); the
-other robustness comparators used in the computational study (\S\ref{sec:bg-other}); the
+other robustness comparators used in the computational study (\S\ref{sec:bg-other}); the four
+strands the optimization theory draws on --- convex risk constraints, fractional programming,
+and distributionally robust counterparts (\S\ref{sec:bg-convex-risk}); the
 complexity background that anchors the statements of \S\ref{sec:closedform}
 (\S\ref{sec:bg-complexity}); and the resulting positioning of the present contribution
 (\S\ref{sec:bg-positioning}).
@@ -291,6 +290,52 @@ center/halfwidth summary, a feasibility radius, a quantile, a worst-case budget 
 divergence experiment of Section~\ref{sec:divergence} tests, under a written analysis plan,
 whether hardness is rank-equivalent to any of them.
 
+\subsection{Convex risk constraints, fractional programming, and distributionally robust
+counterparts}
+\label{sec:bg-convex-risk}
+
+The optimization theory of \S\ref{sec:opt-hardness} draws on four established strands, and we
+state here where each result sits relative to them.
+
+\emph{Integrated chance constraints and convex probabilistic constraints.} ICC feasible sets
+$\{\vec x:\mathbb{E}[Z_j(\vec x)^+]\le\rho\}$ are convex \citep{KleinHaneveld1986,
+KleinHaneveld2006}, and the convexity theory of chance constraints is classical
+\citep{Prekopa1995}. The $\tau$-hardness counterpart is the \emph{self-normalized} member of
+the ICC family: the budget is the endogenous $(1-\tau)\beta_j(\vec x)$ rather than an
+exogenous $\rho$, which makes the dial dimensionless with exact endpoints
+($\tau=1$ is Soyster's counterpart) and makes the feasible set a two-branch union whose
+convexity is the gluing of Theorem~\ref{thm:opt-quasiconcave} rather than a one-piece
+sublevel argument.
+
+\emph{CVaR, convex risk measures, and density-band ambiguity.} The worst case of the
+truncated mean over the likelihood-ratio band $\{dQ/dP_{\mathrm{ref}}\le\kappa\}$ is a CVaR
+functional by the dual representation of \citet{RockafellarUryasev2000,RockafellarUryasev2002}
+(the coherent-risk frame is \citealp{Artzner1999}). The band sits inside the
+$\phi$-divergence ambiguity family of \citet{BenTal2013} (see also \citealp{BayraksanLove2015})
+and the general distributionally robust frame of \citet{WiesemannKuhnSim2014};
+$\eta_{\mathrm{DR}}$ (\S\ref{sec:eta-dr}) uses precisely the member of that family that keeps
+the worst case inside the paper's closed-form machinery --- one quantile of the
+piecewise-polynomial CDF.
+
+\emph{Fractional programming and generalized concavity.} Hardness is a ratio of a convex
+violation functional to an affine margin, the geometry of fractional programming: the
+single-ratio transformation is \citet{CharnesCooper1962,Schaible1974}, the parametric scheme
+is \citet{Dinkelbach1967} with superlinear convergence by \citet{Schaible1976}, and the
+sum-of-ratios case (the weighted score) is NP-hard in general already for affine ratios
+\citep{FreundJarre2001,SchaibleShi2003}. Quasi-concavity background is
+\citet{AvrielDiewertSchaibleZang2010}; the contribution of
+Theorem~\ref{thm:opt-quasiconcave} relative to this strand is that quasi-concavity survives a
+\emph{vanishing} denominator --- the standard positive-denominator arguments do not cover the
+strong-feasibility boundary.
+
+\emph{Robust-counterpart interpolation.} Two established devices interpolate between the
+nominal problem and full worst-case protection: the $\Gamma$-budget of \citet{Bertsimas2004}
+(how \emph{many} coefficients deviate) and the globalized robust counterpart of
+\citet{BenTal2006grc} (graceful degradation outside the nominal set); the general frame is
+\citet{BenTalElGhaouiNemirovski2009}. $\mathrm{RC}(\tau)$ interpolates in \emph{severity} ---
+how large the expected violation may be relative to the solution's own worst case --- with a
+convex, distribution-aware, piecewise-algebraic boundary and the deviation distribution priced
+by the duals (\S\ref{sec:opt-hardness}).
 
 \subsection{Complexity background}
 \label{sec:bg-complexity}

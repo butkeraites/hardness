@@ -16,7 +16,7 @@ Authors: Butkeraites, Salles Neto, Lodwick. Created June 2026.
 
 ## How to read this backlog
 
-- **Epic** = a coherent body of work with one owner and one definition of done. Labelled `E0`–`E12`.
+- **Epic** = a coherent body of work with one owner and one definition of done. Labelled `E0`–`E13`.
 - **Story** = a unit of work completable and reviewable on its own. Labelled `E3-S04`, etc.
 - Each story carries:
   - **Intent** — one line: what and why.
@@ -837,6 +837,71 @@ strongly recommended for a top venue, skippable for a strong-OR venue).
 - **Audit artifact:** the grep output + diff.
 - **Depends on:** E12-S31
 - **Estimate:** S
+
+---
+
+## E13 — R6: cut, sharpen, reposition
+
+**Definition of done:** the R6 referee verdict (major revision, borderline positive; *zero
+mathematical findings*) absorbed by subtraction, reordering, and rewording only — identity rebuilt
+around the convexity theorem, precision qualifiers in place, main text ≤ 45 pp.
+
+> **Plan of record: `docs/Study_of_hardness/R6_PLAN.md`.** Strategic rule: **ADD NOTHING** — no new
+> theorems, experiments, or ambiguity sets; the only permitted new computation is the B1 Step-6
+> witness, and only if a counterexample exists. Process rule unchanged: re-derive any displayed
+> identity touched. Mirror to the Obsidian board after landing.
+
+### E13-A1 — Contribution statement rebuilt around the convexity theorem
+- **AC:** "novelty is narrow / lies in the denominator" framing replaced by the thesis statement (convex superlevel sets despite the ratio; the score becomes a constraint system); intro names exactly THREE main results (representation/calibration; convex superlevel sets; RC(τ) + η_DR) with everything else explicitly supporting; latexmk green.
+- **Audit artifact:** the intro diff.
+
+### E13-A2 — Self-normalized-ICC positioning sentence
+- **AC:** the endogenous-budget sentence (η_j ≥ τ ⟺ E[Z_j⁺] ≤ (1−τ)β_j(x)) present in §2 positioning AND the §opt opening; no claim that ICC sets are non-convex; the dial/endpoint distinction stated truthfully.
+- **Audit artifact:** the two diffs + the re-derivation note in `proofs/11-optimization.md`.
+
+### E13-A3 — Related-work subsection §2.4
+- **AC:** "Convex risk constraints, fractional programming, and distributionally robust counterparts" exists with the four positioning paragraphs (ICC/chance convexity; CVaR + density band; fractional programming; robust-counterpart interpolation); every §opt concept has a §2 home; new bib entries web-verified; no orphan cites.
+- **Audit artifact:** the section diff + verified bib.
+
+### E13-A4 — Abstract rewrite
+- **AC:** ≤ 180 words; four claims; Charnes–Cooper carries the exposed positive-denominator-slab qualifier (also in contributions); the DR limitation sentence verbatim ("does not remove the reference-measure commitment; robustifies it within a likelihood-ratio band"); no Agda/CI/top-pick/case-study specifics.
+- **Audit artifact:** the abstract diff + word count.
+
+### E13-B1 — Superlevel theorem as the centerpiece (six-step proof + Step-6 remark)
+- **AC:** proof restructured into six labeled steps; Step-6 remark committed only in the form the re-derivation supports (the plan's drafted nonconvexity claim is FALSE for positive affine normalizers — the union stays convex; weakened phrasing required); re-derivation recorded in `proofs/11-optimization.md`; T8 only if a witness exists (it does not).
+- **Audit artifact:** the proofs-note record + section diff.
+
+### E13-B2 — Exact-oracle sweep + separation spec
+- **AC:** all "convex program" sites qualified as exact-oracle convex programs (no conic/tractable-reformulation reading); the three-case separation oracle spec at RC(iii); cut constant term re-derived ((∇φ_j(x̄)−(1−τ_j)ā_j, E[b_j 1{Z>0}]−(1−τ_j)b̲_j)) and recorded.
+- **Audit artifact:** the diffs + proofs-note record.
+
+### E13-B3 — Dual-price precision
+- **AC:** no unconditional dual-price prose; interpretation conditioned on regular optima as stated in the theorem.
+
+### E13-B4 — Numerical verification demoted from contributions
+- **AC:** contributions list contains mathematics only; one sentence in §reproducibility (Agda already scoped there).
+
+### E13-B5 — Register sweep
+- **AC:** "earns its keep" → formal normalization-essential sentence; "never present this system" → formal scope statement; "named tension/named and managed" neutralized; `plainly|honest|not hidden|not a slogan|deliberately` ≤ 2 legitimate uses.
+
+### E13-C1 — §closed-form compression
+- **AC:** one figure in main text; K=2 worked example + remaining figures + implementation notes to appendix; §4 ≤ 6 pp.
+
+### E13-C2 — Experiments keep-list
+- **AC:** main text keeps divergence table, one head-to-head pair, microgrid (with RC(τ) epilogue), compact CVRP; farmer ≤ 1.5 pp (audit R5-S30), top-pick one sentence (audit R5-S04), artifact discussion + runtime remark compressed; study ≤ 7 pp; `make_tables --check` green.
+
+### E13-C3 — Final length
+- **AC:** page count recorded; ≤ 45 pp main-text goal; if above, priority cuts applied (aggregate-CDF statement → pointer; §2 history; microgrid legacy panel) or deviation justified in close-out.
+
+### E13-D1 — Grep gates extended
+- **AC:** gates forbid `lies in the denominator|earns its keep|never present this|named and managed`; abstract must contain "likelihood-ratio band"; green.
+
+### E13-D2 — Close-out
+- **AC:** three CI gates + pytest + make_tables --check + fresh-checkout build; abstract re-read against sections; `R6_CLOSEOUT.md` ticks reviewer items 1–8 and A–D with resolving commits.
+
+### E13-D3 — BACKLOG/Obsidian
+- **AC:** this section; Obsidian mirror flagged (vault edits outside the repo).
+- **Status: DONE** (this registration; mirror pending).
 
 ---
 

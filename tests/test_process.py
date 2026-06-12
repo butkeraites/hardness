@@ -170,3 +170,30 @@ def test_monotonicity_sign_law_not_negated():
         if negated.search(window):
             offenders.append(f"line {i + 1}: {line.strip()}")
     assert not offenders, f"negated sign-law pattern near eta_j': {offenders}"
+
+
+# ---------------------------------------------------------------------------
+# (d) R6 manuscript grep gates (E13-D1)
+# ---------------------------------------------------------------------------
+
+def test_no_r6_banned_phrases():
+    """R6: o reposicionamento substituiu estas formulas por enunciados formais;
+    o gate impede regressao (plan R6, D1)."""
+    banned = re.compile(
+        r"lies in the denominator|earns its keep|never present this|named and managed",
+        re.IGNORECASE)
+    hits = [f"{i}: {line.strip()}"
+            for i, line in enumerate(_manuscript_text().splitlines(), 1)
+            if banned.search(line)]
+    assert not hits, f"R6-banned phrasing found in manuscript: {hits[:5]}"
+
+
+def test_abstract_contains_dr_qualifier():
+    """R6 (reviewer item 5): o abstract deve carregar a limitacao DR verbatim —
+    a robustificacao acontece dentro de uma banda likelihood-ratio."""
+    m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}",
+                  MAIN_TEX.read_text(), re.S)
+    assert m, "abstract not found"
+    flat = re.sub(r"\s+", " ", m.group(1))
+    assert "likelihood-ratio band" in flat, \
+        "abstract missing the 'likelihood-ratio band' DR qualifier"

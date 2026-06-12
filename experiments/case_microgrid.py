@@ -176,6 +176,136 @@ def _panel_headline(rows: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
     )
 
 
+# --------------------------------------------------------------- otimizacao
+# Epilogo de otimizacao (E9-S14): RC(tau) e maximin-eta sobre a MESMA instancia,
+# tratando eta como restricao/objetivo de projeto (secao "Optimization over
+# hardness" do paper) em vez de score a posteriori. Backbone firme fixo
+# [diesel=3, bateria=1]; decisao livre z = (x_solar, x_eolica) >= 0.
+OPT_TAUS = (0.50, 0.70, 0.80, 0.90, 0.95, 0.99)
+OPT_BISECT_ITERS = 20
+OPT_LAMBDA_TAU = 0.90        # tau em que os precos duais sao citados na prosa
+_BACKBONE = np.array([3.0, 1.0])
+
+
+def _opt_x4(z: np.ndarray) -> np.ndarray:
+    return np.array([z[0], z[1], _BACKBONE[0], _BACKBONE[1]])
+
+
+def _opt_ghat(c, x4: np.ndarray) -> float:
+    return float(np.maximum(c.a_lo * x4, c.a_hi * x4).sum() - c.b_lo)
+
+
+def _opt_phi(c, x4: np.ndarray) -> float:
+    """phi_j = E[Z_j^+] exato (identidade media-violacao) para uma restricao."""
+    from hardness_fechado import OPUUHardness
+    g = _opt_ghat(c, x4)
+    if g <= 0:
+        return 0.0
+    h = OPUUHardness([c], weights=np.array([1.0])).hardness(x4, mode="weighted")
+    return g * (1.0 - float(h["eta"]))
+
+
+def _opt_grad_phi(c, z: np.ndarray, h: float = 1e-4) -> np.ndarray:
+    """Gradiente de phi_j em z (coords livres) por diferencas centrais da forma fechada."""
+    g = np.zeros(2)
+    for i in range(2):
+        e = np.zeros(2)
+        e[i] = h
+        g[i] = (_opt_phi(c, _opt_x4(z + e)) - _opt_phi(c, _opt_x4(z - e))) / (2 * h)
+    return g
+
+
+def optimization_epilogue(inst: Dict[str, Any]) -> Dict[str, Any]:
+    from scipy.optimize import linprog, minimize
+
+    cons = inst["constraints"]
+    cost_free = inst["cost"][:2]                       # (solar, eolica)
+    fixed_cost = float(inst["cost"][2:] @ _BACKBONE)   # backbone: 5.5
+
+    # Soyster LP nas coords livres: pior caso de cada periodo (CF minimo).
+    # a_hi = coeficientes negados superiores => linha pior-caso a_hi.x <= b_lo.
+    A_ub = np.array([[c.a_hi[0], c.a_hi[1]] for c in cons])
+    b_ub = np.array([c.b_lo - c.a_hi[2] * _BACKBONE[0] - c.a_hi[3] * _BACKBONE[1]
+                     for c in cons])
+    res = linprog(cost_free, A_ub=A_ub, b_ub=b_ub, bounds=[(0, None)] * 2, method="highs")
+    z_soy, soyster_cost = res.x, float(res.fun) + fixed_cost
+
+    def solve_rc(tau: float, z0: np.ndarray):
+        cons_nl = [{"type": "ineq",
+                    "fun": (lambda z, cj=cj: (1 - tau) * max(_opt_ghat(cj, _opt_x4(z)), 0.0)
+                            - _opt_phi(cj, _opt_x4(z)))}
+                   for cj in cons]
+        r = minimize(lambda z: cost_free @ z, z0, method="SLSQP",
+                     bounds=[(0, 500)] * 2, constraints=cons_nl,
+                     options={"maxiter": 400, "ftol": 1e-10})
+        return r.x, float(r.fun) + fixed_cost
+
+    taus, costs, lambdas, prices, resid = list(OPT_TAUS), [], [], [], []
+    zprev = z_soy * 1.0
+    for tau in OPT_TAUS:
+        z, ct = solve_rc(tau, zprev)
+        costs.append(ct)
+        zprev = z
+        # multiplicadores via estacionariedade: c = sum_j lambda_j[(1-tau) abar_j - grad phi_j]
+        # nas coords livres interiores (z > 0); colunas = restricoes ATIVAS, nnls p/ lambda >= 0.
+        act = [j for j, cj in enumerate(cons)
+               if abs((1 - tau) * max(_opt_ghat(cj, _opt_x4(z)), 0.0)
+                      - _opt_phi(cj, _opt_x4(z))) < 1e-4 * (1 + abs(cost_free @ z))]
+        lam = np.zeros(len(cons))
+        rr = float("nan")
+        if act:
+            M = np.column_stack([(1 - tau) * cons[j].a_hi[:2] - _opt_grad_phi(cons[j], z)
+                                 for j in act])
+            from scipy.optimize import nnls
+            sol, rr = nnls(M, cost_free)
+            for k, j in enumerate(act):
+                lam[j] = sol[k]
+        lambdas.append([round(float(v), RD) for v in lam])
+        prices.append([round(float(lam[j] * max(_opt_ghat(cons[j], _opt_x4(z)), 0.0)), RD)
+                       for j in range(len(cons))])
+        resid.append(round(float(rr), RD))
+
+    # maximin-eta sob o orcamento iso-custo (mesmo budget do painel fronteira)
+    def feasible(tau: float):
+        cons_nl = [{"type": "ineq",
+                    "fun": (lambda z, cj=cj: (1 - tau) * max(_opt_ghat(cj, _opt_x4(z)), 0.0)
+                            - _opt_phi(cj, _opt_x4(z)))}
+                   for cj in cons]
+        cons_nl.append({"type": "ineq",
+                        "fun": lambda z: ISOCOST_BUDGET - fixed_cost - cost_free @ z})
+        r = minimize(lambda z: 0.0, z_soy * 0.3, method="SLSQP",
+                     bounds=[(0, 500)] * 2, constraints=cons_nl,
+                     options={"maxiter": 300, "ftol": 1e-10})
+        ok = bool(r.success) and all(cc["fun"](r.x) >= -1e-6 for cc in cons_nl)
+        return ok, r.x
+
+    lo, hi, z_star = 0.0, 1.0, z_soy * 0.3
+    for _ in range(OPT_BISECT_ITERS):
+        mid = 0.5 * (lo + hi)
+        ok, zm = feasible(mid)
+        if ok:
+            lo, z_star = mid, zm
+        else:
+            hi = mid
+    renew_budget = ISOCOST_BUDGET - fixed_cost
+    solar_cost_share = float(cost_free[0] * z_star[0] / renew_budget)
+
+    return dict(
+        taus=taus,
+        costs=[round(v, RD) for v in costs],
+        soyster_cost=round(soyster_cost, RD),
+        soyster_z=[round(float(v), RD) for v in z_soy.tolist()],
+        lambdas_per_tau=lambdas,
+        prices_per_tau=prices,                  # lambda_j * ghat_j = dc*/dtau_j
+        stationarity_residual=resid,
+        lambda_tau=OPT_LAMBDA_TAU,
+        maximin=dict(budget=ISOCOST_BUDGET, bisect_iters=OPT_BISECT_ITERS,
+                     tau_star=round(lo, RD),
+                     z_star=[round(float(v), RD) for v in z_star.tolist()],
+                     solar_cost_share=round(solar_cost_share, RD)),
+    )
+
+
 def run(xcheck_scenarios: int = XCHECK_SCENARIOS, eval_scenarios: int = EVAL_SCENARIOS,
         xcheck_seed: int = XCHECK_SEED, eval_seed: int = EVAL_SEED) -> Dict[str, Any]:
     inst = microgrid_sizing_problem()
@@ -206,6 +336,7 @@ def run(xcheck_scenarios: int = XCHECK_SCENARIOS, eval_scenarios: int = EVAL_SCE
         legacy=dict(plans=legacy, headline=_panel_headline(legacy),
                     note="secondary panel: the submitted cost-graded plans; the cost "
                          "column makes the referee's confound explicit"),
+        optimization=optimization_epilogue(inst),
     )
 
 
@@ -252,6 +383,37 @@ def _figure(res: Dict[str, Any]) -> None:
     print(f"  figure -> {out}")
 
 
+def _figure_price_of_hardness(res: Dict[str, Any]) -> None:
+    """Curva preco-da-hardness do RC(tau) na microrrede, com a assintota Soyster
+    (E9-S14): custo minimo de capital para garantir eta_j >= tau nos dois periodos."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    opt = res["optimization"]
+    IMG_DIR.mkdir(parents=True, exist_ok=True)
+    plt.figure(figsize=(7.0, 4.3))
+    plt.plot(opt["taus"], opt["costs"], "o-", color="#1f77b4", lw=2,
+             label=r"$c^*(\tau)$: min capital cost s.t. $\eta_j\geq\tau$ (both periods)")
+    plt.axhline(opt["soyster_cost"], color="#d62728", ls="--", lw=1.5,
+                label=f"Soyster (worst-case) cost = {opt['soyster_cost']:.1f}")
+    mm = opt["maximin"]
+    plt.axvline(mm["tau_star"], color="#2ca02c", ls=":", lw=1.5,
+                label=(rf"maximin $\tau^*={mm['tau_star']:.3f}$ at the iso-cost "
+                       rf"budget {mm['budget']:.0f}"))
+    plt.xlabel(r"required hardness level $\tau$")
+    plt.ylabel("optimal capital cost")
+    plt.title("Price of hardness on the microgrid: RC($\\tau$) interpolates\n"
+              "from the unprotected sizing to the Soyster counterpart")
+    plt.legend(loc="upper left", fontsize=9)
+    plt.grid(alpha=0.3)
+    plt.tight_layout()
+    out = IMG_DIR / "microgrid_price_of_hardness.png"
+    plt.savefig(out, dpi=150)
+    plt.close()
+    print(f"  figure -> {out}")
+
+
 def _print_panel(title: str, panel: Dict[str, Any]) -> None:
     print(f"\n  {title}")
     print(f"  {'plan':<18}{'cost':>6}{'ηwgt':>7}{'ηagg':>7}{'P(any)':>8}"
@@ -280,7 +442,18 @@ def _main() -> int:
     print(f"  closed-form vs sampling max|Δ| = {res['closed_form_vs_sampling_max_abs_delta']}")
     _print_panel("ISO-COST FRONTIER (cost identical by construction)", res["frontier"])
     _print_panel("LEGACY COST-GRADED PLANS (the confound, made explicit)", res["legacy"])
+    opt = res["optimization"]
+    print("\n  OPTIMIZATION EPILOGUE (RC(tau) + maximin, E9-S14)")
+    print("  tau:    " + "  ".join(f"{t:7.2f}" for t in opt["taus"]))
+    print("  c*(tau):" + "  ".join(f"{c:7.1f}" for c in opt["costs"]))
+    print(f"  Soyster cost: {opt['soyster_cost']:.1f}  (z_soy={opt['soyster_z']})")
+    print("  dual prices dc*/dtau_j (summer, winter) per tau: "
+          + str(opt["prices_per_tau"]))
+    mm = opt["maximin"]
+    print(f"  maximin at budget {mm['budget']}: tau*={mm['tau_star']:.4f}, "
+          f"z*={mm['z_star']} (solar cost share {mm['solar_cost_share']:.2f})")
     _figure(res)
+    _figure_price_of_hardness(res)
     print(f"\n  results -> {RESULTS_DIR / 'case_microgrid.json'}")
     return 0
 

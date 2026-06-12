@@ -171,6 +171,45 @@ class GeneralizedUniformSum:
         return self.L, self.r.copy(), self.K, self.R
 
 
+@dataclass
+class DegenerateViolation:
+    """Distribuicao degenerada Z ≡ c (nenhum termo aleatorio em x): massa pontual.
+
+    Corrige o bug latente da versao anterior de ``build_distribution``, que modelava o
+    caso deterministico com um uniforme "de mentira" de largura 1 E somava o offset em
+    dobro — produzindo η (e η_DR) fora de [0,1] em restricoes totalmente deterministicas
+    com violacao positiva (ex.: η_DR = −1.008 em vez de 0; achado da verificacao R5).
+    Implementa a mesma API duck-type de ``GeneralizedUniformSum``: F, quantile,
+    integral_F_0_T, pi_at_zero, params, e os atributos L, r, K, R.
+    """
+    c: float
+
+    def __post_init__(self):
+        self.l = np.array([self.c])
+        self.r = np.zeros(0)
+        self.K = 0
+        self.L = float(self.c)
+        self.R = 1.0
+
+    def F(self, t: float) -> float:
+        return 1.0 if t >= self.c else 0.0
+
+    def quantile(self, q: float, tol: Optional[float] = None) -> float:
+        if not 0.0 <= q <= 1.0:
+            raise ValueError("q deve estar em [0, 1].")
+        return float(self.c)
+
+    def integral_F_0_T(self, T: float) -> float:
+        # ∫_0^T 1{t >= c} dt = max(0, T - max(c, 0)) para T >= 0
+        return max(0.0, float(T) - max(float(self.c), 0.0))
+
+    def pi_at_zero(self) -> float:
+        return 1.0 if self.c <= 0.0 else 0.0
+
+    def params(self) -> Tuple[float, np.ndarray, int, float]:
+        return self.L, self.r.copy(), self.K, self.R
+
+
 class AggregateCDFIntractable(ValueError):
     """A construcao explicita de F_S excede os limites (restricoes ativas ou termos)."""
 
@@ -290,24 +329,19 @@ class LPIntervalConstraint:
             for i in range(len(r_terms), len(l_terms)):
                 offset_const += l_terms[i]
 
-        # Caso sem termos aleatórios: Z_j é determinístico -> tratar à parte
-        if len(r_rand) == 0:
-            # Z_j ≡ L_const; então F_Z é degenera, π = 1_{L_const<=0}, β = max(L_const - b_lo? já está embutido acima}
-            # Para manter a API: crie um termo aleatório "de mentira" com r=1 e inclua todo offset em l
-            l_rand = [offset_const]
-            r_rand = [1.0]
-
-        # injeta o offset constante no primeiro termo aleatório
-        l_rand[0] += offset_const
-
-        l_vec = np.array(l_rand, dtype=float)
-        r_vec = np.array(r_rand, dtype=float)
-
-        gus = GeneralizedUniformSum(l=l_vec, r=r_vec)
-
         # Brittleness sup Z_j = sum q_i - b_lo (Já está correto)
         beta_sup = float(q.sum() - self.b_lo)
         beta_j = max(beta_sup, 0.0)
+
+        # Caso sem termos aleatórios: Z_j ≡ offset_const, deterministico — massa pontual
+        # exata (corrige o uniforme "de mentira" + offset em dobro da versao anterior).
+        if len(r_rand) == 0:
+            gus = DegenerateViolation(c=offset_const)
+        else:
+            # injeta o offset constante no primeiro termo aleatório
+            l_rand[0] += offset_const
+            gus = GeneralizedUniformSum(l=np.array(l_rand, dtype=float),
+                                        r=np.array(r_rand, dtype=float))
 
         L, r_params, K, R = gus.params()
         info = dict(
@@ -528,6 +562,14 @@ class OPUUHardness:
         m = len(self.constraints)
         # Restricoes com beta_j = 0 nunca sao violadas (Z_j^+ = 0, pi_j = 1): puro atomo.
         active = [j for j in range(m) if betas[j] > 0.0]
+        if any(Ks[j] == 0 for j in active):
+            # Restricao ativa deterministica (massa pontual): a convolucao de
+            # positive_part_terms assume pecas continuas. Caia para o caminho
+            # por-restricao (quantis exatos), que trata o caso degenerado.
+            raise AggregateCDFIntractable(
+                "F_S explicita indisponivel: restricao ativa deterministica (K=0); "
+                "use mode='aggregated' ou quantis por restricao."
+            )
         if len(active) > max_active:
             raise AggregateCDFIntractable(
                 f"F_S explicita (aggregated_fs) e exponencial no numero de restricoes "

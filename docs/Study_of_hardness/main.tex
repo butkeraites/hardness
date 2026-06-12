@@ -33,8 +33,8 @@
 \newtheorem{assumption}{Assumption}
 
 
-\title{Hardness in Linear Programming: A Brittleness-Normalized Expected-Violation\\
-Measure for Interval Uncertainty}
+\title{Hardness in Linear Programming under Interval Uncertainty:\\
+A Brittleness-Normalized Expected-Violation Measure and its Optimization}
 \author{Renan Butkeraites, Luiz Leduino de Salles Neto, Weldon A. Lodwick}
 
 \begin{document}
@@ -44,24 +44,20 @@ Measure for Interval Uncertainty}
 \begin{abstract}
 We introduce \emph{hardness}, a robustness measure for linear programs under interval
 uncertainty: the expected positive constraint violation, normalized by its worst case (the
-\emph{brittleness}), under a declared uniform reference measure on the interval data, with
-per-constraint scores averaged by strictly positive weights (default $1/m$). Hardness is one
-minus a normalized integrated chance constraint; the contribution is the normalization and the
-calibrated scale it produces. Analytically, $\eta\in[0,1]$ with $\eta=1$ exactly at strong
-feasibility, positive scale invariance, continuity in the data away from a named degenerate
-corner, and a signed width-monotonicity law: widening the intervals lowers $\eta_j$ on strictly
-nominally feasible constraints ($\mu_j<0$) and raises it on nominally infeasible ones
-($\mu_j>0$), with constancy at the boundary $\mu_j=0$. A characterization theorem shows that under calibration, scale invariance, mixture
-affinity, and proportional-severity scaling, the brittleness-normalized expected violation is
-the uniquely determined weakly-continuous score. For the interval-LP family, hardness and the
-violation probability are computed exactly by piecewise-polynomial closed forms; the
-per-constraint problem is \#P-hard in the number of uncertain terms, while a weight-free
-aggregated variant is exact in time linear in the number of constraints. A computational study
-under a committed analysis plan shows complementarity and non-redundancy rather than dominance:
-hardness remains rankable where center/half-width and worst-case-margin scores degenerate,
-orders solutions differently from worst-case brittleness where both rank, and is reported
-jointly with the violation probability throughout. All results regenerate from released,
-seeded artifacts.
+\emph{brittleness}), under a declared uniform reference measure --- one minus a normalized
+integrated chance constraint, with the normalization supplying a calibrated $[0,1]$ scale. A
+representation theorem singles the score out among declared-normalizer severity scores;
+$\eta=1$ exactly at strong feasibility, and a signed width-monotonicity law gives the
+direction of $\eta$ under widening. For the interval-LP family the measure is
+computed in closed form; per-constraint evaluation is \#P-hard in the number of
+uncertain terms, while a weight-free aggregated variant is linear in the number of
+constraints. Hardness also \emph{optimizes}: its superlevel sets are convex, the
+$\tau$-hardness robust counterpart is a convex program interpolating from the unprotected
+problem to Soyster's worst case with closed-form separation and dual prices, maximin hardness
+reduces to bisection, and the theory survives a distributionally robust extension over a
+density band. A seeded computational study shows complementarity, not dominance:
+hardness ranks where center/half-width and worst-case scores degenerate, and is reported
+jointly with the violation probability throughout.
 \end{abstract}
 
 
@@ -114,7 +110,7 @@ $\Pr(Z_j>0)$, which the same machinery yields free and which we report jointly w
 throughout --- is computed exactly through piecewise-polynomial closed forms, with the
 complexity of each evaluation problem stated and attributed (\#P-hardness in the per-constraint
 dimension; an $O(m)$ exact path for the aggregated variant). \emph{(c) A property suite with a
-signed monotonicity law and a characterization:} widening the intervals lowers $\eta_j$ when
+signed monotonicity law and a representation theorem:} widening the intervals lowers $\eta_j$ when
 the constraint is strictly nominally feasible ($\mu_j<0$) and raises it when it is nominally
 infeasible --- a sign law with explicit boundary and strictness conditions, claimed for the
 weighted form only --- and the brittleness normalization is the unique weakly-continuous score
@@ -132,12 +128,14 @@ distribution; the contribution is the brittleness normalization and what it buys
 The interval model is usually motivated by the wish to avoid distributional commitments, and we
 keep the intervals as the modeling primitive: the feasibility classes and the brittleness are
 measure-free. The analysis then equips the box with a declared uniform reference
-measure --- the maximum-entropy distribution on it --- to make ``how much of the box violates,
-and by how much'' a well-posed question. The tension between the two commitments is named and
+measure --- the maximum-entropy distribution on the box given support information only, used as
+a conventional reference measure and not as a claim of objectivity --- to make ``how much of
+the box violates, and by how much'' a well-posed question. The tension between the two commitments is named and
 stated and managed: \S\ref{sec:def-hardness} states the modeling choice, the computational
 study measures how every measure's validity degrades when the evaluation measure is
-misspecified, and a distributionally robust variant $\eta_{\mathrm{DR}}$ is developed as future
-work (\S\ref{sec:discussion}).
+misspecified, and a distributionally robust variant $\eta_{\mathrm{DR}}$ over a density band
+around the reference measure is developed as a delivered result
+(\S\ref{sec:eta-dr}), with the residual dependence stated there.
 
 \paragraph{Contributions.}
 \begin{enumerate}
@@ -158,14 +156,22 @@ work (\S\ref{sec:discussion}).
         strongly feasible, with continuous severity grading below it), the signed
         width-monotonicity law with boundary and strictness conditions, positive scale
         invariance, and continuity away from the degenerate exactly-tight corner
-        (Proposition~\ref{prop:continuity}); a characterization theorem (Theorem~\ref{thm:axioms})
+        (Proposition~\ref{prop:continuity}); a representation theorem (Theorem~\ref{thm:axioms})
         showing the brittleness normalization is the \emph{unique} weakly-continuous,
         calibrated, scale-invariant, mixture-affine, severity-proportional score of a violation
         law against its declared worst case; the aggregated variant is shown \emph{not} width-monotone.
-        Boundedness and the complementarity half of the mean-violation identity are mechanized
-        in Agda against an explicitly axiomatized integration interface (Appendix~\ref{app:repro}
-        states the exact scope); all propositions are verified by a seeded numerical
-        cross-check harness.
+        All propositions are verified by a seeded numerical cross-check harness, and two are
+        machine-checked in Agda (scope in Appendix~\ref{app:repro}).
+  \item \textbf{An optimization theory} (\S\ref{sec:opt-hardness}): the per-constraint
+        superlevel sets $\{\eta_j\ge\tau\}$ are closed and convex --- a gluing argument across
+        the strong-feasibility boundary, where the truncated mean vanishes together with its
+        normalizer --- so hardness admits a $\tau$-hardness robust counterpart
+        $\mathrm{RC}(\tau)$ that is a convex program interpolating continuously from the
+        unprotected problem to Soyster's worst-case counterpart, maximin hardness solvable by
+        bisection on convex feasibility problems with an exact closed-form separation oracle,
+        single-ratio maximization convex after a Charnes--Cooper transformation, and dual
+        prices: a per-constraint marginal cost of severity protection, an adversarial
+        reweighting supported on the violation event, and a criticality-ratio allocation law.
   \item \textbf{A computational study under a committed analysis plan}
         (\S\ref{sec:hardness-01lp}): divergence from seven baselines with the closed-form
         weighted engine (hypothesis H1; six on the feasible-pool protocol of
@@ -181,8 +187,9 @@ work (\S\ref{sec:discussion}).
 \end{enumerate}
 The remainder reviews related work (\S\ref{sec:background}), defines the measure and its
 variants (\S\ref{sec:measure}), develops the closed forms and complexity statements
-(\S\ref{sec:closedform}), establishes the properties (\S\ref{sec:blockC}), reports the
-computational study (\S\ref{sec:hardness-01lp}), and discusses limitations and conclusions
+(\S\ref{sec:closedform}), establishes the properties (\S\ref{sec:blockC}), develops the
+optimization theory (\S\ref{sec:opt-hardness}), reports the computational study
+(\S\ref{sec:hardness-01lp}), and discusses limitations and conclusions
 (\S\ref{sec:discussion}--\ref{sec:blockE}).
 
 \section{Background and related work}
@@ -448,6 +455,17 @@ $(\mathcal V,P_{\mathrm{ref}})$, with CDF $F_{Z_j}(t)=\Pr(Z_j\le t)$ and with
 $Z_j\le\beta_j(\vec x)$ almost surely.
 \end{definition}
 
+\begin{definition}[Genuine interval uncertainty]
+\label{def:genuine}
+Constraint $j$ has \emph{genuine interval uncertainty at} $\vec x\ge0$ if at least one uncertain
+term of row $j$ has positive width at $\vec x$: either
+$(\overline a_{ji}-\underline a_{ji})\,x_i>0$ for some coefficient $i$, or
+$\overline b_j-\underline b_j>0$ for the right-hand side. Equivalently, the violation
+$Z_j(\vec x,\cdot)$ is a nondegenerate random variable under $P_{\mathrm{ref}}$ (it has a
+density); otherwise $Z_j(\vec x,\cdot)$ is the deterministic constant
+$\sup_{\vec v\in\mathcal V} g_j(\vec x,\vec v)=\sum_i \overline a_{ji}x_i-\underline b_j$.
+\end{definition}
+
 \begin{definition}[Hardness]
 \label{def:hardness}
 Fix $\vec x\ge 0$. With $\beta_j(\vec x)$ as in \eqref{eq:brittleness} and $F_{Z_j}$ as in
@@ -472,9 +490,10 @@ choice $p_j=1/m$ when no elicitation is available. (Allowing $p_j=0$ to drop con
 possible extension; the endpoint characterization below would then hold only for the
 positively-weighted constraints, and we do not pursue it.) This weighted form, with the
 default weights, is \emph{the} hardness measure of this paper; every abstract-level claim in the
-sequel is stated for it, with its hypotheses. (The case split in $\eta_j$ is a convention, not a
-discontinuity: when $\beta_j=0$ the constraint is strongly feasible, $F_{Z_j}(0)=1$, and the
-integral form returns $1$ as well; see Proposition~\ref{prop:continuity}.)
+sequel is stated for it, with its hypotheses. (The case split defines the endpoint value at
+$\beta_j=0$, where the constraint is strongly feasible; Proposition~\ref{prop:continuity} gives
+the precise continuity statement across that boundary and its degenerate exactly-tight
+exception.)
 \end{definition}
 
 For the interval-LP family the brittleness is explicit (\S\ref{sec:closedform}), and the
@@ -497,7 +516,8 @@ primitive: it encodes exactly what the decision maker is willing to assert about
 bounds, and nothing else --- and the distribution-free objects of the theory (the weak/strong
 feasibility classes, the brittleness $\beta_j$) depend on $\mathcal V$ alone. The uniform
 product measure $P_{\mathrm{ref}}$ is \emph{not} a claim about nature. It is a declared
-normalization device --- the maximum-entropy distribution on the box --- adopted so that ``how
+normalization device --- the maximum-entropy distribution on the box given support information
+only, a conventional reference measure rather than a claim of objectivity --- adopted so that ``how
 much of the box violates constraint $j$, and by how much'' becomes a well-posed question with an
 exact answer; a reader who holds a sharper distributional belief can substitute it for
 $P_{\mathrm{ref}}$, and the definition (and the closed forms of \S\ref{sec:closedform}, with the
@@ -509,8 +529,9 @@ misspecified --- truncated normals, correlated coefficients, adversarial mixture
 (\S\ref{sec:hardness-01lp}). Second, the dependence on $P_{\mathrm{ref}}$ invites a
 distributionally robust variant,
 $\eta_{\mathrm{DR}}=\inf_{Q\in\mathcal Q}\bigl(1-\mathbb{E}_Q[Z^+]/\beta\bigr)$ over a band
-$\mathcal Q$ of measures around $P_{\mathrm{ref}}$, which we take up as a concrete future-work
-item in Section~\ref{sec:discussion}.
+$\mathcal Q$ of measures around $P_{\mathrm{ref}}$, which \S\ref{sec:eta-dr} delivers: the
+band's worst case is a CVaR functional in closed form, the optimization theory survives it,
+and the width-monotonicity law carries over.
 
 \paragraph{What hardness is.}
 The first structural fact about $\eta$ is also the most important one for reading this paper:
@@ -576,7 +597,7 @@ definition & $\sum_j p_j\bigl(1-\mathbb{E}[Z_j^+]/\beta_j\bigr)$ & $1-\mathbb{E}
 weights & $p_j>0$ (default $1/m$) & none \\
 evaluation cost & $\Theta(2^{K_j})$ per constraint (\S\ref{sec:closedform}) & $O(m)$ given the per-constraint means \\
 width-monotone (Prop.~\ref{prop:monotone}) & yes (signed law) & \emph{no} (Remark~\ref{rem:agg-nonmono}) \\
-characterized (Thm.~\ref{thm:axioms}) & per constraint & per aggregate, normalizer $B$ declared \\
+represented (Thm.~\ref{thm:axioms}) & per constraint & per aggregate, normalizer $B$ declared \\
 used in & H1/H4 grid, microgrid & CVRP at scale (\S\ref{sec:scaled-validation}), sampling x-check \\
 \hline
 \end{tabular}
@@ -612,7 +633,8 @@ hardness $\eta_{\mathrm{wgt}}=0.655$ while its realized shortfall probability is
 plan is short in \emph{every} scenario, but typically by about a third of the worst-case amount.
 The hardness value correctly measures severity --- and would mislead anyone who read it as
 ``$65\%$ protected''. In the farmer worked example (\S\ref{sec:farmer}), the sugarcane
-constraint at $x_3=300$ --- under the composite-forecast variant of Example 3b --- has
+constraint at $x_3=300$ --- under the composite-forecast variant of
+Appendix~\ref{app:farmer} --- has
 $\eta_3\approx0.76$ while $\Pr(Z_3>0)\approx0.76$: the two
 numbers nearly coincide, which is precisely what makes the probability misreading seductive ---
 on some instances it is numerically almost right. The coincidence is an artifact of that
@@ -1139,7 +1161,8 @@ identity applied to $S$, using $0\le\mathbb{E}[S]\le B$.
 \label{prop:recovery}
 For every $x\ge0$ and strictly positive weights: $\eta(x)=1$ if and only if $x$ is strongly
 feasible (every constraint is satisfied
-for all $\nu\in\mathcal V$). Under genuine interval uncertainty $\eta(x)>0$; the value $0$ is the
+for all $\nu\in\mathcal V$). Under genuine interval uncertainty (Definition~\ref{def:genuine},
+holding at every constraint) $\eta(x)>0$; the value $0$ is the
 infimum of $\eta$, attained only in the limit where each violation concentrates at
 its worst case $\beta_j$.
 \end{proposition}
@@ -1150,7 +1173,7 @@ combination with strictly positive weights equals $1$ iff each term does. Likewi
 a.s.; for a non-degenerate $Z_j$ this holds only in the limit, so $\eta>0$ and $0$ is the infimum.
 \end{proof}
 
-\paragraph{Why this normalization: a characterization.}
+\paragraph{Why this normalization: a representation theorem.}
 The choice of denominator can be given an axiomatic basis. We axiomatize the
 \emph{per-constraint} score as a functional of the pair the machinery actually evaluates: the
 violation law and the declared worst case. Let
@@ -1158,7 +1181,11 @@ violation law and the declared worst case. Let
 \mathcal D=\bigl\{(P,\beta):\ \beta>0,\ P\ \text{a compactly supported Borel law on }
 (-\infty,\beta]\bigr\},
 \]
-and for $(P,\beta)\in\mathcal D$ write $Z\sim P$ and $S_c(z)=cz$. Consider four requirements on a
+and for $(P,\beta)\in\mathcal D$ write $Z\sim P$ and $S_c(z)=cz$. The domain
+contains pairs in which $\beta$ is a \emph{declared} normalizer --- any upper bound the modeler
+fixes for the support of $P$ --- and not necessarily the essential supremum of $P$; the theorem
+below is a representation result over such declared pairs, not a canonical derivation of the
+normalizer from the law. Consider four requirements on a
 score $h:\mathcal D\to\mathbb R$:
 \begin{itemize}
   \item[\textbf{(A1)}] \emph{Calibration:} $h(P,\beta)\in[0,1]$; $h(P,\beta)=1$ iff
@@ -1174,15 +1201,17 @@ score $h:\mathcal D\to\mathbb R$:
   \item[\textbf{(A4)}] \emph{Severity proportionality:} $h(P\circ S_c^{-1},\,\beta)
         =1-c\,\bigl(1-h(P,\beta)\bigr)$ for every $c\in(0,1]$ --- shrinking every violation by
         a common factor, with the worst case held fixed, shrinks the severity deficit $1-h$ by
-        exactly that factor.
+        exactly that factor. This is explicitly a \emph{modeling} axiom --- a
+        decision-theoretic stance on how severity should scale --- not a mathematical
+        necessity; see the discussion after the theorem.
 \end{itemize}
 
-\begin{theorem}[Characterization of the normalization]
+\begin{theorem}[Representation of declared-normalizer severity scores]
 \label{thm:axioms}
 $\eta(P,\beta)=1-\mathbb{E}_P[Z^+]/\beta$ satisfies \textnormal{(A1)--(A4)} together with
-continuity under weak convergence (at uniformly bounded supports, $\beta$ fixed), and it is the
-\emph{only} such functional: any $h$ satisfying \textnormal{(A1)--(A4)} and that continuity
-coincides with $\eta$ on all of $\mathcal D$. \textnormal{(Proof in
+continuity under weak convergence (at uniformly bounded supports, $\beta$ fixed), and every
+score with these properties admits this representation: any $h$ satisfying
+\textnormal{(A1)--(A4)} and that continuity coincides with $\eta$ on all of $\mathcal D$. \textnormal{(Proof in
 Appendix~\ref{app:axioms-proof}; numerically exercised by the seeded harness.)}
 \end{theorem}
 
@@ -1385,6 +1414,8 @@ These properties make $\eta(x)$ a normalized severity scale anchored at strong f
 a dimensionless invariant that allows consistent comparison across models and uncertainty
 regimes, resolving solutions that the categorical classes tie.
 
+\input{sections/optimization_over_hardness}
+
 \section{Computational study}
 \label{sec:hardness-01lp}
 
@@ -1393,6 +1424,7 @@ The computational study evaluates $\eta(x)\in[0,1]$ on the interval $0$--$1$ pro
 at the strong-feasibility endpoint of their categorical classification.
 
 \subsection{Overview}
+\label{sec:study-overview}
 
 We evaluate hardness on seeded interval-LP instances generated across a grid of size, density, and
 uncertainty width (continuous and $0$--$1$ variables; uncertain right-hand side and uncertain matrix).
@@ -1448,8 +1480,8 @@ were run. We generate seeded interval-LP instances over a grid of size, density 
 width (continuous and $0$--$1$ variables; uncertain right-hand side and uncertain matrix modes),
 with at least $30$ instances per cell. For each instance we build a spectrum of candidate
 solutions---a worst-case (Soyster) protection-level family solved with CBC, feasible vertices of
-the nominal polytope, and (in the head-to-head runs) a deliberately included nominally infeasible
-stratum, so that the $\mu_j>0$ branch of Proposition~\ref{prop:monotone} is exercised---and rank
+the nominal polytope, and (in the head-to-head runs) a nominally infeasible stratum included
+by design, so that the $\mu_j>0$ branch of Proposition~\ref{prop:monotone} is exercised---and rank
 them by hardness $\eta$ (weighted engine, $p_j=1/m$) and by each baseline. For every instance we
 compute Kendall's $\tau_b$ between the $\eta$-ranking and each baseline ranking. The redundancy
 decision is a named test: H$_0$ ``median $\tau_b\ge0.95$'' (i.e.\ at most $2.5\%$ of solution
@@ -1524,7 +1556,7 @@ under misspecified ones.}
 Low $\tau_b$ against a baseline shows only that $\eta$ orders solutions \emph{differently}; the
 decisive comparison is $\tau_b$(measure, ground truth) for \emph{every} measure, side by side.
 Tables~\ref{tab:headtohead}--\ref{tab:headtoheadnorm} report it under the three declared
-ground-truth families of \S6.1 --- realized violation \emph{rate}, realized raw
+ground-truth families of \S\ref{sec:study-overview} --- realized violation \emph{rate}, realized raw
 \emph{magnitude}, and realized \emph{normalized} magnitude: for each measure, the median
 per-instance Kendall $\tau_b$ between the measure's ranking and the realized ranking, where the
 Monte-Carlo oracle draws from the uniform reference measure \emph{and} from each misspecified
@@ -1646,31 +1678,13 @@ $\mathbb{E}[S]/B$. Non-ranking exclusions as in Table~\ref{tab:headtohead}. Gene
 \end{table}
 
 \paragraph{Out-of-sample top-pick selection.}
-A complementary protocol asks only about each measure's \emph{top} pick: train/test scenario
-splits per instance, each measure selects its preferred solution (every analytic measure,
-including the exact chance quantile, scores from the intervals; only bw-robustness, defined on
-scenarios, sees the training half), and the held-out violation rate of the picks is compared,
-$\Delta_M = \text{test-viol}(M\text{'s pick}) - \text{test-viol}(\eta\text{'s pick})$ --- with
-the held-out oracle drawn from the reference measure and from every misspecified evaluation
-distribution. Table~\ref{tab:h3oos} reports the win/tie/loss counts: across all seven oracles
-and all seven baselines, $\eta$'s pick \emph{never} loses (zero losses; ties dominate because
-the worst-case-oriented measures converge on the same near-protected solution; the wins
-concentrate against the feasibility label, NVDIC, and $\Gamma$, whose picks are arbitrary
-tie-breaking wherever those measures cannot rank --- and the exact chance quantile's picks,
-which $\eta$'s pick beats on $12$--$24$ of $169$ instances per oracle without ever losing). This supports a narrow
-statement: at top-pick selection under this protocol, $\eta$'s pick never under-performed any
-baseline's pick, under any of the evaluation measures tested --- a table-backed observation
-about these experiments, not a dominance theorem.
-
-\begin{table}[H]
-\centering
-\caption{Out-of-sample top-pick selection: win/tie/loss of $\eta$'s pick against each baseline's
-pick (held-out violation rate), per evaluation distribution of the held-out oracle. Generated by
-\texttt{experiments/h3\_oos.py}.}
-\label{tab:h3oos}
-\scriptsize
-\input{tables/tab_h3}
-\end{table}
+A complementary protocol asks only about each measure's \emph{top} pick under train/test
+scenario splits; the protocol and the full win/tie/loss table over all seven oracles and seven
+baselines are in Appendix~\ref{app:toppick} (Table~\ref{tab:h3oos}). The summary is brief
+because ties dominate: the worst-case-oriented selectors converge on the same near-protected
+solution at the top, so top-pick selection discriminates little --- $\eta$'s pick never lost
+under any evaluation measure tested, a table-backed observation rather than a dominance
+theorem, and the ranking experiments above carry the evidential weight.
 
 \paragraph{Hardness tracks realized robustness within classes.}
 Against the three-valued feasibility label ($\tau_b=0.52$), $\eta$ agrees with the label wherever
@@ -1707,7 +1721,7 @@ table, and figure — regenerates from one seeded script.
 
 \paragraph{The signed law, confirmed in both directions.}
 Table~\ref{tab:blockB-summary} reports the per-cell stratified means together with the
-strongly-feasible candidate share (the calibration column of \S6.1; the instance-level
+strongly-feasible candidate share (the calibration column of \S\ref{sec:study-overview}; the instance-level
 weak/strong existence rates are $1.00$ throughout this grid and live in the artifact). Two
 sweeps are
 run: a \emph{field} sweep, in which candidate pools are re-solved at every width (pool composition
@@ -1799,192 +1813,47 @@ disagree at identical spend), and a recognized routing benchmark suite
 \subsection{A worked case study: the farmer's problem}
 \label{sec:farmer}
 
-To close the computational study, we work the hardness measure end to end on a single
-interpretable instance---the classical farmer's land-allocation problem---showing how the closed
-form of \S\ref{sec:closedform} is evaluated by hand and how the resulting value is read.
-
-In this model, the farmer must decide how to allocate land among three crops --- wheat, corn, and sugarcane --- while satisfying cattle feed requirements, meeting a minimum sugarcane production, and maximizing profit. 
-
-\paragraph{Decision variables.}
-Let $x_1, x_2, x_3$ denote the acres allocated to wheat, corn, and sugarcane, respectively. Additional variables $y_1$ and $y_2$ represent tons of wheat and corn purchased on the market to supplement cattle feed. The variables $s_1$ and $s_2$ denote surplus production of wheat and corn that can be sold after meeting feed requirements. Finally, $eca$ represents the excess sugarcane production above the mandatory 6000 tons.
-
-\paragraph{Constraints.}
-The model includes several groups of constraints:
-\begin{itemize}
-    \item \textit{Feed requirements:} Wheat and corn must supply at least 200 and 240 tons of feed, respectively. This leads to the balance equations
-    \[
-    s_1 = 2.5x_1 + y_1 - 200, \quad s_1 \geq 0, \qquad
-    s_2 = 3.0x_2 + y_2 - 240, \quad s_2 \geq 0.
-    \]
-    \item \textit{Minimum sugarcane production:} At least 6000 tons of sugarcane must be produced. With an average yield of 20 tons/acre, this gives
-    \[
-    20x_3 \geq 6000, \qquad eca = 20x_3 - 6000, \quad eca \geq 0.
-    \]
-    \item \textit{Land availability:} The total cultivated area cannot exceed the 500 available acres:
-    \[
-    x_1+x_2+x_3 \leq 500.
-    \]
-    \item \textit{Non-negativity:} All variables must be non-negative:
-    \[
-    x_1,x_2,x_3,y_1,y_2 \geq 0.
-    \]
-\end{itemize}
-
-\paragraph{Objective function.}
-The profit consists of revenues from selling surplus production minus the costs of planting and purchasing. Wheat and corn surpluses are sold at \$170/ton and \$150/ton, respectively. Sugarcane has a two-tiered price: the first 6000 tons are sold at \$36/ton, while any excess ($eca$) is sold at \$10/ton. Planting costs are \$150/acre for wheat, \$230/acre for corn, and \$260/acre for sugarcane, while purchase prices are \$238/ton for wheat and \$210/ton for corn. The resulting objective function is
+To close the computational study, we work the measure end to end on a single interpretable
+instance --- the classical farmer's land-allocation problem: acres $x_1,x_2,x_3$ of wheat,
+corn, and sugarcane, plus market purchases $y_1,y_2$, must meet feed requirements of $200$
+and $240$ tons, a mandatory $6000$ tons of sugarcane, and a $500$-acre limit. (The full
+deterministic model, with prices and surplus variables, is in Appendix~\ref{app:farmer}.)
+Yields per acre are uncertain within intervals derived from pessimistic/average/optimistic
+scenarios --- $v_1\in[2,3]$ (wheat), $v_2\in[2.4,3.6]$ (corn), $v_3\in[16,24]$ t/acre
+(sugarcane) --- so the feasibility conditions in $\le0$ form are
 \[
-\max\ z 
-= 170\,s_1 + 150\,s_2 + 36\cdot 20\,x_3 - 26\,eca 
-- 150\,x_1 - 230\,x_2 - 260\,x_3 - 238\,y_1 - 210\,y_2.
+Z_1 = 200 - (v_1 x_1 + y_1), \qquad
+Z_2 = 240 - (v_2 x_2 + y_2), \qquad
+Z_3 = 6000 - v_3 x_3 ,
 \]
+and each brittleness evaluates the yields at their \emph{unfavorable} (low) extremes, clipped
+at zero per \eqref{eq:brittleness}. For the worked allocation
+$\vec{x}=(x_1,y_1,x_2,y_2,x_3)=(100,0,50,30,300)$ used throughout, $\beta=(0,\,90,\,1200)$:
+wheat is strongly feasible, corn can fall short by up to $90$ tons, sugarcane by up to
+$1200$.
 
-This deterministic formulation highlights the main trade-offs faced by the farmer: allocating land among competing crops, deciding between purchasing feed versus producing it, and balancing sugarcane production to meet the mandatory threshold while managing excess at a reduced price. It serves as a clear starting point before extending the model to interval uncertainty and applying the hardness measure for robustness analysis.
-
-
-Mathematically, the deterministic model can be expressed as \[ \max\ z = 170\,s_1 + 150\,s_2 + 36\cdot 20\,x_3 - 26\,eca - 150\,x_1 - 230\,x_2 - 260\,x_3 - 238\,y_1 - 210\,y_2, \] subject to \[ \begin{aligned} & s_1 = 2.5x_1 + y_1 - 200, \quad s_1 \ge 0,\\ & s_2 = 3.0x_2 + y_2 - 240, \quad s_2 \ge 0,\\ & 20x_3 \ge 6000, \quad eca = 20x_3 - 6000, \quad eca \ge 0,\\ & x_1+x_2+x_3 \le 500, \\ & x_1,x_2,x_3,y_1,y_2 \ge 0. \end{aligned} \]
-
-We assume yields per acre are uncertain within intervals derived from pessimistic, average, and optimistic scenarios:
-\[
-v_{1} \in [2,3]\ \text{t/acre (wheat)}, \quad
-v_{2} \in [2.4,3.6]\ \text{t/acre (corn)}, \quad
-v_{3} \in [16,24]\ \text{t/acre (sugarcane)}.
-\]
-
-\paragraph{Step 1: Constraint violations.}
-Each feasibility condition can be written in the form $Z_j(\vec{x},\vec{v}) \leq 0$, where for example
-\[
-Z_1(\vec{x},\vec{v}) = 200 - (v_1 x_1 + y_1), \quad
-Z_2(\vec{x},\vec{v}) = 240 - (v_2 x_2 + y_2), \quad
-Z_3(\vec{x},\vec{v}) = 6000 - v_3 x_3.
-\]
-
-\paragraph{Step 2: Brittleness.}
-For each constraint, the worst-case violation is obtained by evaluating yields at the
-\emph{unfavorable} extremes --- the \emph{low} end of each yield interval, since low yields
-maximize the shortfall --- and clipping at zero per the convention of \eqref{eq:brittleness}:
-\[
-\beta_1(\vec{x}) = \big[200 - (2x_1+y_1)\big]_+, \quad
-\beta_2(\vec{x}) = \big[240 - (2.4x_2+y_2)\big]_+, \quad
-\beta_3(\vec{x}) = \big[6000 - 16x_3\big]_+.
-\]
-(Care is needed with the direction of the extremes: evaluating at the \emph{favorable} ends
-yields the best case rather than the worst; the values below match the released computational
-artifact.)
-For the worked allocation $\vec{x}=(x_1,y_1,x_2,y_2,x_3)=(100,0,50,30,300)$ used throughout
-this section, $\beta = (0,\,90,\,1200)$: the wheat constraint is strongly feasible
-($\beta_1=0$), corn can fall short by up to $90$ tons, and sugarcane by up to $1200$ tons.
-
-\paragraph{Step 3: Distribution of violations.}
-Since yields are modeled as independent uniforms over their intervals, each 
-constraint violation $Z_j(\vec{x},\vec{v})$ is a linear transformation of one 
-or more uniform random variables. Its cumulative distribution 
-$F_{Z_j}(t) = \Pr(Z_j \leq t)$ can therefore be characterized explicitly, 
-reducing to a simple uniform law when a single uncertain parameter is involved, 
-and to a generalized Irwin--Hall distribution when multiple independent uniforms 
-are summed.
-
-
-\textit{Example 1 (Single variable).}  
-Consider the wheat feed constraint with allocation $x_1 = 100$ acres and no purchases 
-($y_1=0$). The violation is
-\[
-Z_1 = 200 - v_1 \cdot 100, \quad v_1 \sim U[2,3].
-\]
-Thus $Z_1 \sim U[-100,0]$ because the transformation is linear. 
-Its CDF is
-\[
-F_{Z_1}(t) = 
-\begin{cases}
-0, & t < -100, \\
-\dfrac{t+100}{100}, & -100 \leq t \leq 0, \\
-1, & t > 0.
-\end{cases}
-\]
-In this case, $\Pr(Z_1 \leq 0)=1$, but the distribution 
-captures how likely the constraint is to be close to its critical violation value.
-
-
-\textit{Example 2 (An always-violated constraint).}
-Now consider the corn feed constraint with $x_2=50$ acres and $y_2=30$ tons.
-The violation is
-\[
-Z_2 = 240 - (v_2\cdot 50 + 30), \quad v_2 \sim U[2.4,3.6].
-\]
-Here $Z_2 \sim U[30, 90]$: the constraint is
-violated under \emph{every} realization, by between $30$ and $90$ tons, with mean violation
-$\mathbb{E}[Z_2^+]=60$ and $\beta_2=90$. The CDF is
-\[
-F_{Z_2}(t) =
-\begin{cases}
-0, & t < 30, \\
-\dfrac{t-30}{60}, & 30 \leq t \leq 90, \\
-1, & t > 90,
-\end{cases}
-\]
-and the mean-violation identity (Lemma~\ref{lem:mvi}) gives the per-constraint hardness in one
-line: $\eta_2 = 1 - \mathbb{E}[Z_2^+]/\beta_2 = 1 - 60/90 = 1/3$. Note the joint report of
+\textit{Example (an always-violated constraint).}
+The corn violation is $Z_2 = 240 - (v_2\cdot50+30) \sim U[30,90]$: the constraint fails under
+\emph{every} realization, by between $30$ and $90$ tons, with $\mathbb{E}[Z_2^+]=60$ and
+$\beta_2=90$; the mean-violation identity (Lemma~\ref{lem:mvi}) gives the per-constraint
+hardness in one line, $\eta_2 = 1 - 60/90 = 1/3$. Note the joint report of
 \S\ref{sec:measure}: $P(Z_2>0)=1$ --- this constraint always fails --- while $\eta_2=1/3$ says
 the typical failure is about two-thirds of the worst case. The two numbers answer different
 questions.
 
-
-\textit{Example 3a (Sugarcane under the interval model: one line via Lemma~\ref{lem:mvi}).}
-Under the study's interval model, $v_3\sim U[16,24]$ and $x_3=300$ give
-$Z_3 = 6000 - 300\,v_3 \sim U[-1200,\,1200]$ --- a single uncertain term, so the law is one
-uniform. Then $\beta_3 = 1200$, $\mathbb{E}[Z_3^+] = 1200/4 = 300$ (the mean of the positive
-half, weighted by its probability $1/2$), and the mean-violation identity gives
+\textit{Example (sugarcane in one line).}
+$Z_3 = 6000 - 300\,v_3 \sim U[-1200,1200]$, so $\beta_3=1200$,
+$\mathbb{E}[Z_3^+]=1200/4=300$ (the mean of the positive half, weighted by its probability
+$\tfrac12$), and
 \[
-\eta_3 \;=\; 1-\frac{\mathbb{E}[Z_3^+]}{\beta_3} \;=\; 1-\frac{300}{1200} \;=\; \frac{3}{4},
+\eta_3 \;=\; 1-\frac{\mathbb{E}[Z_3^+]}{\beta_3} \;=\; \frac{3}{4},
 \qquad P(Z_3>0)=\frac12 .
 \]
-These are the values the released artifact pins for this instance
-($\eta = (1 + \tfrac13 + \tfrac34)/3 = 25/36 \approx 0.694$ overall, with $p_j=1/3$).
-
-\textit{Example 3b (A deliberately different model: generalized Irwin--Hall at $K=3$).}
-The interval model above produces a $K=1$ law, which never exercises the inclusion--exclusion
-machinery of \S\ref{sec:closedform}. To exercise it on a hand-checkable case --- and to show
-how the framework accommodates a \emph{composite forecast} --- we model the sugarcane yield,
-for this illustration only, as the average of three independent scenario forecasts
-$v_{31}\sim U[16,18]$, $v_{32}\sim U[18,21]$, $v_{33}\sim U[21,24]$. (This is \emph{not} the
-interval model used elsewhere in the study: the average of the three uniforms is supported on
-$[55/3,\,21]$ t/acre, narrower than $[16,24]$.) With $x_3=300$ and $S:=v_{31}+v_{32}+v_{33}$,
-the violation $Z_3=6000-100\,S$ is an affine transform of a generalized Irwin--Hall sum with
-$L=55$ and $(r_1,r_2,r_3)=(2,3,3)$; applying \eqref{cdf_irwinhall} and the affine change of
-variables yields $F_{Z_3}$ piecewise cubic on the breakpoints
-$t\in\{-300,-100,0,200,300,500\}$ with support $[-300,500]$ (Figure~\ref{fig:f_z3}; the
-explicit piecewise form is pinned in the released artifact and re-derived by the proofs
-harness). Depending on the uncertainty representation, the violation law thus ranges from a
-single uniform to a genuine Irwin--Hall form, and the closed-form $F_{Z_j}$ is the enabler in
-every case.
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.8\linewidth]{img/F_Z3_plot.png}
-    \caption{The CDF $F_{Z_3}(t)$ of the sugarcane violation $Z_3$ under the composite model of
-    Example 3b, for $t\in [-350,550]$: piecewise cubic between the breakpoints
-    $\{-300,-100,0,200,300,500\}$.}
-    \label{fig:f_z3}
-\end{figure}
-
-
-\paragraph{Step 4: Hardness measure.}
-The hardness of solution $\vec{x}$ is obtained by integrating these distributions:
-\[
-\eta(\vec{x}) = \sum_{j=1}^m p_j \cdot \frac{1}{\beta(\vec{x})_j}
-\int_0^{\beta(\vec{x})_j} F_{Z_j}(t)\,dt,
-\]
-where $p_j>0$ encodes the relative importance of each constraint
-(Definition~\ref{def:hardness}). This scalar value summarizes how well $\vec{x}$ protects against yield uncertainty, balancing worst-case feasibility (through $\beta(\vec{x})$) and the probability distribution of violations.
-
-\textit{Worst-case violation and hardness under the composite model of Example 3b.}
-Here $\beta_3=\sup Z_3=6000-100\cdot55=500$, and integrating the piecewise-cubic CDF in closed
-form gives $\eta_3\approx0.763$ with $P(Z_3>0)=1-F_{Z_3}(0)\approx0.76$ --- numerically almost
-identical, which makes the ``$\eta$ is a protection probability'' misreading especially
-seductive on this instance (the reading caution of \S\ref{sec:reading}). The coincidence is
-specific to this case: under the interval model of Example 3a the same constraint has
-$\eta_3=0.75$ but $P(Z_3>0)=0.50$. The two quantities answer different questions and must be
-reported jointly.
-
+With $p_j=1/3$ the instance value is $\eta = (1+\tfrac13+\tfrac34)/3 = 25/36\approx0.694$ ---
+the value the released artifact pins. A single-uniform warm-up and a deliberately different
+composite-forecast model --- which exercises the full Irwin--Hall machinery at $K=3$, yields a
+piecewise-cubic CDF, and supplies the study's sharpest illustration of why $\eta$ and
+$P(Z>0)$ must be reported jointly --- are worked in Appendix~\ref{app:farmer}.
 
 \subsection{A second case study: robust microgrid capacity sizing}
 \label{sec:microgrid}
@@ -2116,6 +1985,44 @@ expected shortfall --- while the wind-heavier plan is the one that falls short l
 \label{fig:microgrid-cdf}
 \end{figure}
 
+\paragraph{Optimization epilogue: the diversified mix emerges as the optimizer.}
+Treating $\eta$ as the design constraint rather than the score (\S\ref{sec:opt-hardness}), the
+$\tau$-hardness counterpart $\mathrm{RC}(\tau)$ on this instance --- minimum capital cost such
+that $\eta_j\ge\tau$ in \emph{both} critical periods, firm backbone fixed --- traces the
+price-of-hardness curve of Table~\ref{tab:microgrid-opt} and
+Figure~\ref{fig:microgrid-price}: full worst-case protection costs $108.7$, more than twice
+the frontier's budget of $50$, and maximin hardness under that budget returns $\tau^*=0.837$
+at the \emph{interior} optimizer ($23.1$\,MW solar, $19.5$\,MW wind; solar cost share $0.52$)
+--- the diversified mix of Table~\ref{tab:microgrid-frontier} emerges as the optimizer rather
+than being scored after the fact. The dual prices say which stress period the protection is
+bought against: at $\tau=0.9$ the marginal cost
+$\partial c^*/\partial\tau_j=\lambda_j\hat g_j$ is $130.6$ for the summer afternoon peak and
+$0.0$ for the winter evening peak --- summer is the expensive period because both sources can
+be simultaneously weak there (capacity factors down to $0.10$ each), while the winter
+requirement rides free on the wind capacity that summer protection already forces.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Optimization epilogue: the microgrid price-of-hardness curve $c^*(\tau)$ of
+$\mathrm{RC}(\tau)$ (minimum capital cost s.t.\ $\eta_j\ge\tau$ in both critical periods) and
+the per-period dual prices $\partial c^*/\partial\tau_j=\lambda_j\hat g_j$ at each optimum
+(zero where that period's hardness constraint is slack). Generated by
+\texttt{experiments/case\_microgrid.py}.}
+\label{tab:microgrid-opt}
+\input{tables/tab_microgrid_opt}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{img/microgrid_price_of_hardness.png}
+\caption{Price of hardness on the microgrid: $c^*(\tau)$ interpolates from the unprotected
+sizing to the Soyster counterpart (dashed asymptote); the dotted vertical line marks the
+maximin level $\tau^*$ that the iso-cost budget of the frontier panel buys. Generated by
+\texttt{experiments/case\_microgrid.py}.}
+\label{fig:microgrid-price}
+\end{figure}
+
 \subsection{Scaling up: a recognized routing benchmark, two uncertainty regimes}
 \label{sec:scaled-validation}
 
@@ -2188,100 +2095,24 @@ is the worst case, or a center/halfwidth summary that is blind (demand) or sight
 $\eta$ supplies an ordering none of them reproduce while staying aligned with out-of-sample
 robustness.
 
-\paragraph{The pattern holds across the benchmark suite.} To confirm these findings are not an
-artefact of one family, we repeat the analysis across \emph{seven} VRP-REP families --- the three
-Augerat (1995) sets, Christofides et al.\ (1979), Uchoa et al.\ (2014), Golden et al.\ (1998), and
-Li et al.\ (2005) --- at $k=8$, and on two of them at the larger subsample $k=12$, all with the
-enlarged pools and the exact $O(m)$ evaluation
-(Table~\ref{tab:cvrp-breadth}, Figure~\ref{fig:cvrp-breadth}). Three things are uniform. First,
-under demand uncertainty NVDIC and the radius of robust feasibility are \emph{degenerate on every
-family} (each assigns one value to all routes; non-ranking fraction $100\%$), so neither can order
-the candidates at all. Second, $\eta$ is non-redundant with worst-case brittleness --- the one
-baseline that ranks these routes in both regimes --- in every family-$k$ cell: median Kendall
-$\tau_b$ ranges from $0.41$ to $0.80$ under demand (the maximum, on Golden, has cluster CI upper
-bound $0.90$) and from $0.26$ to $0.40$ under travel time on the populated cells (the thin
-Golden cell reads $0.45$ at $n=1$), every cell below the $0.95$ redundancy
-threshold. Third, under travel-time uncertainty NVDIC becomes able to rank --- with the enlarged
-pools it ranks on \emph{every} scored instance --- and $\eta$ remains non-redundant with it
-everywhere (median $\tau_b$ between $0.56$ and $0.67$ on the populated cells; $0.77$ on the thin
-Golden cell): the NVDIC head-to-head, replicated across
-families. Throughout, $\eta$ tracks realized robustness with positive, if moderate, validity
-(median $\tau_b\approx0.50$--$0.72$ against the realized mean shortfall under demand;
-$0.29$--$0.45$ under the tighter travel-time regime), and the exact-vs-sampling audit holds
-suite-wide (max $|\Delta|\le 0.022$ over every family-$k$ cell; the maximum, $0.0217$, occurs
-on the Augerat-A $k{=}12$ demand cell, every other subsampled ($k\le12$) cell is
-$\le 0.0084$, and the heuristic full tier is within $0.011$; the tighter
-$0.006$/$0.008$ quoted above is the Set-A deep dive's own figure, not the suite bound).
-Finally, the suite includes a \emph{full-instance} tier (no subsampling), which separates the
-two costs cleanly. The full A-n32 interval-LP has $m=1119$ constraints (demand regime; $2111$
-under travel time) and the exact aggregated $\eta$ of Corollary~\ref{cor:agg-linear} evaluates
-on it in $85$ milliseconds --- at a scale where a naive $2^m$ reading of the aggregate-CDF
-route (Theorem~\ref{thm:FS}) would predict $10^{337}$ operations. \emph{Candidate-route
-generation by MILP}, by contrast, exceeded this study's solver budget ($120$\,s per CBC solve;
-the attempt was killed after more than an hour; the failure note is retained in the
-artifact). The tier is therefore scored on a \emph{heuristic} route pool --- Clarke--Wright
-savings and polar-sweep construction with randomized perturbations across the same
-nominal-to-Soyster protection range as the subsampled tiers (a coarser five-level
-discretization), no MILP, seeded
-(\texttt{REPRODUCE.md}) --- yielding $90$ distinct nominally feasible solutions under demand
-and $22$ under the tighter travel-time limits. The full-scale row of
-Table~\ref{tab:cvrp-breadth} (marked $\mathrm{full}^{\mathrm h}$) reproduces the suite's
-pattern at nearly three hundred times the grid's $m=4$: $\eta$ non-redundant with
-brittleness ($\tau_b=0.70$ demand, $0.69$ travel), NVDIC degenerate under demand and rankable
-but non-redundant under travel time ($0.66$), validity $0.70$/$0.69$, and the exact-vs-sampling
-audit within $0.011$. At full scale the bottleneck is constructing candidate solutions by exact
-optimization, never evaluating their hardness --- and with heuristic candidates, scoring is
-routine.
-
-\begin{table}[H]
-\centering
-\caption{Non-redundancy of $\eta$ across the VRP-REP benchmark suite (median Kendall $\tau_b$ of $\eta$
-versus each baseline; lower $=$ more divergent; all $\ll 0.95$). Under demand uncertainty NVDIC and the
-radius of robust feasibility are non-ranking on every family ($100\%$ NVDIC-nr, no $\tau_b$), so only
-brittleness ranks; under travel-time uncertainty NVDIC ranks and $\eta$ stays non-redundant with it.
-$n$ is the number of scored \emph{instances}, each contributing a pool of candidate routes with
-a hard floor of $8$ ($29$--$43$ on the Set-A deep dive, whose artifact records per-instance pool
-sizes); travel-time cells with $n<4$ scored instances (Golden and Li-2005 at $k=8$; Augerat-B at
-$k=12$) are reported but excluded from the summaries in the text. ``nr'' columns give the fraction
-of instances on which NVDIC cannot rank (one value for all routes); validity (d/t) is the median
-$\tau_b$ of $\eta$ against the realized mean shortfall under demand / travel time; the final row
-($\mathrm{full}^{\mathrm h}$) is the full-instance tier, scored on a seeded \emph{heuristic}
-route pool (savings + sweep + perturbations, no MILP; $90$/$22$ candidates) after MILP pool
-generation exceeded the solver budget. Generated from the committed artifact by
-\texttt{experiments/make\_tables.py}; numbers from \texttt{experiments/case\_cvrp.py~-{}-suite}.}
-\label{tab:cvrp-breadth}
-\scriptsize
-\input{tables/tab_cvrp_breadth}
-\end{table}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{img/cvrp_breadth.png}
-\caption{Non-redundancy of $\eta$ across seven CVRP families ($k=8$): median Kendall $\tau_b$ of $\eta$
-versus the rankable baselines, by regime. Every bar sits far below the redundancy threshold ($0.95$).
-NVDIC and the radius of robust feasibility have no demand bar (they are degenerate under
-right-hand-side uncertainty); travel-time bars are suppressed for the two families with fewer
-than four scored travel-time \emph{instances} (Golden, Li).}
-\label{fig:cvrp-breadth}
-\end{figure}
-
-\paragraph{Scope.} We delimit what the suite does and does not show. The
-non-redundancy that is a genuine \emph{rank divergence} is the one against brittleness and, under
-travel time, against NVDIC; against the feasibility label and especially the radius of robust
-feasibility, $\eta$'s advantage is in large part that those measures are \emph{unrankable} on these
-instances (the radius never ranks; the label only partially, under demand) rather than a
-demonstrated divergence. Route pools are no longer thin --- between $29$ and $43$ routes per scored
-instance on the Set-A deep dive, whose artifact records per-instance pool sizes, with the same
-pool construction and a hard floor of $8$ across the suite --- but the \emph{instance counts} of
-some travel-time cells
-are: Golden yields one usable instance and Li none under the tighter route-duration limits, and
-the $k=12$ probe is two families with five instances each (a travel-time cell of three); these are
-reported but excluded from the travel-time summaries, and $k=12$ is consistent with the $k=8$
-picture rather than a full replication. Validity is positive but moderate, and strongest on the
-well-populated demand modes. All numbers come from one suite at a single configuration
-($\alpha=0.15$; $4000$/$8000$ scenarios for the cross-check and ground truth; solve caps $15$\,s
-at $k\le12$ and $120$\,s on the full-instance tier; \texttt{experiments/case\_cvrp.py}), and
-regenerate from a clean checkout.
+\paragraph{The pattern holds across the benchmark suite.} The same analysis repeated across
+\emph{seven} VRP-REP families (the three Augerat sets, Christofides, Uchoa, Golden, Li) at
+$k=8$ --- two also at $k=12$, one at full scale --- is uniform
+(Table~\ref{tab:cvrp-breadth} and Figure~\ref{fig:cvrp-breadth} in
+Appendix~\ref{app:cvrp}): under demand uncertainty NVDIC and the radius of robust
+feasibility are degenerate on every family; $\eta$ is non-redundant with worst-case
+brittleness in every family-$k$ cell (median Kendall $\tau_b$ $0.41$--$0.80$ under demand,
+$0.26$--$0.40$ under travel time, all below the $0.95$ redundancy threshold); and under
+travel time NVDIC becomes rankable yet $\eta$ stays non-redundant with it everywhere
+($0.56$--$0.67$ on the populated cells). The suite's full-instance tier separates the two
+costs cleanly: the full A-n32 interval LP has $m=1119$ constraints ($2111$ under travel
+time) and the exact aggregated $\eta$ of Corollary~\ref{cor:agg-linear} evaluates in $85$
+milliseconds, while \emph{candidate-route generation} by MILP exceeded the solver budget ---
+the tier is scored on a seeded heuristic pool, reproducing the suite's pattern at nearly
+three hundred times the grid's $m=4$. At full scale the bottleneck is constructing
+candidates, never scoring them. The full table, the per-family figure, the exact-vs-sampling
+suite audit, and the scope qualifications (which cells are thin, what is rank divergence vs
+mere rankability, the single configuration) are in Appendix~\ref{app:cvrp}.
 
 \begin{figure}[H]
 \centering
@@ -2312,13 +2143,14 @@ Several limitations qualify these findings.
 reference measure $P_{\mathrm{ref}}$ of Definition~\ref{def:refmeasure} --- a normalization
 device, not a claim about nature (\S\ref{sec:def-hardness}). Correlated or non-uniform data
 would change the violation law and hence $\eta$, though the worst-case brittleness $\beta$ and
-the feasibility classes are measure-free. The computational study addresses this dependence
-empirically, by evaluating all measures against ground truths generated under misspecified
-evaluation measures; a principled theoretical answer is the distributionally robust variant
-$\eta_{\mathrm{DR}}=\inf_{Q\in\mathcal Q}\bigl(1-\mathbb{E}_Q[Z^+]/\beta\bigr)$ over a band
-$\mathcal Q$ of measures around $P_{\mathrm{ref}}$ --- by Lemma~\ref{lem:mvi} it only requires
-controlling one truncated mean over $\mathcal Q$, which makes it a concrete and, we believe,
-tractable future-work item.
+the feasibility classes are measure-free. The paper addresses this dependence twice: empirically,
+by evaluating all measures against ground truths generated under misspecified evaluation
+measures; and theoretically, by the delivered distributionally robust variant
+$\eta_{\mathrm{DR}}^\kappa$ of \S\ref{sec:eta-dr} (Theorem~\ref{thm:eta-dr}) --- by
+Lemma~\ref{lem:mvi} only one truncated mean needs robustifying, the band's worst case is an
+exact CVaR, and the convexity, endpoint, and sign-law properties survive. What remains is the
+dependence in kind: $\mathcal Q_\kappa$ is centered on $P_{\mathrm{ref}}$, so the
+declared reference measure is robustified around, not eliminated.
 \emph{(ii) Tractability, stated per problem.} The three evaluation problems of
 \S\ref{sec:threeproblems} have different costs, and the limitation attaches to the first only:
 the per-constraint quantities are \#P-hard in the per-constraint dimension $K_j$
@@ -2382,11 +2214,10 @@ per-constraint scores averaged by strictly positive weights $p_j$ (default $1/m$
           strictness conditions (Proposition~\ref{prop:monotone}) --- the aggregated variant is
           explicitly \emph{not} width-monotone (Remark~\ref{rem:agg-nonmono}) --- positive scale
           invariance, continuity away from the degenerate exactly-tight corner, and the
-          characterization of the normalization
-          (Theorem~\ref{thm:axioms}). Boundedness and the complementarity half of the
-          mean-violation identity are mechanized in Agda against an explicitly axiomatized
-          integration interface (the exact scope is stated in Appendix~\ref{app:repro}); all
-          propositions are verified numerically by a seeded executable cross-check harness.
+          representation of declared-normalizer severity scores
+          (Theorem~\ref{thm:axioms}). All propositions are verified numerically by a seeded
+          executable cross-check harness, two of them also machine-checked in Agda
+          (scope in Appendix~\ref{app:repro}).
     \item \textbf{A computational study under a committed analysis plan}
           (\S\ref{sec:hardness-01lp}): rank divergence from seven baselines with the closed-form
           weighted engine (H1, \S\ref{sec:divergence}); head-to-head rank validity against
@@ -2402,10 +2233,11 @@ per-constraint scores averaged by strictly positive weights $p_j$ (default $1/m$
 \paragraph{Future directions.}
 Three extensions follow directly from the structure of the measure:
 \begin{enumerate}
-    \item \textbf{The distributionally robust variant $\eta_{\mathrm{DR}}$:} an infimum of the
-          normalized truncated mean over a band of measures around $P_{\mathrm{ref}}$, removing
-          the single-measure commitment that limitation (i) names; by Lemma~\ref{lem:mvi} it
-          reduces to robustifying one expectation.
+    \item \textbf{Richer ambiguity sets for $\eta_{\mathrm{DR}}$:} the density band of
+          \S\ref{sec:eta-dr} keeps every closed form; moment-based or divergence-ball sets
+          \citep{WiesemannKuhnSim2014,BenTal2013} would decenter the robustification from
+          $P_{\mathrm{ref}}$ at the price of leaving the Irwin--Hall family --- whether any
+          exactness survives there is open.
     \item \textbf{Beyond linear programs:} extending the closed forms, or the sampling
           estimator with the same normalization, to mixed-integer and nonlinear constraints,
           where brittleness remains well-defined but the violation law loses the Irwin--Hall
@@ -2480,10 +2312,10 @@ the $\eta=1$ characterization. For the lower extreme, $\eta_j=0\iff\mathbb{E}[Z_
 a.s. (using $0\le\beta_j-Z_j^+$ and $Z_j\le\beta_j$); for a non-degenerate $Z_j$ this never holds
 exactly, so $\eta_j>0$ and $\eta>0$, while $\eta\to0$ as the law of each $Z_j$
 concentrates at its worst case $\beta_j$. Thus $0$ is the infimum, approached but not attained under
-genuine interval uncertainty.
+genuine interval uncertainty (Definition~\ref{def:genuine}).
 \hfill$\square$
 
-\subsection{Characterization of the normalization (Theorem~\ref{thm:axioms})}
+\subsection{Representation of declared-normalizer severity scores (Theorem~\ref{thm:axioms})}
 \label{app:axioms-proof}
 
 \emph{$\eta$ satisfies the axioms.} (A1): $0\le\mathbb{E}_P[Z^+]\le\beta$ on $\mathcal D$ gives
@@ -2640,6 +2472,124 @@ so continuity fails, and fails \emph{only} here, matching the exception named in
 proposition. Finally, $\eta=\sum_j p_j\eta_j$ is a finite convex combination, so it is
 continuous at every $\theta$ at which each $\eta_j$ is.
 \hfill$\square$
+
+\subsection{Distributionally robust hardness (Theorem~\ref{thm:eta-dr})}
+\label{app:dr-proof}
+
+Throughout, fix $\vec x$ and a constraint $j$; write $Z=Z_j(\vec x)$, $Y=Z^+$,
+$\phi=\mathbb{E}[Y]$, $\hat g=\hat g_j(\vec x)$, $\beta=[\hat g]^+$, $\alpha=1-1/\kappa$, and
+let $\rho=dQ/dP_{\mathrm{ref}}$, so $\mathcal Q_\kappa=\{\rho:0\le\rho\le\kappa,\
+\mathbb{E}[\rho]=1\}$.
+
+\emph{(i) CVaR identity.} For admissible $\rho$ and $t\ge0$,
+$\mathbb{E}[\rho\,\mathbf 1\{Y>t\}]\le\min\bigl(\kappa\Pr(Y>t),\,1\bigr)$, so by the layer-cake
+formula
+$\mathbb{E}_Q[Y]=\int_0^\infty\mathbb{E}[\rho\mathbf 1\{Y>t\}]\,dt
+\le\int_0^\infty\min(\kappa\Pr(Y>t),1)\,dt$.
+Let $q^*=\inf\{q\ge0:\Pr(Y>q)\le1/\kappa\}$, an $\alpha$-quantile of $Y$ (when $Y$ has an atom
+at $q^*$ the $\alpha$-quantile set is an interval; any choice gives the same value below, the
+Rockafellar--Uryasev objective being flat on it). By right-continuity of $q\mapsto\Pr(Y>q)$
+the survival function exceeds $1/\kappa$ on $[0,q^*)$ and is $\le1/\kappa$ on $[q^*,\infty)$,
+so the bound evaluates exactly --- atoms included --- to
+$q^*+\kappa\int_{q^*}^\infty\Pr(Y>t)\,dt=q^*+\kappa\,\mathbb{E}[(Y-q^*)^+]$, which is the
+Rockafellar--Uryasev value $\mathrm{CVaR}_\alpha(Y)$
+\citep{RockafellarUryasev2000,RockafellarUryasev2002} (the displayed derivation is
+self-contained, so the citation supplies only the name); it is
+attained by $\rho^*=\kappa\mathbf 1\{Y>q^*\}+\gamma\mathbf 1\{Y=q^*\}$ with
+$\gamma\in[0,\kappa]$ chosen so $\mathbb{E}[\rho^*]=1$ (possible because
+$\kappa\Pr(Y>q^*)\le1\le\kappa\Pr(Y\ge q^*)$). \emph{Convexity:}
+$\phi^\kappa(\vec x)=\sup_\rho\mathbb{E}[\rho\,Z(\vec x)^+]$ is a pointwise supremum of convex
+functions of $\vec x$ (each integrand is convex and $\rho\ge0$), finite because $Z$ is
+bounded; this clause alone is global. \emph{Closed form (on $\vec x\ge0$):}
+$q^*=\max\bigl(0,F_Z^{-1}(\alpha)\bigr)$ with $F_Z^{-1}(\alpha):=\inf\{t:F_Z(t)\ge\alpha\}$
+the generalized inverse of the piecewise-polynomial CDF, located by bracketing among the
+$2^{K_j}$ breakpoints (or bisection on the closed form), and, for $q^*\ge0$, using
+$Z\le\hat g$ a.s.\ on the orthant (the step of Lemma~\ref{lem:opt-cvx}(iv)),
+$\mathbb{E}[(Z-q^*)^+]=(\hat g-q^*)-\int_0^{\hat g}F_Z+\int_0^{q^*}F_Z$, two evaluations of
+Eq.~\eqref{eq:intF}.
+
+\emph{(ii) Sandwich and endpoints (on $\vec x\ge0$).} $\rho\equiv1$ is admissible, so
+$\phi\le\phi^\kappa$; $\rho\le\kappa$ gives $\mathbb{E}[\rho Y]\le\kappa\phi$; and
+$\mathbb{E}_Q[Y]\le\operatorname{ess\,sup}_PY$ for every $Q\ll P$, where
+$\operatorname{ess\,sup}_PY=\beta$ on the orthant (again the step of
+Lemma~\ref{lem:opt-cvx}(iv)). The squeeze
+$\phi\le\phi^\kappa\le\kappa\phi$ gives $\phi^\kappa\to\phi$ as $\kappa\downarrow1$, and
+dividing by $\beta>0$ gives the $\eta$ inequalities. Endpoint: $\phi^\kappa_j=0\iff\phi_j=0$
+(the squeeze) $\iff\hat g_j\le0$ (Lemma~\ref{lem:opt-cvx}(iv)). For the aggregate: a convex
+combination with strictly positive weights of values in $[0,1]$ equals $1$ iff every term
+does, i.e.\ iff $\hat g_j\le0$ for every $j$ --- strong feasibility --- mirroring the proof of
+Proposition~\ref{prop:recovery}; the case $\beta_j=0$ is the definition.
+
+\emph{(iii) Transfer of the optimization theory.} The proofs of
+Theorem~\ref{thm:opt-quasiconcave}, of parts (i)--(ii) of Theorem~\ref{thm:opt-rc}, and of
+Theorem~\ref{thm:opt-maximin} use exactly four properties of $\phi_j$: finiteness--convexity
+(hence continuity), $\phi_j=0\iff\hat g_j\le0$ on the orthant, the recovery
+$\eta_j=1\iff\beta_j=0$, and the bound $\phi_j\le\beta_j$ on the orthant (which gives
+$\eta_j\in[0,1]$, used for the trivial superlevel sets and the initial bisection bracket);
+(i)--(ii) establish all four for $\phi_j^\kappa$. One substitution is silent and should not
+be: where the proof of Theorem~\ref{thm:opt-quasiconcave} invokes Lemma~\ref{lem:mvi} for the
+set identity on the $\beta_j>0$ branch, the identity
+$\{\eta_{\mathrm{DR},j}\ge\tau\}=\{\phi^\kappa_j\le(1-\tau)\beta_j\}$ holds by the
+\emph{definition} of $\eta_{\mathrm{DR},j}$, and on $\beta_j=0$ it follows from
+$\phi^\kappa_j=0$. With these, the proofs apply with
+$\psi^\kappa_\tau:=\phi^\kappa_j-(1-\tau)\hat g_j$ in place of
+$\psi_\tau$. For the reweighting class: any $w$ with $0\le w\le\kappa$, $\mathbb{E}[w]\le1$
+satisfies $\mathbb{E}[wZ]\le\mathbb{E}[wZ^+]\le\phi^\kappa$ (top up $w$ to an admissible
+$\rho\ge w$, using $\mathbb{E}[\kappa-w]\ge\kappa-1\ge0$, and $Z^+\ge0$), with equality at
+$w^*=\rho^*\mathbf 1\{Z>0\}$ (on $\{Z\le0\}$ the indicator discrepancy costs nothing since
+$Z^+=0$ there); substituting $Z_j(\vec x)$ makes each fixed-$w$ row affine. The
+generated-cut argument transfers because it uses only the attainment
+$\mathbb{E}[w^*Z(\hat{\vec x})]=\phi^\kappa(\hat{\vec x})$, the class membership
+$0\le w^*\le\kappa$ with $\mathbb{E}[w^*]\le1$, and $Z\le\hat g$ a.s.\ on the orthant: at a
+violated $\hat{\vec x}\ge0$,
+$\phi^\kappa(\hat{\vec x})\le\hat g(\hat{\vec x})\,\mathbb{E}[w^*]$ forces
+$\mathbb{E}[w^*]>1-\tau$, and for $\vec x\in\mathbb{R}^n_+$ with $\hat g(\vec x)\le0$,
+$\mathbb{E}[w^*Z(\vec x)]\le\hat g(\vec x)\,\mathbb{E}[w^*]\le(1-\tau)\hat g(\vec x)$.
+Finally, $\phi_j\le\phi^\kappa_j\le\phi^{\kappa'}_j$ for $\kappa\le\kappa'$ (the $\rho$-classes
+are nested) nests the feasible sets, giving
+$c^*(\tau)\le c^*_{\mathrm{DR}}(\tau)\le c^*_{\mathrm{Soyster}}$, nondecreasing in $\kappa$.
+
+\emph{(iv) Sign law.} Write $Y_s=(\mu+sD)^+$ with $d_u$ the $u$-quantile of $D$. Since
+$z\mapsto z^+$ is nondecreasing and continuous, $q_u(Y_s)=(\mu+s\,d_u)^+$, and the
+Acerbi integral representation gives
+\[
+\phi^\kappa(s)\;=\;\mathrm{CVaR}_\alpha(Y_s)\;=\;\kappa\!\int_{1-1/\kappa}^{1}
+(\mu+s\,d_u)^+\,du .
+\]
+Indeed, with $q^*$ from (i) ($F_{Y_s}(q^{*-})\le\alpha\le F_{Y_s}(q^*)$), the quantile
+coupling $Y_s\overset{d}{=}q_U(Y_s)$, $U\sim U(0,1)$, gives
+$\mathbb{E}[(Y_s-q^*)^+]=\int_0^1(q_u(Y_s)-q^*)^+du=\int_\alpha^1(q_u(Y_s)-q^*)\,du$ because
+$q_u\le q^*$ for $u<\alpha$ and $q_u\ge q^*$ for $u>\alpha$; hence
+$\kappa\int_\alpha^1q_u\,du=q^*+\kappa\,\mathbb{E}[(Y_s-q^*)^+]=\mathrm{CVaR}_\alpha(Y_s)$,
+valid for arbitrary laws --- in particular across the atom of $Y_s$ at $0$, where $q^*=0$ and
+the identity reads $\kappa\int_\alpha^1q_u\,du=\kappa\,\mathbb{E}[Y_s]$. The integrand is
+uniformly Lipschitz in $s$ with constant $\sup|D|=\bar D_j$ (the centered fluctuation is
+symmetric, each uniform term being centered at its midpoint); under genuine uncertainty $D$
+has a density positive on the interior of its (interval) support, so $u\mapsto d_u$ is
+strictly increasing and, for each $s>0$, the kink set $\{u:\mu+s\,d_u=0\}$ is at most a
+point; dominated convergence then gives
+$(\phi^\kappa)'(s)=\kappa\int_{1-1/\kappa}^1 d_u\,\mathbf 1\{\mu+s\,d_u>0\}\,du$. With
+$\beta(s)=\mu+s\bar D_j$ and $\beta'(s)=\bar D_j$, the quotient rule for
+$\eta_{\mathrm{DR}}=1-\phi^\kappa/\beta$ gives
+$\eta_{\mathrm{DR}}'=-(\,(\phi^\kappa)'\beta-\phi^\kappa\beta'\,)/\beta^2$, and per $u$ the
+integrand of $(\phi^\kappa)'\beta-\phi^\kappa\beta'$ factors exactly as in
+Proposition~\ref{prop:monotone}:
+\[
+d_u\mathbf 1\{\cdot>0\}(\mu+s\bar D_j)-(\mu+s\,d_u)\mathbf 1\{\cdot>0\}\bar D_j
+\;=\;\mathbf 1\{\mu+s\,d_u>0\}\;\mu\,(d_u-\bar D_j),
+\]
+whence $\eta_{\mathrm{DR}}'(s)=-\mu\,E^\kappa(s)/\beta(s)^2$ with the displayed
+$E^\kappa(s)\le0$ ($d_u\le\bar D_j$). Strictness: on the range
+$\mu+s\bar D_j>0$ one has $-\mu/s<\bar D_j$, and $F_D(t)<1$ for every $t<\bar D_j$ (the
+density is positive on a left neighbourhood of $\bar D_j$, even though it vanishes at the
+endpoint itself), so $d_u\uparrow\bar D_j$ and the violation set
+$\{u:d_u>-\mu/s\}\supseteq(u_0,1)$ for some $u_0<1$; its intersection with $(1-1/\kappa,1)$
+has positive measure since both intervals end at $1$, and $d_u<\bar D_j$ there (strictly
+increasing quantile), so $E^\kappa(s)<0$ and the sign is strict exactly when $\mu\ne0$; at
+$\mu=0$ the integrand vanishes identically ($\eta_{\mathrm{DR}}$ is scale-invariant there).
+At $\kappa=1$ the tail is all of $(0,1)$ and
+$E^1(s)=\mathbb{E}[(D-\bar D_j)\mathbf 1\{\mu+sD>0\}]=E_j(s)$, recovering
+Proposition~\ref{prop:monotone}. \hfill$\square$
 
 \section{The aggregate CDF: full statement and proof of Theorem~\ref{thm:FS}}
 \label{app:FS}
@@ -2856,6 +2806,196 @@ chosen triples; in \eqref{eq:FS-closed} any term with $t\le\sum_{j\in B}a_j$ con
 and can be pruned, and degenerate ranges ($r_{jk}=0$) are removed by adjusting $L_j$, $K_j$, $R_j$,
 and $\tau_{j,J}$.
 
+\section{The farmer's problem: full model and the composite illustration}
+\label{app:farmer}
+
+\paragraph{The deterministic model.}
+The farmer allocates acres $x_1,x_2,x_3$ to wheat, corn, and sugarcane; $y_1,y_2$ are tons of
+wheat and corn purchased on the market; $s_1,s_2$ are surplus tons sold after meeting feed
+requirements; $eca$ is the excess sugarcane above the mandatory $6000$ tons. Wheat and corn
+surpluses sell at \$170/ton and \$150/ton; sugarcane has a two-tiered price (\$36/ton up to
+$6000$ tons, \$10/ton beyond); planting costs are \$150, \$230, \$260 per acre and purchase
+prices \$238 and \$210 per ton. The deterministic program, at average yields, is
+\[
+\max\ z = 170\,s_1 + 150\,s_2 + 36\cdot 20\,x_3 - 26\,eca
+- 150\,x_1 - 230\,x_2 - 260\,x_3 - 238\,y_1 - 210\,y_2,
+\]
+subject to
+\[
+\begin{aligned}
+& s_1 = 2.5x_1 + y_1 - 200, \quad s_1 \ge 0,\\
+& s_2 = 3.0x_2 + y_2 - 240, \quad s_2 \ge 0,\\
+& 20x_3 \ge 6000, \quad eca = 20x_3 - 6000, \quad eca \ge 0,\\
+& x_1+x_2+x_3 \le 500, \\
+& x_1,x_2,x_3,y_1,y_2 \ge 0.
+\end{aligned}
+\]
+
+\paragraph{A single-uniform warm-up.}
+With $x_1=100$ acres and no purchases, the wheat violation is
+$Z_1 = 200 - 100\,v_1$, $v_1\sim U[2,3]$, so $Z_1\sim U[-100,0]$ with CDF
+\[
+F_{Z_1}(t) =
+\begin{cases}
+0, & t < -100, \\
+(t+100)/100, & -100 \leq t \leq 0, \\
+1, & t > 0.
+\end{cases}
+\]
+Here $\Pr(Z_1\le0)=1$ --- the constraint is strongly feasible --- but the distribution still
+records how close the constraint comes to its critical value.
+
+\paragraph{A deliberately different model: generalized Irwin--Hall at $K=3$.}
+The interval model of \S\ref{sec:farmer} produces $K=1$ laws, which never exercise the
+inclusion--exclusion machinery of \S\ref{sec:closedform}. To exercise it on a hand-checkable
+case --- and to show how the framework accommodates a \emph{composite forecast} --- model the
+sugarcane yield, for this illustration only, as the average of three independent scenario
+forecasts $v_{31}\sim U[16,18]$, $v_{32}\sim U[18,21]$, $v_{33}\sim U[21,24]$. (This is
+\emph{not} the interval model used elsewhere in the study: the average of the three uniforms
+is supported on $[55/3,\,21]$ t/acre, narrower than $[16,24]$.) With $x_3=300$ and
+$S:=v_{31}+v_{32}+v_{33}$, the violation $Z_3=6000-100\,S$ is an affine transform of a
+generalized Irwin--Hall sum with $L=55$ and $(r_1,r_2,r_3)=(2,3,3)$; applying
+\eqref{cdf_irwinhall} and the affine change of variables yields $F_{Z_3}$ piecewise cubic on
+the breakpoints $t\in\{-300,-100,0,200,300,500\}$ with support $[-300,500]$
+(Figure~\ref{fig:f_z3}; the explicit piecewise form is pinned in the released artifact and
+re-derived by the proofs harness). Depending on the uncertainty representation, the violation
+law thus ranges from a single uniform to a genuine Irwin--Hall form, and the closed-form
+$F_{Z_j}$ is the enabler in every case.
+
+Here $\beta_3=\sup Z_3=6000-100\cdot55=500$, and integrating the piecewise-cubic CDF in
+closed form gives $\eta_3\approx0.763$ with $P(Z_3>0)=1-F_{Z_3}(0)\approx0.76$ ---
+numerically almost identical, which makes the ``$\eta$ is a protection probability''
+misreading especially seductive on this instance (the reading caution of
+\S\ref{sec:reading}). The coincidence is specific to this case: under the interval model of
+\S\ref{sec:farmer} the same constraint has $\eta_3=0.75$ but $P(Z_3>0)=0.50$. The two
+quantities answer different questions and must be reported jointly.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/F_Z3_plot.png}
+    \caption{The CDF $F_{Z_3}(t)$ of the sugarcane violation $Z_3$ under the composite model
+    above, for $t\in [-350,550]$: piecewise cubic between the breakpoints
+    $\{-300,-100,0,200,300,500\}$.}
+    \label{fig:f_z3}
+\end{figure}
+
+\section{CVRP benchmark suite: breadth detail and scope}
+\label{app:cvrp}
+
+This appendix carries the full breadth evidence summarized in \S\ref{sec:scaled-validation}.
+Three things are uniform across the seven families. First, under demand uncertainty NVDIC and
+the radius of robust feasibility are \emph{degenerate on every family} (each assigns one value
+to all routes; non-ranking fraction $100\%$), so neither can order the candidates at all.
+Second, $\eta$ is non-redundant with worst-case brittleness --- the one baseline that ranks
+these routes in both regimes --- in every family-$k$ cell: median Kendall $\tau_b$ ranges from
+$0.41$ to $0.80$ under demand (the maximum, on Golden, has cluster CI upper bound $0.90$) and
+from $0.26$ to $0.40$ under travel time on the populated cells (the thin Golden cell reads
+$0.45$ at $n=1$). Third, under travel-time uncertainty NVDIC becomes able to rank --- with the
+enlarged pools it ranks on \emph{every} scored instance --- and $\eta$ remains non-redundant
+with it everywhere (median $\tau_b$ between $0.56$ and $0.67$ on the populated cells; $0.77$
+on the thin Golden cell). Throughout, $\eta$ tracks realized robustness with positive, if
+moderate, validity (median $\tau_b\approx0.50$--$0.72$ against the realized mean shortfall
+under demand; $0.29$--$0.45$ under the tighter travel-time regime), and the exact-vs-sampling
+audit holds suite-wide (max $|\Delta|\le 0.022$ over every family-$k$ cell; the maximum,
+$0.0217$, occurs on the Augerat-A $k{=}12$ demand cell, every other subsampled ($k\le12$)
+cell is $\le 0.0084$, and the heuristic full tier is within $0.011$; the tighter
+$0.006$/$0.008$ quoted in the main text is the Set-A deep dive's own figure, not the suite
+bound).
+
+\paragraph{The full-instance tier.} \emph{Candidate-route generation by MILP} exceeded this
+study's solver budget ($120$\,s per CBC solve; the attempt was killed after more than an
+hour; the failure note is retained in the artifact). The tier is therefore scored on a
+\emph{heuristic} route pool --- Clarke--Wright savings and polar-sweep construction with
+randomized perturbations across the same nominal-to-Soyster protection range as the
+subsampled tiers (a coarser five-level discretization), no MILP, seeded
+(\texttt{REPRODUCE.md}) --- yielding $90$ distinct nominally feasible solutions under demand
+and $22$ under the tighter travel-time limits. The full-scale row of
+Table~\ref{tab:cvrp-breadth} (marked $\mathrm{full}^{\mathrm h}$) reproduces the suite's
+pattern: $\eta$ non-redundant with brittleness ($\tau_b=0.70$ demand, $0.69$ travel), NVDIC
+degenerate under demand and rankable but non-redundant under travel time ($0.66$), validity
+$0.70$/$0.69$, and the exact-vs-sampling audit within $0.011$ --- at a scale where a naive
+$2^m$ reading of the aggregate-CDF route (Theorem~\ref{thm:FS}) would predict $10^{337}$
+operations.
+
+\paragraph{Scope.} We delimit what the suite does and does not show. The
+non-redundancy that is a genuine \emph{rank divergence} is the one against brittleness and, under
+travel time, against NVDIC; against the feasibility label and especially the radius of robust
+feasibility, $\eta$'s advantage is in large part that those measures are \emph{unrankable} on these
+instances (the radius never ranks; the label only partially, under demand) rather than a
+demonstrated divergence. Route pools are no longer thin --- between $29$ and $43$ routes per scored
+instance on the Set-A deep dive, whose artifact records per-instance pool sizes, with the same
+pool construction and a hard floor of $8$ across the suite --- but the \emph{instance counts} of
+some travel-time cells
+are: Golden yields one usable instance and Li none under the tighter route-duration limits, and
+the $k=12$ probe is two families with five instances each (a travel-time cell of three); these are
+reported but excluded from the travel-time summaries, and $k=12$ is consistent with the $k=8$
+picture rather than a full replication. Validity is positive but moderate, and strongest on the
+well-populated demand modes. All numbers come from one suite at a single configuration
+($\alpha=0.15$; $4000$/$8000$ scenarios for the cross-check and ground truth; solve caps $15$\,s
+at $k\le12$ and $120$\,s on the full-instance tier; \texttt{experiments/case\_cvrp.py}), and
+regenerate from a clean checkout.
+
+\begin{table}[H]
+\centering
+\caption{Non-redundancy of $\eta$ across the VRP-REP benchmark suite (median Kendall $\tau_b$ of $\eta$
+versus each baseline; lower $=$ more divergent; all $\ll 0.95$). Under demand uncertainty NVDIC and the
+radius of robust feasibility are non-ranking on every family ($100\%$ NVDIC-nr, no $\tau_b$), so only
+brittleness ranks; under travel-time uncertainty NVDIC ranks and $\eta$ stays non-redundant with it.
+$n$ is the number of scored \emph{instances}, each contributing a pool of candidate routes with
+a hard floor of $8$ ($29$--$43$ on the Set-A deep dive, whose artifact records per-instance pool
+sizes); travel-time cells with $n<4$ scored instances (Golden and Li-2005 at $k=8$; Augerat-B at
+$k=12$) are reported but excluded from the summaries in the text. ``nr'' columns give the fraction
+of instances on which NVDIC cannot rank (one value for all routes); validity (d/t) is the median
+$\tau_b$ of $\eta$ against the realized mean shortfall under demand / travel time; the final row
+($\mathrm{full}^{\mathrm h}$) is the full-instance tier, scored on a seeded \emph{heuristic}
+route pool (savings + sweep + perturbations, no MILP; $90$/$22$ candidates) after MILP pool
+generation exceeded the solver budget. Generated from the committed artifact by
+\texttt{experiments/make\_tables.py}; numbers from \texttt{experiments/case\_cvrp.py~-{}-suite}.}
+\label{tab:cvrp-breadth}
+\scriptsize
+\input{tables/tab_cvrp_breadth}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{img/cvrp_breadth.png}
+\caption{Non-redundancy of $\eta$ across seven CVRP families ($k=8$): median Kendall $\tau_b$ of $\eta$
+versus the rankable baselines, by regime. Every bar sits far below the redundancy threshold ($0.95$).
+NVDIC and the radius of robust feasibility have no demand bar (they are degenerate under
+right-hand-side uncertainty); travel-time bars are suppressed for the two families with fewer
+than four scored travel-time \emph{instances} (Golden, Li).}
+\label{fig:cvrp-breadth}
+\end{figure}
+
+\section{Out-of-sample top-pick selection: protocol and full table}
+\label{app:toppick}
+
+The protocol asks only about each measure's \emph{top} pick: train/test scenario splits per
+instance, each measure selects its preferred solution (every analytic measure, including the
+exact chance quantile, scores from the intervals; only bw-robustness, defined on scenarios, sees
+the training half), and the held-out violation rate of the picks is compared,
+$\Delta_M = \text{test-viol}(M\text{'s pick}) - \text{test-viol}(\eta\text{'s pick})$ --- with
+the held-out oracle drawn from the reference measure and from every misspecified evaluation
+distribution. Table~\ref{tab:h3oos} reports the win/tie/loss counts: across all seven oracles
+and all seven baselines, $\eta$'s pick \emph{never} loses (zero losses; ties dominate because
+the worst-case-oriented measures converge on the same near-protected solution; the wins
+concentrate against the feasibility label, NVDIC, and $\Gamma$, whose picks are arbitrary
+tie-breaking wherever those measures cannot rank --- and the exact chance quantile's picks,
+which $\eta$'s pick beats on $12$--$24$ of $169$ instances per oracle without ever losing). This
+supports a narrow statement: at top-pick selection under this protocol, $\eta$'s pick never
+under-performed any baseline's pick, under any of the evaluation measures tested --- a
+table-backed observation about these experiments, not a dominance theorem.
+
+\begin{table}[H]
+\centering
+\caption{Out-of-sample top-pick selection: win/tie/loss of $\eta$'s pick against each baseline's
+pick (held-out violation rate), per evaluation distribution of the held-out oracle. Generated by
+\texttt{experiments/h3\_oos.py}.}
+\label{tab:h3oos}
+\scriptsize
+\input{tables/tab_h3}
+\end{table}
+
 \section{Reproducibility}
 \label{app:repro}
 
@@ -2873,23 +3013,19 @@ mean-violation identity of Lemma~\ref{lem:mvi}; boundedness (Proposition~\ref{pr
 monotonicity sign law (Proposition~\ref{prop:monotone}); the scaling/translation behaviour of affine
 invariance (Proposition~\ref{prop:affine}); the continuity boundary and its degenerate exception
 (Proposition~\ref{prop:continuity}); the aggregated CDF of $S$ (Theorem~\ref{thm:FS}); the
-characterization axioms (Theorem~\ref{thm:axioms}: mixture affinity at common $\beta$ on the
+representation axioms (Theorem~\ref{thm:axioms}: mixture affinity at common $\beta$ on the
 engine, severity proportionality on scaled data, and the counterexample inequalities of
 Table~\ref{tab:axioms}); and convergence
 of the Monte-Carlo estimator to the closed form. Each property thus has both a proof
 (Appendix~\ref{app:proofs}) and an executable check.
 
-The scope of the formalization is stated precisely. The Agda development mechanizes two results
---- boundedness (Proposition~\ref{prop:bounded}) and the mean-violation identity
-(Lemma~\ref{lem:mvi}, in the complementarity form $\eta+M=1$) --- against an explicitly
-axiomatized real-analysis interface (carrier, order, supremum, and integral with its
-monotonicity, additivity, and congruence laws), with zero \texttt{postulate}s: every analytic
-assumption is a typed module parameter, and the algebraic layer is discharged against the exact
-rationals of the standard library. No concrete analytic instance of the interface (a verified
-$\sup$ and $\int$ over the reals) is constructed, so the mechanized theorems are conditional on
-those axioms and the interface still admits degenerate models; the remaining propositions are
-not mechanized and rest on the appendix proofs plus the numerical harness above. The assumption
-ledger \texttt{formal/POSTULATES.md} in the repository is the ground truth for this scope.
+The Agda development mechanizes exactly two results --- boundedness
+(Proposition~\ref{prop:bounded}) and the mean-violation identity (Lemma~\ref{lem:mvi}, in the
+complementarity form $\eta+M=1$) --- against an explicitly axiomatized real-analysis interface
+with zero \texttt{postulate}s, so the mechanized theorems are conditional on the interface
+axioms (no concrete analytic instance is constructed); the remaining propositions rest on the
+appendix proofs plus the numerical harness above, and the assumption ledger
+\texttt{formal/POSTULATES.md} in the repository is the ground truth for this scope.
 
 
 \bibliographystyle{plainnat}

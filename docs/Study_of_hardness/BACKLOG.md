@@ -16,7 +16,7 @@ Authors: Butkeraites, Salles Neto, Lodwick. Created June 2026.
 
 ## How to read this backlog
 
-- **Epic** = a coherent body of work with one owner and one definition of done. Labelled `E0`–`E8`.
+- **Epic** = a coherent body of work with one owner and one definition of done. Labelled `E0`–`E12`.
 - **Story** = a unit of work completable and reviewable on its own. Labelled `E3-S04`, etc.
 - Each story carries:
   - **Intent** — one line: what and why.
@@ -658,6 +658,185 @@ closure table (E8-S19) maps each comment to its artifact.
 - **Depends on:** E8-S01…S18
 - **Estimate:** M
 - **Status: DONE** (closure table: docs/Study_of_hardness/CLAIMS_LEDGER.md; all gates green at freeze; SIROM cited by its published DOI; E8 mirrored to the Obsidian board on 2026-06-10).
+
+---
+
+## E9 — Optimization over hardness (R5 theory core)
+
+**Definition of done:** the manuscript contains a fully verified "Optimization over hardness" section
+(quasi-concavity with gluing, the τ-hardness robust counterpart RC(τ) interpolating nominal → Soyster,
+maximin via bisection, Charnes–Cooper single-ratio convexity, KKT dual prices and the
+criticality-ratio law), every displayed identity re-derived from scratch and asserted by an
+executable check, and the seeded harness + tables regenerating every number quoted in prose.
+
+> **Plan of record: `docs/Study_of_hardness/R5_PLAN.md`** (Phase 1). Story numbers below preserve the
+> plan's IDs. **Process rule (non-negotiable, from R1–R4):** every displayed identity added or touched
+> gets re-derived from scratch and, where possible, asserted *as displayed* by an executable check.
+> Mirror E9–E12 to the Obsidian board at `~/Documents/my-brain/Academia/Hardness Backlog/` after landing.
+
+### E9-S10 — Re-derive and harden the draft section
+- **Intent:** turn `sections/optimization_over_hardness.tex` (verified prototype draft) into manuscript-grade material.
+- **AC:** every displayed identity re-derived (gluing via φ_j(x)=0 ⟺ ĝ_j(x)≤0; criticality-ratio law via ∇(φ/ĝ) = (∇φ − (1−η)ā)/ĝ); hypotheses hardened (closedness of S_j(τ) via lower semicontinuity or restricted to the genuine-uncertainty region citing `prop:continuity`; cone(X°) defined precisely with recovery x\* = y\*/t\*; Slater condition stated for the KKT system); cross-references reconciled to audited labels (`prop:perconstraint` → `prop:cost-perconstraint`; `eq:intF` verified as the ∫F closed form); sum-of-ratios honesty paragraph kept.
+- **Audit artifact:** `docs/Study_of_hardness/proofs/11-optimization.md` recording the re-derivations + the section diff (numbered 11: `10-axioms.md` already existed when the plan was written).
+- **Depends on:** —
+- **Estimate:** M
+
+### E9-S11 — Wire the section into the manuscript
+- **AC:** `\input{sections/optimization_over_hardness}` after the properties section and before the computational study; prose §-references renumbered; introduction's contribution list gains a one-paragraph forward pointer (convex superlevel sets, τ-hardness counterpart nominal→Soyster, maximin via bisection, dual prices). latexmk green; zero undefined refs.
+- **Audit artifact:** built PDF + the main.tex diff.
+- **Depends on:** E9-S10
+- **Estimate:** S
+
+### E9-S12 — Bibliography for the optimization section
+- **AC:** CharnesCooper1962, Schaible1974, FreundJarre2001, SchaibleShi2003, Dinkelbach1967, RockafellarUryasev2000 appended to `export-data.bib`; page numbers web-verified against publishers; Dinkelbach cited at its mention; no natbib warnings for these keys.
+- **Audit artifact:** the bib diff + clean latexmk log.
+- **Depends on:** E9-S11
+- **Estimate:** S
+
+### E9-S13 — Productionize the verification harness
+- **AC:** `experiments/proto_eta_opt.py` promoted to `experiments/eta_opt.py` (seeded config block, JSON artifact `experiments/results/eta_opt.json` with price-of-hardness curve, maximin values, KKT spreads, gradient-oracle error); `make_tables.py` emits `tables/tab_eta_opt.tex` (τ / c\*(τ) / Soyster rows) and `--check` covers it; gate `tests/test_eta_opt.py` asserts PASS flags and that the section's "Worked numbers" match the artifact; prototype deleted after migration.
+- **Audit artifact:** `experiments/results/eta_opt.json` + green `tests/test_eta_opt.py`.
+- **Depends on:** E9-S10
+- **Estimate:** M
+
+### E9-S14 — Microgrid optimization epilogue
+- **AC:** `experiments/case_microgrid.py` extended: RC(τ) over a τ-sweep (min capital cost s.t. η_j ≥ τ, both periods) + maximin-η under the iso-cost budget; one figure (cost vs τ, Soyster asymptote marked); 2–3 sentences in §microgrid — the diversified mix *emerges as the optimizer*, λ_j reported showing which stress period prices the protection; figure + table regenerate seeded; text quotes only artifact numbers; `test_tables.py` extended.
+- **Audit artifact:** the regenerated figure/table + extended `test_tables.py` green.
+- **Depends on:** E9-S13
+- **Estimate:** M
+
+### E9-S15 — Exact chance baseline (referee fairness item)
+- **AC:** `baselines/chance.py` audited; if sampling-only, exact mode added (grid scale: invert the piecewise-polynomial F_S of `thm:FS` by bracketing + root-finding; CVRP scale: closed-form per-constraint quantiles, K_j = 1); `h4_head_to_head.py` re-run; any "buys its lead with sampling" sentence updated to what the exact implementation shows.
+- **Audit artifact:** regenerated h4 artifact + tables; the conclusions diff.
+- **Depends on:** —
+- **Estimate:** M
+
+### E9-S19 — Phase 1 gate
+- **AC:** three CI gates green locally (`agda Everything.agda`; `HARDNESS_EXECUTOR=inline pytest -q`; `latexmk -lualatex main.tex`) + `python experiments/make_tables.py --check`; fresh-checkout regeneration of the new artifacts; commit series referencing E9 story IDs.
+- **Audit artifact:** the logged clean run.
+- **Depends on:** E9-S10…S15
+- **Estimate:** S
+
+---
+
+## E10 — R5 residual referee items & gates
+
+**Definition of done:** all small R5 referee residuals closed in the manuscript and the R5 grep/formula
+gates are active in CI (Phases 0 and 4 of `R5_PLAN.md`).
+
+### E10-S00 — Register the R5 plan
+- **AC:** Epics E9–E12 with the stories of `R5_PLAN.md` added to this backlog; story IDs referenced in subsequent commit messages; Obsidian reconciliation noted.
+- **Audit artifact:** this backlog diff.
+- **Depends on:** —
+- **Estimate:** S
+- **Status: DONE** (this section; Obsidian board mirror pending — vault edits happen outside the repo).
+
+### E10-S01 — Definition 2 parenthetical
+- **AC:** the "convention, not a discontinuity" claim replaced by: the case split defines the endpoint value at β_j = 0; `prop:continuity` gives the precise continuity statement and its degenerate exactly-tight exception. No such claim anywhere; latexmk green.
+- **Audit artifact:** the main.tex diff.
+- **Depends on:** —
+- **Estimate:** S
+
+### E10-S02 — Formalize "genuine interval uncertainty"
+- **AC:** a numbered Definition immediately after the reference-measure definition (≥ one uncertain term of row j with positive width at x; equivalently Z_j(x) nondegenerate); both existing uses point at it; term defined before first use.
+- **Audit artifact:** the main.tex diff.
+- **Depends on:** —
+- **Estimate:** S
+
+### E10-S03 — Max-entropy phrasing
+- **AC:** both max-entropy sites reworded — the fact kept, the philosophical weight dropped ("conventional reference measure, not a claim of objectivity").
+- **Audit artifact:** the main.tex diff.
+- **Depends on:** —
+- **Estimate:** S
+
+### E10-S04 — Demote the top-pick table
+- **AC:** the win/tie/loss top-pick table moved to the appendix with ≤ 1 in-text paragraph (ties dominate because worst-case-oriented selectors coincide at the top); `make_tables.py` emission target updated if needed; `test_tables.py` green.
+- **Audit artifact:** the diff + green `test_tables.py`.
+- **Depends on:** —
+- **Estimate:** S
+
+### E10-S05 — Representation-theorem framing
+- **AC:** `thm:axioms` presented as "Representation of declared-normalizer severity scores"; A4 explicitly a modeling axiom; a sentence noting (P, β) pairs where β is a declared normalizer rather than the essential supremum. (Referee R5 required fix #2.)
+- **Audit artifact:** the main.tex diff.
+- **Depends on:** —
+- **Estimate:** S
+
+### E10-S06 — Title/subtitle decision
+- **AC:** decision recorded; title updated or explicitly deferred. Suggested: "Hardness in Linear Programming under Interval Uncertainty: a Brittleness-Normalized Expected-Violation Measure and its Optimization". Requires Renan's confirmation; does not block other stories.
+- **Audit artifact:** the decision note (+ title diff if accepted).
+- **Depends on:** —
+- **Estimate:** S
+- **Status: DONE** (Renan confirmed 2026-06-12: suggested title adopted; main.tex \title updated).
+
+### E10-S40 — Grep gates in CI
+- **AC:** a test (or `repro_check.py` extension) failing on `submitted version|revised analysis|the revision computes` in main.tex; failing if `hidelinks` absent; failing on the negated sign pattern near `eta_j'`.
+- **Audit artifact:** the gate active and green in CI.
+- **Depends on:** E9-S19
+- **Estimate:** S
+
+### E10-S41 — Executable formula checks
+- **AC:** `proofs/check_proofs.py` asserts the monotonicity law AS DISPLAYED (finite-difference η′ in s vs sign(μ) on both branches; docstring, assertion, and manuscript display textually consistent); gluing check (strong↔exposed segment) and criticality-ratio check added so the proofs gate covers the optimization section.
+- **Audit artifact:** green `tests/test_proofs.py` + the three textually consistent artifacts.
+- **Depends on:** E9-S13
+- **Estimate:** M
+
+### E10-S42 — R5 self-review
+- **AC:** every displayed identity in §opt and §η_DR re-derived and recorded (`proofs/10-optimization.md` / `11-dr.md`); full referee checklist from `REFEREE_REPORT_R4_ADJUDICATION.md` Part IV run; every number quoted in prose verified against its artifact; fresh-checkout reproduction; `REPRODUCE.md` updated and tagged only after all boxes tick.
+- **Audit artifact:** the committed checklist file with all boxes ticked.
+- **Depends on:** E9-S19, E11-S22, E12-S32, E10-S40, E10-S41
+- **Estimate:** M
+
+---
+
+## E11 — Distributionally robust hardness η_DR
+
+**Definition of done:** η_DR^κ = 1 − CVaR_{1−1/κ}(Z⁺)/β is a delivered theorem-backed result (not
+future work): convexity, gluing, bounds, closed-form evaluation, and an honestly scoped
+width-monotonicity statement, all verified by the T7 harness block (Phase 2 of `R5_PLAN.md`;
+strongly recommended for a top venue, skippable for a strong-OR venue).
+
+### E11-S20 — The mathematics
+- **AC:** for the density band Q_κ = {Q ≪ P_ref : dQ/dP_ref ≤ κ}, sup_Q E_Q[Z⁺] = CVaR_{1−1/κ}(Z⁺) under P_ref (Rockafellar–Uryasev); proved and re-derived: (i) convexity of x ↦ CVaR(Z_j(x)⁺); (ii) gluing survives (CVaR of Z⁺ = 0 ⟺ ĝ ≤ 0), so superlevel convexity, RC_DR(τ), maximin hold verbatim; (iii) φ ≤ φ^κ ≤ β hence η_DR ≤ η, equality as κ→1, η_DR = 1 ⟺ strong feasibility; (iv) closed form via piecewise-polynomial F_Z (VaR by per-piece root-finding, tail integral via ∫F machinery, Θ(2^K)); (v) width-monotonicity attempted — scoped honestly if the sign law does not carry. New subsection with appendix proofs; positioning sentence vs Wiesemann–Kuhn–Sim-style DRO with web-verified citations.
+- **Audit artifact:** `proofs/12-dr.md` + the manuscript subsection (numbered 12: `11-optimization.md` is the E9-S10 record).
+- **Depends on:** E9-S19
+- **Estimate:** L
+
+### E11-S21 — Verification block T7
+- **AC:** `experiments/eta_opt.py` extended: exact CVaR vs MC of the extremal density (κ on the worst 1/κ tail); convexity segments for φ^κ; η_DR ≤ η; κ→1 limit; RC_DR(τ) solve on the farmer. T7 PASS in the artifact; gate extended.
+- **Audit artifact:** `experiments/results/eta_opt.json` T7 block + green gate.
+- **Depends on:** E11-S20, E9-S13
+- **Estimate:** M
+
+### E11-S22 — Limitation paragraph rewrite
+- **AC:** the reference-measure limitation in §Discussion points to η_DR as a delivered result; remaining honesty: Q_κ is itself centered on P_ref; abstract gets at most one clause about η_DR.
+- **Audit artifact:** the discussion diff.
+- **Depends on:** E11-S20
+- **Estimate:** S
+
+---
+
+## E12 — Cut to venue weight
+
+**Definition of done:** main text ≤ 40 pp before appendices (realistically ≤ 45 total), abstract
+≤ 180 words around four claims, one main case study, prose register neutral (Phase 3 of `R5_PLAN.md`).
+
+### E12-S30 — Farmer to appendix
+- **AC:** a 1-page worked calculation (Examples 2 + 3a only) stays in the main text (inside the optimization epilogue or §closed-form); the rest (full model, Example 3b, long CDF display) moves to an appendix; main-text farmer ≤ 1.5 pp.
+- **Audit artifact:** the diff + page-count note.
+- **Depends on:** E9-S19
+- **Estimate:** M
+
+### E12-S31 — One main case study + abstract rewrite
+- **AC:** microgrid (with the E9-S14 epilogue) stays in the main text; CVRP keeps the reframed claim ("scalable scoring + non-redundancy on generated route pools, not end-to-end robust routing") and compresses; breadth table may move to appendix; abstract rewritten around ≤ 4 claims (definition/ICC relation; exact evaluation + complexity; optimization theory; empirical complementarity), ≤ 180 words; Agda reduced to one sentence in §reproducibility; final page count recorded.
+- **Audit artifact:** the diff + recorded page count.
+- **Depends on:** E12-S30, E9-S14
+- **Estimate:** M
+
+### E12-S32 — Prose register sweep
+- **AC:** remaining self-commentary (`plainly|honest|not hidden|not a slogan|deliberately`) neutralized — content kept, rhetoric dropped; grep count in main.tex ≤ 2.
+- **Audit artifact:** the grep output + diff.
+- **Depends on:** E12-S31
+- **Estimate:** S
 
 ---
 

@@ -142,3 +142,17 @@ def test_complexity_counts():
     """powerset_indices(K) and GeneralizedUniformSum enumerate exactly 2^K terms for K=1..4
     (Theta(2^K) anchor for 09-complexity.md)."""
     assert checks.check_complexity_counts() == 4
+
+
+def test_gluing_superlevel(rng):
+    """thm:opt-quasiconcave (secao de otimizacao): colagem atraves de ghat = 0 —
+    segmentos forte<->exposto permanecem no supernivel {eta >= tau} (E10-S41)."""
+    assert checks.check_gluing(rng, trials=12) == 12
+
+
+def test_criticality_gradient_identity(rng):
+    """thm:opt-ratio (proof sketch), identidade exibida
+    nabla(phi/ghat) = (nabla phi - (1-eta) abar)/ghat no slab exposto (E10-S41).
+    O check KKT no otimo e o bloco T5 de eta_opt (tests/test_eta_opt)."""
+    done, worst = checks.check_criticality_gradient_identity(rng, trials=10)
+    assert done == 10 and worst < 2e-4

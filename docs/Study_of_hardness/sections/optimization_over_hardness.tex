@@ -1,0 +1,501 @@
+% =====================================================================
+% Optimization over hardness (R5, Epic E9; addresses the referee's
+% "minimal path" item 2: define and solve optimization problems using
+% hardness).
+%
+% Every theorem below is verified numerically by the seeded harness
+% experiments/eta_opt.py (artifact experiments/results/eta_opt.json,
+% blocks T1-T6); the numbers quoted in "Worked numbers" regenerate from
+% that artifact and are gated by tests/test_eta_opt.py. The re-derivation
+% record for every displayed identity is proofs/10-optimization.md.
+%
+% Notation matches the main text: Z_j(x) = a_j.x - b_j under P_ref,
+% phi_j(x) := E[Z_j(x)^+], ghat_j(x) := sum_i abar_ji x_i - bunder_j
+% (affine; the un-truncated worst case), beta_j = [ghat_j]^+,
+% eta_j = 1 - phi_j/beta_j when beta_j > 0, := 1 otherwise (lem:mvi).
+% X is a polyhedron in the nonnegative orthant; tau in [0,1] (strictly
+% below 1 only where stated, e.g. Definition def:opt-rc).
+% =====================================================================
+
+\section{Optimization over hardness}
+\label{sec:opt-hardness}
+
+The preceding sections treat $\eta$ as a \emph{score}: a solution is given, and $\eta$ evaluates it.
+This section treats $\eta$ as an \emph{objective and a constraint}: we show that the interval-LP
+structure makes hardness optimization convex in the formulations a designer actually needs, that the
+resulting robust counterpart interpolates continuously between the unprotected problem and Soyster's
+worst-case counterpart, and that its dual variables carry decision-relevant information --- a price of
+severity protection per constraint, an adversarial reweighting supported exactly on the violation
+event, and an equalization law for budget allocation. The single structural fact driving everything
+is elementary but, to our knowledge, unexploited in this role: \emph{the truncated mean
+$\phi_j(\vec x)=\mathbb{E}[Z_j(\vec x)^+]$ is convex in the decision, while its normalizer
+$\hat g_j(\vec x)=\sum_i\overline a_{ji}x_i-\underline b_j$ is affine}. Hardness is therefore a
+ratio of a convex violation functional to an affine worst-case margin --- the geometry of fractional
+programming \citep{CharnesCooper1962,Schaible1974}, with the closed forms of \S\ref{sec:closedform}
+supplying exact oracles.
+
+\paragraph{Standing assumptions and notation.}
+$X\subseteq\mathbb{R}^n_+$ is a polyhedron. For each constraint $j$ write
+$Z_j(\vec x)=\sum_i a_{ji}x_i-b_j$ for the violation under the reference measure of
+Definition~\ref{def:refmeasure}, $\phi_j(\vec x):=\mathbb{E}[Z_j(\vec x)^+]$ for its truncated
+mean, and $\hat g_j(\vec x):=\sum_i\overline a_{ji}x_i-\underline b_j$ for the un-truncated
+worst case of \eqref{eq:beta-explicit}, so that $\beta_j=[\hat g_j]^+$ and, by
+Lemma~\ref{lem:mvi}, $\eta_j=1-\phi_j/\beta_j$ whenever $\beta_j>0$ (and $\eta_j=1$ otherwise).
+Genuine interval uncertainty (Definition~\ref{def:genuine}) is invoked \emph{pointwise, where
+stated}: it is needed exactly where a gradient or a separating cut is evaluated
+(Lemma~\ref{lem:opt-cvx}(ii)); the convexity and superlevel-set statements below require no
+nondegeneracy. Where a per-constraint half-width is meant, $r_{jk}$ denotes the $k$-th
+positive-width component of constraint $j$ (the $r_k$ of \S\ref{sec:closedform}).
+
+\subsection{Convexity calculus for the hardness ingredients}
+
+\begin{lemma}[Convexity and the exact first-order oracle]
+\label{lem:opt-cvx}
+(i) $\phi_j$ is finite and convex on all of $\mathbb{R}^n$ --- hence continuous --- and
+$\hat g_j$ is affine; (ii) at every $\vec x$ with genuine interval uncertainty in constraint
+$j$, $\phi_j$ is differentiable with
+\[
+\nabla\phi_j(\vec x)\;=\;\mathbb{E}\!\bigl[\,a_j\,\mathbf 1\{Z_j(\vec x)>0\}\,\bigr],
+\]
+the \emph{conditional exposure row} of constraint $j$; (iii) $\phi_j$ and $\nabla\phi_j$ are
+available in closed form by differentiating the generalized Irwin--Hall expansion
+(Eq.~\eqref{eq:intF}, evaluated at $T=\beta_j$) with respect to $\vec x$, at the same
+$\Theta(2^{K_j})$ cost as the value (Proposition~\ref{prop:cost-perconstraint});
+(iv) on $\mathbb{R}^n_+$, $\phi_j(\vec x)=0$ if and only if $\hat g_j(\vec x)\le0$.
+\end{lemma}
+
+\begin{proof}
+(i) For each fixed realization $(a_j,b_j)$ the map $\vec x\mapsto(a_j^{\!\top}\vec x-b_j)^+$ is
+the positive part of an affine function, hence convex; $\phi_j$ is its expectation, finite
+everywhere because the uncertainty box is compact, hence convex and continuous on
+$\mathbb{R}^n$. (ii) The map $u\mapsto u^+$ is $1$-Lipschitz, so the coordinate difference
+quotients of the integrand are bounded by $\max(|\underline a_{ji}|,|\overline a_{ji}|)$,
+uniformly in the step and the realization. Genuine uncertainty at $\vec x$ gives
+$\Pr(Z_j(\vec x)=0)=0$, so the pointwise quotient limit exists almost surely and equals
+$a_{ji}\mathbf 1\{Z_j(\vec x)>0\}$; dominated convergence then yields all $n$ partial
+derivatives, equal to the displayed expectations. Since $\phi_j$ is finite and convex and all
+partial derivatives exist at $\vec x$, $\phi_j$ is differentiable there
+\citep[Thm.~25.2]{Rockafellar1970}. (iii) $\mathbb{E}[Z_j^+]=\beta_j-\int_0^{\beta_j}F_{Z_j}$
+(Lemma~\ref{lem:mvi}), and \eqref{eq:intF} expresses the integral as a piecewise \emph{rational}
+function of $\vec x$: on each piece, a polynomial in $(\beta_j(\vec x),\tau_J(\vec x))$ divided
+by $K_j!\,(K_j{+}1)\,R_j(\vec x)$ with $R_j=\prod_k r_{jk}$, each $r_{jk}$ linear in $\vec x$.
+Each summand $[\,\cdot\,]_+^{K_j+1}$ is $C^{K_j}$ and $K_j\ge1$ under genuine uncertainty, so the
+chain rule is valid across the breakpoint walls; propagating adjoints down the same subset tree
+$\tau_{J\cup\{k\}}=\tau_J+r_{jk}$ used in Proposition~\ref{prop:cost-perconstraint} accumulates
+all $K_j{+}2$ scalar partials in one $O(2^{K_j})$ pass, and assembling $\nabla_{\vec x}\phi_j$
+costs a further $O(n+K_j)$. The recipe applies on the open set where no positive-width
+coordinate sits at $x_i=0$ and $\hat g_j\ne0$; at the excluded points part (ii) still gives the
+gradient directly (at $\hat g_j<0$ it is $0$, the unconstrained minimum of $\phi_j\ge0$).
+(iv) On $\vec x\ge0$, $\hat g_j(\vec x)$ is the essential supremum of $Z_j(\vec x)$ --- this is
+the one step that uses the nonnegative orthant and the full support of $P_{\mathrm{ref}}$ on
+$\mathcal V$; for $x_i<0$ the essential supremum exceeds $\hat g_j$ and the equivalence fails ---
+so $\hat g_j\le0\iff Z_j\le0$ a.s.\ $\iff\phi_j=0$.
+\end{proof}
+
+Writing $\nabla\phi_j=\Pr(Z_j>0)\,\mathbb{E}[a_j\mid Z_j>0]$, the gradient interpolates between
+the nominal (midpoint) row --- violation certain, where it equals $\mathbb{E}[a_j]$ --- and zero
+--- violation impossible. The Soyster row enters as the limit of the \emph{conditional} row: as
+$\hat g_j(\vec x)\downarrow0$ the violation event shrinks to the worst-case corner and
+$\mathbb{E}[a_{ji}\mid Z_j>0]\to\overline a_{ji}$ at every coordinate carried by $\vec x$ (i.e.\
+with $x_i(\overline a_{ji}-\underline a_{ji})>0$), while its weight $\Pr(Z_j>0)$ vanishes, so
+the gradient itself tends to zero. This conditional row is the object every first-order method
+below consumes, and it comes for free from the existing engine.
+
+\subsection{Hardness is quasi-concave: superlevel sets are convex}
+
+\begin{theorem}[Superlevel convexity, with gluing across the strong-feasibility boundary]
+\label{thm:opt-quasiconcave}
+For every $\tau\in[0,1]$ and every constraint $j$, the superlevel set
+\[
+S_j(\tau)\;:=\;\bigl\{\vec x\in\mathbb{R}^n_+ : \eta_j(\vec x)\ge\tau\bigr\}
+\;=\;\bigl\{\vec x\in\mathbb{R}^n_+ : \phi_j(\vec x)\le(1-\tau)\,\beta_j(\vec x)\bigr\}
+\]
+is closed and convex; consequently $\eta_j$ and $\min_j\eta_j$ are quasi-concave on
+$\mathbb{R}^n_+$, and $\{\vec x:\eta_j(\vec x)\ge\tau_j\ \forall j\}$ is convex for every
+threshold vector. For $\tau=1$, $S_j(1)=\{\vec x\in\mathbb{R}^n_+:\hat g_j(\vec x)\le0\}$ is the
+Soyster half-space of constraint $j$ intersected with the orthant. No nondegeneracy is assumed:
+every step holds for arbitrary, possibly degenerate $Z_j$.
+\end{theorem}
+
+\begin{proof}
+The set equality holds pointwise on both branches: for $\beta_j>0$ it is
+Lemma~\ref{lem:mvi}; for $\beta_j=0$, $\eta_j=1\ge\tau$ always while
+$\phi_j=0\le(1-\tau)\cdot0$. \emph{Closedness:} $\phi_j$ is continuous
+(Lemma~\ref{lem:opt-cvx}(i)) and $\beta_j=[\hat g_j]^+$ is continuous, so $S_j(\tau)$ is the
+intersection of $\mathbb{R}^n_+$ with a sublevel set of a continuous function. (Note $\eta_j$
+itself need not be continuous at the degenerate exactly-tight corner of
+Proposition~\ref{prop:continuity}; the closed-set characterization through $\phi_j$ and
+$\beta_j$ sidesteps this.) \emph{Convexity:} write $\psi_\tau:=\phi_j-(1-\tau)\hat g_j$ (convex,
+by Lemma~\ref{lem:opt-cvx}). On $\{\hat g_j>0\}$, $\eta_j\ge\tau\iff\psi_\tau\le0$; on
+$\{\hat g_j\le0\}$, $\eta_j=1\ge\tau$ always, so
+$S_j(\tau)=\bigl(\{\hat g_j\le0\}\cup\{\psi_\tau\le0\}\bigr)\cap\mathbb{R}^n_+$, a union of two
+convex sets intersected with the orthant. Convexity of the union: segments within one piece are
+immediate. For a mixed segment $[\vec x_1,\vec x_2]$ with
+$\hat g_j(\vec x_1)\le0<\hat g_j(\vec x_2)$: since $\hat g_j$ is affine on the segment with
+$\hat g_j(\vec x_1)\le0<\hat g_j(\vec x_2)$, it has a unique zero $\vec x_0$ there (with
+$\vec x_0=\vec x_1$ if $\hat g_j(\vec x_1)=0$); membership of $\vec x_2$ in $S_j(\tau)$ with
+$\hat g_j(\vec x_2)>0$ forces $\psi_\tau(\vec x_2)\le0$. Then
+$[\vec x_1,\vec x_0]\subseteq\{\hat g_j\le0\}$, and on $[\vec x_0,\vec x_2]$ the convex function
+$\psi_\tau$ satisfies $\psi_\tau(\vec x_0)=\phi_j(\vec x_0)-0=0$
+(Lemma~\ref{lem:opt-cvx}(iv)) and $\psi_\tau(\vec x_2)\le0$, hence $\psi_\tau\le0$ on the whole
+subsegment. For $\tau\le0$ the superlevel set is all of $\mathbb{R}^n_+$ and for $\tau>1$ it is
+empty (Proposition~\ref{prop:bounded}), so all superlevel sets are convex and $\eta_j$,
+$\min_j\eta_j$ are quasi-concave; superlevel sets of $\min_j\eta_j$ are intersections of the
+$S_j$.
+\end{proof}
+
+The gluing step is where the brittleness normalization earns its keep: the two branches meet exactly
+on the strong-feasibility boundary, where the truncated mean vanishes \emph{together with} its
+normalizer, so the union is seamless. The weighted score $\sum_j p_j\eta_j$, by contrast, is a sum of
+ratios and is \emph{not} quasi-concave in general; its global maximization belongs to the
+sum-of-ratios class, NP-hard in general already for ratios of affine functions
+\citep{FreundJarre2001,SchaibleShi2003} --- we make no hardness claim for the $\eta$ instances
+themselves. The formulations below are the tractable design vehicles, and they need no weights.
+
+\subsection{The \texorpdfstring{$\tau$}{tau}-hardness robust counterpart}
+
+\begin{definition}[$\tau$-hardness counterpart]
+\label{def:opt-rc}
+For $\tau\in[0,1)^m$,
+\[
+\mathrm{RC}(\tau):\qquad \min_{\vec x\in X}\ c^{\!\top}\vec x
+\quad\text{s.t.}\quad \eta_j(\vec x)\ \ge\ \tau_j,\qquad j=1,\dots,m ,
+\]
+with the convention that the infimum over an empty feasible set is $+\infty$.
+\end{definition}
+
+\begin{theorem}[A convex interpolation from no protection to Soyster]
+\label{thm:opt-rc}
+(i) $\mathrm{RC}(\tau)$ is a convex program for every $\tau\in[0,1)^m$, and its feasible sets are
+nested and nonincreasing in $\tau$ (componentwise), so the optimal value $c^*(\tau)$ is
+nondecreasing --- the \emph{price-of-hardness curve}. (ii) At $\tau=\mathbf 0$ the hardness
+constraints are vacuous; as $\tau_j\uparrow1$,
+$\bigcap_{\tau_j<1}S_j(\tau_j)=\{\vec x:\eta_j(\vec x)=1\}=\{\vec x\in\mathbb{R}^n_+:
+\hat g_j(\vec x)\le0\}$, the Soyster half-space; if moreover $X$ is compact,
+$c^*(\tau)\to c^*_{\mathrm{Soyster}}$ as $\tau\to\mathbf 1$ (both sides being $+\infty$ when $X$
+contains no Soyster-feasible point). (iii) On the exposed branch, each hardness constraint is a
+semi-infinite system of \emph{linear} rows indexed by sub-uniform reweightings of the
+constraint: by the layer-cake identity
+$\phi_j(\vec x)=\sup\{\mathbb{E}[w\,Z_j(\vec x)]:\ w:\mathcal V\to[0,1]\ \text{measurable}\}$,
+\[
+\eta_j(\vec x)\ge\tau_j
+\iff
+\mathbb{E}[w\,a_j]^{\!\top}\vec x-\mathbb{E}[w\,b_j]\ \le\
+(1-\tau_j)\bigl(\hat g_j(\vec x)\bigr)
+\quad\text{for all such } w,
+\]
+valid on $\{\hat g_j\ge0\}$ --- never present this system as describing the full $S_j(\tau_j)$.
+The most violated row at $\hat{\vec x}$ is $w^*=\mathbf 1\{Z_j(\hat{\vec x})>0\}$, whose
+coefficients $(\nabla\phi_j(\hat{\vec x}),\ \mathbb{E}[b_j\mathbf 1\{Z_j>0\}])$ are closed-form,
+so separation is exact and cutting-plane schemes run with no sampling. Moreover, although a
+generic fixed-$w$ row can fail on $\{\hat g_j<0\}$, \emph{every row the oracle actually
+generates is valid on the whole of $S_j(\tau_j)$}: if $\hat{\vec x}$ violates
+$\eta_j(\hat{\vec x})\ge\tau_j$ with $\hat g_j(\hat{\vec x})>0$, then
+$\phi_j(\hat{\vec x})>(1-\tau_j)\hat g_j(\hat{\vec x})$ together with
+$\phi_j\le\hat g_j\Pr(Z_j>0)$ forces $p:=\Pr(Z_j(\hat{\vec x})>0)>1-\tau_j$, and for any
+$\vec x\in\mathbb{R}^n_+$ with $\hat g_j(\vec x)\le0$ one has
+$\mathbb{E}[Z_j(\vec x)\,w^*]\le\hat g_j(\vec x)\,p\le(1-\tau_j)\hat g_j(\vec x)$ --- so the cut
+holds on both branches, and the union set $S_j(\tau_j)$ admits an exact separation oracle
+despite its two-piece description. (iv) Call $\vec x^*$ a \emph{regular optimum} if a constraint
+qualification holds (e.g.\ a point $\bar{\vec x}\in X$ with, for each $j$, either
+$\hat g_j(\bar{\vec x})<0$ or $\psi_{\tau_j}(\bar{\vec x})<0$ --- a strongly feasible point in
+$X$ suffices via the first branch) and constraint $j$ has genuine interval uncertainty at
+$\vec x^*$ wherever active. Note an active constraint, $\eta_j(\vec x^*)=\tau_j<1$, forces
+$\hat g_j(\vec x^*)>0$, so the $[\,\cdot\,]^+$ kink of $\beta_j$ is inactive near $\vec x^*$ and
+the constraint is locally the smooth $\psi_{\tau_j}\le0$. At a regular optimum with multipliers
+$\lambda_j\ge0$ on the active hardness constraints, stationarity reads
+\[
+c\;=\;\sum_{j}\lambda_j\Bigl[(1-\tau_j)\,\overline a_j-\nabla\phi_j(\vec x^*)\Bigr]
+\;-\;A_X^{\!\top}\mu,\qquad \mu\ge0 \text{ supported on the active rows of } X ,
+\]
+and, where the optimizer and multiplier vector are unique, the envelope theorem gives
+\[
+\frac{\partial c^*}{\partial\tau_j}\;=\;\lambda_j\,\hat g_j(\vec x^*)\ \ge 0 .
+\]
+\end{theorem}
+
+\begin{proof}
+(i) is Theorem~\ref{thm:opt-quasiconcave} plus linearity of the objective; nesting is immediate from
+$\eta_j\ge\tau_j'\Rightarrow\eta_j\ge\tau_j$ for $\tau_j\le\tau_j'$. (ii) $\eta_j(\vec x)\ge\tau$
+for all $\tau<1$ iff $\eta_j(\vec x)=1$ iff $\beta_j(\vec x)=0$
+(Proposition~\ref{prop:recovery}). For value convergence: by nesting, the Soyster set
+$X\cap\bigcap_j\{\hat g_j\le0\}$ is contained in every $\mathrm{RC}(\tau)$ feasible set
+($\eta_j=1\ge\tau_j$ there), so $c^*(\tau)\le c^*_{\mathrm{Soyster}}$ for all $\tau$, and since
+$c^*(\cdot)$ is nondecreasing the limit $L:=\lim_{\tau\to\mathbf 1}c^*(\tau)=
+\sup_{\tau<\mathbf 1}c^*(\tau)\le c^*_{\mathrm{Soyster}}$ exists. If some $\mathrm{RC}(\tau_k)$
+is infeasible, nesting forces the Soyster set to be empty and both sides are $+\infty$.
+Otherwise optimizers $\vec x^*(\tau_k)$ exist by Weierstrass --- each feasible set is a
+nonempty closed (Theorem~\ref{thm:opt-quasiconcave}) subset of the compact $X$ --- and any
+accumulation point $\bar{\vec x}$ lies, for each fixed $t<1$ and all large $k$, in the closed
+set $X\cap\bigcap_jS_j(t)$, hence in $\bigcap_{t<1}S_j(t)=\{\hat g_j\le0\}$ for every $j$;
+$\bar{\vec x}$ is therefore Soyster-feasible and
+$L=\lim c^{\!\top}\vec x^*(\tau_k)=c^{\!\top}\bar{\vec x}\ge c^*_{\mathrm{Soyster}}$.
+(iii) For any measurable $w\in[0,1]$, $wZ\le Z^+$ pointwise (on $\{Z>0\}$ since $w\le1$, on
+$\{Z\le0\}$ since $w\ge0$), so $\mathbb{E}[wZ]\le\phi$, with equality at $w^*=\mathbf 1\{Z>0\}$;
+substituting $Z_j(\vec x)=a_j^{\!\top}\vec x-b_j$ makes each fixed-$w$ row affine in $\vec x$.
+On $\{\hat g_j<0\}$ the system fails ($w\equiv0$ gives $0\le(1-\tau_j)\hat g_j<0$) while
+$\eta_j=1\ge\tau_j$ holds, whence the stated restriction. For the generated-cut claim:
+$Z_j^+\le\hat g_j\mathbf 1\{Z_j>0\}$ pointwise on $\vec x\ge0$ gives
+$\phi_j(\hat{\vec x})\le\hat g_j(\hat{\vec x})\,p$, so violation forces $p>1-\tau_j$; and for
+$\hat g_j(\vec x)\le0$, $Z_j(\vec x)\le\hat g_j(\vec x)$ a.s.\ with $w^*\ge0$ gives
+$\mathbb{E}[Z_j(\vec x)w^*]\le\hat g_j(\vec x)p\le(1-\tau_j)\hat g_j(\vec x)$, the last step
+because $\hat g_j(\vec x)\le0$ and $p>1-\tau_j$. (iv) is the KKT system of the convex program
+with $\psi_{\tau_j}\le0$ active, using
+$\nabla\psi_{\tau_j}=\nabla\phi_j-(1-\tau_j)\overline a_j$ (Lemma~\ref{lem:opt-cvx}(ii) at the
+regular optimum); the constraint qualification makes the multipliers exist, and
+$\partial\psi_{\tau_j}/\partial\tau_j=\hat g_j$ gives the sensitivity via the envelope theorem
+under the stated uniqueness. Nonnegativity: $\lambda_j>0$ requires constraint $j$ active, which
+forces $\hat g_j(\vec x^*)>0$.
+\end{proof}
+
+\begin{remark}[What the duals are for]
+\label{rem:opt-duals}
+Three dual objects are decision-relevant. The product
+$\lambda_j\,\hat g_j(\vec x^*)=\partial c^*/\partial\tau_j$ is the marginal cost of severity
+protection on constraint $j$ --- denominated per unit of the dimensionless target $\tau_j$,
+hence comparable across constraints, it identifies where robustness is expensive; the
+multiplier $\lambda_j$ itself prices one unit of expected violation $\mathbb{E}[Z_j^+]$ in
+constraint $j$'s own units. The optimal reweighting $w^*_j=\mathbf 1\{Z_j>0\}$ is the
+adversary's measure: it certifies \emph{which part of the box} is doing the damage, and
+$\nabla\phi_j=\Pr(Z_j>0)\,\mathbb{E}[a_j\mid Z_j>0]$ is the corresponding averaged row --- a
+continuous, distribution-aware analogue of the single Soyster corner (the conditional row tends
+to the Soyster row, in the coordinates carried by $\vec x$, exactly as the violation event
+shrinks to the worst-case corner). And differentiating the closed form in the interval
+\emph{half-widths} (the same expansion, one level deeper, still $\Theta(2^{K_j})$) prices each
+measurement: $\partial\phi_j/\partial r_{jk}=x_k\,\mathbb{E}[U_k\mathbf 1\{Z_j>0\}]\ge0$ (with
+$a_{jk}=c_{jk}+r_{jk}U_k$, $U_k\sim U[-1,1]$), so tightening any interval never hurts, and the
+magnitudes rank which coefficient's uncertainty is worth paying to reduce. Where
+Bertsimas--Sim interpolate nominal $\to$ Soyster through a polyhedral budget on \emph{how many}
+coefficients deviate \citep{Bertsimas2004}, $\mathrm{RC}(\tau)$ interpolates through \emph{how
+severe} the violation is allowed to be relative to its worst case --- likewise convex at every
+protection level, but with a piecewise-algebraic rather than polyhedral boundary (the
+constraint functions are piecewise rational; clearing the positive denominator
+$R_j=\prod_kr_{jk}$ makes each piece polynomial), and with the deviation \emph{distribution}
+priced by the duals.
+\end{remark}
+
+\subsection{Maximin hardness and ratio maximization}
+
+\begin{theorem}[Maximin hardness by bisection]
+\label{thm:opt-maximin}
+Let $X$ be nonempty and compact. Then $\max_{\vec x\in X}\min_j\eta_j(\vec x)$ is attained and
+is a quasi-concave maximization; after $k=\lceil\log_2(1/\varepsilon)\rceil$ exact feasibility
+tests of the closed convex sets $\{\vec x\in X:\eta_j(\vec x)\ge\tau\ \forall j\}$ --- each
+solvable by cutting planes, since the generated rows of Theorem~\ref{thm:opt-rc}(iii) separate
+exactly --- bisection delivers an interval of width at most $\varepsilon$ containing the value
+$\tau^*$, together with $\vec x_{\mathrm{lo}}\in X$ with
+$\min_j\eta_j(\vec x_{\mathrm{lo}})\ge\tau^*-\varepsilon$. Moreover $\tau^*=1$ if and only if
+$X$ contains a strongly feasible point; the feasibility problem at $\tau=1$ is exactly the
+linear Soyster system $\{\vec x\in X:\hat g_j(\vec x)\le0\ \forall j\}$, so appending this
+single LP to the bisection decides strong feasibility of $X$ exactly.
+\end{theorem}
+
+\begin{proof}
+Quasi-concavity of $\min_j\eta_j$ and closedness of the feasibility sets are
+Theorem~\ref{thm:opt-quasiconcave}; monotone nesting in $\tau$ is
+Theorem~\ref{thm:opt-rc}(i), so each test halves the bracket, and the initial bracket is valid
+because $\eta\ge0$ (Proposition~\ref{prop:bounded}) makes the $\tau=0$ problem all of $X$.
+Attainment and the $\tau^*=1$ case: the sets $K_\tau=X\cap\bigcap_jS_j(\tau)$ are closed,
+nested, and (when $\tau^*=1$) nonempty for all $\tau<1$; compactness of $X$ and the finite
+intersection property give $\vec x^*\in\bigcap_{\tau<1}K_\tau$, whence $\eta_j(\vec x^*)=1$ and
+$\beta_j(\vec x^*)=0$ for every $j$ (Proposition~\ref{prop:recovery}), i.e.\ $\vec x^*$ is
+strongly feasible. The converse holds by definition of $\eta_j$ at $\beta_j=0$. (Without
+compactness the ``only if'' fails: $\tau^*=1$ can be approached along an unbounded $X$
+containing no Soyster point.)
+\end{proof}
+
+\begin{theorem}[Single-ratio maximization is convex after transformation]
+\label{thm:opt-ratio}
+On the exposed slab $X^\circ:=X\cap\{\hat g_j\ge0\ \forall j\}$ one has $\beta_j=\hat g_j$, so
+by Lemma~\ref{lem:mvi} the aggregated hardness is the single ratio
+$\eta_{\mathrm{agg}}=1-\sum_j\phi_j/\sum_j\hat g_j$ on
+$X^{\circ+}:=X^\circ\cap\{\sum_j\hat g_j>0\}$; on the complementary all-tight face
+$X^\circ\cap\{\hat g_j=0\ \forall j\}$ (LP-checkable) $\eta_{\mathrm{agg}}=1$ attains its
+maximum trivially, and we exclude it. Maximizing $\eta_{\mathrm{agg}}$ on $X^{\circ+}$ (or a
+single $\eta_j$, on $X\cap\{\hat g_j>0\}$ --- the slab condition is needed only for the row
+being maximized) is then a single-ratio convex--affine fractional program. The Charnes--Cooper change of variables $t>0$, $\vec y=t\vec x$ yields the
+equivalent \emph{convex} program
+\[
+\min_{(\vec y,t)\in\operatorname{cl}\operatorname{cone}(X^{\circ+})}\
+\sum_{j}\mathbb{E}\Bigl[\bigl(a_j^{\!\top}\vec y-t\,b_j\bigr)^{+}\Bigr]
+\quad\text{s.t.}\quad \sum_j\Bigl(\overline a_j^{\!\top}\vec y-\underline b_j\,t\Bigr)=1 ,
+\]
+where $\operatorname{cone}(X^{\circ+}):=\{(\vec y,t):t>0,\ \vec y/t\in X^{\circ+}\}$
+(polyhedrally, $C\vec y\le t\,d$, $t>0$, when $X^{\circ+}=\{C\vec x\le d\}$), and the closure
+appends the recession rays $\{(\vec y,0):\vec y\in\operatorname{rec}(X^{\circ+})\}$. The
+objective is again a positive-part expectation of an affine form --- the generalized
+Irwin--Hall closed form in dimension $n+1$, since
+$t\,\phi_j(\vec y/t)=\mathbb{E}[(a_j^{\!\top}\vec y-tb_j)^+]$ is the perspective of a convex
+function --- so the exact oracle transfers verbatim. If $X^{\circ+}$ is compact with
+$\sum_j\hat g_j\ge\delta>0$ on it, the minimum is attained with
+$t^*\in[1/\max_{X^{\circ+}}\sum_j\hat g_j,\,1/\delta]$ and $\vec x^*=\vec y^*/t^*$ maximizes
+$\eta_{\mathrm{agg}}$ on $X^{\circ+}$; a solution with $t^*=0$ (possible only for unbounded
+$X^{\circ}$) is a recession direction along which the infimum is approached but not attained.
+Alternatively, on such a compact slab Dinkelbach's scheme \citep{Dinkelbach1967} solves
+parametric convex problems $\min_{\vec x\in X^{\circ+}}\sum_j\phi_j(\vec x)-
+q_k\sum_j\hat g_j(\vec x)$ with superlinear convergence in $q_k$ \citep{Schaible1976}. At an
+optimum $\vec x^*$ of $\max\eta_j$ over $\{\vec x\ge0:c^{\!\top}\vec x\le C\}$ with $c>0$, the
+budget active, $\eta_j(\vec x^*)<1$ (so $\hat g_j(\vec x^*)>0$), genuine uncertainty at
+$\vec x^*$, and no other constraint of $X$ active, complementary slackness yields the
+\emph{criticality-ratio law}
+\[
+\frac{\mathbb{E}[a_{ji}\mathbf 1\{Z_j>0\}]-(1-\eta_j^*)\,\overline a_{ji}}{c_i}
+\;=\;\text{constant across the coordinates with } x_i^*>0
+\]
+(with ``$\ge$'' that constant at coordinates fixed at zero) --- a generalized newsvendor
+condition: capacity is allocated until each resource's conditional exposure, net of its
+discounted worst case, is equalized per unit of budget. Off the slab the ratio no longer
+represents $\eta_{\mathrm{agg}}$ ($\beta_k=0\ne\hat g_k$ for strictly protected rows), so the
+program maximizes $\eta_{\mathrm{agg}}$ over $X^\circ$, not over $X$; whether $X$ admits a
+strongly feasible point ($\eta_{\mathrm{agg}}=1$) is the separate LP certificate of
+Theorem~\ref{thm:opt-maximin}.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+On $X^{\circ+}$ the denominator $\sum_j\hat g_j$ is affine and positive by definition, so
+Charnes--Cooper applies \citep{CharnesCooper1962,Schaible1974}: the map
+$\vec x\mapsto(\vec y,t)=(\vec x,1)/\sum_j\hat g_j(\vec x)$ is a bijection between $X^{\circ+}$
+and the $t>0$ part of the transformed feasible set, with inverse $\vec x=\vec y/t$, and the
+transformed objective equals the ratio. Convexity of the transformed objective is
+Lemma~\ref{lem:opt-cvx}(i) applied in $(\vec y,t)$, the perspective of a convex function being
+convex. The ratio law is the stationarity system of $\min\phi_j/\hat g_j$ on the budget
+simplex, using $\nabla(\phi_j/\hat g_j)=\bigl(\nabla\phi_j-(1-\eta_j)\overline a_j\bigr)/
+\hat g_j$ and dividing by $c_i$: the Lagrange condition gives
+$\partial_i(\phi_j/\hat g_j)/c_i$ constant on $\{x_i^*>0\}$ and ``$\ge$'' at zero coordinates;
+multiplying through by the positive scalar $\hat g_j(\vec x^*)$ yields the display.
+\end{proof}
+
+\subsection{Worked numbers}
+\label{sec:opt-worked}
+
+All quantities below are produced by the seeded harness \texttt{experiments/eta\_opt.py}
+(artifact \texttt{experiments/results/eta\_opt.json}), which also verifies each theorem of this
+section numerically: convexity on random segments, the gluing segment across $\hat g=0$, the
+gradient oracle against Monte-Carlo, both KKT branches, and the layer-cake supremum, including
+the global validity of the generated cuts. On the farmer instance of \S\ref{sec:farmer} with
+planting/purchase costs and the $500$-acre limit, the price-of-hardness curve of
+$\mathrm{RC}(\tau)$ (uniform $\tau$) is:
+\begin{center}
+\input{tables/tab_eta_opt}
+\end{center}
+The curve converges to the Soyster cost $156{,}050$ (gap $0.16\%$ at $\tau=0.999$): the designer
+reads off, for instance, that the last percentile of severity protection costs roughly as much
+as the step from $\tau=0.9$ to $\tau=0.99$. Maximin hardness under a budget $7\%$ below the
+Soyster cost returns $\tau^*=0.957$ --- the exact robustness level that budget buys --- while
+any budget above the Soyster cost certifies $\tau^*=1$. On a two-source adequacy constraint
+(the regime of the microgrid study, \S\ref{sec:microgrid}), the budget-constrained maximum of
+$\eta$ is interior --- a diversified build-out --- and the criticality ratios of
+Theorem~\ref{thm:opt-ratio} equalize to within $0.12\%$, while in the farmer's wheat constraint
+the optimum is the planting corner and the ratio condition holds as the predicted inequality.
+
+\begin{remark}[Integer decisions and the distributionally robust extension]
+For $0$--$1$ decisions the feasible region of $\mathrm{RC}(\tau)$ is the intersection of a convex set
+with the integer lattice: the continuous relaxation is exact-oracle convex, and every cut the
+separation oracle of Theorem~\ref{thm:opt-rc}(iii) generates is globally valid for
+$S_j(\tau_j)$, so the standard branch-and-cut toolchain applies with exact closed-form
+separation; hardness of the deterministic $0$--$1$ problem is of course inherited. The
+layer-cake representation also locates the natural distributionally robust extension: for
+ambiguity sets $\mathcal Q=\{Q\ll P_{\mathrm{ref}}:\ dQ/dP_{\mathrm{ref}}\le\kappa\}$,
+$\kappa\ge1$, the worst-case truncated mean
+$\sup_{Q\in\mathcal Q}\mathbb{E}_Q[Z^+]=\mathrm{CVaR}_{1-1/\kappa}(Z^+)$ is convex in $\vec x$
+by the Rockafellar--Uryasev representation \citep{RockafellarUryasev2000}, and since it
+vanishes exactly where $\hat g_j\le0$, Theorem~\ref{thm:opt-quasiconcave}, parts (i)--(ii) of
+Theorem~\ref{thm:opt-rc}, and Theorem~\ref{thm:opt-maximin} survive the replacement of
+$P_{\mathrm{ref}}$ by the density band; in Theorem~\ref{thm:opt-rc}(iii) the reweighting class
+becomes $\{0\le w\le\kappa,\ \mathbb{E}[w]\le1\}$ with the optimal weight $\kappa$ on
+$\{Z>q^*\}$ at the $(1-1/\kappa)$-quantile $q^*$ of $Z^+$ (a possible atom at $q^*$ takes
+fractional weight), so exact separation needs one closed-form quantile of the
+piecewise-polynomial CDF. We develop $\eta_{\mathrm{DR}}$ next.
+\end{remark}
+
+\subsection{Distributionally robust hardness}
+\label{sec:eta-dr}
+
+Every hardness value is a statement under the declared reference measure
+(Definition~\ref{def:refmeasure}); the natural robustification replaces $P_{\mathrm{ref}}$ by a
+band of measures around it. For $\kappa\ge1$ let
+\[
+\mathcal Q_\kappa\;=\;\bigl\{Q\ll P_{\mathrm{ref}}:\ dQ/dP_{\mathrm{ref}}\le\kappa\bigr\},
+\qquad
+\phi_j^\kappa(\vec x)\;:=\;\sup_{Q\in\mathcal Q_\kappa}\mathbb{E}_Q[Z_j(\vec x)^+],
+\qquad
+\eta_{\mathrm{DR},j}^\kappa\;:=\;1-\frac{\phi_j^\kappa}{\beta_j}\ \ (\beta_j>0),\quad
+:=1\ \text{otherwise},
+\]
+so that $\eta_{\mathrm{DR},j}^\kappa=\inf_{Q\in\mathcal Q_\kappa}
+\bigl(1-\mathbb{E}_Q[Z_j^+]/\beta_j\bigr)$: the brittleness $\beta_j$ is measure-free and stays
+fixed; only the truncated mean is robustified --- exactly the one quantity
+Lemma~\ref{lem:mvi} says the measure enters through. The aggregate is
+$\eta_{\mathrm{DR}}^\kappa:=\sum_jp_j\,\eta_{\mathrm{DR},j}^\kappa$ with the strictly positive
+weights of Definition~\ref{def:hardness}.
+
+\begin{theorem}[Distributionally robust hardness]
+\label{thm:eta-dr}
+Fix $\kappa\ge1$. Then:
+\emph{(i) (CVaR identity, convexity, closed form.)}
+$\phi_j^\kappa(\vec x)=\mathrm{CVaR}_{1-1/\kappa}\bigl(Z_j(\vec x)^+\bigr)$ under
+$P_{\mathrm{ref}}$ \citep{RockafellarUryasev2000,RockafellarUryasev2002}; $\phi_j^\kappa$ is
+finite and convex on $\mathbb{R}^n$; and, on $\mathbb{R}^n_+$, it is evaluated exactly by one
+quantile of the piecewise-polynomial CDF (e.g.\ bracketing among the $2^{K_j}$ breakpoints or
+bisection on the closed-form CDF) plus two evaluations of the $\int F$ machinery of
+Eq.~\eqref{eq:intF} --- one of which $\phi_j$ already requires --- still $\Theta(2^{K_j})$.
+\emph{(ii) (Sandwich, limit, endpoints.)}
+On $\mathbb{R}^n_+$: $\phi_j\le\phi_j^\kappa\le\min(\kappa\,\phi_j,\;\beta_j)$, hence
+$1-\kappa(1-\eta_j)\le\eta_{\mathrm{DR},j}^\kappa\le\eta_j$,
+$\eta_{\mathrm{DR},j}^\kappa\to\eta_j$ as $\kappa\downarrow1$,
+$\eta_{\mathrm{DR}}^\kappa\in[0,1]$, and $\eta_{\mathrm{DR}}^\kappa(\vec x)=1$ if and only if
+$\vec x$ is strongly feasible.
+\emph{(iii) (The optimization theory survives.)}
+On $\mathbb{R}^n_+$, $\phi_j^\kappa(\vec x)=0\iff\hat g_j(\vec x)\le0$, so, writing
+$S_j^\kappa(\tau):=\{\vec x\in\mathbb{R}^n_+:\eta_{\mathrm{DR},j}^\kappa(\vec x)\ge\tau\}$,
+Theorem~\ref{thm:opt-quasiconcave} (closed convex superlevel sets, with the same gluing),
+parts (i)--(ii) of Theorem~\ref{thm:opt-rc} (the counterpart
+$\mathrm{RC}_{\mathrm{DR}}(\tau)$ and its Soyster interpolation), and
+Theorem~\ref{thm:opt-maximin} hold with $\phi_j$ replaced by $\phi_j^\kappa$; moreover
+$\phi_j\le\phi_j^\kappa\le\phi_j^{\kappa'}$ for $\kappa\le\kappa'$ nests the feasible sets, so
+$c^*(\tau)\le c^*_{\mathrm{DR}}(\tau)\le c^*_{\mathrm{Soyster}}$, nondecreasing in $\kappa$.
+In Theorem~\ref{thm:opt-rc}(iii) the reweighting class becomes
+$\{0\le w\le\kappa,\ \mathbb{E}[w]\le1\}$ with optimal
+$w^*=\bigl(\kappa\,\mathbf 1\{Z_j>q^*\}+\gamma\,\mathbf 1\{Z_j=q^*\}\bigr)\mathbf 1\{Z_j>0\}$,
+where $q^*=\max\bigl(0,F_{Z_j}^{-1}(1-1/\kappa)\bigr)$ and $\gamma\in[0,\kappa]$ absorbs a
+possible atom at $q^*$ (under genuine interval uncertainty at the separation point the law is
+atomless and $w^*=\kappa\,\mathbf 1\{Z_j>q^*\}$ a.s.); every generated cut is again valid on
+the whole of $S_j^\kappa(\tau)$.
+\emph{(iv) (The width-monotonicity sign law carries.)}
+Under the centered enlargement of Proposition~\ref{prop:monotone} (midpoints fixed,
+half-widths scaled by $s$; $Z_j(s)=\mu_j+sD$ with $D$ the mean-zero fluctuation,
+$\bar D_j=\sup D>0$ --- which within the interval family already entails genuine interval
+uncertainty, Definition~\ref{def:genuine} --- and $d_u$ the $u$-quantile of $D$), at every
+$s>0$ with $\beta_j(s)>0$,
+\[
+\frac{d}{ds}\,\eta_{\mathrm{DR},j}^\kappa(s)\;=\;-\,\frac{\mu_j\,E_j^\kappa(s)}{\beta_j(s)^2},
+\qquad
+E_j^\kappa(s)\;=\;\kappa\!\int_{1-1/\kappa}^{1}\!\!\bigl(d_u-\bar D_j\bigr)\,
+\mathbf 1\{\mu_j+s\,d_u>0\}\,du\;\le\;0 ,
+\]
+so $\mathrm{sign}\,\bigl(\eta_{\mathrm{DR},j}^\kappa\bigr)'(s)=\mathrm{sign}(\mu_j)$ whenever
+$E_j^\kappa(s)\neq0$ --- and $E_j^\kappa(s)<0$ throughout the range $\beta_j(s)>0$, so the
+monotonicity is strict exactly when $\mu_j\ne0$; at $\mu_j=0$,
+$\eta_{\mathrm{DR},j}^\kappa$ is constant in $s$. The case $\kappa=1$ recovers
+Proposition~\ref{prop:monotone}.
+\end{theorem}
+
+\noindent\emph{Proof: Appendix~\ref{app:dr-proof}. Every clause is verified numerically by
+block T7 of the harness (exact CVaR against the numerically constructed extremal density;
+convexity segments; the sandwich; the $\kappa\to1$ limit; the gluing segment; both branches of
+the sign law; the $\mathrm{RC}_{\mathrm{DR}}$ solve).} On the farmer instance with
+$\kappa=3$, the robustified price-of-hardness curve is
+$c^*_{\mathrm{DR}}(0.5)=116{,}143$, $c^*_{\mathrm{DR}}(0.9)=147{,}545$,
+$c^*_{\mathrm{DR}}(0.99)=155{,}199$ --- uniformly above the $\mathrm{RC}(\tau)$ curve of
+\S\ref{sec:opt-worked} and still below the Soyster cost $156{,}050$: the band buys
+distributional robustness at a premium that the curve prices exactly.
+
+In the taxonomy of distributionally robust optimization, $\mathcal Q_\kappa$ is a density-band
+(likelihood-ratio) ambiguity set --- an $L^\infty$ constraint on $dQ/dP_{\mathrm{ref}}$, the
+dual representation of CVaR \citep{RockafellarUryasev2000}. Unlike the moment-based sets of
+\citet{WiesemannKuhnSim2014} or the $\phi$-divergence balls of \citet{BenTal2013}, the band
+keeps the worst case inside the closed-form family --- one quantile of the
+piecewise-polynomial CDF --- which is what lets every theorem above survive with its exact
+oracle intact. The residual dependence is unchanged in kind: $\mathcal Q_\kappa$ is itself
+centered on $P_{\mathrm{ref}}$, so $\eta_{\mathrm{DR}}$ robustifies \emph{around} the declared
+reference measure rather than dispensing with it.

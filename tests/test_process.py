@@ -123,3 +123,50 @@ def test_every_seeded_experiment_is_in_the_seed_registry():
         f"seeded experiment scripts missing from REPRODUCE.md seed registry: {missing} "
         "(add one row per artifact with its master seed(s) and offset rule)"
     )
+
+
+# ---------------------------------------------------------------------------
+# (c) R5 manuscript grep gates (E10-S40)
+# ---------------------------------------------------------------------------
+
+MAIN_TEX = ROOT / "docs" / "Study_of_hardness" / "main.tex"
+SECTIONS_DIR = ROOT / "docs" / "Study_of_hardness" / "sections"
+
+
+def _manuscript_text() -> str:
+    text = MAIN_TEX.read_text()
+    for sec in sorted(SECTIONS_DIR.glob("*.tex")) if SECTIONS_DIR.exists() else []:
+        text += sec.read_text()
+    return text
+
+
+def test_no_revision_history_prose_in_manuscript():
+    """R4 exigiu purgar a prosa de historico de revisao; este gate impede regressao."""
+    banned = re.compile(r"submitted version|revised analysis|the revision computes",
+                        re.IGNORECASE)
+    hits = [f"{i}: {line.strip()}"
+            for i, line in enumerate(_manuscript_text().splitlines(), 1)
+            if banned.search(line)]
+    assert not hits, f"revision-history prose found in manuscript: {hits[:5]}"
+
+
+def test_hidelinks_present():
+    """hyperref com hidelinks (R4 Claim 16): a ausencia reintroduz caixas de link."""
+    assert "hidelinks" in MAIN_TEX.read_text(), \
+        "hidelinks option absent from hyperref in main.tex"
+
+
+def test_monotonicity_sign_law_not_negated():
+    """O erro R4 era a lei enunciada como sign(eta') = -sign(mu). Falha se qualquer
+    vizinhanca de eta_j' exibir o padrao negado '... = -sign(mu...)'."""
+    negated = re.compile(
+        r"=\s*-\s*(?:\\,)?\(?\\(?:mathrm|operatorname)\{sign\}")
+    lines = _manuscript_text().splitlines()
+    offenders = []
+    for i, line in enumerate(lines):
+        if "eta_j'" not in line.replace(" ", ""):
+            continue
+        window = "\n".join(lines[max(0, i - 2): i + 3])
+        if negated.search(window):
+            offenders.append(f"line {i + 1}: {line.strip()}")
+    assert not offenders, f"negated sign-law pattern near eta_j': {offenders}"

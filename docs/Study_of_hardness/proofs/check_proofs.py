@@ -625,6 +625,97 @@ def check_axioms(rng, trials=40, N=120_000, tol_affine=1e-9, tol_mc=8e-3):
     return tested, worst_aff, worst_a4, worst_mc
 
 
+def check_gluing(rng, trials=30, tol=1e-9):
+    """Secao de otimizacao (thm:opt-quasiconcave): os superniveis {eta_j >= tau} sao
+    convexos INCLUSIVE atraves da fronteira de viabilidade forte ghat = 0 (colagem):
+    para x_forte (ghat < 0) e x_exposto com eta(x_e) = tau como limiar, todo o segmento
+    permanece no supernivel — o ponto de cruzamento tem psi_tau(x0) = phi(x0) = 0."""
+    done = 0
+    while done < trials:
+        n = int(rng.integers(1, 4))
+        ca = rng.uniform(-2, 2, size=n); ha = rng.uniform(0.1, 1.0, size=n)
+        cb = float(rng.uniform(-3, 3)); hb = float(rng.uniform(0.1, 1.0))
+        c = LPIntervalConstraint(ca - ha, ca + ha, cb - hb, cb + hb)
+        calc = OPUUHardness([c], weights=np.array([1.0]))
+
+        def ghat(x):
+            return float(np.maximum(c.a_lo * x, c.a_hi * x).sum() - c.b_lo)
+
+        def eta(x):
+            if ghat(x) <= 0:
+                return 1.0
+            return float(calc.hardness(np.asarray(x, float), mode="weighted")["eta"])
+
+        xs = xe = None
+        for _ in range(200):
+            x = rng.uniform(0, 4, size=n)
+            g = ghat(x)
+            if g < -1e-6 and xs is None:
+                xs = x
+            elif g > 1e-6 and xe is None and 0.0 < eta(x) < 1.0:
+                xe = x
+            if xs is not None and xe is not None:
+                break
+        if xs is None or xe is None:
+            continue
+        tau = eta(xe)
+        for t in np.linspace(0.0, 1.0, 21):
+            xm = t * xs + (1 - t) * xe
+            assert eta(xm) >= tau - tol, \
+                f"gluing violated: eta(mid)={eta(xm)} < tau={tau} at t={t}"
+        done += 1
+    return done
+
+
+def check_criticality_gradient_identity(rng, trials=25, h=1e-5, tol=2e-4):
+    """Secao de otimizacao (thm:opt-ratio, proof sketch), identidade EXIBIDA:
+    nabla(phi/ghat) = (nabla phi - (1 - eta) abar)/ghat  no slab exposto, x > 0.
+    LHS por diferenca finita central de rho = phi/ghat; RHS usa o abar ANALITICO
+    (nabla ghat = a_hi em x > 0) e o eta da engine fechada — valida em conjunto
+    nabla ghat = abar e a identidade da violacao media, como o paper exibe.
+    O check KKT completo (otimo sob orcamento, razoes igualadas/desigualdade no
+    canto) e o bloco T5 de experiments/eta_opt.py, gateado por tests/test_eta_opt."""
+    worst = 0.0
+    done = 0
+    while done < trials:
+        n = int(rng.integers(1, 4))
+        ca = rng.uniform(-2, 2, size=n); ha = rng.uniform(0.1, 1.0, size=n)
+        cb = float(rng.uniform(-3, 3)); hb = float(rng.uniform(0.1, 1.0))
+        c = LPIntervalConstraint(ca - ha, ca + ha, cb - hb, cb + hb)
+        calc = OPUUHardness([c], weights=np.array([1.0]))
+
+        def ghat(x):
+            return float(np.maximum(c.a_lo * x, c.a_hi * x).sum() - c.b_lo)
+
+        def phi(x):
+            g = ghat(x)
+            if g <= 0:
+                return 0.0
+            return g * (1.0 - float(calc.hardness(np.asarray(x, float),
+                                                  mode="weighted")["eta"]))
+
+        x = rng.uniform(0.5, 4, size=n)
+        g0 = ghat(x)
+        if g0 <= 0.5:        # exige slab exposto com folga (rho diferenciavel)
+            continue
+        eta0 = 1.0 - phi(x) / g0
+        lhs = np.zeros(n)
+        for i in range(n):
+            e = np.zeros(n); e[i] = h * max(1.0, abs(x[i]))
+            lhs[i] = (phi(x + e) / ghat(x + e) - phi(x - e) / ghat(x - e)) / (2 * e[i])
+        grad_phi = np.zeros(n)
+        for i in range(n):
+            e = np.zeros(n); e[i] = h * max(1.0, abs(x[i]))
+            grad_phi[i] = (phi(x + e) - phi(x - e)) / (2 * e[i])
+        rhs = (grad_phi - (1.0 - eta0) * c.a_hi) / g0
+        err = float(np.abs(lhs - rhs).max() / max(np.abs(rhs).max(), 1e-9))
+        worst = max(worst, err)
+        assert err < tol, \
+            f"criticality gradient identity violated: rel err {err:.2e} at x={x}"
+        done += 1
+    return done, worst
+
+
 def check_complexity_counts():
     """09-complexity structural anchor: the closed form enumerates EXACTLY the 2^K subsets —
     powerset_indices(K) yields 2^K distinct subsets, and GeneralizedUniformSum precomputes
@@ -660,7 +751,11 @@ def main():
     inf_n, inf_mg, inf_alg, inf_scale, inf_mc = check_infeasible_x(rng)
     ax_n, ax_aff, ax_a4, ax_mc = check_axioms(rng)
     cc_kmax = check_complexity_counts()
+    glue_n = check_gluing(rng)
+    crit_n, crit_err = check_criticality_gradient_identity(rng)
     print("E2 proof cross-checks — all passed")
+    print(f"  gluing (thm:opt-quasiconcave) {glue_n} strong<->exposed segments in superlevel")
+    print(f"  criticality grad identity     {crit_n} points, worst rel err = {crit_err:.2e}")
     print(f"  (IH-F)   vs code         max abs err = {eF:.2e}")
     print(f"  (IH-int) vs code         max abs err = {eInt:.2e}")
     print(f"  (IH-F)   vs Monte-Carlo  max abs err = {mc:.2e}")

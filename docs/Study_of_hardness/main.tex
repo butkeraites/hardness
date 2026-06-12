@@ -114,7 +114,7 @@ $\Pr(Z_j>0)$, which the same machinery yields free and which we report jointly w
 throughout --- is computed exactly through piecewise-polynomial closed forms, with the
 complexity of each evaluation problem stated and attributed (\#P-hardness in the per-constraint
 dimension; an $O(m)$ exact path for the aggregated variant). \emph{(c) A property suite with a
-signed monotonicity law and a characterization:} widening the intervals lowers $\eta_j$ when
+signed monotonicity law and a representation theorem:} widening the intervals lowers $\eta_j$ when
 the constraint is strictly nominally feasible ($\mu_j<0$) and raises it when it is nominally
 infeasible --- a sign law with explicit boundary and strictness conditions, claimed for the
 weighted form only --- and the brittleness normalization is the unique weakly-continuous score
@@ -132,8 +132,9 @@ distribution; the contribution is the brittleness normalization and what it buys
 The interval model is usually motivated by the wish to avoid distributional commitments, and we
 keep the intervals as the modeling primitive: the feasibility classes and the brittleness are
 measure-free. The analysis then equips the box with a declared uniform reference
-measure --- the maximum-entropy distribution on it --- to make ``how much of the box violates,
-and by how much'' a well-posed question. The tension between the two commitments is named and
+measure --- the maximum-entropy distribution on the box given support information only, used as
+a conventional reference measure and not as a claim of objectivity --- to make ``how much of
+the box violates, and by how much'' a well-posed question. The tension between the two commitments is named and
 stated and managed: \S\ref{sec:def-hardness} states the modeling choice, the computational
 study measures how every measure's validity degrades when the evaluation measure is
 misspecified, and a distributionally robust variant $\eta_{\mathrm{DR}}$ is developed as future
@@ -158,7 +159,7 @@ work (\S\ref{sec:discussion}).
         strongly feasible, with continuous severity grading below it), the signed
         width-monotonicity law with boundary and strictness conditions, positive scale
         invariance, and continuity away from the degenerate exactly-tight corner
-        (Proposition~\ref{prop:continuity}); a characterization theorem (Theorem~\ref{thm:axioms})
+        (Proposition~\ref{prop:continuity}); a representation theorem (Theorem~\ref{thm:axioms})
         showing the brittleness normalization is the \emph{unique} weakly-continuous,
         calibrated, scale-invariant, mixture-affine, severity-proportional score of a violation
         law against its declared worst case; the aggregated variant is shown \emph{not} width-monotone.
@@ -448,6 +449,17 @@ $(\mathcal V,P_{\mathrm{ref}})$, with CDF $F_{Z_j}(t)=\Pr(Z_j\le t)$ and with
 $Z_j\le\beta_j(\vec x)$ almost surely.
 \end{definition}
 
+\begin{definition}[Genuine interval uncertainty]
+\label{def:genuine}
+Constraint $j$ has \emph{genuine interval uncertainty at} $\vec x\ge0$ if at least one uncertain
+term of row $j$ has positive width at $\vec x$: either
+$(\overline a_{ji}-\underline a_{ji})\,x_i>0$ for some coefficient $i$, or
+$\overline b_j-\underline b_j>0$ for the right-hand side. Equivalently, the violation
+$Z_j(\vec x,\cdot)$ is a nondegenerate random variable under $P_{\mathrm{ref}}$ (it has a
+density); otherwise $Z_j(\vec x,\cdot)$ is the deterministic constant
+$\sup_{\vec v\in\mathcal V} g_j(\vec x,\vec v)=\sum_i \overline a_{ji}x_i-\underline b_j$.
+\end{definition}
+
 \begin{definition}[Hardness]
 \label{def:hardness}
 Fix $\vec x\ge 0$. With $\beta_j(\vec x)$ as in \eqref{eq:brittleness} and $F_{Z_j}$ as in
@@ -472,9 +484,10 @@ choice $p_j=1/m$ when no elicitation is available. (Allowing $p_j=0$ to drop con
 possible extension; the endpoint characterization below would then hold only for the
 positively-weighted constraints, and we do not pursue it.) This weighted form, with the
 default weights, is \emph{the} hardness measure of this paper; every abstract-level claim in the
-sequel is stated for it, with its hypotheses. (The case split in $\eta_j$ is a convention, not a
-discontinuity: when $\beta_j=0$ the constraint is strongly feasible, $F_{Z_j}(0)=1$, and the
-integral form returns $1$ as well; see Proposition~\ref{prop:continuity}.)
+sequel is stated for it, with its hypotheses. (The case split defines the endpoint value at
+$\beta_j=0$, where the constraint is strongly feasible; Proposition~\ref{prop:continuity} gives
+the precise continuity statement across that boundary and its degenerate exactly-tight
+exception.)
 \end{definition}
 
 For the interval-LP family the brittleness is explicit (\S\ref{sec:closedform}), and the
@@ -497,7 +510,8 @@ primitive: it encodes exactly what the decision maker is willing to assert about
 bounds, and nothing else --- and the distribution-free objects of the theory (the weak/strong
 feasibility classes, the brittleness $\beta_j$) depend on $\mathcal V$ alone. The uniform
 product measure $P_{\mathrm{ref}}$ is \emph{not} a claim about nature. It is a declared
-normalization device --- the maximum-entropy distribution on the box --- adopted so that ``how
+normalization device --- the maximum-entropy distribution on the box given support information
+only, a conventional reference measure rather than a claim of objectivity --- adopted so that ``how
 much of the box violates constraint $j$, and by how much'' becomes a well-posed question with an
 exact answer; a reader who holds a sharper distributional belief can substitute it for
 $P_{\mathrm{ref}}$, and the definition (and the closed forms of \S\ref{sec:closedform}, with the
@@ -576,7 +590,7 @@ definition & $\sum_j p_j\bigl(1-\mathbb{E}[Z_j^+]/\beta_j\bigr)$ & $1-\mathbb{E}
 weights & $p_j>0$ (default $1/m$) & none \\
 evaluation cost & $\Theta(2^{K_j})$ per constraint (\S\ref{sec:closedform}) & $O(m)$ given the per-constraint means \\
 width-monotone (Prop.~\ref{prop:monotone}) & yes (signed law) & \emph{no} (Remark~\ref{rem:agg-nonmono}) \\
-characterized (Thm.~\ref{thm:axioms}) & per constraint & per aggregate, normalizer $B$ declared \\
+represented (Thm.~\ref{thm:axioms}) & per constraint & per aggregate, normalizer $B$ declared \\
 used in & H1/H4 grid, microgrid & CVRP at scale (\S\ref{sec:scaled-validation}), sampling x-check \\
 \hline
 \end{tabular}
@@ -1139,7 +1153,8 @@ identity applied to $S$, using $0\le\mathbb{E}[S]\le B$.
 \label{prop:recovery}
 For every $x\ge0$ and strictly positive weights: $\eta(x)=1$ if and only if $x$ is strongly
 feasible (every constraint is satisfied
-for all $\nu\in\mathcal V$). Under genuine interval uncertainty $\eta(x)>0$; the value $0$ is the
+for all $\nu\in\mathcal V$). Under genuine interval uncertainty (Definition~\ref{def:genuine},
+holding at every constraint) $\eta(x)>0$; the value $0$ is the
 infimum of $\eta$, attained only in the limit where each violation concentrates at
 its worst case $\beta_j$.
 \end{proposition}
@@ -1150,7 +1165,7 @@ combination with strictly positive weights equals $1$ iff each term does. Likewi
 a.s.; for a non-degenerate $Z_j$ this holds only in the limit, so $\eta>0$ and $0$ is the infimum.
 \end{proof}
 
-\paragraph{Why this normalization: a characterization.}
+\paragraph{Why this normalization: a representation theorem.}
 The choice of denominator can be given an axiomatic basis. We axiomatize the
 \emph{per-constraint} score as a functional of the pair the machinery actually evaluates: the
 violation law and the declared worst case. Let
@@ -1158,7 +1173,11 @@ violation law and the declared worst case. Let
 \mathcal D=\bigl\{(P,\beta):\ \beta>0,\ P\ \text{a compactly supported Borel law on }
 (-\infty,\beta]\bigr\},
 \]
-and for $(P,\beta)\in\mathcal D$ write $Z\sim P$ and $S_c(z)=cz$. Consider four requirements on a
+and for $(P,\beta)\in\mathcal D$ write $Z\sim P$ and $S_c(z)=cz$. The domain deliberately
+contains pairs in which $\beta$ is a \emph{declared} normalizer --- any upper bound the modeler
+fixes for the support of $P$ --- and not necessarily the essential supremum of $P$; the theorem
+below is a representation result over such declared pairs, not a canonical derivation of the
+normalizer from the law. Consider four requirements on a
 score $h:\mathcal D\to\mathbb R$:
 \begin{itemize}
   \item[\textbf{(A1)}] \emph{Calibration:} $h(P,\beta)\in[0,1]$; $h(P,\beta)=1$ iff
@@ -1174,15 +1193,17 @@ score $h:\mathcal D\to\mathbb R$:
   \item[\textbf{(A4)}] \emph{Severity proportionality:} $h(P\circ S_c^{-1},\,\beta)
         =1-c\,\bigl(1-h(P,\beta)\bigr)$ for every $c\in(0,1]$ --- shrinking every violation by
         a common factor, with the worst case held fixed, shrinks the severity deficit $1-h$ by
-        exactly that factor.
+        exactly that factor. This is explicitly a \emph{modeling} axiom --- a
+        decision-theoretic stance on how severity should scale --- not a mathematical
+        necessity; see the discussion after the theorem.
 \end{itemize}
 
-\begin{theorem}[Characterization of the normalization]
+\begin{theorem}[Representation of declared-normalizer severity scores]
 \label{thm:axioms}
 $\eta(P,\beta)=1-\mathbb{E}_P[Z^+]/\beta$ satisfies \textnormal{(A1)--(A4)} together with
-continuity under weak convergence (at uniformly bounded supports, $\beta$ fixed), and it is the
-\emph{only} such functional: any $h$ satisfying \textnormal{(A1)--(A4)} and that continuity
-coincides with $\eta$ on all of $\mathcal D$. \textnormal{(Proof in
+continuity under weak convergence (at uniformly bounded supports, $\beta$ fixed), and every
+score with these properties admits this representation: any $h$ satisfying
+\textnormal{(A1)--(A4)} and that continuity coincides with $\eta$ on all of $\mathcal D$. \textnormal{(Proof in
 Appendix~\ref{app:axioms-proof}; numerically exercised by the seeded harness.)}
 \end{theorem}
 
@@ -1646,31 +1667,13 @@ $\mathbb{E}[S]/B$. Non-ranking exclusions as in Table~\ref{tab:headtohead}. Gene
 \end{table}
 
 \paragraph{Out-of-sample top-pick selection.}
-A complementary protocol asks only about each measure's \emph{top} pick: train/test scenario
-splits per instance, each measure selects its preferred solution (every analytic measure,
-including the exact chance quantile, scores from the intervals; only bw-robustness, defined on
-scenarios, sees the training half), and the held-out violation rate of the picks is compared,
-$\Delta_M = \text{test-viol}(M\text{'s pick}) - \text{test-viol}(\eta\text{'s pick})$ --- with
-the held-out oracle drawn from the reference measure and from every misspecified evaluation
-distribution. Table~\ref{tab:h3oos} reports the win/tie/loss counts: across all seven oracles
-and all seven baselines, $\eta$'s pick \emph{never} loses (zero losses; ties dominate because
-the worst-case-oriented measures converge on the same near-protected solution; the wins
-concentrate against the feasibility label, NVDIC, and $\Gamma$, whose picks are arbitrary
-tie-breaking wherever those measures cannot rank --- and the exact chance quantile's picks,
-which $\eta$'s pick beats on $12$--$24$ of $169$ instances per oracle without ever losing). This supports a narrow
-statement: at top-pick selection under this protocol, $\eta$'s pick never under-performed any
-baseline's pick, under any of the evaluation measures tested --- a table-backed observation
-about these experiments, not a dominance theorem.
-
-\begin{table}[H]
-\centering
-\caption{Out-of-sample top-pick selection: win/tie/loss of $\eta$'s pick against each baseline's
-pick (held-out violation rate), per evaluation distribution of the held-out oracle. Generated by
-\texttt{experiments/h3\_oos.py}.}
-\label{tab:h3oos}
-\scriptsize
-\input{tables/tab_h3}
-\end{table}
+A complementary protocol asks only about each measure's \emph{top} pick under train/test
+scenario splits; the protocol and the full win/tie/loss table over all seven oracles and seven
+baselines are in Appendix~\ref{app:toppick} (Table~\ref{tab:h3oos}). The summary is brief
+because ties dominate: the worst-case-oriented selectors converge on the same near-protected
+solution at the top, so top-pick selection discriminates little --- $\eta$'s pick never lost
+under any evaluation measure tested, a table-backed observation rather than a dominance
+theorem, and the ranking experiments above carry the evidential weight.
 
 \paragraph{Hardness tracks realized robustness within classes.}
 Against the three-valued feasibility label ($\tau_b=0.52$), $\eta$ agrees with the label wherever
@@ -2382,7 +2385,7 @@ per-constraint scores averaged by strictly positive weights $p_j$ (default $1/m$
           strictness conditions (Proposition~\ref{prop:monotone}) --- the aggregated variant is
           explicitly \emph{not} width-monotone (Remark~\ref{rem:agg-nonmono}) --- positive scale
           invariance, continuity away from the degenerate exactly-tight corner, and the
-          characterization of the normalization
+          representation of declared-normalizer severity scores
           (Theorem~\ref{thm:axioms}). Boundedness and the complementarity half of the
           mean-violation identity are mechanized in Agda against an explicitly axiomatized
           integration interface (the exact scope is stated in Appendix~\ref{app:repro}); all
@@ -2480,10 +2483,10 @@ the $\eta=1$ characterization. For the lower extreme, $\eta_j=0\iff\mathbb{E}[Z_
 a.s. (using $0\le\beta_j-Z_j^+$ and $Z_j\le\beta_j$); for a non-degenerate $Z_j$ this never holds
 exactly, so $\eta_j>0$ and $\eta>0$, while $\eta\to0$ as the law of each $Z_j$
 concentrates at its worst case $\beta_j$. Thus $0$ is the infimum, approached but not attained under
-genuine interval uncertainty.
+genuine interval uncertainty (Definition~\ref{def:genuine}).
 \hfill$\square$
 
-\subsection{Characterization of the normalization (Theorem~\ref{thm:axioms})}
+\subsection{Representation of declared-normalizer severity scores (Theorem~\ref{thm:axioms})}
 \label{app:axioms-proof}
 
 \emph{$\eta$ satisfies the axioms.} (A1): $0\le\mathbb{E}_P[Z^+]\le\beta$ on $\mathcal D$ gives
@@ -2856,6 +2859,35 @@ chosen triples; in \eqref{eq:FS-closed} any term with $t\le\sum_{j\in B}a_j$ con
 and can be pruned, and degenerate ranges ($r_{jk}=0$) are removed by adjusting $L_j$, $K_j$, $R_j$,
 and $\tau_{j,J}$.
 
+\section{Out-of-sample top-pick selection: protocol and full table}
+\label{app:toppick}
+
+The protocol asks only about each measure's \emph{top} pick: train/test scenario splits per
+instance, each measure selects its preferred solution (every analytic measure, including the
+exact chance quantile, scores from the intervals; only bw-robustness, defined on scenarios, sees
+the training half), and the held-out violation rate of the picks is compared,
+$\Delta_M = \text{test-viol}(M\text{'s pick}) - \text{test-viol}(\eta\text{'s pick})$ --- with
+the held-out oracle drawn from the reference measure and from every misspecified evaluation
+distribution. Table~\ref{tab:h3oos} reports the win/tie/loss counts: across all seven oracles
+and all seven baselines, $\eta$'s pick \emph{never} loses (zero losses; ties dominate because
+the worst-case-oriented measures converge on the same near-protected solution; the wins
+concentrate against the feasibility label, NVDIC, and $\Gamma$, whose picks are arbitrary
+tie-breaking wherever those measures cannot rank --- and the exact chance quantile's picks,
+which $\eta$'s pick beats on $12$--$24$ of $169$ instances per oracle without ever losing). This
+supports a narrow statement: at top-pick selection under this protocol, $\eta$'s pick never
+under-performed any baseline's pick, under any of the evaluation measures tested --- a
+table-backed observation about these experiments, not a dominance theorem.
+
+\begin{table}[H]
+\centering
+\caption{Out-of-sample top-pick selection: win/tie/loss of $\eta$'s pick against each baseline's
+pick (held-out violation rate), per evaluation distribution of the held-out oracle. Generated by
+\texttt{experiments/h3\_oos.py}.}
+\label{tab:h3oos}
+\scriptsize
+\input{tables/tab_h3}
+\end{table}
+
 \section{Reproducibility}
 \label{app:repro}
 
@@ -2873,7 +2905,7 @@ mean-violation identity of Lemma~\ref{lem:mvi}; boundedness (Proposition~\ref{pr
 monotonicity sign law (Proposition~\ref{prop:monotone}); the scaling/translation behaviour of affine
 invariance (Proposition~\ref{prop:affine}); the continuity boundary and its degenerate exception
 (Proposition~\ref{prop:continuity}); the aggregated CDF of $S$ (Theorem~\ref{thm:FS}); the
-characterization axioms (Theorem~\ref{thm:axioms}: mixture affinity at common $\beta$ on the
+representation axioms (Theorem~\ref{thm:axioms}: mixture affinity at common $\beta$ on the
 engine, severity proportionality on scaled data, and the counterexample inequalities of
 Table~\ref{tab:axioms}); and convergence
 of the Monte-Carlo estimator to the closed form. Each property thus has both a proof

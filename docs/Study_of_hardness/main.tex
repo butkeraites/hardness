@@ -204,32 +204,23 @@ complexity background that anchors the statements of \S\ref{sec:closedform}
 \subsection{Interval uncertainty and feasibility classes}
 \label{sec:bg-interval}
 
-Early work on handling data uncertainty in optimization focused on guaranteeing feasibility under all possible data realizations. A classical example is the approach of \citet{Soyster1973}, who formulated “set-inclusive” convex programs that yield solutions feasible for any values of the uncertain parameters within given sets (essentially a worst-case, or \textbf{absolute robustness}, approach). While Soyster’s method ensures constraint satisfaction under all cases, it can be overly conservative, often leading to suboptimal performance in practice because it assumes all parameters simultaneously attain their extreme worst-case values. Later, \citet{BenTal1998} and others formalized the robust optimization paradigm for continuous problems, proposing systematic ways to choose uncertainty sets and to reformulate problems so that they remain tractable. In particular, Ben-Tal and Nemirovski showed that for convex problems, many robust counterparts (with ellipsoidal or polyhedral uncertainty sets) can be solved in polynomial time by converting them into deterministic equivalents (often involving conic constraints) \citep{BenTal1998}. The special case of interval (hyper-rectangle) uncertainty leads to robust counterparts that are typically linear or convex programs for continuous decisions, but as soon as discrete 0–1 decision variables are involved, the problem generally becomes much more challenging.
+The worst-case tradition begins with \citet{Soyster1973}, whose set-inclusive programs yield
+solutions feasible for every realization of the data --- guaranteed but often overly
+conservative, since all parameters attain their extremes simultaneously. \citet{BenTal1998}
+formalized the robust-optimization paradigm: for convex problems with ellipsoidal or
+polyhedral uncertainty, robust counterparts reformulate to tractable deterministic
+equivalents. Interval (hyper-rectangle) uncertainty keeps the counterparts linear or convex
+for continuous decisions; with $0$--$1$ variables the problems harden.
 
-When focusing on interval uncertainty in 0--1 linear programming, 
-a central concept is the distinction between \textbf{weak} and \textbf{strong} solutions. 
-In the context of interval linear programs, a solution can be called \textbf{strongly feasible} 
-if it remains feasible for every possible realization of the data within the intervals, 
-whereas a \textbf{weakly feasible} solution is only feasible for \textit{some} particular choice of values 
-in the uncertainty set (and may violate constraints under other choices) \citep{Hladik2012}. 
-Similarly, one can define \textbf{strong optimality} (a solution that is optimal for all realizations of the uncertain parameters) 
-versus \textbf{weak optimality} (optimal for at least one realization) \citep{Hladik2009}. 
-These notions were studied, for example, by \citet{Chinneck2000} in the context of continuous linear programs with interval coefficients, 
-and later extended to integer 0--1 programs. 
-A recent comprehensive study by \citet{Garajova2025} characterizes the feasible and optimal solution sets of 0--1 linear programs 
-under independent interval perturbations of the coefficients. 
-In particular, Garajová \emph{et al.} discuss how to identify all solutions that are feasible or optimal in the weak or strong sense, 
-and they analyze how the \emph{optimal value} of the 0--1 program can vary as the data varies within the intervals \citep{Garajova2025}. 
-Notably, the \emph{range of possible optimal values} (from the best-case to the worst-case scenario) is an important metric in interval optimization. 
-Computing the \emph{worst-case optimal value} of an ILP under interval costs corresponds to a classic robust optimization problem 
-(seeking a solution that minimizes the maximum cost). 
-Likewise, the \emph{best-case} optimal value gives a baseline (when all data turn out favorable). 
-\citealt{Garajova2025} provide algorithms for determining these extreme optimal values and even describe cases where the set of all achievable optima 
-is disconnected in value space. 
-These analyses build on earlier works such as \citet{Hladik2009} -- which studied methods to compute the range of optimal values in interval linear programs -- 
-and the survey by \citet{Hladik2012} on interval programming. 
-Overall, in interval 0--1 optimization one often aims to find solutions that are \emph{robust feasible} (strongly feasible) 
-and/or \emph{robust optimal} in some sense, or to quantify how much the objective value can deteriorate due to uncertainty.
+For interval $0$--$1$ programs the central classification is \textbf{weak} versus
+\textbf{strong}: a solution is \emph{strongly feasible} if it remains feasible for every
+realization within the intervals, \emph{weakly feasible} if for at least one
+\citep{Hladik2012}, with strong/weak optimality defined analogously \citep{Hladik2009,
+Chinneck2000}. \citet{Garajova2025} characterize the weak/strong feasible and optimal solution
+sets of $0$--$1$ programs under independent interval perturbations, give algorithms for the
+best- and worst-case optimal values, and exhibit instances whose achievable optima are
+disconnected in value space. The classification is categorical: it says nothing about how a
+weakly feasible solution fails between the two extremes --- the gap the present measure fills.
 
 \subsection{Violation-magnitude measures}
 \label{sec:bg-magnitude}
@@ -555,28 +546,18 @@ stays below the fraction $\alpha$ of the worst case, and the integral over $\alp
 averages that protection level across all fractions.
 
 \paragraph{The reference measure is a declared normalization device.}
-The definition combines two ingredients of different epistemic status, and we make the
-combination explicit rather than implicit. The interval set $\mathcal V$ is the modeling
-primitive: it encodes exactly what the decision maker is willing to assert about the data ---
-bounds, and nothing else --- and the distribution-free objects of the theory (the weak/strong
-feasibility classes, the brittleness $\beta_j$) depend on $\mathcal V$ alone. The uniform
-product measure $P_{\mathrm{ref}}$ is \emph{not} a claim about nature. It is a declared
-normalization device --- the maximum-entropy distribution on the box given support information
-only, a conventional reference measure rather than a claim of objectivity --- adopted so that ``how
-much of the box violates constraint $j$, and by how much'' becomes a well-posed question with an
-exact answer; a reader who holds a sharper distributional belief can substitute it for
-$P_{\mathrm{ref}}$, and the definition (and the closed forms of \S\ref{sec:closedform}, with the
-corresponding law of $Z_j$) goes through. Two consequences of this choice are addressed in the
-paper directly. First, validating $\eta$ only against ground truths sampled from
-$P_{\mathrm{ref}}$ itself would be close to circular; the computational study therefore also
-measures how every measure's empirical validity degrades when the \emph{evaluation} measure is
-misspecified --- truncated normals, correlated coefficients, adversarial mixtures
-(\S\ref{sec:hardness-01lp}). Second, the dependence on $P_{\mathrm{ref}}$ invites a
-distributionally robust variant,
-$\eta_{\mathrm{DR}}=\inf_{Q\in\mathcal Q}\bigl(1-\mathbb{E}_Q[Z^+]/\beta\bigr)$ over a band
-$\mathcal Q$ of measures around $P_{\mathrm{ref}}$, which \S\ref{sec:eta-dr} delivers: the
-band's worst case is a CVaR functional in closed form, the optimization theory survives it,
-and the width-monotonicity law carries over.
+The definition combines two ingredients of different epistemic status. The interval set
+$\mathcal V$ is the modeling primitive --- bounds, and nothing else --- and the
+distribution-free objects (the feasibility classes, the brittleness) depend on $\mathcal V$
+alone. $P_{\mathrm{ref}}$ is \emph{not} a claim about nature: it is a declared normalization
+device adopted so that ``how much of the box violates, and by how much'' has an exact answer;
+a reader with a sharper distributional belief can substitute it, and the definition and closed
+forms go through with the corresponding law of $Z_j$. Two consequences are addressed directly:
+validating $\eta$ only against ground truths sampled from $P_{\mathrm{ref}}$ would be close to
+circular, so the study also measures degradation under misspecified \emph{evaluation} measures
+(\S\ref{sec:hardness-01lp}); and the dependence invites the distributionally robust variant
+$\eta_{\mathrm{DR}}$, which \S\ref{sec:eta-dr} delivers --- the band's worst case is a CVaR in
+closed form, and the optimization theory and the width sign law survive.
 
 \paragraph{What hardness is.}
 The first structural fact about $\eta$ is also the most important one for reading this paper:
@@ -672,19 +653,13 @@ solutions by normalized expected severity, and the violation probability states 
 violation occurs. The two numbers answer different questions, and neither substitutes for the
 other.
 
-Two exhibits in the computational study illustrate the distinction, in opposite
-directions. In the microgrid case study (\S\ref{sec:microgrid}), one capacity plan has weighted
-hardness $\eta_{\mathrm{wgt}}=0.655$ while its realized shortfall probability is $100\%$: the
-plan is short in \emph{every} scenario, but typically by about a third of the worst-case amount.
-The hardness value correctly measures severity --- and would mislead anyone who read it as
-``$65\%$ protected''. In the farmer worked example (\S\ref{sec:farmer}), the sugarcane
-constraint at $x_3=300$ --- under the composite-forecast variant of
-Appendix~\ref{app:farmer} --- has
-$\eta_3\approx0.76$ while $\Pr(Z_3>0)\approx0.76$: the two
-numbers nearly coincide, which is precisely what makes the probability misreading seductive ---
-on some instances it is numerically almost right. The coincidence is an artifact of that
-instance, not an identity; the two quantities decouple in general, and reporting them together
-costs one extra CDF evaluation.
+Two exhibits in the computational study illustrate the distinction, in opposite directions: a
+microgrid plan with $\eta_{\mathrm{wgt}}=0.655$ and realized shortfall probability $100\%$ ---
+short in \emph{every} scenario, but typically by a third of the worst case, so reading
+$\eta$ as ``$65\%$ protected'' would mislead (\S\ref{sec:microgrid}) --- and a farmer variant
+where $\eta_3\approx0.76$ and $\Pr(Z_3>0)\approx0.76$ nearly coincide by accident
+(Appendix~\ref{app:farmer}), which is what makes the probability misreading seductive. The two
+quantities decouple in general; reporting them together costs one extra CDF evaluation.
 
 
 
@@ -808,22 +783,13 @@ modern treatments by \citet{Bradley2002} and \citet{SadooghiAlvandi2009}.
 
 
 \noindent\textbf{Geometric interpretation.}
-For a given threshold $t$, the CDF is
-\[
-F_{Z_j}(t) \;=\; \Pr\!\Big(\textstyle\sum_{k=1}^{K_j} r_k\,V_k \le t-L_j\Big),
-\]
-i.e., the (normalized) $K_j$-dimensional volume of the feasible region
-\[
-\big\{\,\mathbf{v}\in[0,1]^{K_j}:\; \sum_{k=1}^{K_j} r_k\,v_k \le t-L_j \,\big\}.
-\]
-This region is a simplex defined by a single linear inequality, truncated by the unit hypercube.
-As $t$ increases, the cutting hyperplane $\sum r_k v_k = t-L_j$ sweeps the hypercube, and the enclosed volume increases piecewise polynomially until it reaches $1$ when the hyperplane passes the farthest vertex.
-
-\noindent\textbf{Why inclusion--exclusion?}
-Computing that volume directly is nontrivial because the intersection of the simplex with the hypercube produces overlapping subregions near the faces $v_k=1$.
-The inclusion--exclusion principle corrects these overlaps systematically: one starts from the unbounded simplex volume, subtracts the parts that spill beyond each face $v_k\le 1$, then adds back intersections of two faces, and so on.
-This yields an exact alternating sum and, equivalently, the same result follows by repeated convolution of uniform densities.
-
+For a given threshold $t$, $F_{Z_j}(t)=\Pr(\sum_kr_kV_k\le t-L_j)$ is the normalized
+$K_j$-dimensional volume of the simplex $\{\mathbf v\in[0,1]^{K_j}:\sum_kr_kv_k\le t-L_j\}$
+truncated by the unit hypercube: as $t$ grows, the cutting hyperplane sweeps the cube and the
+volume increases piecewise polynomially. Computing the truncated volume directly is awkward
+because of the overlapping spill-over regions at the faces $v_k=1$; inclusion--exclusion
+corrects the overlaps systematically (equivalently, the same result follows by repeated
+convolution of uniform densities).
 
 \noindent\textbf{Closed form.}
 A compact expression for the CDF is
@@ -843,21 +809,13 @@ This formula makes explicit that $F_{Z_j}$ is a continuous piecewise polynomial 
 which correspond to the locations where the cutting hyperplane passes through vertices of the hypercube.
 
 
-\noindent\textbf{Example ($K_j=2$).}
-For $K_j=2$, $Z_j$ is the sum of two scaled uniforms and \eqref{cdf_irwinhall} reduces to the
-familiar elementary shapes: writing $a=\max\{r_1,r_2\}$ and $b=\min\{r_1,r_2\}$, the density is
-triangular when $r_1=r_2$ (the classical Irwin--Hall case) and trapezoidal otherwise --- rising
-linearly on $[0,b]$, flat at height $1/a$ on $[b,a]$, and falling linearly on $[a,a+b]$ --- with
-the whole picture translated by the constant shift $L_j$.
+A worked $K_j=2$ example (triangular and trapezoidal shapes) and numerical implementation
+notes are collected in Appendix~\ref{app:closedform-notes}.
 
 
-Figure~\ref{fig:cdf_geom} provides a geometric interpretation of the cumulative distribution function 
-when $K_j=2$ and $r_1=r_2=1$. 
-Here $(V_1,V_2)$ is uniformly distributed over the unit square $[0,1]^2$, 
-and the event $\{V_1+V_2 \le t\}$ corresponds to the region below the line $v_1+v_2=t$. 
-Thus $F_Z(t)$ is exactly the normalized area of this region. 
-As $t$ increases from $0$ to $2$, the line sweeps across the square, 
-so the probability grows first linearly, then nonlinearly, until saturating at $1$ when the line passes the corner $(1,1)$.
+Figure~\ref{fig:cdf_geom} illustrates the sweep for $K_j=2$, $r_1=r_2=1$: $F_Z(t)$ is the
+area below the line $v_1+v_2=t$ within the unit square, growing first linearly, then
+nonlinearly, saturating at $1$ past the corner $(1,1)$.
     
 
 
@@ -896,80 +854,20 @@ so the probability grows first linearly, then nonlinearly, until saturating at $
 
 \end{figure}
 
-\paragraph{Implementation note.}
-In numerical evaluations of \eqref{cdf_irwinhall} it is advisable to sort the ranges in decreasing
-order ($r_1\ge\cdots\ge r_{K_j}$), which mitigates catastrophic cancellation in the alternating sum
-near the breakpoints, and to remove degenerate ranges ($r_k=0$) in preprocessing --- they only
-shift the constant term $L_j$.
-
-
-\paragraph{Properties}
-Expression (\ref{cdf_irwinhall}) reveals several structural features of the distribution of $Z_j$.
-
-\begin{itemize}
-    \item \textbf{Support}:
-The distribution of $Z_j$ is compactly supported on
-\[
-\big[L_j, \; L_j + \textstyle\sum_{k=1}^{K_j} r_k \big].
-\]
-This interval is obtained by taking the Minkowski sum of the supports of the individual uniforms. 
-The left endpoint corresponds to the most favorable realization (all coefficients at their lower bounds), 
-while the right endpoint corresponds to the most adverse realization (all coefficients at their upper bounds). 
-Outside this range the density vanishes identically and the CDF is constant ($0$ on the left, $1$ on the right), 
-which makes the model analytically and computationally tractable.
-
-From an optimization viewpoint, knowing that the distribution has compact support
-implies that all integrals involving $F_{Z_j}$ or $f_{Z_j}$ are finite and can be
-evaluated exactly. This contrasts with unbounded distributions, where tail behavior
-often complicates analysis.
-
-
-\item \textbf{Piecewise-polynomial structure}:
-Within its support, $F_{Z_j}(t)$ is a continuous piecewise polynomial of degree $K_j$. 
-This fact follows from the structure of \eqref{cdf_irwinhall}: 
-each term has the form $[\,t-L_j-\sum_{k\in J} r_k\,]_+^{K_j}$, 
-which, on any interval where the argument is nonnegative, is a polynomial of degree $K_j$ in $t$. 
-The full expression is a linear combination of such terms and therefore also a polynomial of degree $K_j$ 
-between consecutive breakpoints. 
-Thus the CDF inherits a smooth polynomial shape on each region, while changing formula only at transition points.
-\item \textbf{Breakpoints}:
-The breakpoints of this piecewise structure are located at
-\[
-\tau_J = L_j + \sum_{k\in J} r_k, \qquad J \subseteq \{1,\dots,K_j\}.
-\]
-Each $\tau_J$ corresponds to the value of $t$ at which the hyperplane 
-$\sum_{k=1}^{K_j} r_k V_k = t-L_j$ passes through a vertex of the hypercube $[0,1]^{K_j}$. 
-Vertices arise when each $V_k$ is set to $0$ or $1$, producing sums of the form $\sum_{k\in J} r_k$. 
-Geometrically, the CDF changes formula precisely at these points, 
-because the combinatorial structure of the truncated simplex changes as the hyperplane crosses a new vertex. 
-Between breakpoints, $F_{Z_j}$ is smooth and differentiable; 
-at the breakpoints it remains continuous, but the slope (the PDF) may change abruptly, producing kinks. 
-This explains the triangular or trapezoidal shapes for $K_j=2$, 
-and more complex but still piecewise-polynomial shapes for larger $K_j$. 
-The total number of breakpoints is at most $2^{K_j}$, 
-though many may coincide if the ranges are equal or degenerate.
-
-The breakpoints $\tau_J$ can be interpreted combinatorially: each corresponds to fixing
-a subset of uniforms to their upper bounds while the rest remain at their lower bounds.
-Thus the full list of breakpoints enumerates every vertex of the hypercube, anchoring
-the polynomial pieces of the CDF.
-
-
-\item \textbf{Moments}:
-The low-order moments are closed form:
-\[
-\mathbb{E}[Z_j] = L_j + \tfrac{1}{2}\sum_{k=1}^{K_j} r_k,
-\qquad
-\mathrm{Var}(Z_j) = \tfrac{1}{12}\sum_{k=1}^{K_j} r_k^2,
-\]
-the mean being the midpoint of the support and the variance the sum of the component variances;
-they serve as sanity checks and as inputs to quick probabilistic bounds when evaluating the full
-CDF is impractical.
-
-\end{itemize}
-
-Bounded support, a piecewise-polynomial CDF, and closed-form moments together make the generalized
-Irwin--Hall family well suited to the analytical computation of the hardness measure.
+\paragraph{Properties.}
+Expression \eqref{cdf_irwinhall} fixes the structural features the rest of the paper uses.
+$Z_j$ is compactly supported on $\bigl[L_j,\,L_j+\sum_{k}r_k\bigr]$ --- the Minkowski sum of
+the component supports, with the endpoints the most favorable and most adverse realizations
+--- so every integral of $F_{Z_j}$ or $f_{Z_j}$ below is finite and exact. Within its
+support, $F_{Z_j}$ is a continuous piecewise polynomial of degree $K_j$: each term
+$[\,t-\tau_J]_+^{K_j}$ is polynomial where active, and the breakpoints
+$\tau_J=L_j+\sum_{k\in J}r_k$, $J\subseteq\{1,\dots,K_j\}$ --- at most $2^{K_j}$, one per
+vertex of the hypercube swept by the cutting hyperplane --- are where the formula changes
+(the CDF stays continuous; the density may kink). The low-order moments are closed form,
+$\mathbb{E}[Z_j]=L_j+\tfrac12\sum_kr_k$ and $\mathrm{Var}(Z_j)=\tfrac1{12}\sum_kr_k^2$,
+useful as sanity checks. Bounded support, a piecewise-polynomial CDF, and closed-form moments
+together make the generalized Irwin--Hall family suited to the analytical computation of the
+hardness measure.
 
 \subsection{Closed-form expression for hardness}
 \label{sec:eta-closedform}
@@ -1117,19 +1015,12 @@ equivalently, no uncertain coefficient is shared between rows, so the rows of $(
 by disjoint blocks of the product measure of Definition~\ref{def:refmeasure}.
 \end{assumption}
 
-Assumption~\ref{ass:cross-indep} is a genuine modeling commitment, and its scope deserves
-delimiting. Row-wise independence is realistic when the rows model physically separate resources
-whose data are estimated separately --- distinct demand periods, distinct capacities, separately
-forecast yields. It \emph{fails} when one physical quantity appears in several constraints: a
-common technology coefficient, a shared yield, or a single forecast error entering many rows
-makes the $Z_j$ correlated, and Theorem~\ref{thm:FS} below does not apply (the mixture
-decomposition in its proof still holds at the level of measures, but the closed form does not).
-The commitment is, however, confined to $F_S$: the weighted hardness $\eta$ and the aggregated
-variant $\eta_{\mathrm{agg}}$ need only the \emph{within-row} structure of
-Definition~\ref{def:refmeasure} --- $\eta$ because it reads each constraint separately, and
-$\eta_{\mathrm{agg}}$ because the linearity of expectation behind
-Corollary~\ref{cor:agg-linear} holds under arbitrary cross-constraint dependence. Only a reader
-who wants distributional functionals of $S$ needs Assumption~\ref{ass:cross-indep}.
+Assumption~\ref{ass:cross-indep} is a genuine modeling commitment --- realistic when rows model
+separately estimated resources, failing when one physical quantity enters several rows --- and
+it is confined to $F_S$: the weighted $\eta$ reads each constraint separately, and
+$\eta_{\mathrm{agg}}$ rests on a linearity of expectation
+(Corollary~\ref{cor:agg-linear}) that holds under arbitrary cross-constraint dependence. Only a
+reader who wants distributional functionals of $S$ needs the assumption.
 
 \begin{theorem}[Closed form of $F_S$]
 \label{thm:FS}
@@ -1144,18 +1035,13 @@ convolutions of the truncated violation densities, reaching $1$ at $t=\sum_{j}\b
 The full expansion is Equation~\eqref{eq:FS-closed} in Appendix~\ref{app:FS}, where it is proved.
 \end{theorem}
 
-Three remarks delimit the scope of this result. First, the closed form is structurally informative
---- piecewise polynomial between breakpoints, with an atom at zero whose size is the probability
-that no constraint is violated --- but its evaluation enumerates subsets of constraints crossed
-with each constraint's power set, so its cost grows exponentially in $m$ (Table~\ref{tab:cost}).
-Second, the aggregated hardness does \emph{not} need it: by Corollary~\ref{cor:agg-linear},
-$\eta_{\mathrm{agg}} = 1-\bigl(\sum_j\mathbb{E}[Z_j^+]\bigr)/\bigl(\sum_j\beta_j\bigr)$
-is computed in $O(m)$ from the per-constraint truncated means, with no convolution, no subset
-enumeration, and no use of Assumption~\ref{ass:cross-indep}. Third, Theorem~\ref{thm:FS} is
-therefore of independent interest --- it yields the full law of $S$, hence quantiles and tail
-probabilities $\Pr(S\le t)$ that neither $\eta$ nor $\eta_{\mathrm{agg}}$ needs or exposes ---
-rather than a computational prerequisite for hardness. In the implementation it survives as a
-cross-validation oracle for the linear path on small instances.
+Evaluating the closed form enumerates subsets of constraints crossed with each constraint's
+power set --- exponential in $m$ (Table~\ref{tab:cost}) --- while the aggregated hardness does
+\emph{not} need it: Corollary~\ref{cor:agg-linear} computes $\eta_{\mathrm{agg}}$ in $O(m)$
+with no convolution and no use of Assumption~\ref{ass:cross-indep}. Theorem~\ref{thm:FS} is
+thus of independent interest --- quantiles and tail probabilities of $S$ that neither $\eta$
+nor $\eta_{\mathrm{agg}}$ needs --- and survives in the implementation as a cross-validation
+oracle on small instances.
 
 
 \section{Analytical properties}
@@ -1475,24 +1361,20 @@ We evaluate hardness on seeded interval-LP instances generated across a grid of 
 uncertainty width (continuous and $0$--$1$ variables; uncertain right-hand side and uncertain matrix).
 Candidate solutions are scored by hardness---computed in closed form (\S\ref{sec:closedform}, without
 sampling)---and by a panel of baseline robustness measures, and are judged against a Monte-Carlo
-ground truth. We lead with the central non-redundancy result (\S\ref{sec:divergence}), then examine
-the correlation of hardness with classical indices (\S\ref{sec:blockC-comparison}) and its
-estimation and behavior across the design grid (\S\ref{sec:blockB}), before closing with three case
-studies. All instances are solved with the CBC solver to identify weakly and strongly feasible
+ground truth. We lead with the central non-redundancy result (\S\ref{sec:divergence}) and close
+with three case studies; the design-grid behavior block and the $\Gamma$-robustness competitor
+block are summarized in \S\ref{sec:divergence} and carried in full in
+Appendix~\ref{app:study-extra}. All instances are solved with the CBC solver to identify weakly and strongly feasible
 solutions and their best/worst optimal values, following \cite{Garajova2025}.
 
 \paragraph{Calibration of the harness.}
-Before any hardness is computed, the experimental harness first reproduces the weak/strong
-feasibility classification of \citet{Garajova2025} on the same instance grid, as a calibration
-step: for each seeded instance it solves the most favorable and the most restrictive realizations
-with CBC, labels candidate solutions weakly or strongly feasible accordingly, and computes the best
-and worst optimal values. The reproduced classifications behave as the theory predicts --- strong
-feasibility erodes and the attainable objective range widens as the uncertainty width $\delta$
-grows (the erosion is printed in the strongly-feasible candidate share of
-Table~\ref{tab:blockB-summary}) --- and these labels and value ranges are the inputs that the
-experiments below refine. The
-full reproduction protocol, per-cell tables, and figures are released with the repository
-artifacts and are omitted here.
+Before any hardness is computed, the harness reproduces the weak/strong feasibility
+classification of \citet{Garajova2025} on the same grid (most favorable and most restrictive
+realizations solved with CBC per seeded instance); the reproduced labels behave as the theory
+predicts --- strong feasibility erodes and the attainable objective range widens as $\delta$
+grows (the strongly-feasible candidate share of Table~\ref{tab:blockB-summary}) --- and they
+are the inputs the experiments below refine. The full reproduction protocol and per-cell
+tables are released with the repository artifacts.
 
 \paragraph{Target functionals, declared before the results.}
 A validity comparison is decision-theoretically anchored only once the loss the decision maker
@@ -1690,22 +1572,6 @@ Table~\ref{tab:headtoheadmag}. Generated by \texttt{experiments/h4\_head\_to\_he
 
 \begin{table}[H]
 \centering
-\caption{Companion under the raw violation-\emph{magnitude} oracle: median per-instance
-Kendall $\tau_b$ between each measure's ranking and the realized mean-magnitude ranking, per
-evaluation distribution. Here the (exact) chance $(1{-}\varepsilon)$-quantile leads every
-column ($0.957$--$0.980$), worst-case brittleness is second ($0.889$--$0.953$), and the
-weighted hardness third ($0.889$--$0.908$); see the discussion in the text.
-$^{\dagger}$near-tautological
-cell, excluded from every claim: $\eta_{\mathrm{agg}}$ is a deterministic transform of
-$\mathbb{E}[S]$ under the uniform reference measure (artifact flag). Non-ranking exclusions as
-in Table~\ref{tab:headtohead}. Generated by \texttt{experiments/h4\_head\_to\_head.py}.}
-\label{tab:headtoheadmag}
-\scriptsize
-\input{tables/tab_head_to_head_magnitude}
-\end{table}
-
-\begin{table}[H]
-\centering
 \caption{Companion under the \emph{normalized}-magnitude oracle $\mathbb{E}_Q[S]/B$ --- the
 aggregated engine's own target functional, printed for diagnosis rather than competition.
 $^{\ddagger}$full tautology, excluded from every claim: under the reference measure
@@ -1747,107 +1613,20 @@ solutions are near-perfect. The experiment, its analysis plan, and all numerical
 released with the reproducibility artifacts.
 
 
-\subsection{Estimating hardness across the design grid}
-\label{sec:blockB}
-
-This block tracks the behavior of hardness across the design grid ($\delta\in\{0.05,\dots,0.30\}$
-$\times$ density $\times$ uncertain-rhs/uncertain-matrix, $0$--$1$ variables, $30$ seeded instances
-per cell). A naive summary would mislead here: an unstratified mean of $\eta$ over a candidate
-pool can \emph{rise} with $\delta$ even though the signed width-monotonicity law
-(Proposition~\ref{prop:monotone}) holds for every constraint --- widening centered intervals
-\emph{lowers} $\eta_j$ on strictly nominally feasible constraints ($\mu_j<0$; constant at
-$\mu_j=0$) and \emph{raises} it on
-nominally infeasible ones ($\mu_j>0$), so a pool that mixes both regimes mixes the two
-directions. The analysis
-therefore applies no feasibility filter, labels every scored solution by the sign of its nominal
-mean violations, and reports the two strata separately. Each solution is scored by the exact
-closed form of \S\ref{sec:closedform} (weighted engine, $p_j=1/m$); the entire block — data,
-table, and figure — regenerates from one seeded script.
-
-\paragraph{The signed law, confirmed in both directions.}
-Table~\ref{tab:blockB-summary} reports the per-cell stratified means together with the
-strongly-feasible candidate share (the calibration column of \S\ref{sec:study-overview}; the instance-level
-weak/strong existence rates are $1.00$ throughout this grid and live in the artifact). Two
-sweeps are
-run: a \emph{field} sweep, in which candidate pools are re-solved at every width (pool composition
-may drift with $\delta$), and a \emph{fixed-solutions} sweep, in which the pools built at
-$\delta=0.05$ are re-scored under centered enlargements of the same intervals --- exactly the
-setting of Proposition~\ref{prop:monotone}. The outcome is an empirical confirmation of the signed
-law in both directions, in every one of the four (density~$\times$~mode) cells:
-
-\begin{itemize}
-  \item \textbf{nominally feasible stratum (all $\mu_j\le0$):} the mean $\eta$ is non-increasing
-        in $\delta$ in \emph{all} cells, in both sweeps (e.g.\ $0.997\to0.977$ at density $0.5$,
-        uncertain matrix);
-  \item \textbf{nominally infeasible stratum (some $\mu_j>0$):} in the fixed-solutions sweep the
-        mean $\eta$ \emph{strictly increases} in $\delta$ in all cells (e.g.\ $0.697\to0.818$ at
-        density $0.3$, uncertain matrix) --- the sign flip of Proposition~\ref{prop:monotone},
-        observed in the field; in the field sweep this stratum is non-monotone, which the
-        composition drift explains.
-\end{itemize}
-
-Stratification is therefore essential to read this grid: a pool containing nominally infeasible
-candidates drives its unstratified mean in both signed directions at once, and any apparent
-monotone trend of that mean is an artifact of pool composition rather than a property of $\eta$.
-
-\begin{table}[H]
-\centering
-\caption{Hardness across the design grid, stratified by the hypothesis of
-Proposition~\ref{prop:monotone} (field sweep): per-cell mean $\eta$ on the nominally feasible
-stratum (all $\mu_j\le0$), on the nominally infeasible stratum (some $\mu_j>0$), and pooled,
-with the share of pool candidates that are strongly feasible --- the calibration column: it
-erodes as $\delta$ grows, while the instance-level weak/strong \emph{existence} rates are
-$1.00$ in every cell of this grid and are therefore reported in the artifact only --- and the
-mean robustness gap. Generated by
-\texttt{experiments/block\_b.py} (seed in \texttt{REPRODUCE.md}).}
-\label{tab:blockB-summary}
-\scriptsize
-\input{tables/tab_blockB}
-\end{table}
-
-\paragraph{Behavior with uncertainty width.}
-Figure~\ref{fig:blockB-hardness-delta} shows both sweeps, stratified. In the fixed-solutions
-panel the two strata separate cleanly into the two signed directions of
-Proposition~\ref{prop:monotone}; the field panel shows the same feasible-stratum decline with the
-composition-driven irregularity of the infeasible stratum. No unstratified trend is claimed.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\textwidth]{figures_blockB/hardness_vs_delta.pdf}
-\caption{Mean hardness vs.\ uncertainty width $\delta$, stratified by the sign of the nominal
-mean violation ($\mu^-$: all $\mu_j\le0$; $\mu^+$: some $\mu_j>0$). Left: field pools (re-solved
-per width). Right: fixed solutions under centered enlargements --- the setting of
-Proposition~\ref{prop:monotone}, whose two signed directions appear exactly as the law
-prescribes. Script-generated; seeds in \texttt{REPRODUCE.md}.}
-\label{fig:blockB-hardness-delta}
-\end{figure}
-
-\subsection{\texorpdfstring{$\Gamma$}{Gamma}-robustness as a scored competitor}
-\label{sec:blockC-comparison}
-
-The $\Gamma$-robustness of Bertsimas--Sim enters the study as a measured
-competitor rather than a qualitative comparison: for a fixed solution we compute its \emph{protection level}
-$\Gamma(x)=\min_j\max\{\Gamma\ge0:\ \mu_j+(\text{sum of the $\Gamma$ largest per-term
-half-widths of row }j)\le0\}$ --- the largest deviation budget the solution absorbs while
-remaining feasible, the per-solution analogue of the Bertsimas--Sim budget --- and enter it as a
-row of every analysis in \S\ref{sec:divergence}. $\Gamma$ is a relative of the radius of robust
-feasibility but not its alias: per constraint, the radius inflates \emph{all} half-widths
-uniformly while $\Gamma$ spends its budget on the \emph{largest} half-widths first, so in the
-sub-unit regime $\Gamma_j=\mathrm{slack}_j/d_{(1)}\ge\mathrm{slack}_j/\sum_i d_i=\mathrm{RRF}_j$,
-with equality exactly when the row carries a single uncertain term (both reduce to the
-slack-to-half-width ratio) or the nominal point is tight or already infeasible (both $0$); on the design
-grid the two are far apart ($\Gamma$ non-ranking on $24\%$ of pools versus $0.2\%$ for the
-radius, and the two occupy clearly separated rows of Table~\ref{tab:headtohead}).
-Three quantitative findings replace the scatter:
-(i) the redundancy null ``median $\tau_b(\eta,\Gamma)\ge0.95$'' is \emph{rejected} (cell-level
-sign test, Holm-corrected) --- the two measures genuinely order solutions differently; (ii)
-$\Gamma$ is \emph{non-ranking} on $24\%$ of candidate pools (it assigns budget $0$ to every
-nominally tight candidate), where $\eta$ still resolves; and (iii) head-to-head against the
-realized violation-rate oracle, $\Gamma$'s median $\tau_b$ ranges over $0.65$--$0.79$ across the
-evaluation measures versus $0.87$--$0.91$ for the weighted hardness
-(Table~\ref{tab:headtohead}; under the magnitude oracle of Table~\ref{tab:headtoheadmag} the gap
-persists, $0.64$--$0.75$ versus $0.89$--$0.91$). The two indices capture related but distinct
-information, and where they disagree the distribution-aware score tracks the oracle better.
+\paragraph{Two companion analyses, in the appendix.}
+Two further blocks support the same conclusions and are carried in
+Appendix~\ref{app:study-extra}. The design-grid block (\S\ref{sec:blockB}) confirms the
+signed width-monotonicity law of Proposition~\ref{prop:monotone} empirically in both
+directions --- mean $\eta$ non-increasing in the width $\delta$ on the nominally feasible
+stratum in every cell, strictly increasing on the nominally infeasible stratum under centered
+enlargements --- and shows why only the stratified summary is readable
+(Table~\ref{tab:blockB-summary}, Figure~\ref{fig:blockB-hardness-delta}). The
+$\Gamma$-robustness block (\S\ref{sec:blockC-comparison}) scores the Bertsimas--Sim
+protection level as a per-solution competitor: the redundancy null is rejected
+(Holm-corrected), $\Gamma$ is non-ranking on $24\%$ of pools where $\eta$ still resolves, and
+its head-to-head validity trails the weighted hardness under both oracles
+(Table~\ref{tab:headtohead}; magnitude companion Table~\ref{tab:headtoheadmag} in the same
+appendix).
 
 We close the study with three case studies of increasing scale: a small worked example (the
 farmer's problem, where every closed-form step is checkable by hand), the \emph{primary}
@@ -2003,18 +1782,7 @@ Generated by \texttt{experiments/case\_microgrid.py}.}
 \input{tables/tab_microgrid_frontier}
 \end{table}
 
-\begin{table}[H]
-\centering
-\footnotesize
-\caption{Cost-graded panel (secondary): five plans of unequal capital cost, included to make
-the cost confound explicit --- the spend ranking attains Spearman $\rho=1.00$ against realized
-robustness here (feasible subpool, either oracle), equal to $\eta_{\mathrm w}$'s in every
-pool~$\times$~oracle cell, which is why a cost-graded design cannot separate the two.
-NVDIC is zero on every weakly feasible plan in this panel. Generated by
-\texttt{experiments/case\_microgrid.py}.}
-\label{tab:microgrid-legacy}
-\input{tables/tab_microgrid_legacy}
-\end{table}
+%% legacy (cost-graded) panel table moved to Appendix app:study-extra (E13-C3)
 
 \begin{figure}[H]
 \centering
@@ -2205,28 +1973,17 @@ variant is linear in the number of constraints given those per-constraint quanti
 (Corollary~\ref{cor:agg-linear}), and the only object that is exponential in $m$ --- the full
 CDF $F_S$ of Theorem~\ref{thm:FS} --- is optional, needed for quantiles and tails of $S$, never
 for a hardness value.
-\emph{(iii) Selection vs.\ ordering.} The revised study reports, for the top-pick protocol,
-win/tie/loss tables under every evaluation measure, and full head-to-head rank-validity tables
---- $\tau_b$(measure, ground truth) for every measure side by side --- in
-\S\ref{sec:hardness-01lp}. The claim defended there is calibration, within-class resolution, and
-measured degradation under misspecification --- not dominance over the baselines; the worst-case
-selectors often pick the same single most-robust solution, so hardness's distinctive value is in
-the \emph{ordering} of solutions, not the top pick alone.
-\emph{(iv) Runtime as difficulty.} Any link between hardness and solver effort is exploratory;
-see the remark below.
-
-\paragraph{An exploratory remark: hardness and solver effort.}
-In early runs of the harness we observed a raw negative association between solution-level $\eta$
-and the effort CBC spends on the corresponding instances: instances whose candidate solutions
-carried low hardness tended to require longer runtimes and larger search trees. We report this
-strictly as an exploratory observation, not a finding. No instance-level aggregation of the
-solution-level score was defined --- so what was correlated is not a well-posed instance-level
-predictor --- and the obvious confounders (the uncertainty width $\delta$, the matrix density, and
-the dimensions $m$ and $n$, all of which shift both hardness and solver effort) were not
-controlled. A partial-correlation analysis that fixes an explicit instance-level aggregate of
-$\eta$ and conditions on $(\delta,\text{density},m,n)$ is specified in the committed analysis plan
-(\texttt{experiments/block\_d}); its results will replace the raw association noted here, and
-until then no claim that hardness predicts computational difficulty should be read into the data.
+\emph{(iii) Selection vs.\ ordering.} The study's claim is calibration, within-class
+resolution, and measured degradation under misspecification --- not dominance: the worst-case
+selectors often pick the same single most-robust solution, so hardness's distinctive value is
+in the \emph{ordering} of solutions, not the top pick alone (full rank-validity tables in
+\S\ref{sec:hardness-01lp}; top-pick win/tie/loss in Appendix~\ref{app:toppick}).
+\emph{(iv) Runtime as difficulty.} Any link between hardness and solver effort is exploratory:
+early harness runs showed a raw negative association between solution-level $\eta$ and CBC
+effort, but no well-posed instance-level aggregate was defined and the confounders
+($\delta$, density, $m$, $n$) were not controlled; the committed analysis plan
+(\texttt{experiments/block\_d}) specifies the partial-correlation analysis, and until it runs
+no predictive claim should be read into the data.
 
 \section{Conclusion and future work}
 \label{sec:blockE}
@@ -2238,57 +1995,30 @@ violation, normalized by its worst case, under a declared uniform reference meas
 per-constraint scores averaged by strictly positive weights $p_j$ (default $1/m$).
 
 \paragraph{Summary of contributions.}
-\begin{itemize}
-    \item \textbf{A calibrated violation-magnitude measure} (\S\ref{sec:measure}): the
-          brittleness normalization turns the integrated-chance-constraint functional
-          $\mathbb{E}[Z^+]$ \citep{KleinHaneveld1986,KleinHaneveld2006} into a dimensionless
-          $[0,1]$ score with $\eta=1$ if and only if the solution is strongly feasible, reported
-          jointly with the violation probability $\Pr(Z_j>0)$ throughout
-          (\S\ref{sec:reading}).
-    \item \textbf{Exact evaluation with attributed complexity} (\S\ref{sec:closedform}): exact
-          piecewise-polynomial closed forms for the interval-LP family; \#P-hardness of the
-          per-constraint problem in $K_j$ \citep{DyerFrieze1988,HKW2016}; an $O(m)$ exact path
-          for the weight-free aggregated variant (Corollary~\ref{cor:agg-linear}); and the full
-          aggregate CDF (Theorem~\ref{thm:FS}, under Assumption~\ref{ass:cross-indep}) as a
-          result of independent interest.
-    \item \textbf{A property suite with a signed monotonicity law} (\S\ref{sec:blockC}), stated
-          for the weighted form for every $x\ge0$: boundedness, the strong-feasibility
-          endpoint characterization ($\eta=1$ iff strongly feasible, with a continuous
-          severity grading below it), the width-monotonicity sign law
-          $\operatorname{sign}\eta_j'=\operatorname{sign}(\mu_j)$ with its boundary and
-          strictness conditions (Proposition~\ref{prop:monotone}) --- the aggregated variant is
-          explicitly \emph{not} width-monotone (Remark~\ref{rem:agg-nonmono}) --- positive scale
-          invariance, continuity away from the degenerate exactly-tight corner, and the
-          representation of declared-normalizer severity scores
-          (Theorem~\ref{thm:axioms}).
-    \item \textbf{A computational study under a committed analysis plan}
-          (\S\ref{sec:hardness-01lp}): rank divergence from seven baselines with the closed-form
-          weighted engine (H1, \S\ref{sec:divergence}); head-to-head rank validity against
-          Monte-Carlo ground truths under the reference measure and under misspecified
-          evaluation measures; and three case studies --- the worked farmer instance, an iso-cost microgrid sizing problem
-          with cost as an explicit competitor (\S\ref{sec:microgrid}) and CVRP benchmarks scored
-          with the exact $O(m)$ aggregated engine (\S\ref{sec:scaled-validation}).
-    \item \textbf{A reproducible harness}: seeded instances, baseline scorers, a Monte-Carlo
-          ground truth, and three continuous-integration gates, so every reported number
-          regenerates from a clean checkout (Appendix~\ref{app:repro}).
-\end{itemize}
+The paper's three main results are the representation theorem (Theorem~\ref{thm:axioms}, with
+the mean-violation identity, Lemma~\ref{lem:mvi}) --- what hardness is; the convex-superlevel
+theorem (Theorem~\ref{thm:opt-quasiconcave}) --- why it optimizes; and the robust counterpart
+with its distributionally robust extension (Theorems~\ref{thm:opt-rc} and~\ref{thm:eta-dr})
+--- what optimization model it yields. Supporting them: exact closed forms with attributed
+complexity (\#P-hard per constraint, \citealp{DyerFrieze1988,HKW2016}; $O(m)$ aggregated,
+Corollary~\ref{cor:agg-linear}; the aggregate CDF, Theorem~\ref{thm:FS}), the property suite
+with the signed width-monotonicity law (Proposition~\ref{prop:monotone}; the aggregated
+variant explicitly \emph{not} width-monotone, Remark~\ref{rem:agg-nonmono}), a computational
+study under a committed analysis plan (rank divergence, head-to-head validity under the
+reference and misspecified evaluation measures, three case studies), and a reproducibility
+harness regenerating every reported number from a clean checkout (Appendix~\ref{app:repro}).
 
 \paragraph{Future directions.}
-Three extensions follow directly from the structure of the measure:
-\begin{enumerate}
-    \item \textbf{Richer ambiguity sets for $\eta_{\mathrm{DR}}$:} the density band of
-          \S\ref{sec:eta-dr} keeps every closed form; moment-based or divergence-ball sets
-          \citep{WiesemannKuhnSim2014,BenTal2013} would decenter the robustification from
-          $P_{\mathrm{ref}}$ at the price of leaving the Irwin--Hall family --- whether any
-          exactness survives there is open.
-    \item \textbf{Beyond linear programs:} extending the closed forms, or the sampling
-          estimator with the same normalization, to mixed-integer and nonlinear constraints,
-          where brittleness remains well-defined but the violation law loses the Irwin--Hall
-          structure.
-    \item \textbf{Learning-based estimation:} surrogate models trained on exact evaluations to
-          approximate $\eta$ when $K_j$ is large, with the \#P-hardness of
-          Remark~\ref{rem:sharpP} delimiting what any exact method can promise.
-\end{enumerate}
+Three extensions follow directly from the structure of the measure. \emph{Richer ambiguity
+sets for $\eta_{\mathrm{DR}}$}: the density band of \S\ref{sec:eta-dr} keeps every closed
+form; moment-based or divergence-ball sets \citep{WiesemannKuhnSim2014,BenTal2013} would
+decenter the robustification from $P_{\mathrm{ref}}$ at the price of leaving the Irwin--Hall
+family --- whether any exactness survives there is open. \emph{Beyond linear programs}:
+extending the closed forms, or the sampling estimator with the same normalization, to
+mixed-integer and nonlinear constraints, where brittleness remains well-defined but the
+violation law loses the Irwin--Hall structure. \emph{Learning-based estimation}: surrogates
+trained on exact evaluations for large $K_j$, with the \#P-hardness of
+Remark~\ref{rem:sharpP} delimiting what any exact method can promise.
 
 \paragraph{Closing remark.}
 Hardness does not replace worst-case analysis; it prices what the worst case leaves out. A
@@ -2849,6 +2579,22 @@ chosen triples; in \eqref{eq:FS-closed} any term with $t\le\sum_{j\in B}a_j$ con
 and can be pruned, and degenerate ranges ($r_{jk}=0$) are removed by adjusting $L_j$, $K_j$, $R_j$,
 and $\tau_{j,J}$.
 
+\section{Closed-form computation: worked example and implementation notes}
+\label{app:closedform-notes}
+
+\paragraph{Example ($K_j=2$).}
+For $K_j=2$, $Z_j$ is the sum of two scaled uniforms and \eqref{cdf_irwinhall} reduces to the
+familiar elementary shapes: writing $a=\max\{r_1,r_2\}$ and $b=\min\{r_1,r_2\}$, the density is
+triangular when $r_1=r_2$ (the classical Irwin--Hall case) and trapezoidal otherwise --- rising
+linearly on $[0,b]$, flat at height $1/a$ on $[b,a]$, and falling linearly on $[a,a+b]$ --- with
+the whole picture translated by the constant shift $L_j$.
+
+\paragraph{Implementation note.}
+In numerical evaluations of \eqref{cdf_irwinhall} it is advisable to sort the ranges in decreasing
+order ($r_1\ge\cdots\ge r_{K_j}$), which mitigates catastrophic cancellation in the alternating sum
+near the breakpoints, and to remove degenerate ranges ($r_k=0$) in preprocessing --- they only
+shift the constant term $L_j$.
+
 \section{The farmer's problem: full model and the composite illustration}
 \label{app:farmer}
 
@@ -3009,6 +2755,144 @@ right-hand-side uncertainty); travel-time bars are suppressed for the two famili
 than four scored travel-time \emph{instances} (Golden, Li).}
 \label{fig:cvrp-breadth}
 \end{figure}
+
+\section{Additional experimental material}
+\label{app:study-extra}
+
+\subsection{The microgrid cost-graded (legacy) panel}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Cost-graded panel (secondary): five plans of unequal capital cost, included to make
+the cost confound explicit --- the spend ranking attains Spearman $\rho=1.00$ against realized
+robustness here (feasible subpool, either oracle), equal to $\eta_{\mathrm w}$'s in every
+pool~$\times$~oracle cell, which is why a cost-graded design cannot separate the two.
+NVDIC is zero on every weakly feasible plan in this panel. Generated by
+\texttt{experiments/case\_microgrid.py}.}
+\label{tab:microgrid-legacy}
+\input{tables/tab_microgrid_legacy}
+\end{table}
+
+\subsection{The magnitude-oracle head-to-head companion}
+
+\begin{table}[H]
+\centering
+\caption{Companion under the raw violation-\emph{magnitude} oracle: median per-instance
+Kendall $\tau_b$ between each measure's ranking and the realized mean-magnitude ranking, per
+evaluation distribution. Here the (exact) chance $(1{-}\varepsilon)$-quantile leads every
+column ($0.957$--$0.980$), worst-case brittleness is second ($0.889$--$0.953$), and the
+weighted hardness third ($0.889$--$0.908$); see the discussion in
+\S\ref{sec:divergence}. $^{\dagger}$near-tautological
+cell, excluded from every claim: $\eta_{\mathrm{agg}}$ is a deterministic transform of
+$\mathbb{E}[S]$ under the uniform reference measure (artifact flag). Non-ranking exclusions as
+in Table~\ref{tab:headtohead}. Generated by \texttt{experiments/h4\_head\_to\_head.py}.}
+\label{tab:headtoheadmag}
+\scriptsize
+\input{tables/tab_head_to_head_magnitude}
+\end{table}
+
+\subsection{Estimating hardness across the design grid}
+\label{sec:blockB}
+
+This block tracks the behavior of hardness across the design grid ($\delta\in\{0.05,\dots,0.30\}$
+$\times$ density $\times$ uncertain-rhs/uncertain-matrix, $0$--$1$ variables, $30$ seeded instances
+per cell). A naive summary would mislead here: an unstratified mean of $\eta$ over a candidate
+pool can \emph{rise} with $\delta$ even though the signed width-monotonicity law
+(Proposition~\ref{prop:monotone}) holds for every constraint --- widening centered intervals
+\emph{lowers} $\eta_j$ on strictly nominally feasible constraints ($\mu_j<0$; constant at
+$\mu_j=0$) and \emph{raises} it on
+nominally infeasible ones ($\mu_j>0$), so a pool that mixes both regimes mixes the two
+directions. The analysis
+therefore applies no feasibility filter, labels every scored solution by the sign of its nominal
+mean violations, and reports the two strata separately. Each solution is scored by the exact
+closed form of \S\ref{sec:closedform} (weighted engine, $p_j=1/m$); the entire block — data,
+table, and figure — regenerates from one seeded script.
+
+\paragraph{The signed law, confirmed in both directions.}
+Table~\ref{tab:blockB-summary} reports the per-cell stratified means together with the
+strongly-feasible candidate share (the calibration column of \S\ref{sec:study-overview}; the instance-level
+weak/strong existence rates are $1.00$ throughout this grid and live in the artifact). Two
+sweeps are
+run: a \emph{field} sweep, in which candidate pools are re-solved at every width (pool composition
+may drift with $\delta$), and a \emph{fixed-solutions} sweep, in which the pools built at
+$\delta=0.05$ are re-scored under centered enlargements of the same intervals --- exactly the
+setting of Proposition~\ref{prop:monotone}. The outcome is an empirical confirmation of the signed
+law in both directions, in every one of the four (density~$\times$~mode) cells:
+
+\begin{itemize}
+  \item \textbf{nominally feasible stratum (all $\mu_j\le0$):} the mean $\eta$ is non-increasing
+        in $\delta$ in \emph{all} cells, in both sweeps (e.g.\ $0.997\to0.977$ at density $0.5$,
+        uncertain matrix);
+  \item \textbf{nominally infeasible stratum (some $\mu_j>0$):} in the fixed-solutions sweep the
+        mean $\eta$ \emph{strictly increases} in $\delta$ in all cells (e.g.\ $0.697\to0.818$ at
+        density $0.3$, uncertain matrix) --- the sign flip of Proposition~\ref{prop:monotone},
+        observed in the field; in the field sweep this stratum is non-monotone, which the
+        composition drift explains.
+\end{itemize}
+
+Stratification is therefore essential to read this grid: a pool containing nominally infeasible
+candidates drives its unstratified mean in both signed directions at once, and any apparent
+monotone trend of that mean is an artifact of pool composition rather than a property of $\eta$.
+
+\begin{table}[H]
+\centering
+\caption{Hardness across the design grid, stratified by the hypothesis of
+Proposition~\ref{prop:monotone} (field sweep): per-cell mean $\eta$ on the nominally feasible
+stratum (all $\mu_j\le0$), on the nominally infeasible stratum (some $\mu_j>0$), and pooled,
+with the share of pool candidates that are strongly feasible --- the calibration column: it
+erodes as $\delta$ grows, while the instance-level weak/strong \emph{existence} rates are
+$1.00$ in every cell of this grid and are therefore reported in the artifact only --- and the
+mean robustness gap. Generated by
+\texttt{experiments/block\_b.py} (seed in \texttt{REPRODUCE.md}).}
+\label{tab:blockB-summary}
+\scriptsize
+\input{tables/tab_blockB}
+\end{table}
+
+\paragraph{Behavior with uncertainty width.}
+Figure~\ref{fig:blockB-hardness-delta} shows both sweeps, stratified. In the fixed-solutions
+panel the two strata separate cleanly into the two signed directions of
+Proposition~\ref{prop:monotone}; the field panel shows the same feasible-stratum decline with the
+composition-driven irregularity of the infeasible stratum. No unstratified trend is claimed.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_blockB/hardness_vs_delta.pdf}
+\caption{Mean hardness vs.\ uncertainty width $\delta$, stratified by the sign of the nominal
+mean violation ($\mu^-$: all $\mu_j\le0$; $\mu^+$: some $\mu_j>0$). Left: field pools (re-solved
+per width). Right: fixed solutions under centered enlargements --- the setting of
+Proposition~\ref{prop:monotone}, whose two signed directions appear exactly as the law
+prescribes. Script-generated; seeds in \texttt{REPRODUCE.md}.}
+\label{fig:blockB-hardness-delta}
+\end{figure}
+
+\subsection{\texorpdfstring{$\Gamma$}{Gamma}-robustness as a scored competitor}
+\label{sec:blockC-comparison}
+
+The $\Gamma$-robustness of Bertsimas--Sim enters the study as a measured
+competitor rather than a qualitative comparison: for a fixed solution we compute its \emph{protection level}
+$\Gamma(x)=\min_j\max\{\Gamma\ge0:\ \mu_j+(\text{sum of the $\Gamma$ largest per-term
+half-widths of row }j)\le0\}$ --- the largest deviation budget the solution absorbs while
+remaining feasible, the per-solution analogue of the Bertsimas--Sim budget --- and enter it as a
+row of every analysis in \S\ref{sec:divergence}. $\Gamma$ is a relative of the radius of robust
+feasibility but not its alias: per constraint, the radius inflates \emph{all} half-widths
+uniformly while $\Gamma$ spends its budget on the \emph{largest} half-widths first, so in the
+sub-unit regime $\Gamma_j=\mathrm{slack}_j/d_{(1)}\ge\mathrm{slack}_j/\sum_i d_i=\mathrm{RRF}_j$,
+with equality exactly when the row carries a single uncertain term (both reduce to the
+slack-to-half-width ratio) or the nominal point is tight or already infeasible (both $0$); on the design
+grid the two are far apart ($\Gamma$ non-ranking on $24\%$ of pools versus $0.2\%$ for the
+radius, and the two occupy clearly separated rows of Table~\ref{tab:headtohead}).
+Three quantitative findings replace the scatter:
+(i) the redundancy null ``median $\tau_b(\eta,\Gamma)\ge0.95$'' is \emph{rejected} (cell-level
+sign test, Holm-corrected) --- the two measures genuinely order solutions differently; (ii)
+$\Gamma$ is \emph{non-ranking} on $24\%$ of candidate pools (it assigns budget $0$ to every
+nominally tight candidate), where $\eta$ still resolves; and (iii) head-to-head against the
+realized violation-rate oracle, $\Gamma$'s median $\tau_b$ ranges over $0.65$--$0.79$ across the
+evaluation measures versus $0.87$--$0.91$ for the weighted hardness
+(Table~\ref{tab:headtohead}; under the magnitude oracle of Table~\ref{tab:headtoheadmag} the gap
+persists, $0.64$--$0.75$ versus $0.89$--$0.91$). The two indices capture related but distinct
+information, and where they disagree the distribution-aware score tracks the oracle better.
 
 \section{Out-of-sample top-pick selection: protocol and full table}
 \label{app:toppick}

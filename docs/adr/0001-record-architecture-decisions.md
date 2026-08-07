@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-06-05
-- **Deciders:** Butkeraites, Salles Neto, Lodwick
+- **Deciders:** Butkeraites
 - **Backlog:** E0-S02
 
 ## Context

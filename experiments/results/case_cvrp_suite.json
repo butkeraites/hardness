@@ -617,38 +617,38 @@
             "ci_lower": null,
             "ci_upper": null,
             "n_rankable": 0,
-            "nonranking_fraction": NaN
+            "nonranking_fraction": null
           },
           "nvdic": {
             "median": null,
             "ci_lower": null,
             "ci_upper": null,
             "n_rankable": 0,
-            "nonranking_fraction": NaN
+            "nonranking_fraction": null
           },
           "rrf": {
             "median": null,
             "ci_lower": null,
             "ci_upper": null,
             "n_rankable": 0,
-            "nonranking_fraction": NaN
+            "nonranking_fraction": null
           },
           "feasibility": {
             "median": null,
             "ci_lower": null,
             "ci_upper": null,
             "n_rankable": 0,
-            "nonranking_fraction": NaN
+            "nonranking_fraction": null
           },
           "validity_rate": {
-            "median": NaN,
-            "ci_lower": NaN,
-            "ci_upper": NaN
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null
           },
           "validity_magnitude": {
-            "median": NaN,
-            "ci_lower": NaN,
-            "ci_upper": NaN
+            "median": null,
+            "ci_lower": null,
+            "ci_upper": null
           }
         }
       }

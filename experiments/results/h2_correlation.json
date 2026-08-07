@@ -57,9 +57,9 @@
       },
       "rho_eta_vs_realized": {
         "n": 0,
-        "median": NaN,
-        "ci_lower": NaN,
-        "ci_upper": NaN
+        "median": null,
+        "ci_lower": null,
+        "ci_upper": null
       }
     }
   },

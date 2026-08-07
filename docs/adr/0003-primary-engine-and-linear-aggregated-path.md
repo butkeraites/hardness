@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-06-10
-- **Deciders:** Butkeraites, Salles Neto, Lodwick
+- **Deciders:** Butkeraites
 - **Backlog:** E8-S09 (engine), E8-S15/S16 (paper claims); referee report Majors 4 and 9, Questions 1 and 4
 
 ## Context

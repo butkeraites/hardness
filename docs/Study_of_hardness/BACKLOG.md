@@ -517,7 +517,7 @@ is closed by a concrete artifact (proof edit, code path, experiment, or manuscri
 closure table (E8-S19) maps each comment to its artifact.
 
 > **E8 is the active epic; E1–E7 frozen at their landed state. `BACKLOG.md` is the source of truth;
-> after E8 lands, mirror to the Obsidian board at `~/Documents/my-brain/Academia/Hardness Backlog/`
+> after E8 lands, mirror to the personal tracking board
 > (vault edits happen outside the repo).**
 >
 > Binding decisions for R1: weighted η (default p_j = 1/m) is the PRIMARY engine — all claims stated
@@ -672,7 +672,7 @@ executable check, and the seeded harness + tables regenerating every number quot
 > **Plan of record: `docs/Study_of_hardness/R5_PLAN.md`** (Phase 1). Story numbers below preserve the
 > plan's IDs. **Process rule (non-negotiable, from R1–R4):** every displayed identity added or touched
 > gets re-derived from scratch and, where possible, asserted *as displayed* by an executable check.
-> Mirror E9–E12 to the Obsidian board at `~/Documents/my-brain/Academia/Hardness Backlog/` after landing.
+> Mirror E9–E12 to the personal tracking board after landing.
 
 ### E9-S10 — Re-derive and harden the draft section
 - **Intent:** turn `sections/optimization_over_hardness.tex` (verified prototype draft) into manuscript-grade material.

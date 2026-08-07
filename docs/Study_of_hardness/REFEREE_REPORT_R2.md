@@ -1,3 +1,7 @@
+> Self-generated adversarial review, written to stress-test this
+> manuscript before submission. This is not correspondence from any
+> journal, editor, or named referee.
+
 # Referee Report — Second Round
 
 **Manuscript:** *Hardness in LP: Formulation, Properties, and Implications for Robust Optimization* (revision of June 10, 2026, 51 pp.)

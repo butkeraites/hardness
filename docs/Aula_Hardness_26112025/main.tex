@@ -75,32 +75,6 @@
   \fill[darkbg] (current page.south west) rectangle (current page.north east);
 \end{tikzpicture}
 
-% --- FAIXA BRANCA NA PARTE DE BAIXO ---
-\begin{tikzpicture}[remember picture,overlay]
-  % altura da faixa: 2.5cm
-  \fill[white] (current page.south west) rectangle ([yshift=2cm]current page.south east);
-\end{tikzpicture}
-
-% --- LOGOS NA FAIXA BRANCA (UMA FILEIRA) ---
-\begin{tikzpicture}[remember picture,overlay]
-  \node[anchor=south, yshift=0.65cm] at (current page.south) {
-    \begin{tabular}{cccccc}
-
-      % FRESHCODES — cortar top/bottom pesado e igualar altura
-      \includegraphics[
-        height=0.6cm
-      ]{logos/FRESHCODES.png} &
-
-      % DEMAIS — mesma altura, sem cortes
-      \includegraphics[height=0.6cm]{logos/SERENDIPE.png} &
-      \includegraphics[height=0.6cm]{logos/BSI.png} &
-      \includegraphics[height=0.6cm]{logos/ITA.png} &
-      \includegraphics[height=0.6cm]{logos/PPGPO.png} &
-      \includegraphics[height=0.6cm]{logos/UNIFESP.png}
-
-    \end{tabular}
-  };
-\end{tikzpicture}
 
 
 % --- TÍTULO / SUBTÍTULO / AUTOR CENTRALIZAR NA ÁREA ESCURA ---

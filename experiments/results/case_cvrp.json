@@ -17,7 +17,7 @@
       "gt_scenarios": 8000,
       "sirom": {
         "name": "sirom (robust interval-LP solver; VRP-REP CVRP backend)",
-        "backend_path": "/Users/butkeraites/Documents/sirom/demo/vrp/backend",
+        "backend_path": "<local path>",
         "commit": "d2300d7",
         "url": null
       }
@@ -26,20 +26,20 @@
     "summary_kendall_tau_b_vs_eta": {
       "nvdic": {
         "n": 0,
-        "median": NaN,
-        "ci_lower": NaN,
-        "ci_upper": NaN,
-        "frac_below_0.95": NaN,
-        "p_redundant": NaN,
+        "median": null,
+        "ci_lower": null,
+        "ci_upper": null,
+        "frac_below_0.95": null,
+        "p_redundant": null,
         "nonranking_fraction": 1.0,
         "n_rankable": 0,
         "sampling_estimator": {
           "n": 0,
-          "median": NaN,
-          "ci_lower": NaN,
-          "ci_upper": NaN,
-          "frac_below_0.95": NaN,
-          "p_redundant": NaN
+          "median": null,
+          "ci_lower": null,
+          "ci_upper": null,
+          "frac_below_0.95": null,
+          "p_redundant": null
         },
         "by_pool_size": {
           "8-11": {
@@ -90,20 +90,20 @@
       },
       "rrf": {
         "n": 0,
-        "median": NaN,
-        "ci_lower": NaN,
-        "ci_upper": NaN,
-        "frac_below_0.95": NaN,
-        "p_redundant": NaN,
+        "median": null,
+        "ci_lower": null,
+        "ci_upper": null,
+        "frac_below_0.95": null,
+        "p_redundant": null,
         "nonranking_fraction": 1.0,
         "n_rankable": 0,
         "sampling_estimator": {
           "n": 0,
-          "median": NaN,
-          "ci_lower": NaN,
-          "ci_upper": NaN,
-          "frac_below_0.95": NaN,
-          "p_redundant": NaN
+          "median": null,
+          "ci_lower": null,
+          "ci_upper": null,
+          "frac_below_0.95": null,
+          "p_redundant": null
         },
         "by_pool_size": {
           "8-11": {
@@ -632,7 +632,7 @@
       "gt_scenarios": 8000,
       "sirom": {
         "name": "sirom (robust interval-LP solver; VRP-REP CVRP backend)",
-        "backend_path": "/Users/butkeraites/Documents/sirom/demo/vrp/backend",
+        "backend_path": "<local path>",
         "commit": "d2300d7",
         "url": null
       }
@@ -705,20 +705,20 @@
       },
       "rrf": {
         "n": 0,
-        "median": NaN,
-        "ci_lower": NaN,
-        "ci_upper": NaN,
-        "frac_below_0.95": NaN,
-        "p_redundant": NaN,
+        "median": null,
+        "ci_lower": null,
+        "ci_upper": null,
+        "frac_below_0.95": null,
+        "p_redundant": null,
         "nonranking_fraction": 1.0,
         "n_rankable": 0,
         "sampling_estimator": {
           "n": 0,
-          "median": NaN,
-          "ci_lower": NaN,
-          "ci_upper": NaN,
-          "frac_below_0.95": NaN,
-          "p_redundant": NaN
+          "median": null,
+          "ci_lower": null,
+          "ci_upper": null,
+          "frac_below_0.95": null,
+          "p_redundant": null
         },
         "by_pool_size": {
           "8-11": {
@@ -737,20 +737,20 @@
       },
       "feasibility": {
         "n": 0,
-        "median": NaN,
-        "ci_lower": NaN,
-        "ci_upper": NaN,
-        "frac_below_0.95": NaN,
-        "p_redundant": NaN,
+        "median": null,
+        "ci_lower": null,
+        "ci_upper": null,
+        "frac_below_0.95": null,
+        "p_redundant": null,
         "nonranking_fraction": 1.0,
         "n_rankable": 0,
         "sampling_estimator": {
           "n": 0,
-          "median": NaN,
-          "ci_lower": NaN,
-          "ci_upper": NaN,
-          "frac_below_0.95": NaN,
-          "p_redundant": NaN
+          "median": null,
+          "ci_lower": null,
+          "ci_upper": null,
+          "frac_below_0.95": null,
+          "p_redundant": null
         },
         "by_pool_size": {
           "8-11": {

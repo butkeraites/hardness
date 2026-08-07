@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (foundation strategy); provider selection pending the spike below
 - **Date:** 2026-06-05
-- **Deciders:** Butkeraites, Salles Neto, Lodwick
+- **Deciders:** Butkeraites
 - **Backlog:** E3-S01 (the go/no-go gate for Epic E3)
 
 ## Context

@@ -1,3 +1,7 @@
+> Self-generated adversarial review, written to stress-test this
+> manuscript before submission. This is not correspondence from any
+> journal, editor, or named referee.
+
 # R4 — Adjudication of the Third-Party Review, and Correction of My Own Verdict
 
 **Standing recommendation: my R3 "Accept" is withdrawn. Major revision.**

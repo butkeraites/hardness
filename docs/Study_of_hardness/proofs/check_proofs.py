@@ -717,17 +717,18 @@ def check_criticality_gradient_identity(rng, trials=25, h=1e-5, tol=2e-4):
 
 
 def check_complexity_counts():
-    """09-complexity structural anchor: the closed form enumerates EXACTLY the 2^K subsets —
-    powerset_indices(K) yields 2^K distinct subsets, and GeneralizedUniformSum precomputes
-    exactly 2^K tau_J shifts (and signs) for K = 1..4. Anchors the Theta(2^K) cost claim."""
+    """09-complexity structural anchor: the closed form ranges over EXACTLY the 2^K subsets —
+    powerset_indices(K) yields 2^K distinct subsets, and GeneralizedUniformSum holds them as
+    two half-expansions (meet in the middle) whose sizes multiply to 2^K when all widths give
+    distinct tau_J, for K = 1..4. Anchors the term count of (IH-F)."""
     k_max = 4
     for K in range(1, k_max + 1):
         subsets = list(powerset_indices(K))
         assert len(subsets) == 2 ** K, f"powerset_indices({K}) yielded {len(subsets)} != 2^{K}"
         assert len(set(subsets)) == 2 ** K, f"powerset_indices({K}) yielded duplicate subsets"
-        gus = GeneralizedUniformSum(l=np.zeros(K), r=np.ones(K))
-        assert gus._tau.size == 2 ** K, f"GeneralizedUniformSum K={K}: {gus._tau.size} tau terms != 2^{K}"
-        assert gus._sign.size == 2 ** K, f"GeneralizedUniformSum K={K}: {gus._sign.size} signs != 2^{K}"
+        gus = GeneralizedUniformSum(l=np.zeros(K), r=2.0 ** np.arange(K))
+        n_terms = len(gus._sum.left) * sum(len(g) for g in gus._sum.right.values())
+        assert n_terms == 2 ** K, f"GeneralizedUniformSum K={K}: {n_terms} terms != 2^{K}"
     return k_max
 
 

@@ -35,7 +35,13 @@ The three problems, for a fixed $\vec x\ge 0$ on the interval-LP family of `00-m
 *Argument.* (IH-F) and (IH-∫) are alternating sums with exactly $2^{K_j}$ terms, one per subset
 $J\subseteq\{1,\dots,K_j\}$. Each term costs $O(1)$ given its breakpoint $\tau_J$, and the
 $\tau_J$ are produced in $O(2^{K_j})$ total by extending subsets one element at a time
-($\tau_{J\cup\{k\}}=\tau_J+r_k$; this is what `GeneralizedUniformSum`'s precomputation does).
+($\tau_{J\cup\{k\}}=\tau_J+r_k$).
+
+> **Implementation note.** `GeneralizedUniformSum` does not loop over the $2^{K_j}$ terms one
+> by one: it sums them exactly (integer arithmetic on the dyadic inputs, hence no catastrophic
+> cancellation) by expanding two halves of the components and combining them through prefix
+> moments, at $O(2^{K_j/2}K_j)$ big-integer operations per point. The bound above is the cost of
+> the formula as written; #P-hardness (C-2) still rules out a polynomial method.
 The term count is also a lower bound *for this formula*: all $2^{K_j}$ summands are present, so
 the inclusion–exclusion route is $\Theta(2^{K_j})$, not merely $O$. From one (IH-∫) evaluation,
 $\mathbb{E}[Z_j^+]=\beta_j-\int_0^{\beta_j}F_{Z_j}$ (per-constraint MVI, `02-recovery.md`) and

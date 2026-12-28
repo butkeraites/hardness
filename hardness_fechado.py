@@ -1,6 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import List, Optional, Dict, Tuple
+import bisect
 import itertools as it
 import math
 import numpy as np
@@ -57,41 +58,163 @@ def assert_integer_solution(
     return x_round
 
 
-def positive_part_terms(L: float, r: np.ndarray, K: int, R: float):
+# ---------------------------------------------------------------------------
+# Aritmetica exata das somas alternadas
+#
+# A inclusao-exclusao de Irwin-Hall soma termos enormes de sinais opostos; em ponto
+# flutuante ela cancela e devolve lixo quando as larguras sao muito diferentes (eta = 67).
+# Todo float e um racional diadico, entao multiplicando os comprimentos por uma potencia
+# de dois eles viram inteiros e a soma e feita SEM erro; so a divisao final arredonda.
+#
+# Uma "distribuicao" e um dicionario {(a, p): c} que representa sum c [y-a]_+^p / p!
+# (p = -1 e a massa pontual em a). Somar variaveis independentes e convoluir:
+# (a, p, c) * (a', p', c') = (a+a', p+p'+1, c c').
+# ---------------------------------------------------------------------------
+
+Terms = Dict[Tuple[int, int], int]
+
+
+def _dyadic_scale(values) -> int:
+    """Menor potencia de dois que torna inteiros todos os floats dados."""
+    return max((float(v).as_integer_ratio()[1] for v in values), default=1)
+
+
+def _to_int(value: float, scale: int) -> int:
+    num, den = float(value).as_integer_ratio()
+    return num * (scale // den)
+
+
+def _convolve(a: Terms, b: Terms) -> Terms:
+    out: Terms = {}
+    for (sa, pa), ca in a.items():
+        for (sb, pb), cb in b.items():
+            key = (sa + sb, pa + pb + 1)
+            out[key] = out.get(key, 0) + ca * cb
+    return {k: c for k, c in out.items() if c}
+
+
+class _ExactSum:
+    """Convolucao de fatores avaliada por "meet in the middle".
+
+    Os fatores sao divididos em duas metades expandidas separadamente; a metade da
+    direita guarda momentos acumulados sum c (-a)^k sobre os deslocamentos ordenados.
+    Com K uniformes o custo por ponto e O(2^{K/2} K), nao O(2^K).
     """
-    Expande a densidade da parte positiva h(y) = f_Z(y)·1_{y>0} de Z^+ = max(Z, 0)
-    como soma de potências truncadas com deslocamento NÃO-NEGATIVO.
 
-    Retorna uma lista de triplas ``(coef, shift, power)`` tais que
-    ``h(y) = Σ coef · [y - shift]_+^{power}`` para ``y > 0``, com ``shift ≥ 0``.
+    def __init__(self, factors: List[Terms]):
+        halves: List[Terms] = [{(0, -1): 1}, {(0, -1): 1}]
+        for f in sorted(factors, key=len, reverse=True):
+            i = 0 if len(halves[0]) <= len(halves[1]) else 1
+            halves[i] = _convolve(halves[i], f)
+        self.left, right = halves
+        groups: Dict[int, List[Tuple[int, int]]] = {}
+        for (a, p), c in right.items():
+            groups.setdefault(p, []).append((a, c))
+        self.right = {p: sorted(g) for p, g in groups.items()}
+        self.max_left = max((p for _, p in self.left), default=-1)
+        self.max_right = max(self.right, default=-1)
+        self._moments: Dict[Tuple[int, int], List[List[int]]] = {}
 
-    Motivo: a densidade f_Z é Σ_J (-1)^{|J|}[y-τ_J]^{K-1}/((K-1)!R) com breakpoints
-    τ_J = L + Σ_{k∈J} r_k. Os breakpoints com τ_J ≤ 0 NÃO cortam em y>0 (a potência
-    truncada está sempre "ativa"), então devem virar um polinômio ordinário — expandido
-    em monômios y^d = [y-0]_+^d — em vez de uma potência truncada com deslocamento negativo.
-    Manter o deslocamento negativo é exatamente o que tornava F_S incorreta: ela vazava a
-    massa de Z na região y<0 (constraint satisfeita) de volta para a convolução.
+    def _prefix_moments(self, q: int, order: int) -> List[List[int]]:
+        rows = self._moments.get((q, order))
+        if rows is None:
+            terms = self.right[q]
+            powers = [c for _, c in terms]
+            rows = []
+            for _ in range(order + 1):
+                rows.append(list(it.accumulate(powers, initial=0)))
+                powers = [-a * v for (a, _), v in zip(terms, powers)]
+            self._moments[(q, order)] = rows
+        return rows
 
-    Só os breakpoints τ_J > 0 permanecem como potências truncadas genuínas.
+    def value(self, y: int, f: int, off: int) -> Tuple[int, int]:
+        """Avalia no ponto y/f, integrando ``off - 1`` vezes (off=2: CDF; off=3: sua integral).
+
+        Retorna (num, den) inteiros com valor exato num/den (f: potencia de dois)."""
+        top = self.max_left + self.max_right + off
+        if top < 0:
+            return 0, 1
+        fact = [math.factorial(n) for n in range(top + 1)]
+        total = 0
+        for q, terms in self.right.items():
+            shifts = [a for a, _ in terms]
+            binom: Dict[int, List[int]] = {}
+            moments: Dict[int, List[List[int]]] = {}
+            for (a, p), c in self.left.items():
+                x = y - a * f
+                if x < 0:
+                    continue
+                n = p + q + off
+                if n not in binom:
+                    binom[n] = [math.comb(n, k) * f ** k for k in range(n + 1)]
+                    moments[n] = self._prefix_moments(q, n)
+                # termos com a' f <= x (em n = 0 o atomo na borda conta)
+                i = bisect.bisect_right(shifts, x // f)
+                h = 0
+                for comb, row in zip(binom[n], moments[n]):
+                    h = h * x + comb * row[i]
+                total += c * h * (fact[top] // fact[n]) * f ** (top - n)
+        return total, fact[top] * f ** top
+
+
+def _uniform_factor(width: int) -> Terms:
+    """width * densidade de U[0, width]."""
+    return {(0, 0): 1, (width, 0): -1}
+
+
+def _split_point(t: float, scale: int) -> Tuple[int, int]:
+    """t * scale como fracao y/f com f potencia de dois."""
+    num, den = float(t).as_integer_ratio()
+    if den <= scale:
+        return num * (scale // den), 1
+    return num, den // scale
+
+
+def positive_part_terms(L: int, r: List[int]) -> Tuple[Terms, int]:
     """
-    r = np.asarray(r, dtype=float).reshape(-1)
+    Distribuicao de Z^+ (atomo P(Z <= 0) em 0 mais a densidade de Z restrita a y > 0),
+    com Z = L + soma de U[0, r_k] em unidades inteiras. Retorna (termos, denominador).
+
+    Deslocamentos tau_J <= 0 estao sempre "ativos" em y >= 0 e sao expandidos em
+    monomios [y]_+^d; so os tau_J > 0 permanecem como potencias truncadas. Manter o
+    deslocamento negativo vazaria a massa de y < 0 para a convolucao.
+    """
+    K = len(r)
     p = K - 1
-    c = 1.0 / (math.factorial(p) * R)
-    terms: List[Tuple[float, float, int]] = []
-    mono = np.zeros(p + 1)  # coeficientes de [y-0]_+^d, d = 0..p (parte τ_J ≤ 0)
-    for J in powerset_indices(K):
-        sign = (-1.0) ** len(J)
-        tau = L + (float(r[list(J)].sum()) if len(J) > 0 else 0.0)
-        if tau > 0.0:
-            terms.append((c * sign, tau, p))
+    fact_K = math.factorial(K)
+    signed: Dict[int, int] = {L: 1}  # tau_J -> soma dos sinais (-1)^|J|
+    for width in r:
+        nxt = dict(signed)
+        for tau, c in signed.items():
+            nxt[tau + width] = nxt.get(tau + width, 0) - c
+        signed = nxt
+    terms: Terms = {}
+    atom = 0
+    mono = [0] * K
+    for tau, c in signed.items():
+        if tau > 0:
+            terms[(tau, p)] = c * fact_K
         else:
-            # (y - τ)^p com τ ≤ 0  ->  Σ_d C(p,d) (-τ)^{p-d} y^d
-            for d in range(p + 1):
-                mono[d] += c * sign * math.comb(p, d) * ((-tau) ** (p - d))
-    for d in range(p + 1):
-        if mono[d] != 0.0:
-            terms.append((float(mono[d]), 0.0, d))
-    return terms
+            atom += c * (-tau) ** K
+            for d in range(K):
+                mono[d] += c * (fact_K // math.factorial(p - d)) * (-tau) ** (p - d)
+    for d in range(K):
+        if mono[d]:
+            terms[(0, d)] = mono[d]
+    if atom:
+        terms[(0, -1)] = atom
+    return {k: v for k, v in terms.items() if v}, fact_K * math.prod(r)
+
+
+def _flat_term_count(L: int, r: List[int]) -> int:
+    """Termos de Z^+ contados sem agrupar tau_J iguais (limite ``max_terms``)."""
+    K = len(r)
+    sums = [L]
+    for width in r:
+        sums += [tau + width for tau in sums]
+    positive = sum(1 for tau in sums if tau > 0)
+    terms, _ = positive_part_terms(L, r)
+    return positive + sum(1 for (tau, p) in terms if tau == 0 and p >= 0)
 
 
 @dataclass
@@ -106,23 +229,27 @@ class GeneralizedUniformSum:
             raise ValueError("l e r devem ter o mesmo shape.")
         if np.any(self.r <= 0):
             raise ValueError("Todos os r_k devem ser > 0.")
+        if not (np.all(np.isfinite(self.l)) and np.all(np.isfinite(self.r))):
+            raise ValueError("l e r devem ser finitos.")
         self.K = int(self.r.size)
         self.L = float(self.l.sum())
         self.R = float(np.prod(self.r))
-        # Pré-computa τ_J e sinais
-        self._tau = []
-        self._sign = []
-        for J in powerset_indices(self.K):
-            self._tau.append(self.L + float(self.r[list(J)].sum()) if J else self.L)
-            self._sign.append(-1.0 if (len(J) % 2 == 1) else 1.0)
-        self._tau = np.array(self._tau)
-        self._sign = np.array(self._sign)
+        self._scale = _dyadic_scale([*self.l, *self.r])
+        self._L_int = sum(_to_int(v, self._scale) for v in self.l)
+        widths = [_to_int(v, self._scale) for v in self.r]
+        self._den = math.prod(widths)
+        self._sum = _ExactSum([_uniform_factor(w) for w in widths])
+
+    def _at(self, t: float, off: int) -> Tuple[int, int, int]:
+        """Soma exata em t - L: (num, den, f)."""
+        y, f = _split_point(t, self._scale)
+        num, den = self._sum.value(y - self._L_int * f, f, off)
+        return num, den * self._den, f
 
     def F(self, t: float) -> float:
-        pos = np.maximum(t - self._tau, 0.0)
-        num = float((self._sign * (pos ** self.K)).sum())
-        val = num / (math.factorial(self.K) * self.R)
-        return min(max(val, 0.0), 1.0)
+        """CDF exata (arredondada uma unica vez)."""
+        num, den, _ = self._at(t, 2)
+        return num / den
 
     def quantile(self, q: float, tol: Optional[float] = None) -> float:
         """Inversa generalizada inf{t : F(t) >= q} por bissecao (F e monotona continua).
@@ -142,26 +269,24 @@ class GeneralizedUniformSum:
             tol = max(1e-12, 1e-9 * (hi - lo))
         while hi - lo > tol:
             mid = 0.5 * (lo + hi)
+            if not lo < mid < hi:  # floats adjacentes: nao ha mais o que dividir
+                break
             if self.F(mid) >= q:
                 hi = mid
             else:
                 lo = mid
         return hi
 
-
     def integral_F_0_T(self, T: float) -> float:
         """
-        Integral correta: ∫_0^T F_Z(t) dt
+        Integral exata: ∫_0^T F_Z(t) dt
         = 1/(K! R (K+1)) * sum_J (-1)^{|J|} ( [T-τ_J]_+^{K+1} - [ -τ_J ]_+^{K+1} ).
         """
-        pos_T = np.maximum(T - self._tau, 0.0)
-        pos_0 = np.maximum(- self._tau, 0.0)
-        num = float((self._sign * (pos_T ** (self.K + 1) - pos_0 ** (self.K + 1))).sum())
-        val = num / (math.factorial(self.K) * self.R * (self.K + 1))
-        # proteção numérica
-        return max(val, 0.0)
-
-
+        num_T, den_T, f_T = self._at(T, 3)
+        num_0, den_0, f_0 = self._at(0.0, 3)
+        # denominadores diferem por uma potencia de f (potencia de dois)
+        den = max(den_T, den_0)
+        return (num_T * (den // den_T) - num_0 * (den // den_0)) / (den * self._scale)
 
     def pi_at_zero(self) -> float:
         return self.F(0.0)
@@ -218,47 +343,39 @@ class AggregateCDFIntractable(ValueError):
 class AggregateViolationCDF:
     """CDF agregada exata F_S de S = sum_j Z_j^+ (Teorema 1; Assuncao 1 de independencia).
 
-    Representacao: F_S(t) = atom + sum_i coef_i * [t - shift_i]_+^{expo_i} / expo_i!
-    em [0, B), com F_S(t) = 0 para t < 0 e = 1 para t >= B. ``atom`` = prod_j pi_j =
-    P(S = 0); ``coef`` ja inclui prefactor * prod(b_i * p_i!) de cada combinacao da
-    convolucao (a mesma algebra que ``hardness_aggregated_fs`` integrava inline; aqui ela
-    fica avaliavel ponto a ponto, o que da quantis exatos — R4 Claim 7).
+    F_S(t) = 0 para t < 0 e = 1 para t >= B; em [0, B) e a convolucao exata das
+    distribuicoes dos Z_j^+ (``_ExactSum``). ``atom`` = prod_j pi_j = P(S = 0).
     """
     atom: float
     B: float
-    coef: np.ndarray
-    shift: np.ndarray
-    expo: np.ndarray  # inteiros
+    exact: Optional[_ExactSum] = None
+    den: int = 1
+    scale: int = 1
+    origin: int = 0  # ponto de ``exact`` = t * scale - origin
 
-    def __post_init__(self):
-        self.coef = np.asarray(self.coef, dtype=float).reshape(-1)
-        self.shift = np.asarray(self.shift, dtype=float).reshape(-1)
-        self.expo = np.asarray(self.expo, dtype=np.int64).reshape(-1)
-        # fatoriais pre-computados (expo e expo+1) para avaliacao vetorizada
-        self._inv_fact = np.array([1.0 / math.factorial(int(e)) for e in self.expo])
-        self._inv_fact1 = np.array([1.0 / math.factorial(int(e) + 1) for e in self.expo])
+    def _value(self, t: float, off: int) -> Tuple[int, int, int]:
+        y, f = _split_point(t, self.scale)
+        num, den = self.exact.value(y - self.origin * f, f, off)
+        return num, den * self.den, f
 
     def F(self, t: float) -> float:
-        """F_S(t) exata; clip em [0,1] protege o cancelamento de sinais alternados."""
+        """F_S(t) exata."""
         if t < 0.0:
             return 0.0
         if self.B <= 0.0 or t >= self.B:
             return 1.0
-        if self.coef.size:
-            pos = np.maximum(t - self.shift, 0.0)
-            val = self.atom + float((self.coef * pos ** self.expo * self._inv_fact).sum())
-        else:
-            val = self.atom
-        return min(max(val, 0.0), 1.0)
+        num, den, _ = self._value(t, 2)
+        return num / den
 
     def integral_0_to(self, T: float) -> float:
-        """∫_0^T F_S(t) dt exata (T <= B); e a mesma algebra de hardness_aggregated_fs."""
+        """∫_0^T F_S(t) dt exata (T <= B)."""
         T = min(max(T, 0.0), self.B)
-        val = self.atom * T
-        if self.coef.size:
-            pos = np.maximum(T - self.shift, 0.0)
-            val += float((self.coef * pos ** (self.expo + 1) * self._inv_fact1).sum())
-        return max(val, 0.0)
+        if self.B <= 0.0:
+            return 0.0
+        num_T, den_T, _ = self._value(T, 3)
+        num_0, den_0, _ = self._value(0.0, 3)
+        den = max(den_T, den_0)
+        return (num_T * (den // den_T) - num_0 * (den // den_0)) / (den * self.scale)
 
     def quantile(self, q: float, tol: Optional[float] = None) -> float:
         """Quantil exato inf{t : F_S(t) >= q} por bissecao em [0, B].
@@ -275,6 +392,8 @@ class AggregateViolationCDF:
         lo, hi = 0.0, self.B
         while hi - lo > tol:
             mid = 0.5 * (lo + hi)
+            if not lo < mid < hi:
+                break
             if self.F(mid) >= q:
                 hi = mid
             else:
@@ -387,7 +506,7 @@ class OPUUHardness:
             betas[j] = info["beta"]
             if betas[j] > 0.0:
                 int_F[j] = gus.integral_F_0_T(betas[j])
-                E_Zplus[j] = max(betas[j] - int_F[j], 0.0)
+                E_Zplus[j] = betas[j] - int_F[j]  # >= 0: F <= 1 e exata
             Ls.append(info["L"])
             rs.append(info["r"])
             Ks.append(info["K"])
@@ -424,7 +543,8 @@ class OPUUHardness:
 
         return dict(
             mode="weighted",
-            eta=float((w * etas_j).sum()),
+            # media ponderada: dividir por sum(w) mantem [0, 1] mesmo se sum(w) != 1.0
+            eta=float((w * etas_j).sum() / w.sum()),
             etas_per_constraint=etas_j,
             betas=betas,
             weights=w,
@@ -466,7 +586,6 @@ class OPUUHardness:
             )
 
         eta = 1.0 - float(E_Zplus.sum()) / B
-        eta = min(max(eta, 0.0), 1.0)
 
         etas_j = np.ones(m)
         for j in range(m):
@@ -547,17 +666,13 @@ class OPUUHardness:
         cache = self._build_all(x) if _cache is None else _cache
         pis = cache["pis"]
         betas = cache["betas"]
-        Ls = cache["Ls"]
-        rs = cache["rs"]
+        dists = cache["dists"]
         Ks = cache["Ks"]
-        Rs = cache["Rs"]
-
         B = float(betas.sum())
         atom = float(np.prod(pis))
         if B == 0.0:
             # Nenhuma restricao pode violar: S = 0 q.c., F_S(t >= 0) = 1.
-            return AggregateViolationCDF(atom=1.0, B=0.0, coef=np.empty(0),
-                                         shift=np.empty(0), expo=np.empty(0, dtype=np.int64))
+            return AggregateViolationCDF(atom=1.0, B=0.0)
 
         m = len(self.constraints)
         # Restricoes com beta_j = 0 nunca sao violadas (Z_j^+ = 0, pi_j = 1): puro atomo.
@@ -576,48 +691,42 @@ class OPUUHardness:
                 f"ativas (2^{len(active)} subconjuntos > 2^{max_active}); use "
                 "mode='aggregated' (caminho linear, valor identico) ou quantis por restricao."
             )
-        terms_by_j = {
-            j: positive_part_terms(Ls[j], rs[j], Ks[j], Rs[j]) for j in active
-        }
-        n_flat = 0
-        for n in range(1, len(active) + 1):
-            for Bset in it.combinations(active, n):
-                prod = 1
-                for j in Bset:
-                    prod *= len(terms_by_j[j])
-                n_flat += prod
+        if len(active) == 1:
+            # Uma so restricao ativa: F_S = F_Z em t >= 0. Reusa a soma sobre os K termos
+            # (2^{K/2}), muito mais barata que expandir a densidade de Z^+ (2^K).
+            d = dists[active[0]]
+            if 2 ** d.K > max_terms:
+                raise AggregateCDFIntractable(
+                    f"F_S explicita teria 2^{d.K} termos (> {max_terms}); "
+                    "use mode='aggregated' ou quantis por restricao."
+                )
+            return AggregateViolationCDF(atom=atom, B=B, exact=d._sum, den=d._den,
+                                         scale=d._scale, origin=d._L_int)
+
+        # Uma unica escala diadica para todas as restricoes ativas.
+        scale = max((dists[j]._scale for j in active), default=1)
+        parts = []
+        for j in active:
+            d = dists[j]
+            factor = scale // d._scale
+            parts.append((d._L_int * factor, [_to_int(w, scale) for w in d.r]))
+        # prod(1 + n_j) - 1: termos achatados sobre todos os subconjuntos ativos
+        n_flat = math.prod(1 + _flat_term_count(L, r) for L, r in parts) - 1
         if n_flat > max_terms:
             raise AggregateCDFIntractable(
                 f"F_S explicita teria {n_flat} termos achatados (> {max_terms}); "
                 "use mode='aggregated' ou quantis por restricao."
             )
 
-        coefs: List[float] = []
-        shifts: List[float] = []
-        expos: List[int] = []
-        for n in range(1, len(active) + 1):
-            for Bset in it.combinations(active, n):
-                prefactor = float(np.prod([pis[j] for j in range(m) if j not in Bset]))
-                if prefactor == 0.0:
-                    continue
-                # Convolucao das densidades truncadas: produto cartesiano dos termos.
-                for combo in it.product(*[terms_by_j[j] for j in Bset]):
-                    coef = prefactor
-                    Psum = 0
-                    shift_sum = 0.0
-                    for (b, a, p) in combo:
-                        coef *= b * math.factorial(p)
-                        Psum += p
-                        shift_sum += a
-                    if shift_sum >= B:
-                        continue  # nao contribui em [0, B)
-                    coefs.append(coef)
-                    shifts.append(shift_sum)
-                    expos.append(Psum + n)  # grau de [t - shift]_+ em F_S
+        factors: List[Terms] = []
+        den = 1
+        for L, r in parts:
+            terms, d = positive_part_terms(L, r)
+            factors.append(terms)
+            den *= d
 
-        return AggregateViolationCDF(atom=atom, B=B,
-                                     coef=np.array(coefs), shift=np.array(shifts),
-                                     expo=np.array(expos, dtype=np.int64))
+        return AggregateViolationCDF(atom=atom, B=B, exact=_ExactSum(factors),
+                                     den=den, scale=scale)
 
     def hardness(self, x: np.ndarray, mode: str = "weighted", weights: Optional[np.ndarray] = None) -> Dict:
         """

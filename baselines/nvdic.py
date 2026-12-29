@@ -47,10 +47,13 @@ def nvdic(problem: Problem, x: np.ndarray) -> Dict[str, Any]:
     bc = 0.5 * (problem.lb_b + problem.ub_b)   # RHS center b^c
     bw = 0.5 * (problem.ub_b - problem.lb_b)   # RHS halfwidth b^w (>= 0)
 
-    nvd_c = np.maximum(_safe_div(gc - bc, np.abs(gc) + np.abs(bc)), 0.0)
+    # Excesso nominal com a tolerancia do solver: um plano nominalmente viavel tem
+    # centro 0 por definicao; sem isto o residuo (~1e-9) do solver vira "nota".
+    excess = problem.nominal_violation(x)
+    nvd_c = np.maximum(_safe_div(excess, np.abs(gc) + np.abs(bc)), 0.0)
     width = _safe_div(np.abs(gw - bw), gw + bw)
-    nvd_w = np.where(gc > bc, width,
-                     np.where((gc == bc) & (gw > bw), _safe_div(gw - bw, gw + bw), 0.0))
+    nvd_w = np.where(excess > 0.0, width,
+                     np.where((excess == 0.0) & (gw > bw), _safe_div(gw - bw, gw + bw), 0.0))
 
     total_c = float(nvd_c.sum())
     total_w = float(nvd_w.sum())

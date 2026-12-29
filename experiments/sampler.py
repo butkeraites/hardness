@@ -47,8 +47,9 @@ def sample_scenarios(problem: Problem, n_scenarios: int, seed: int) -> Tuple[np.
 # The committed registry the experiments iterate over (name -> sampler kwargs).
 EVAL_DISTS: Dict[str, Dict[str, Any]] = {
     "uniform": {"dist": "uniform"},
-    # Independent truncated normals centered at the midpoint: peaked (sd = width/6)
-    # and broad (sd = width/3). Misspecified shape, correct support/independence.
+    # Independent truncated normals centered at the midpoint: peaked (sigma = width/6)
+    # and broad (sigma = width/3), sigma being the sd BEFORE truncation; the sd of the
+    # truncated law is 0.164 * width and 0.248 * width. Misspecified shape, correct support/independence.
     "truncnorm_peaked": {"dist": "truncnorm", "sigma_scale": 1.0 / 6.0},
     "truncnorm_broad": {"dist": "truncnorm", "sigma_scale": 1.0 / 3.0},
     # Gaussian one-factor copula with *uniform marginals preserved*: every marginal
@@ -75,8 +76,8 @@ def _u_uniform(rng: np.random.Generator, shape: Tuple[int, ...]) -> np.ndarray:
 
 
 def _u_truncnorm(rng: np.random.Generator, shape: Tuple[int, ...], sigma_scale: float) -> np.ndarray:
-    """Truncated normal on [0,1] (mean 0.5, sd sigma_scale) in U-space; mapped to the
-    box this is mean = midpoint, sd = width * sigma_scale."""
+    """Truncated normal on [0,1] in U-space (mean 0.5; sigma_scale is the sd of the normal
+    before truncation, so the actual sd is smaller); mapped to the box, mean = midpoint."""
     from scipy.stats import truncnorm
 
     a = (0.0 - 0.5) / sigma_scale
@@ -154,7 +155,7 @@ def violation_tensor(problem: Problem, x: np.ndarray, A: np.ndarray, b: np.ndarr
     x = np.asarray(x, dtype=float).reshape(-1)
     if x.shape[0] != problem.n:
         raise ValueError(f"solution has {x.shape[0]} entries, expected {problem.n}.")
-    return np.einsum("kmn,n->km", A, x) - b
+    return problem.snap(np.einsum("kmn,n->km", A, x) - b, x)
 
 
 def train_test_split(

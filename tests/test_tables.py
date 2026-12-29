@@ -18,6 +18,9 @@ RESULTS = Path(make_tables.RESULTS_DIR)
 TABLES = Path(make_tables.TABLES_DIR)
 
 EXPECTED_SOURCES = [
+    "h1_divergence.json",
+    "tolerance_sensitivity.json",
+    "case_microgrid_sites.json",
     "h4_head_to_head.json",
     "block_b.json",
     "h3_oos.json",
@@ -81,3 +84,19 @@ def test_every_emitted_table_is_input_by_main_tex():
     missing = [name for name in emitted
                if name not in optional and f"\\input{{tables/{name}}}" not in main_tex]
     assert not missing, f"emitted tables never \\input by main.tex: {missing}"
+
+
+def test_microgrid_dual_prices_are_two_sided_derivatives():
+    """Preco dual so e derivada se plano e multiplicadores sao unicos: o artefato de
+    check_microgrid_prices.py tem de confirmar os precos publicados, em todo tau."""
+    import json
+    names = ("case_microgrid.json", "check_microgrid_prices.json")
+    if not all((RESULTS / n).exists() for n in names):
+        pytest.skip("artifacts not present")
+    opt, chk = (json.loads((RESULTS / n).read_text()) for n in names)
+    by_tau = chk["by_tau"] if "by_tau" in chk else chk
+    assert [r["tau"] for r in by_tau] == opt["optimization"]["taus"]
+    for r, prices in zip(by_tau, opt["optimization"]["prices_per_tau"]):
+        assert r["published"] == prices, "rerun experiments/check_microgrid_prices.py"
+        assert all(r["published_confirmed"])
+        assert r["cost_rise_at_0p1_mw"] > 0 and r["smallest_singular_value"] > 1e-3

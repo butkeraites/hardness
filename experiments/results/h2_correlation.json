@@ -5,52 +5,54 @@
     "m": 4,
     "master_seed": 20260605,
     "n_scored": 169,
+    "tolerance": 1e-06,
+    "solver": "CBC (cbcbox, native)",
     "preregistered_commit": "d6c13f0"
   },
   "H2a_eta_vs_realized_robustness": {
     "n": 144,
-    "median": 0.9770835563894237,
-    "ci_lower": 0.971616557977701,
-    "ci_upper": 0.9817708333333334
+    "median": 0.9834888773679883,
+    "ci_lower": 0.9791919618989049,
+    "ci_upper": 0.9862790173557039
   },
   "rho_eta_vs": {
     "brittleness": {
       "n": 144,
-      "median": 0.9287037101501745,
-      "ci_lower": 0.9151103565365026,
-      "ci_upper": 0.9427122796078571
+      "median": 0.9395250848489971,
+      "ci_lower": 0.9244215937772302,
+      "ci_upper": 0.9450947512022212
     },
     "nvdic": {
-      "n": 119,
-      "median": 0.4750541586553351,
-      "ci_lower": 0.4461909232970034,
-      "ci_upper": 0.5147677977937415
+      "n": 0,
+      "median": null,
+      "ci_lower": null,
+      "ci_upper": null
     },
     "rrf": {
       "n": 144,
-      "median": 0.7723648627412543,
-      "ci_lower": 0.7318626667530367,
-      "ci_upper": 0.8056733066685242
+      "median": 0.7661817875953583,
+      "ci_lower": 0.7253314054318049,
+      "ci_upper": 0.8061775301660671
     }
   },
   "within_class_resolution": {
     "weakly_feasible": {
       "eta_spread": {
         "n": 120,
-        "median": 0.17187500350683033,
-        "ci_lower": 0.16447341400384896,
-        "ci_upper": 0.18696980065927016
+        "median": 0.16406249999999994,
+        "ci_lower": 0.16257167603807876,
+        "ci_upper": 0.16526718809041469
       },
       "rho_eta_vs_realized": {
         "n": 120,
-        "median": 0.9626849700834135,
-        "ci_lower": 0.9556972434426318,
-        "ci_upper": 0.9686541473147394
+        "median": 0.9691046034037574,
+        "ci_lower": 0.963221053593686,
+        "ci_upper": 0.9727992186178163
       }
     },
     "strongly_feasible": {
       "eta_spread": {
-        "n": 44,
+        "n": 50,
         "median": 0.0,
         "ci_lower": 0.0,
         "ci_upper": 0.0

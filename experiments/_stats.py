@@ -22,7 +22,9 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-from scipy.stats import binomtest
+from scipy.stats import binomtest, kendalltau, spearmanr
+
+from baselines.tolerance import SOLVER_TOL, tie_ranks, top_set
 
 DEFAULT_TAU0 = 0.95
 TAU0_SENSITIVITY = (0.90, 0.95, 0.99)
@@ -170,3 +172,57 @@ def redundancy_summary(
     summary["sign_test"] = {f"{t0:.2f}": sign_test_redundancy(cm, t0) for t0 in tau0_grid}
     summary["frac_below"] = {f"{t0:.2f}": float(np.mean(a < t0)) for t0 in tau0_grid}
     return summary
+
+
+# --------------------------------------------------------------------------- empates
+# Toda correlacao de postos e todo "primeiro colocado" do estudo passa por aqui, com a
+# tolerancia unica de baselines/tolerance.py.
+
+def _corr(a, b, tol: float, stat) -> Optional[float]:
+    ra, rb = tie_ranks(a, tol), tie_ranks(b, tol)
+    if ra.size < 2 or ra.max() == 0 or rb.max() == 0:
+        return None
+    return float(stat(ra, rb).statistic)
+
+
+def tau_b(a: Sequence[float], b: Sequence[float], tol: float = SOLVER_TOL) -> Optional[float]:
+    """Kendall tau_b com empates na tolerancia; None se um lado e constante (nao ordena)."""
+    return _corr(a, b, tol, kendalltau)
+
+
+def spearman(a: Sequence[float], b: Sequence[float], tol: float = SOLVER_TOL) -> Optional[float]:
+    """Spearman com empates na tolerancia; None se um lado e constante."""
+    return _corr(a, b, tol, spearmanr)
+
+
+def is_constant(a: Sequence[float], tol: float = SOLVER_TOL) -> bool:
+    return bool(tie_ranks(a, tol).max() == 0)
+
+
+def lexicographic(primary: Sequence[float], secondary: Sequence[float],
+                  tol: float = SOLVER_TOL) -> np.ndarray:
+    """Nota unica (maior = melhor) da ordem lexicografica (primary, depois secondary)."""
+    p, s = tie_ranks(primary, tol), tie_ranks(secondary, tol)
+    return (p * (s.max() + 1) + s).astype(float)
+
+
+def top_disagreement(a: Sequence[float], b: Sequence[float],
+                     tol: float = SOLVER_TOL) -> Tuple[bool, bool]:
+    """(conjuntos de melhores disjuntos, conjuntos de melhores nao identicos)."""
+    ta, tb = top_set(a, tol), top_set(b, tol)
+    return not (ta & tb), ta != tb
+
+
+def holm_upper(boots: Dict[str, np.ndarray], tau0: float = DEFAULT_TAU0,
+               alpha: float = 0.05) -> Dict[str, Dict[str, Any]]:
+    """Condicao (a) do criterio anterior do H1: Holm sobre P*(mediana >= tau0) e o limite superior do IC
+    percentil bilateral no nivel ajustado alpha/(k-i) de cada passo."""
+    p = {k: float(np.mean(v >= tau0)) for k, v in boots.items()}
+    reject = holm(p, alpha)
+    out = {}
+    for i, name in enumerate(sorted(p, key=p.get)):
+        level = alpha / (len(p) - i)
+        hi = float(np.quantile(boots[name], 1.0 - level / 2.0))
+        out[name] = {"p": p[name], "holm_level": level, "ci_upper_holm": hi,
+                     "met": bool(reject[name] and hi < tau0)}
+    return out

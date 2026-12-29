@@ -1,4 +1,8 @@
-"""H3 — out-of-sample predictive validity (backlog E6-S03), the strongest evidence.
+"""H3 — out-of-sample top-pick selection (backlog E6-S03).
+
+Weak evidence: every pool has a strongly feasible candidate, eta always picks one, and such a
+pick is never violated. So "eta never loses" says nothing specific about eta, and brittleness,
+bw, the radius and the label tie with it on every instance.
 
 Runs the analysis-plan protocol: split each instance's uncertainty into disjoint train/test
 scenario sets; rank candidate solutions by each measure (analytic measures from the intervals,
@@ -33,8 +37,9 @@ from scipy.stats import bootstrap
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from baselines import Problem, score
-from experiments.generate import generate_grid
-from experiments.h1_divergence import MIN_CANDIDATES, RESULTS_DIR, _candidate_solutions
+from baselines.tolerance import SOLVER_TOL
+from experiments import _stats
+from experiments.h1_divergence import MIN_CANDIDATES, RESULTS_DIR, grid_pools
 from experiments.sampler import (EVAL_DISTS, dist_seed, sample_scenarios_dist,
                                  train_test_split, violation_tensor)
 
@@ -51,16 +56,18 @@ def _agg_pos(prob, x, A, b):
 
 
 def _top_by_measure(prob: Problem, sols, train, scores_analytic):
-    """Index of each measure's top (most robust) solution. Analytic measures (incl. the exact
+    """Each measure's set of tied-top (most robust) solutions, ties at the study-wide
+    tolerance. No index order breaks ties: the caller averages over the set (the expected
+    outcome of a uniform tie-break). Analytic measures (incl. the exact
     chance quantile, R4 Claim 7) use the intervals; only bw uses the TRAIN scenarios."""
     tr_A, tr_b = train
     picks = {}
     # analytic: eta + brittleness/nvdic/rrf/feasibility/gamma/chance (robustness-aligned,
     # higher = better)
     score_arrays = {"eta": scores_analytic["eta"]}
-    picks["eta"] = int(np.argmax(scores_analytic["eta"]))
+    picks["eta"] = sorted(_stats.top_set(scores_analytic["eta"], prob.tol))
     for name in ("brittleness", "nvdic", "rrf", "feasibility", "gamma", "chance"):
-        picks[name] = int(np.argmax(scores_analytic[name]))
+        picks[name] = sorted(_stats.top_set(scores_analytic[name], prob.tol))
         score_arrays[name] = scores_analytic[name]
     # bw: highest floor-gated train feasibility fraction (train-sampled by definition)
     bwv = []
@@ -70,25 +77,22 @@ def _top_by_measure(prob: Problem, sols, train, scores_analytic):
         B = float(np.maximum(sup_g, 0.0).sum())
         worst = float(S.max())
         bwv.append(0.0 if (B > 0 and worst > 0.8 * B) else float(np.mean(S <= 0.0)))
-    picks["bw"] = int(np.argmax(bwv))
+    picks["bw"] = sorted(_stats.top_set(bwv, prob.tol))
     score_arrays["bw"] = np.array(bwv)
     # A baseline is "non-ranking" on this instance if its score is (near-)constant across candidates
     # -- it then cannot order them and its pick is arbitrary tie-breaking (notably NVDIC, whose
     # center/halfwidth violation degree is identically ~0 for every midpoint-feasible candidate).
-    nonranking = {name: bool(np.ptp(arr) < 1e-6) for name, arr in score_arrays.items()}
+    nonranking = {name: _stats.is_constant(arr, prob.tol) for name, arr in score_arrays.items()}
     return picks, nonranking
 
 
 def _test_viol_rates(prob: Problem, sols, A: np.ndarray, b: np.ndarray) -> np.ndarray:
-    X = np.asarray(sols, dtype=float)
-    viol = np.einsum("kmn,sn->skm", A, X) - b[None, :, :]
-    return (viol > 0.0).any(axis=2).mean(axis=1)
+    return np.array([(violation_tensor(prob, x, A, b) > 0.0).any(axis=1).mean() for x in sols])
 
 
-def run_h3(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 20260605) -> Dict[str, Any]:
-    grid = [g for g in generate_grid(master_seed=master_seed, n=n, m=m,
-                                     widths=(0.05, 0.20), per_cell=per_cell)
-            if "case_study" not in g["meta"]]
+def run_h3(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 20260605,
+           tol: float = SOLVER_TOL) -> Dict[str, Any]:
+    grid = grid_pools((0.05, 0.20), per_cell, n, m, master_seed)
     dist_names = list(EVAL_DISTS)
     # deltas[dist][M]: test_viol(M-pick) - test_viol(eta-pick) under that test oracle
     deltas = {d: {b: [] for b in BASELINES} for d in dist_names}
@@ -97,8 +101,8 @@ def run_h3(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
 
     for idx, inst in enumerate(grid):
         prob = Problem.from_schema(inst["problem"])
-        c = np.array(inst["meta"]["objective"], dtype=float)
-        sols = _candidate_solutions(prob, c, inst["meta"]["kind"], seed=master_seed + idx)
+        prob.tol = tol
+        sols = inst["feasible"]
         if len(sols) < MIN_CANDIDATES:
             continue
         n_scored += 1
@@ -138,9 +142,9 @@ def run_h3(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
                     seed=dist_seed(master_seed + H3_DIST_SEED_BASE + idx, dname),
                     dist=dist, **kw)
             test_viol = _test_viol_rates(prob, sols, te_A, te_b)
-            v_eta = test_viol[picks["eta"]]
+            v_eta = test_viol[picks["eta"]].mean()
             for M in BASELINES:
-                deltas[dname][M].append(float(test_viol[picks[M]] - v_eta))
+                deltas[dname][M].append(float(test_viol[picks[M]].mean() - v_eta))
 
     def _decide(arr: List[float], n_nonrank: int) -> Dict[str, Any]:
         a = np.array(arr)
@@ -176,7 +180,9 @@ def run_h3(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
         for d in dist_names}
     return {
         "config": {"per_cell": per_cell, "n": n, "m": m, "master_seed": master_seed,
-                   "n_scored": n_scored, "n_scenarios": N_SCENARIOS, "test_frac": 0.5,
+                   "n_scored": n_scored, "tolerance": tol, "solver": grid[0]["solver"],
+                   "tie_break": "mean over the tied-top set",
+                   "n_scenarios": N_SCENARIOS, "test_frac": 0.5,
                    "eval_dists": dist_names, "dist_seed_base": H3_DIST_SEED_BASE,
                    "preregistered_commit": "d6c13f0"},
         "per_baseline_delta": per_dist["uniform"],          # back-compat: the uniform block
@@ -190,8 +196,8 @@ def run_h3(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
                  "test oracle varies over EVAL_DISTS (Major 3). The paper may keep a "
                  "'never worse' sentence ONLY if headline_eta_never_worse_all_dists is "
                  "true; otherwise the W/T/L table speaks. NVDIC's positive Delta is "
-                 "against arbitrary tie-breaking where it is non-ranking, not a working "
-                 "ranking. The divergence among non-top solutions is the H1/H4 result "
+                 "against the pool average, because it ties every candidate, not against a "
+                 "working ranking. The divergence among non-top solutions is the H1/H4 result "
                  "(full-ranking tau_b), which a top-pick protocol cannot observe."),
     }
 
@@ -199,7 +205,9 @@ def run_h3(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
 def _main() -> int:
     res = run_h3()
     RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "h3_oos.json").write_text(json.dumps(res, indent=2) + "\n")
+    from experiments.solver import solver_name
+    suffix = "" if solver_name() == "cbc" else f"_{solver_name()}"
+    (RESULTS_DIR / f"h3_oos{suffix}.json").write_text(json.dumps(res, indent=2) + "\n")
     print("H3 — out-of-sample predictive validity (Delta_M = test_viol[M-pick] - test_viol[eta-pick])")
     for dname, block in res["per_dist_delta"].items():
         print(f"  [{dname}]")

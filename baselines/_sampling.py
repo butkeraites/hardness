@@ -24,5 +24,5 @@ def aggregate_violations(problem: Problem, x: np.ndarray,
     m, n = problem.m, problem.n
     A = problem.lb_A + (problem.ub_A - problem.lb_A) * rng.random((n_scenarios, m, n))
     b = problem.lb_b + (problem.ub_b - problem.lb_b) * rng.random((n_scenarios, m))
-    g = np.einsum("kmn,n->km", A, x) - b
+    g = problem.snap(np.einsum("kmn,n->km", A, x) - b, x)
     return np.maximum(g, 0.0).sum(axis=1)

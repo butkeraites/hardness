@@ -7,8 +7,8 @@ solution stays under except with probability ε. The solution is chance-ε-feasi
 quantile is <= 0 (S >= 0 q.c., entao "<= 0" significa "= 0"). Reported at
 ε ∈ {0.01, 0.05, 0.10}; the headline scalar is the ε = 0.05 quantile (lower = more robust).
 
-Caminho primario (exato): o quantil e a inversa da CDF agregada F_S do Teorema 1
-(``OPUUHardness.aggregate_cdf``), construida em forma fechada sob a mesma Assuncao 1 de
+Caminho primario (exato): o quantil e a inversa da CDF agregada F_S
+(observacao ``rem:FS`` do artigo; ``OPUUHardness.aggregate_cdf``), construida em forma fechada sob a mesma Assuncao 1 de
 independencia entre restricoes que o caminho amostrado ja usava (os cenarios eram sorteados
 independentemente). Sem amostragem, sem seed.
 
@@ -42,7 +42,14 @@ EPSILONS = (0.01, 0.05, 0.10)
 
 def chance(problem: Problem, x: np.ndarray) -> Dict[str, Any]:
     xv = np.asarray(x, dtype=float).reshape(-1)
-    calc = OPUUHardness(_constraints(problem))
+    # Linhas sem violacao possivel (sup g_j <= 0, na tolerancia do solver) dao Z_j^+ = 0.
+    active = np.flatnonzero(problem.violation_bounds(xv)[1] > 0.0)
+    if active.size == 0:
+        zero = {str(eps): 0.0 for eps in EPSILONS}
+        return {"method": "exact_fs", "violation_prob": 0.0, "value": 0.0,
+                "quantiles": zero, "chance_feasible": {k: True for k in zero}}
+    all_rows = _constraints(problem)
+    calc = OPUUHardness([all_rows[j] for j in active])
     try:
         cdf = calc.aggregate_cdf(xv)
         quantiles = {eps: float(cdf.quantile(1.0 - eps)) for eps in EPSILONS}
@@ -51,7 +58,7 @@ def chance(problem: Problem, x: np.ndarray) -> Dict[str, Any]:
             "violation_prob": float(1.0 - cdf.atom),  # P(S > 0) = 1 - prod pi_j (exato)
         }
     except AggregateCDFIntractable:
-        m = problem.m
+        m = len(calc.constraints)
         dists = [c.build_distribution(xv)[0] for c in calc.constraints]
         per_constraint = {
             eps: [max(0.0, float(d.quantile(1.0 - eps / m))) for d in dists]

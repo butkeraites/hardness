@@ -20,12 +20,16 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 import warnings
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import pulp
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from experiments.solver import make_solver
 
 
 # PuLP 3.x emits forward-looking PuLP-4.0 DeprecationWarnings (LpVariable / PULP_CBC_CMD)
@@ -49,7 +53,7 @@ def _solve_max(c: np.ndarray, A: np.ndarray, b: np.ndarray, U: float, cat: str) 
         prob += pulp.lpSum(float(c[i]) * xs[i] for i in range(n))
         for j in range(A.shape[0]):
             prob += pulp.lpSum(float(A[j, i]) * xs[i] for i in range(n)) <= float(b[j])
-        prob.solve(pulp.PULP_CBC_CMD(msg=0))
+        prob.solve(make_solver())
     if pulp.LpStatus[prob.status] != "Optimal":
         return None
     return np.array([(xs[i].value() or 0.0) for i in range(n)], dtype=float)

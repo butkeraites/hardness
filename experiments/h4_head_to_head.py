@@ -11,11 +11,11 @@ Methodology fixes vs the original H1 (Major 6(ii)-(iv), via experiments/_stats.p
 cluster bootstrap over grid cells, an exact binomial sign test for the redundancy
 decision (Holm-corrected, thresholds stressed at 0.90/0.95/0.99), and the formal
 material-reversal definition. Candidate pools now INCLUDE a nominally-infeasible
-stratum (labels kept) so Proposition 4's mu_j > 0 branch is exercised (Minor 4).
+stratum (labels kept) so Proposition 3's mu_j > 0 branch is exercised (Minor 4).
 
 Honest-reporting rules (fixed in ANALYSIS_PLAN.md before this run):
 - the (uniform, mean_violation) column for eta_aggregated is flagged "by construction"
-  (eta_agg is a deterministic transform of E[S] under the reference measure);
+  (the oracle is the numerator E[S] of eta_agg = 1 - E[S]/B under the reference measure);
 - a measure that is constant on a pool is *unrankable* there: it is excluded from its
   own tau summaries and reported in the nonranking fraction instead of being scored as
   agreement — degeneracy is not divergence (Major 7 scope fix);
@@ -35,14 +35,14 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
-from scipy.stats import kendalltau
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from baselines import Problem, score  # noqa: E402
 from baselines.feasibility import feasibility  # noqa: E402
 from experiments import _stats  # noqa: E402
-from experiments.generate import _solve_max, generate_grid  # noqa: E402
-from experiments.h1_divergence import MIN_CANDIDATES, _candidate_solutions  # noqa: E402
+from baselines.tolerance import SOLVER_TOL  # noqa: E402
+from experiments.generate import _solve_max  # noqa: E402
+from experiments.h1_divergence import MIN_CANDIDATES, cell_of, grid_pools  # noqa: E402
 from experiments.sampler import EVAL_DISTS, dist_seed, sample_scenarios_dist  # noqa: E402
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
@@ -54,6 +54,7 @@ MEASURES: Dict[str, Tuple[str, float]] = {
     "eta_aggregated": ("hardness_aggregated", +1.0),
     "brittleness": ("brittleness", -1.0),
     "nvdic": ("nvdic", -1.0),
+    "nvdic_lex": ("nvdic", -1.0),    # Cheng's full guideline: center, then halfwidth
     "rrf": ("rrf", +1.0),
     "chance": ("chance", -1.0),
     "bw": ("bw", +1.0),
@@ -73,12 +74,16 @@ N_INFEASIBLE = 4             # deliberately-included nominally-infeasible stratu
 
 def _scores_all(problem: Problem, solutions: List[List[float]]) -> Dict[str, np.ndarray]:
     cols: Dict[str, List[float]] = {k: [] for k in MEASURES}
-    names = [reg for reg, _ in MEASURES.values()]
+    names = sorted({reg for reg, _ in MEASURES.values()})
+    widths: List[float] = []
     for x in solutions:
         r = score(problem, x, names)
         for col, (reg, sign) in MEASURES.items():
             cols[col].append(sign * r[reg]["value"])
-    return {k: np.array(v) for k, v in cols.items()}
+        widths.append(-r["nvdic"]["total_nvdic_width"])
+    out = {k: np.array(v) for k, v in cols.items()}
+    out["nvdic_lex"] = _stats.lexicographic(out["nvdic"], widths, problem.tol)
+    return out
 
 
 def _infeasible_candidates(problem: Problem, c: np.ndarray, kind: str, seed: int,
@@ -120,7 +125,9 @@ def _gt_pool_metrics(problem: Problem, solutions: List[List[float]],
     B_x = 0 -> norm = 0: cenarios dentro do box garantem mag = 0 nesse caso (0/0 := 0);
     norm em [0, 1]."""
     X = np.asarray(solutions, dtype=float)                       # (S, n)
-    viol = np.einsum("kmn,sn->skm", A, X) - b[None, :, :]        # (S, N, m)
+    viol = np.einsum("kmn,sn->skm", A, X, optimize=True) - b[None, :, :]   # (S, N, m)
+    row_tol = np.array([problem.row_tol(x) for x in X])[:, None, :]
+    viol[np.abs(viol) <= row_tol] = 0.0            # residuo do solver nao e violacao
     rate = (viol > 0.0).any(axis=2).mean(axis=1)                 # (S,)
     mag = np.maximum(viol, 0.0).sum(axis=2).mean(axis=1)         # (S,)
     B = np.array([float(np.maximum(problem.violation_bounds(x)[1], 0.0).sum())
@@ -129,22 +136,32 @@ def _gt_pool_metrics(problem: Problem, solutions: List[List[float]],
     return rate, mag, norm
 
 
-def _tau(a: np.ndarray, gt_higher_better: np.ndarray) -> Optional[float]:
+def _tau(a: np.ndarray, gt_higher_better: np.ndarray, tol: float = SOLVER_TOL) -> Optional[float]:
     """tau_b between a measure and the (sign-aligned) ground truth; None when either
     side is constant (unrankable — counted separately, never scored as agreement)."""
-    if np.ptp(a) == 0.0 or np.ptp(gt_higher_better) == 0.0:
-        return None
-    t = kendalltau(a, gt_higher_better).statistic
-    return None if np.isnan(t) else float(t)
+    return _stats.tau_b(a, gt_higher_better, tol)
+
+
+def redundancy_decisions(divergence: Dict[str, Any]) -> Dict[str, Any]:
+    """Teste de sinais por celula com Holm entre as medidas, em cada limiar do plano (R1); a decisao
+    principal e a de 0,95."""
+    by_tau0 = {f"{t0:.2f}": _stats.holm({t: s["sign_test"][f"{t0:.2f}"]["p_value"]
+                                        for t, s in divergence.items()}, alpha=0.05)
+               for t0 in _stats.TAU0_SENSITIVITY}
+    main = f"{_stats.DEFAULT_TAU0:.2f}"
+    return {t: {"non_redundant": bool(by_tau0[main][t]),
+                "non_redundant_by_tau0": {t0: bool(h[t]) for t0, h in by_tau0.items()},
+                "sign_test_p_at_0.95": s["sign_test"][main]["p_value"],
+                "median_tau_b": s["median"]}
+            for t, s in divergence.items()}
 
 
 def run_h4(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 20260605,
-           n_scenarios: int = N_GT_SCENARIOS) -> Dict[str, Any]:
-    grid = generate_grid(master_seed=master_seed, n=n, m=m,
-                         widths=(0.05, 0.10, 0.20, 0.30), per_cell=per_cell)
-    grid = [g for g in grid if "case_study" not in g["meta"]]
+           n_scenarios: int = N_GT_SCENARIOS, tol: float = SOLVER_TOL,
+           dist_names: Optional[List[str]] = None) -> Dict[str, Any]:
+    grid = grid_pools((0.05, 0.10, 0.20, 0.30), per_cell, n, m, master_seed, infeasible=True)
 
-    dist_names = list(EVAL_DISTS)
+    dist_names = dist_names or list(EVAL_DISTS)
     # tau[dist][metric][measure] -> per-instance values (aligned with cells[...])
     tau: Dict[str, Dict[str, Dict[str, List[float]]]] = {
         d: {g: {meas: [] for meas in MEASURES} for g in GT_METRICS} for d in dist_names}
@@ -161,12 +178,9 @@ def run_h4(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
 
     for idx, inst in enumerate(grid):
         prob = Problem.from_schema(inst["problem"])
-        meta = inst["meta"]
-        cell = f"{meta['kind']}|{meta['mode']}|{meta['width']}"
-        c = np.array(meta["objective"], dtype=float)
-        feas_pool = _candidate_solutions(prob, c, meta["kind"], seed=master_seed + idx)
-        infeas_pool = _infeasible_candidates(prob, c, meta["kind"], seed=master_seed + idx)
-        sols = feas_pool + infeas_pool
+        prob.tol = tol
+        cell = cell_of(inst["meta"])
+        sols = inst["feasible"] + inst["infeasible"]
         if len(sols) < MIN_CANDIDATES:
             n_dropped += 1
             continue
@@ -175,7 +189,7 @@ def run_h4(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
         scores = _scores_all(prob, sols)
 
         for meas in MEASURES:
-            if np.ptp(scores[meas]) == 0.0:
+            if _stats.is_constant(scores[meas], tol):
                 nonranking[meas] += 1
 
         # validity: measure vs ground truth, one shared scenario set per (instance, dist)
@@ -188,14 +202,14 @@ def run_h4(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
                           "normalized_violation": -norm}
             for gname, gt in gt_aligned.items():
                 for meas in MEASURES:
-                    t = _tau(scores[meas], gt)
+                    t = _tau(scores[meas], gt, tol)
                     if t is not None:
                         tau[dname][gname][meas].append(t)
                         cells[dname][gname][meas].append(cell)
 
         # divergence: eta_weighted vs each baseline (redundancy decision inputs)
         for t_name in BASELINE_TARGETS:
-            tt = _tau(scores["eta_weighted"], scores[t_name])
+            tt = _tau(scores["eta_weighted"], scores[t_name], tol)
             if tt is not None:
                 div_tau[t_name].append(tt)
                 div_cells[t_name].append(cell)
@@ -218,24 +232,14 @@ def run_h4(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
                                    "note": "too few rankable instances"}
             head_to_head[dname][gname] = block
 
-    divergence = {}
-    pvals = {}
-    for t_name in BASELINE_TARGETS:
-        s = _stats.redundancy_summary(div_tau[t_name], div_cells[t_name],
-                                      n_boot=2000, seed=0)
-        divergence[t_name] = s
-        pvals[t_name] = s["sign_test"][f"{_stats.DEFAULT_TAU0:.2f}"]["p_value"]
-    holm_reject = _stats.holm(pvals, alpha=0.05)
-    decisions = {
-        t: {"non_redundant": bool(holm_reject[t]),
-            "sign_test_p_at_0.95": pvals[t],
-            "median_tau_b": divergence[t]["median"]}
-        for t in BASELINE_TARGETS
-    }
+    divergence = {t: _stats.redundancy_summary(div_tau[t], div_cells[t], n_boot=2000, seed=0)
+                  for t in BASELINE_TARGETS}
+    decisions = redundancy_decisions(divergence)
 
     return {
         "config": {
             "per_cell": per_cell, "n": n, "m": m, "master_seed": master_seed,
+            "tolerance": tol, "solver": grid[0]["solver"],
             "n_scenarios": n_scenarios, "gt_seed_base": GT_SEED_BASE,
             "eval_dists": dist_names, "n_grid_instances": len(grid),
             "n_scored": n_scored, "n_dropped": n_dropped,
@@ -246,10 +250,10 @@ def run_h4(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
             # transform deterministico de E[S]/B.
             "by_construction_flags": [
                 {"cell": "['uniform']['mean_violation']['eta_aggregated']",
-                 "kind": "near-tautology",
-                 "why": "eta_agg e transform deterministico de E[S] sob a medida de "
-                        "referencia; o oraculo de magnitude bruta sob uniform mede quase "
-                        "a mesma quantidade.",
+                 "kind": "shared-numerator",
+                 "why": "o oraculo de magnitude bruta sob uniform e o numerador E[S] de "
+                        "eta_agg = 1 - E[S]/B; B varia com x, entao eta_agg nao e funcao "
+                        "so de E[S].",
                  "policy": "impressa com dagger; excluida de toda claim."},
                 {"cell": "['uniform']['normalized_violation']['eta_aggregated']",
                  "kind": "full-tautology",
@@ -283,12 +287,14 @@ def _main() -> int:
     ap.add_argument("--smoke", action="store_true", help="2 per cell, 2000 scenarios")
     ap.add_argument("--per-cell", type=int, default=30)
     args = ap.parse_args()
+    from experiments.solver import solver_name
+    suffix = "" if solver_name() == "cbc" else f"_{solver_name()}"
     if args.smoke:
         res = run_h4(per_cell=2, n_scenarios=2000)
-        out = RESULTS_DIR / "h4_head_to_head_smoke.json"
+        out = RESULTS_DIR / f"h4_head_to_head_smoke{suffix}.json"
     else:
         res = run_h4(per_cell=args.per_cell)
-        out = RESULTS_DIR / "h4_head_to_head.json"
+        out = RESULTS_DIR / f"h4_head_to_head{suffix}.json"
     RESULTS_DIR.mkdir(exist_ok=True)
     out.write_text(json.dumps(res, indent=2) + "\n")
 
@@ -302,8 +308,9 @@ def _main() -> int:
         print(f"  [{dname:<16}] " + "  ".join(row))
     print(f"  nonranking fractions: "
           f"{ {k: round(v, 2) for k, v in res['nonranking_fraction'].items() if v} }")
-    print(f"  redundancy decisions (sign test + Holm at 0.95): "
-          f"{ {k: v['non_redundant'] for k, v in res['redundancy_decisions'].items()} }")
+    print("  non-redundant at each threshold (sign test + Holm): " + str(
+        {k: [t for t, r in v["non_redundant_by_tau0"].items() if r]
+         for k, v in res["redundancy_decisions"].items()}))
     print(f"  wrote {out}")
     return 0
 

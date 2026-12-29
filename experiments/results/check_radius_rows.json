@@ -1,0 +1,50 @@
+{
+ "h1_cbc": {
+  "n_plans": 2871,
+  "n_with_tight_certain_row": 0,
+  "n_radius_changed": 0,
+  "max_change": 5.400124791776761e-13
+ },
+ "h1_sizes_cbc": {
+  "n_plans": 8822,
+  "n_with_tight_certain_row": 0,
+  "n_radius_changed": 0,
+  "max_change": 4.831690603168681e-13
+ },
+ "mixed_cbc": {
+  "n_plans": 7961,
+  "n_with_tight_certain_row": 0,
+  "n_radius_changed": 0,
+  "max_change": 3.126388037344441e-13
+ },
+ "h1_highs": {
+  "n_plans": 2871,
+  "n_with_tight_certain_row": 0,
+  "n_radius_changed": 0,
+  "max_change": 5.400124791776761e-13
+ },
+ "h1_sizes_highs": {
+  "n_plans": 8822,
+  "n_with_tight_certain_row": 0,
+  "n_radius_changed": 0,
+  "max_change": 4.831690603168681e-13
+ },
+ "mixed_highs": {
+  "n_plans": 7961,
+  "n_with_tight_certain_row": 0,
+  "n_radius_changed": 0,
+  "max_change": 3.126388037344441e-13
+ },
+ "microgrid_sites": {
+  "n_plans": 29340,
+  "n_with_tight_certain_row": 0,
+  "n_radius_changed": 0,
+  "max_change": 1.7763568394002505e-15
+ },
+ "microgrid_example": {
+  "n_plans": 12,
+  "n_with_tight_certain_row": 0,
+  "n_radius_changed": 0,
+  "max_change": 5.551115123125783e-17
+ }
+}

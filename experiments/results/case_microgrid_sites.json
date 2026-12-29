@@ -1,0 +1,6623 @@
+{
+ "config": {
+  "fit_years": [
+   2018,
+   2019,
+   2020
+  ],
+  "test_years": [
+   2021,
+   2022,
+   2023
+  ],
+  "demand_mw": 10.0,
+  "firm_mw": 3.0,
+  "n_plans": 21,
+  "min_pool": 5,
+  "windows": {
+   "summer_afternoon": [
+    [
+     6,
+     7,
+     8
+    ],
+    [
+     14,
+     15,
+     16,
+     17
+    ]
+   ],
+   "winter_evening": [
+    [
+     12,
+     1,
+     2
+    ],
+    [
+     17,
+     18,
+     19,
+     20
+    ]
+   ]
+  },
+  "tol": 1e-06,
+  "random_seed": 20261228,
+  "neighbour_seed": 20261229,
+  "quantiles": [
+   0.1,
+   0.9
+  ],
+  "slack": 1.25,
+  "wind_cost": 1.5
+ },
+ "sites": {
+  "n_instances": 48,
+  "n_used": 48,
+  "n_with_strongly_feasible": 0,
+  "eta_vs_brittleness": {
+   "tau_rate": {
+    "n": 48,
+    "mean_a": 0.7411285810584225,
+    "mean_b": 0.16833074048316687,
+    "diff": 0.5727978405752555,
+    "ci": [
+     0.370067707733446,
+     0.7908776026078895
+    ],
+    "wins": 43,
+    "ties": 0,
+    "losses": 5,
+    "verdict": "better"
+   },
+   "tau_shortfall": {
+    "n": 48,
+    "mean_a": 0.6246620821988468,
+    "mean_b": 0.3078722543036823,
+    "diff": 0.3167898278951646,
+    "ci": [
+     0.11980518686571948,
+     0.5265373888315951
+    ],
+    "wins": 37,
+    "ties": 0,
+    "losses": 11,
+    "verdict": "better"
+   },
+   "pick_rate": {
+    "n": 48,
+    "mean_a": 0.7977124604412685,
+    "mean_b": 0.8819368827393467,
+    "diff": 0.08422442229807804,
+    "ci": [
+     0.06417401434205693,
+     0.10665209631462322
+    ],
+    "wins": 48,
+    "ties": 0,
+    "losses": 0,
+    "verdict": "better"
+   },
+   "pick_shortfall": {
+    "n": 48,
+    "mean_a": 3.9924738625580787,
+    "mean_b": 4.509816277386072,
+    "diff": 0.5173424148279929,
+    "ci": [
+     0.3703278434362754,
+     0.6818101198875253
+    ],
+    "wins": 45,
+    "ties": 0,
+    "losses": 3,
+    "verdict": "better"
+   }
+  },
+  "eta_vs_model_mean": {
+   "tau_rate": {
+    "n": 48,
+    "mean_a": 0.7411285810584225,
+    "mean_b": 0.6911506067750225,
+    "diff": 0.04997797428339998,
+    "ci": [
+     0.03242072393015788,
+     0.0701489721745817
+    ],
+    "wins": 35,
+    "ties": 4,
+    "losses": 9,
+    "verdict": "better"
+   },
+   "tau_shortfall": {
+    "n": 48,
+    "mean_a": 0.6246620821988468,
+    "mean_b": 0.5644791483026776,
+    "diff": 0.06018293389616919,
+    "ci": [
+     0.03585645884227816,
+     0.08522120273399038
+    ],
+    "wins": 36,
+    "ties": 4,
+    "losses": 8,
+    "verdict": "better"
+   },
+   "pick_rate": {
+    "n": 48,
+    "mean_a": 0.7977124604412685,
+    "mean_b": 0.8011059670781893,
+    "diff": 0.0033935066369207337,
+    "ci": [
+     0.0020696943036164015,
+     0.004967257112184642
+    ],
+    "wins": 15,
+    "ties": 29,
+    "losses": 4,
+    "verdict": "better"
+   },
+   "pick_shortfall": {
+    "n": 48,
+    "mean_a": 3.9924738625580787,
+    "mean_b": 4.036868087451048,
+    "diff": 0.044394224892968744,
+    "ci": [
+     0.026587533846057578,
+     0.06463615622589067
+    ],
+    "wins": 19,
+    "ties": 29,
+    "losses": 0,
+    "verdict": "better"
+   }
+  },
+  "eta_vs_chance": {
+   "tau_rate": {
+    "n": 48,
+    "mean_a": 0.7411285810584225,
+    "mean_b": 0.8214271948359588,
+    "diff": -0.08029861377753639,
+    "ci": [
+     -0.19171267278675272,
+     0.030714603147529905
+    ],
+    "wins": 17,
+    "ties": 1,
+    "losses": 30,
+    "verdict": "no difference"
+   },
+   "tau_shortfall": {
+    "n": 48,
+    "mean_a": 0.6246620821988468,
+    "mean_b": 0.868267049245072,
+    "diff": -0.24360496704622522,
+    "ci": [
+     -0.3512994400584597,
+     -0.14798824962286503
+    ],
+    "wins": 6,
+    "ties": 0,
+    "losses": 42,
+    "verdict": "worse"
+   },
+   "pick_rate": {
+    "n": 48,
+    "mean_a": 0.7977124604412685,
+    "mean_b": 0.793767822396672,
+    "diff": -0.003944638044596538,
+    "ci": [
+     -0.010806785789350747,
+     0.0017428453625049798
+    ],
+    "wins": 11,
+    "ties": 16,
+    "losses": 21,
+    "verdict": "no difference"
+   },
+   "pick_shortfall": {
+    "n": 48,
+    "mean_a": 3.9924738625580787,
+    "mean_b": 3.930572424611245,
+    "diff": -0.06190143794683404,
+    "ci": [
+     -0.10923537992999569,
+     -0.02289695120094438
+    ],
+    "wins": 2,
+    "ties": 16,
+    "losses": 30,
+    "verdict": "worse"
+   }
+  },
+  "best_possible": {
+   "shortfall": 3.912119829930949,
+   "rate": 0.7904929570081857
+  },
+  "per_measure": {
+   "hardness_weighted": {
+    "median_tau_rate": 0.8073260073260073,
+    "median_tau_shortfall": 0.6684981684981686,
+    "mean_pick_rate": 0.7977124604412685,
+    "mean_pick_shortfall": 3.9924738625580787,
+    "n_cannot_rank": 0
+   },
+   "brittleness": {
+    "median_tau_rate": 0.1208791208791209,
+    "median_tau_shortfall": 0.282051282051282,
+    "mean_pick_rate": 0.8819368827393467,
+    "mean_pick_shortfall": 4.509816277386072,
+    "n_cannot_rank": 0
+   },
+   "hardness_aggregated": {
+    "median_tau_rate": 0.43809523809523815,
+    "median_tau_shortfall": 0.30769230769230765,
+    "mean_pick_rate": 0.817227373244319,
+    "mean_pick_shortfall": 4.207935623005209,
+    "n_cannot_rank": 0
+   },
+   "chance": {
+    "median_tau_rate": 0.8666666666666667,
+    "median_tau_shortfall": 0.8879120879120879,
+    "mean_pick_rate": 0.793767822396672,
+    "mean_pick_shortfall": 3.930572424611245,
+    "n_cannot_rank": 0
+   },
+   "rrf": {
+    "median_tau_rate": 0.33647857463951136,
+    "median_tau_shortfall": 0.13964415612388031,
+    "mean_pick_rate": 0.8365762931371892,
+    "mean_pick_shortfall": 4.4805889343950005,
+    "n_cannot_rank": 0
+   },
+   "gamma": {
+    "median_tau_rate": 0.31008614574975935,
+    "median_tau_shortfall": 0.10280950490399288,
+    "mean_pick_rate": 0.8460531079464125,
+    "mean_pick_shortfall": 4.583356066817937,
+    "n_cannot_rank": 0
+   },
+   "feasibility": {
+    "median_tau_rate": null,
+    "median_tau_shortfall": null,
+    "mean_pick_rate": 0.8501682356174826,
+    "mean_pick_shortfall": 4.578971796255686,
+    "n_cannot_rank": 48
+   },
+   "nvdic": {
+    "median_tau_rate": 0.539949390581077,
+    "median_tau_shortfall": 0.4139501365077678,
+    "mean_pick_rate": 0.8240074378635702,
+    "mean_pick_shortfall": 4.347047188666276,
+    "n_cannot_rank": 0
+   },
+   "mean_shortfall_model": {
+    "median_tau_rate": 0.7154761904761905,
+    "median_tau_shortfall": 0.6153846153846153,
+    "mean_pick_rate": 0.8011059670781893,
+    "mean_pick_shortfall": 4.036868087451048,
+    "n_cannot_rank": 0
+   }
+  }
+ },
+ "sensitivity": {
+  "P5-P95": {
+   "n_instances": 48,
+   "n_used": 48,
+   "n_with_strongly_feasible": 0,
+   "eta_vs_brittleness": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.632459703967057,
+     "mean_b": 0.1533166393516463,
+     "diff": 0.4791430646154106,
+     "ci": [
+      0.3226749332033963,
+      0.6457543305446527
+     ],
+     "wins": 41,
+     "ties": 1,
+     "losses": 6,
+     "verdict": "better"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.46374958102899283,
+     "mean_b": 0.4088100135586316,
+     "diff": 0.05493956747036131,
+     "ci": [
+      -0.1927218279387386,
+      0.32359812991590414
+     ],
+     "wins": 26,
+     "ties": 0,
+     "losses": 22,
+     "verdict": "no difference"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.8888765879405977,
+     "mean_b": 0.950529317658089,
+     "diff": 0.06165272971749133,
+     "ci": [
+      0.04564003893615212,
+      0.08025876030650538
+     ],
+     "wins": 46,
+     "ties": 0,
+     "losses": 2,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 4.93905725714233,
+     "mean_b": 5.351257854704539,
+     "diff": 0.41220059756220934,
+     "ci": [
+      0.20705803556811997,
+      0.6365225129019847
+     ],
+     "wins": 40,
+     "ties": 0,
+     "losses": 8,
+     "verdict": "better"
+    }
+   },
+   "eta_vs_model_mean": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.632459703967057,
+     "mean_b": 0.6262293058248941,
+     "diff": 0.0062303981421628395,
+     "ci": [
+      -0.007301032301032303,
+      0.017507997007077867
+     ],
+     "wins": 20,
+     "ties": 10,
+     "losses": 18,
+     "verdict": "no difference"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.46374958102899283,
+     "mean_b": 0.45354329766094476,
+     "diff": 0.010206283368048073,
+     "ci": [
+      -0.013808230658970952,
+      0.03137797867761102
+     ],
+     "wins": 21,
+     "ties": 9,
+     "losses": 18,
+     "verdict": "no difference"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.8888765879405977,
+     "mean_b": 0.8883030212806405,
+     "diff": -0.0005735666599570496,
+     "ci": [
+      -0.001561286560226566,
+      0.00020906569904532453
+     ],
+     "wins": 5,
+     "ties": 36,
+     "losses": 7,
+     "verdict": "no difference"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 4.93905725714233,
+     "mean_b": 4.935730639382819,
+     "diff": -0.003326617759510514,
+     "ci": [
+      -0.024316852373701833,
+      0.011810605291360047
+     ],
+     "wins": 8,
+     "ties": 36,
+     "losses": 4,
+     "verdict": "no difference"
+    }
+   },
+   "eta_vs_chance": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.632459703967057,
+     "mean_b": 0.5681242667630049,
+     "diff": 0.064335437204052,
+     "ci": [
+      -0.05864787386526518,
+      0.18634681323691055
+     ],
+     "wins": 26,
+     "ties": 3,
+     "losses": 19,
+     "verdict": "no difference"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.46374958102899283,
+     "mean_b": 0.7797196651285861,
+     "diff": -0.31597008409959343,
+     "ci": [
+      -0.513539192832397,
+      -0.11592528998778999
+     ],
+     "wins": 12,
+     "ties": 0,
+     "losses": 36,
+     "verdict": "worse"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.8888765879405977,
+     "mean_b": 0.8935717410874039,
+     "diff": 0.004695153146806223,
+     "ci": [
+      -0.005862656573055219,
+      0.015978935737965376
+     ],
+     "wins": 27,
+     "ties": 1,
+     "losses": 20,
+     "verdict": "no difference"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 4.93905725714233,
+     "mean_b": 4.820284216733956,
+     "diff": -0.11877304040837271,
+     "ci": [
+      -0.24520300612553567,
+      0.0038808939855558403
+     ],
+     "wins": 13,
+     "ties": 1,
+     "losses": 34,
+     "verdict": "no difference"
+    }
+   },
+   "best_possible": {
+    "shortfall": 4.751400017414261,
+    "rate": 0.8773687712470926
+   },
+   "per_measure": {
+    "hardness_weighted": {
+     "median_tau_rate": 0.7161172161172161,
+     "median_tau_shortfall": 0.5047619047619049,
+     "mean_pick_rate": 0.8888765879405977,
+     "mean_pick_shortfall": 4.93905725714233,
+     "n_cannot_rank": 0
+    },
+    "brittleness": {
+     "median_tau_rate": 0.15384615384615385,
+     "median_tau_shortfall": 0.430952380952381,
+     "mean_pick_rate": 0.950529317658089,
+     "mean_pick_shortfall": 5.351257854704539,
+     "n_cannot_rank": 0
+    },
+    "hardness_aggregated": {
+     "median_tau_rate": 0.4908424908424908,
+     "median_tau_shortfall": 0.30000000000000004,
+     "mean_pick_rate": 0.8968077466619699,
+     "mean_pick_shortfall": 5.092330434985248,
+     "n_cannot_rank": 0
+    },
+    "chance": {
+     "median_tau_rate": 0.6417582417582417,
+     "median_tau_shortfall": 0.8263736263736264,
+     "mean_pick_rate": 0.8935717410874039,
+     "mean_pick_shortfall": 4.820284216733956,
+     "n_cannot_rank": 0
+    },
+    "rrf": {
+     "median_tau_rate": 0.3514025126387079,
+     "median_tau_shortfall": 0.10819281685365761,
+     "mean_pick_rate": 0.9079233832640007,
+     "mean_pick_shortfall": 5.333536407010288,
+     "n_cannot_rank": 0
+    },
+    "gamma": {
+     "median_tau_rate": 0.3267686915507325,
+     "median_tau_shortfall": 0.07728058346689828,
+     "mean_pick_rate": 0.9172354107957595,
+     "mean_pick_shortfall": 5.4908497764077255,
+     "n_cannot_rank": 0
+    },
+    "feasibility": {
+     "median_tau_rate": null,
+     "median_tau_shortfall": null,
+     "mean_pick_rate": 0.920195883838935,
+     "mean_pick_shortfall": 5.502673710410623,
+     "n_cannot_rank": 48
+    },
+    "nvdic": {
+     "median_tau_rate": 0.50086549312103,
+     "median_tau_shortfall": 0.2862249044398435,
+     "mean_pick_rate": 0.9043215706888171,
+     "mean_pick_shortfall": 5.329630323009864,
+     "n_cannot_rank": 0
+    },
+    "mean_shortfall_model": {
+     "median_tau_rate": 0.7217194570135748,
+     "median_tau_shortfall": 0.5047619047619049,
+     "mean_pick_rate": 0.8883030212806405,
+     "mean_pick_shortfall": 4.935730639382819,
+     "n_cannot_rank": 0
+    }
+   }
+  },
+  "P25-P75": {
+   "n_instances": 48,
+   "n_used": 48,
+   "n_with_strongly_feasible": 0,
+   "eta_vs_brittleness": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.6570020622344255,
+     "mean_b": 0.6085523653522188,
+     "diff": 0.04844969688220669,
+     "ci": [
+      -0.04420839336262044,
+      0.1684696523316535
+     ],
+     "wins": 20,
+     "ties": 4,
+     "losses": 24,
+     "verdict": "no difference"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.5998279498279498,
+     "mean_b": 0.6572772579682746,
+     "diff": -0.05744930814032487,
+     "ci": [
+      -0.14724920363490335,
+      0.09930631371146437
+     ],
+     "wins": 15,
+     "ties": 2,
+     "losses": 31,
+     "verdict": "no difference"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.640513784750179,
+     "mean_b": 0.6431107399912047,
+     "diff": 0.002596955241025709,
+     "ci": [
+      -0.008269194939362783,
+      0.020996566081856176
+     ],
+     "wins": 16,
+     "ties": 4,
+     "losses": 28,
+     "verdict": "no difference"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 2.9277206313958466,
+     "mean_b": 2.9267007264710663,
+     "diff": -0.0010199049247808234,
+     "ci": [
+      -0.07606287182549315,
+      0.1292659284653313
+     ],
+     "wins": 14,
+     "ties": 4,
+     "losses": 30,
+     "verdict": "no difference"
+    }
+   },
+   "eta_vs_model_mean": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.6570020622344255,
+     "mean_b": 0.5360091206019612,
+     "diff": 0.12099294163246432,
+     "ci": [
+      0.10611944077106399,
+      0.1355127821127818
+     ],
+     "wins": 48,
+     "ties": 0,
+     "losses": 0,
+     "verdict": "better"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.5998279498279498,
+     "mean_b": 0.47547498797498794,
+     "diff": 0.12435296185296185,
+     "ci": [
+      0.10797379757408827,
+      0.14013334759572432
+     ],
+     "wins": 48,
+     "ties": 0,
+     "losses": 0,
+     "verdict": "better"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.640513784750179,
+     "mean_b": 0.6523336855877617,
+     "diff": 0.011819900837582754,
+     "ci": [
+      0.006570308880628809,
+      0.017146112357459834
+     ],
+     "wins": 21,
+     "ties": 25,
+     "losses": 2,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 2.9277206313958466,
+     "mean_b": 3.018248360954349,
+     "diff": 0.09052772955850175,
+     "ci": [
+      0.051237375918029265,
+      0.1269067894985139
+     ],
+     "wins": 23,
+     "ties": 25,
+     "losses": 0,
+     "verdict": "better"
+    }
+   },
+   "eta_vs_chance": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.6570020622344255,
+     "mean_b": 0.5041855256969344,
+     "diff": 0.1528165365374911,
+     "ci": [
+      0.10211939523574444,
+      0.2036401581142433
+     ],
+     "wins": 43,
+     "ties": 1,
+     "losses": 4,
+     "verdict": "better"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.5998279498279498,
+     "mean_b": 0.4436304436304435,
+     "diff": 0.15619750619750616,
+     "ci": [
+      0.10361065701974792,
+      0.2089001028733171
+     ],
+     "wins": 43,
+     "ties": 1,
+     "losses": 4,
+     "verdict": "better"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.640513784750179,
+     "mean_b": 0.6631828598866076,
+     "diff": 0.022669075136428695,
+     "ci": [
+      0.014912451016034436,
+      0.030150697154093898
+     ],
+     "wins": 37,
+     "ties": 11,
+     "losses": 0,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 2.9277206313958466,
+     "mean_b": 3.0731321921324493,
+     "diff": 0.1454115607366032,
+     "ci": [
+      0.09312357438524506,
+      0.1924269183089965
+     ],
+     "wins": 37,
+     "ties": 11,
+     "losses": 0,
+     "verdict": "better"
+    }
+   },
+   "best_possible": {
+    "shortfall": 2.8226285921348846,
+    "rate": 0.6234970302994721
+   },
+   "per_measure": {
+    "hardness_weighted": {
+     "median_tau_rate": 0.6363636363636364,
+     "median_tau_shortfall": 0.5827505827505827,
+     "mean_pick_rate": 0.640513784750179,
+     "mean_pick_shortfall": 2.9277206313958466,
+     "n_cannot_rank": 0
+    },
+    "brittleness": {
+     "median_tau_rate": 0.6555555555555554,
+     "median_tau_shortfall": 0.7135198135198135,
+     "mean_pick_rate": 0.6431107399912047,
+     "mean_pick_shortfall": 2.9267007264710663,
+     "n_cannot_rank": 0
+    },
+    "hardness_aggregated": {
+     "median_tau_rate": 0.2808080808080808,
+     "median_tau_shortfall": 0.2,
+     "mean_pick_rate": 0.6841260455806047,
+     "mean_pick_shortfall": 3.30534760418942,
+     "n_cannot_rank": 0
+    },
+    "chance": {
+     "median_tau_rate": 0.4773756936495025,
+     "median_tau_shortfall": 0.4358974358974358,
+     "mean_pick_rate": 0.6631828598866076,
+     "mean_pick_shortfall": 3.0731321921324493,
+     "n_cannot_rank": 0
+    },
+    "rrf": {
+     "median_tau_rate": 0.19909981619038125,
+     "median_tau_shortfall": 0.0975111906333415,
+     "mean_pick_rate": 0.6920491667505368,
+     "mean_pick_shortfall": 3.3711718476773385,
+     "n_cannot_rank": 0
+    },
+    "gamma": {
+     "median_tau_rate": 0.1806911683813957,
+     "median_tau_shortfall": 0.08583489344244885,
+     "mean_pick_rate": 0.6998052116881374,
+     "mean_pick_shortfall": 3.4221309836352103,
+     "n_cannot_rank": 0
+    },
+    "feasibility": {
+     "median_tau_rate": null,
+     "median_tau_shortfall": null,
+     "mean_pick_rate": 0.6886832331227003,
+     "mean_pick_shortfall": 3.2876281285796147,
+     "n_cannot_rank": 48
+    },
+    "nvdic": {
+     "median_tau_rate": 0.5427204202399745,
+     "median_tau_shortfall": 0.44829252206469516,
+     "mean_pick_rate": 0.6617585926666779,
+     "mean_pick_shortfall": 3.088498557977878,
+     "n_cannot_rank": 0
+    },
+    "mean_shortfall_model": {
+     "median_tau_rate": 0.5128205128205127,
+     "median_tau_shortfall": 0.45454545454545453,
+     "mean_pick_rate": 0.6523336855877617,
+     "mean_pick_shortfall": 3.018248360954349,
+     "n_cannot_rank": 0
+    }
+   }
+  },
+  "slack 1.0": {
+   "n_instances": 48,
+   "n_used": 48,
+   "n_with_strongly_feasible": 0,
+   "eta_vs_brittleness": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.6539516039516039,
+     "mean_b": 0.31300036650819535,
+     "diff": 0.3409512374434085,
+     "ci": [
+      0.10405285803691906,
+      0.5878015240134827
+     ],
+     "wins": 35,
+     "ties": 0,
+     "losses": 13,
+     "verdict": "better"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.5530788655788655,
+     "mean_b": 0.5613459950202501,
+     "diff": -0.008267129441384469,
+     "ci": [
+      -0.22383162123360723,
+      0.22207204254533078
+     ],
+     "wins": 27,
+     "ties": 1,
+     "losses": 20,
+     "verdict": "no difference"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.8739830750134191,
+     "mean_b": 0.9108055794435578,
+     "diff": 0.03682250443013861,
+     "ci": [
+      0.023544476847853435,
+      0.0516144635275424
+     ],
+     "wins": 43,
+     "ties": 0,
+     "losses": 5,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 4.7435362793367615,
+     "mean_b": 4.912969891568358,
+     "diff": 0.16943361223159725,
+     "ci": [
+      0.037186841134814665,
+      0.30542809564480977
+     ],
+     "wins": 38,
+     "ties": 0,
+     "losses": 10,
+     "verdict": "better"
+    }
+   },
+   "eta_vs_model_mean": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.6539516039516039,
+     "mean_b": 0.6225663225663225,
+     "diff": 0.03138528138528139,
+     "ci": [
+      0.010005033445377239,
+      0.055340328406817775
+     ],
+     "wins": 26,
+     "ties": 7,
+     "losses": 15,
+     "verdict": "better"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.5530788655788655,
+     "mean_b": 0.49699975949975944,
+     "diff": 0.05607910607910608,
+     "ci": [
+      0.01278763165555619,
+      0.09779048822702524
+     ],
+     "wins": 32,
+     "ties": 4,
+     "losses": 12,
+     "verdict": "better"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.8739830750134191,
+     "mean_b": 0.8749954745090802,
+     "diff": 0.0010123994956611204,
+     "ci": [
+      7.588247322547006e-05,
+      0.0019268936488557827
+     ],
+     "wins": 12,
+     "ties": 27,
+     "losses": 9,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 4.7435362793367615,
+     "mean_b": 4.7769298170165335,
+     "diff": 0.03339353767977226,
+     "ci": [
+      0.007007631421549742,
+      0.05531526773894136
+     ],
+     "wins": 19,
+     "ties": 27,
+     "losses": 2,
+     "verdict": "better"
+    }
+   },
+   "eta_vs_chance": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.6539516039516039,
+     "mean_b": 0.5280923350478818,
+     "diff": 0.12585926890372215,
+     "ci": [
+      -0.07056196041733409,
+      0.34125393653965086
+     ],
+     "wins": 30,
+     "ties": 1,
+     "losses": 17,
+     "verdict": "no difference"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.5530788655788655,
+     "mean_b": 0.7599141089727026,
+     "diff": -0.20683524339383708,
+     "ci": [
+      -0.3734719392903444,
+      -0.024270415574763407
+     ],
+     "wins": 12,
+     "ties": 0,
+     "losses": 36,
+     "verdict": "worse"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.8739830750134191,
+     "mean_b": 0.8835473942957147,
+     "diff": 0.00956431928229559,
+     "ci": [
+      0.0015242058751579544,
+      0.019688969677252255
+     ],
+     "wins": 30,
+     "ties": 1,
+     "losses": 17,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 4.7435362793367615,
+     "mean_b": 4.700367736467083,
+     "diff": -0.043168542869678556,
+     "ci": [
+      -0.125398112319694,
+      0.04464649532287889
+     ],
+     "wins": 17,
+     "ties": 1,
+     "losses": 30,
+     "verdict": "no difference"
+    }
+   },
+   "best_possible": {
+    "shortfall": 4.634113423094994,
+    "rate": 0.8677265051887636
+   },
+   "per_measure": {
+    "hardness_weighted": {
+     "median_tau_rate": 0.8065268065268064,
+     "median_tau_shortfall": 0.603030303030303,
+     "mean_pick_rate": 0.8739830750134191,
+     "mean_pick_shortfall": 4.7435362793367615,
+     "n_cannot_rank": 0
+    },
+    "brittleness": {
+     "median_tau_rate": 0.2959595959595959,
+     "median_tau_shortfall": 0.5895104895104895,
+     "mean_pick_rate": 0.9108055794435578,
+     "mean_pick_shortfall": 4.912969891568358,
+     "n_cannot_rank": 0
+    },
+    "hardness_aggregated": {
+     "median_tau_rate": 0.3797979797979798,
+     "median_tau_shortfall": 0.16363636363636364,
+     "mean_pick_rate": 0.8873441239208714,
+     "mean_pick_shortfall": 4.969436075879256,
+     "n_cannot_rank": 0
+    },
+    "chance": {
+     "median_tau_rate": 0.5363636363636364,
+     "median_tau_shortfall": 0.7861471861471863,
+     "mean_pick_rate": 0.8835473942957147,
+     "mean_pick_shortfall": 4.700367736467083,
+     "n_cannot_rank": 0
+    },
+    "rrf": {
+     "median_tau_rate": null,
+     "median_tau_shortfall": null,
+     "mean_pick_rate": 0.9029954439565168,
+     "mean_pick_shortfall": 5.251985400788828,
+     "n_cannot_rank": 48
+    },
+    "gamma": {
+     "median_tau_rate": null,
+     "median_tau_shortfall": null,
+     "mean_pick_rate": 0.9029954439565168,
+     "mean_pick_shortfall": 5.251985400788828,
+     "n_cannot_rank": 48
+    },
+    "feasibility": {
+     "median_tau_rate": null,
+     "median_tau_shortfall": null,
+     "mean_pick_rate": 0.9029954439565168,
+     "mean_pick_shortfall": 5.251985400788828,
+     "n_cannot_rank": 48
+    },
+    "nvdic": {
+     "median_tau_rate": 0.2485958485958486,
+     "median_tau_shortfall": 0.02393162393162393,
+     "mean_pick_rate": 0.9082226247987117,
+     "mean_pick_shortfall": 5.341162060598851,
+     "n_cannot_rank": 0
+    },
+    "mean_shortfall_model": {
+     "median_tau_rate": 0.7179487179487178,
+     "median_tau_shortfall": 0.5131313131313131,
+     "mean_pick_rate": 0.8749954745090802,
+     "mean_pick_shortfall": 4.7769298170165335,
+     "n_cannot_rank": 0
+    }
+   }
+  },
+  "slack 1.5": {
+   "n_instances": 48,
+   "n_used": 48,
+   "n_with_strongly_feasible": 0,
+   "eta_vs_brittleness": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.755770416820892,
+     "mean_b": 0.09047840581508648,
+     "diff": 0.6652920110058055,
+     "ci": [
+      0.509591939596819,
+      0.8317702579302151
+     ],
+     "wins": 44,
+     "ties": 0,
+     "losses": 4,
+     "verdict": "better"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.6584662069956188,
+     "mean_b": 0.2015485988508319,
+     "diff": 0.45691760814478694,
+     "ci": [
+      0.29919563195887244,
+      0.6230239191148795
+     ],
+     "wins": 43,
+     "ties": 0,
+     "losses": 5,
+     "verdict": "better"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.7268651138117285,
+     "mean_b": 0.8402947877591075,
+     "diff": 0.11342967394737918,
+     "ci": [
+      0.09378615581957497,
+      0.13405228693761942
+     ],
+     "wins": 47,
+     "ties": 0,
+     "losses": 1,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 3.4750717911132925,
+     "mean_b": 4.153605656678293,
+     "diff": 0.678533865565,
+     "ci": [
+      0.5407476655650699,
+      0.8484386863220706
+     ],
+     "wins": 46,
+     "ties": 0,
+     "losses": 2,
+     "verdict": "better"
+    }
+   },
+   "eta_vs_model_mean": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.755770416820892,
+     "mean_b": 0.7005048910276251,
+     "diff": 0.05526552579326669,
+     "ci": [
+      0.042497493209102205,
+      0.06887696551719871
+     ],
+     "wins": 42,
+     "ties": 4,
+     "losses": 2,
+     "verdict": "better"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.6584662069956188,
+     "mean_b": 0.5971586284086284,
+     "diff": 0.06130757858699035,
+     "ci": [
+      0.04641010689990281,
+      0.07692590078909735
+     ],
+     "wins": 43,
+     "ties": 4,
+     "losses": 1,
+     "verdict": "better"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.7268651138117285,
+     "mean_b": 0.7315675182277688,
+     "diff": 0.004702404416040432,
+     "ci": [
+      0.002007074720157561,
+      0.007091136248178802
+     ],
+     "wins": 18,
+     "ties": 25,
+     "losses": 5,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 3.4750717911132925,
+     "mean_b": 3.5197690028140465,
+     "diff": 0.04469721170075431,
+     "ci": [
+      0.028552420014676234,
+      0.059613313193031446
+     ],
+     "wins": 22,
+     "ties": 25,
+     "losses": 1,
+     "verdict": "better"
+    }
+   },
+   "eta_vs_chance": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.755770416820892,
+     "mean_b": 0.7988160579182232,
+     "diff": -0.043045641097331167,
+     "ci": [
+      -0.09823803312691759,
+      0.01670497760548871
+     ],
+     "wins": 14,
+     "ties": 4,
+     "losses": 30,
+     "verdict": "no difference"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.6584662069956188,
+     "mean_b": 0.7446880227253686,
+     "diff": -0.08622181572974989,
+     "ci": [
+      -0.14766137725388007,
+      -0.023171298849791404
+     ],
+     "wins": 9,
+     "ties": 1,
+     "losses": 38,
+     "verdict": "worse"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.7268651138117285,
+     "mean_b": 0.727821110663804,
+     "diff": 0.0009559968520754964,
+     "ci": [
+      -0.003786921482674304,
+      0.006502009183414817
+     ],
+     "wins": 14,
+     "ties": 24,
+     "losses": 10,
+     "verdict": "no difference"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 3.4750717911132925,
+     "mean_b": 3.486191157602485,
+     "diff": 0.011119366489192234,
+     "ci": [
+      -0.020047158027630012,
+      0.04551204448797146
+     ],
+     "wins": 16,
+     "ties": 24,
+     "losses": 8,
+     "verdict": "no difference"
+    }
+   },
+   "best_possible": {
+    "shortfall": 3.3983210382318902,
+    "rate": 0.7172230224827786
+   },
+   "per_measure": {
+    "hardness_weighted": {
+     "median_tau_rate": 0.8021978021978022,
+     "median_tau_shortfall": 0.6910364145658263,
+     "mean_pick_rate": 0.7268651138117285,
+     "mean_pick_shortfall": 3.4750717911132925,
+     "n_cannot_rank": 0
+    },
+    "brittleness": {
+     "median_tau_rate": 0.08333333333333334,
+     "median_tau_shortfall": 0.19519061940531712,
+     "mean_pick_rate": 0.8402947877591075,
+     "mean_pick_shortfall": 4.153605656678293,
+     "n_cannot_rank": 0
+    },
+    "hardness_aggregated": {
+     "median_tau_rate": 0.4789107950872657,
+     "median_tau_shortfall": 0.3626373626373627,
+     "mean_pick_rate": 0.7571116779332171,
+     "mean_pick_shortfall": 3.714356072352942,
+     "n_cannot_rank": 0
+    },
+    "chance": {
+     "median_tau_rate": 0.8461538461538461,
+     "median_tau_shortfall": 0.7362637362637363,
+     "mean_pick_rate": 0.727821110663804,
+     "mean_pick_shortfall": 3.486191157602485,
+     "n_cannot_rank": 0
+    },
+    "rrf": {
+     "median_tau_rate": 0.5008198089967836,
+     "median_tau_shortfall": 0.37003633990178664,
+     "mean_pick_rate": 0.7673063683966271,
+     "mean_pick_shortfall": 3.8587759643923145,
+     "n_cannot_rank": 0
+    },
+    "gamma": {
+     "median_tau_rate": 0.45978394546464263,
+     "median_tau_shortfall": 0.343222463802344,
+     "mean_pick_rate": 0.7946229479781715,
+     "mean_pick_shortfall": 4.059194249584459,
+     "n_cannot_rank": 0
+    },
+    "feasibility": {
+     "median_tau_rate": null,
+     "median_tau_shortfall": null,
+     "mean_pick_rate": 0.7997993410257175,
+     "mean_pick_shortfall": 4.116484781896848,
+     "n_cannot_rank": 48
+    },
+    "nvdic": {
+     "median_tau_rate": 0.6103936659713507,
+     "median_tau_shortfall": 0.5516495890826678,
+     "mean_pick_rate": 0.7618712884170603,
+     "mean_pick_shortfall": 3.8132927215629464,
+     "n_cannot_rank": 0
+    },
+    "mean_shortfall_model": {
+     "median_tau_rate": 0.7431318681318682,
+     "median_tau_shortfall": 0.6190476190476191,
+     "mean_pick_rate": 0.7315675182277688,
+     "mean_pick_shortfall": 3.5197690028140465,
+     "n_cannot_rank": 0
+    }
+   }
+  },
+  "slack 2.0": {
+   "n_instances": 48,
+   "n_used": 48,
+   "n_with_strongly_feasible": 0,
+   "eta_vs_brittleness": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.7584502628339712,
+     "mean_b": 0.07691512339574563,
+     "diff": 0.6815351394382255,
+     "ci": [
+      0.594175640119529,
+      0.7725385165510334
+     ],
+     "wins": 48,
+     "ties": 0,
+     "losses": 0,
+     "verdict": "better"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.7016837948629745,
+     "mean_b": 0.14170755819164318,
+     "diff": 0.5599762366713312,
+     "ci": [
+      0.47017559765724626,
+      0.6627330305362646
+     ],
+     "wins": 48,
+     "ties": 0,
+     "losses": 0,
+     "verdict": "better"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.6155603501297191,
+     "mean_b": 0.7254697052048479,
+     "diff": 0.10990935507512882,
+     "ci": [
+      0.0856585755092189,
+      0.14103646262228012
+     ],
+     "wins": 46,
+     "ties": 0,
+     "losses": 2,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 2.805491451344414,
+     "mean_b": 3.4210271732893447,
+     "diff": 0.6155357219449304,
+     "ci": [
+      0.4486749784432599,
+      0.8538677154953652
+     ],
+     "wins": 46,
+     "ties": 0,
+     "losses": 2,
+     "verdict": "better"
+    }
+   },
+   "eta_vs_model_mean": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.7584502628339712,
+     "mean_b": 0.7072859895195259,
+     "diff": 0.05116427331444514,
+     "ci": [
+      0.043010165805061874,
+      0.06075709901077548
+     ],
+     "wins": 43,
+     "ties": 5,
+     "losses": 0,
+     "verdict": "better"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.7016837948629745,
+     "mean_b": 0.6512150986125443,
+     "diff": 0.05046869625042999,
+     "ci": [
+      0.0427269471851824,
+      0.0597825701918194
+     ],
+     "wins": 43,
+     "ties": 5,
+     "losses": 0,
+     "verdict": "better"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.6155603501297191,
+     "mean_b": 0.6249388796631776,
+     "diff": 0.009378529533458574,
+     "ci": [
+      0.006412836934519447,
+      0.012841251538582555
+     ],
+     "wins": 24,
+     "ties": 24,
+     "losses": 0,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 2.805491451344414,
+     "mean_b": 2.8623669324408,
+     "diff": 0.056875481096386536,
+     "ci": [
+      0.03927502432331674,
+      0.07665445072688423
+     ],
+     "wins": 23,
+     "ties": 24,
+     "losses": 1,
+     "verdict": "better"
+    }
+   },
+   "eta_vs_chance": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.7584502628339712,
+     "mean_b": 0.6346979178443991,
+     "diff": 0.12375234498957209,
+     "ci": [
+      0.09479473543877082,
+      0.16362356743112613
+     ],
+     "wins": 45,
+     "ties": 1,
+     "losses": 2,
+     "verdict": "better"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.7016837948629745,
+     "mean_b": 0.6013902277534897,
+     "diff": 0.10029356710948471,
+     "ci": [
+      0.07131267154856634,
+      0.13872850951974988
+     ],
+     "wins": 40,
+     "ties": 2,
+     "losses": 6,
+     "verdict": "better"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.6155603501297191,
+     "mean_b": 0.6482760500536768,
+     "diff": 0.032715699923957765,
+     "ci": [
+      0.025060877147759238,
+      0.041163447368505114
+     ],
+     "wins": 41,
+     "ties": 6,
+     "losses": 1,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 2.805491451344414,
+     "mean_b": 3.001230653750954,
+     "diff": 0.19573920240653972,
+     "ci": [
+      0.15502858702668623,
+      0.23822140068077222
+     ],
+     "wins": 41,
+     "ties": 6,
+     "losses": 1,
+     "verdict": "better"
+    }
+   },
+   "best_possible": {
+    "shortfall": 2.732740205066232,
+    "rate": 0.6020586265991232
+   },
+   "per_measure": {
+    "hardness_weighted": {
+     "median_tau_rate": 0.7833333333333333,
+     "median_tau_shortfall": 0.7269607843137256,
+     "mean_pick_rate": 0.6155603501297191,
+     "mean_pick_shortfall": 2.805491451344414,
+     "n_cannot_rank": 0
+    },
+    "brittleness": {
+     "median_tau_rate": 0.04959888832441452,
+     "median_tau_shortfall": 0.11609194000697265,
+     "mean_pick_rate": 0.7254697052048479,
+     "mean_pick_shortfall": 3.4210271732893447,
+     "n_cannot_rank": 0
+    },
+    "hardness_aggregated": {
+     "median_tau_rate": 0.5267002859918859,
+     "median_tau_shortfall": 0.465359477124183,
+     "mean_pick_rate": 0.6621799481962336,
+     "mean_pick_shortfall": 3.092174138263213,
+     "n_cannot_rank": 0
+    },
+    "chance": {
+     "median_tau_rate": 0.6558823529411765,
+     "median_tau_shortfall": 0.5941176470588234,
+     "mean_pick_rate": 0.6482760500536768,
+     "mean_pick_shortfall": 3.001230653750954,
+     "n_cannot_rank": 0
+    },
+    "rrf": {
+     "median_tau_rate": 0.612553812155612,
+     "median_tau_shortfall": 0.5581259707545974,
+     "mean_pick_rate": 0.6593700551585704,
+     "mean_pick_shortfall": 3.1069991724630968,
+     "n_cannot_rank": 0
+    },
+    "gamma": {
+     "median_tau_rate": 0.5326272546118823,
+     "median_tau_shortfall": 0.4738401658186955,
+     "mean_pick_rate": 0.7128604317632851,
+     "mean_pick_shortfall": 3.4623826448657646,
+     "n_cannot_rank": 0
+    },
+    "feasibility": {
+     "median_tau_rate": null,
+     "median_tau_shortfall": null,
+     "mean_pick_rate": 0.7143392681760078,
+     "mean_pick_shortfall": 3.500905947531402,
+     "n_cannot_rank": 48
+    },
+    "nvdic": {
+     "median_tau_rate": 0.5981958110482899,
+     "median_tau_shortfall": 0.5507050706154002,
+     "mean_pick_rate": 0.6709499444474849,
+     "mean_pick_shortfall": 3.2164415397833124,
+     "n_cannot_rank": 0
+    },
+    "mean_shortfall_model": {
+     "median_tau_rate": 0.7352941176470588,
+     "median_tau_shortfall": 0.676470588235294,
+     "mean_pick_rate": 0.6249388796631776,
+     "mean_pick_shortfall": 2.8623669324408,
+     "n_cannot_rank": 0
+    }
+   }
+  },
+  "wind cost 1.1": {
+   "n_instances": 48,
+   "n_used": 48,
+   "n_with_strongly_feasible": 0,
+   "eta_vs_brittleness": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.6845374600889306,
+     "mean_b": 0.19022988786122985,
+     "diff": 0.49430757222770083,
+     "ci": [
+      0.29682109023176484,
+      0.7007489931252145
+     ],
+     "wins": 41,
+     "ties": 0,
+     "losses": 7,
+     "verdict": "better"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.5780945157783393,
+     "mean_b": 0.3623302822208127,
+     "diff": 0.21576423355752664,
+     "ci": [
+      -0.017221415700818067,
+      0.45778318687109376
+     ],
+     "wins": 35,
+     "ties": 0,
+     "losses": 13,
+     "verdict": "no difference"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.8131927670424046,
+     "mean_b": 0.8965368433203986,
+     "diff": 0.08334407627799396,
+     "ci": [
+      0.060492557910009945,
+      0.10851253683295316
+     ],
+     "wins": 45,
+     "ties": 0,
+     "losses": 3,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 4.1506392830591246,
+     "mean_b": 4.696072611547861,
+     "diff": 0.5454333284887368,
+     "ci": [
+      0.36293182149006475,
+      0.7395885931366841
+     ],
+     "wins": 44,
+     "ties": 0,
+     "losses": 4,
+     "verdict": "better"
+    }
+   },
+   "eta_vs_model_mean": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.6845374600889306,
+     "mean_b": 0.647392293164352,
+     "diff": 0.03714516692457869,
+     "ci": [
+      0.016094681915760342,
+      0.05765466053879676
+     ],
+     "wins": 30,
+     "ties": 2,
+     "losses": 16,
+     "verdict": "better"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.5780945157783393,
+     "mean_b": 0.5355922059966177,
+     "diff": 0.04250230978172154,
+     "ci": [
+      0.007173186454068789,
+      0.07478111465154962
+     ],
+     "wins": 33,
+     "ties": 2,
+     "losses": 13,
+     "verdict": "better"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.8131927670424046,
+     "mean_b": 0.8155393301854089,
+     "diff": 0.0023465631430041206,
+     "ci": [
+      0.0006306990757105775,
+      0.004455333404622928
+     ],
+     "wins": 13,
+     "ties": 31,
+     "losses": 4,
+     "verdict": "better"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 4.1506392830591246,
+     "mean_b": 4.173292416539188,
+     "diff": 0.02265313348006386,
+     "ci": [
+      0.004029663805222328,
+      0.040162850443501846
+     ],
+     "wins": 15,
+     "ties": 31,
+     "losses": 2,
+     "verdict": "better"
+    }
+   },
+   "eta_vs_chance": {
+    "tau_rate": {
+     "n": 48,
+     "mean_a": 0.6845374600889306,
+     "mean_b": 0.7450247355384647,
+     "diff": -0.06048727544953413,
+     "ci": [
+      -0.16385600626761765,
+      0.04078424140838638
+     ],
+     "wins": 22,
+     "ties": 1,
+     "losses": 25,
+     "verdict": "no difference"
+    },
+    "tau_shortfall": {
+     "n": 48,
+     "mean_a": 0.5780945157783393,
+     "mean_b": 0.8586941336486488,
+     "diff": -0.28059961787030946,
+     "ci": [
+      -0.4241366424159159,
+      -0.14878170498968815
+     ],
+     "wins": 4,
+     "ties": 0,
+     "losses": 44,
+     "verdict": "worse"
+    },
+    "pick_rate": {
+     "n": 48,
+     "mean_a": 0.8131927670424046,
+     "mean_b": 0.8103692451131689,
+     "diff": -0.0028235219292360053,
+     "ci": [
+      -0.00913898843217318,
+      0.0028124107609407206
+     ],
+     "wins": 18,
+     "ties": 8,
+     "losses": 22,
+     "verdict": "no difference"
+    },
+    "pick_shortfall": {
+     "n": 48,
+     "mean_a": 4.1506392830591246,
+     "mean_b": 4.0707610764081705,
+     "diff": -0.0798782066509545,
+     "ci": [
+      -0.14366963941771485,
+      -0.020609821088422135
+     ],
+     "wins": 5,
+     "ties": 8,
+     "losses": 35,
+     "verdict": "worse"
+    }
+   },
+   "best_possible": {
+    "shortfall": 4.047119610856069,
+    "rate": 0.8042442639839417
+   },
+   "per_measure": {
+    "hardness_weighted": {
+     "median_tau_rate": 0.7637362637362637,
+     "median_tau_shortfall": 0.6371794871794871,
+     "mean_pick_rate": 0.8131927670424046,
+     "mean_pick_shortfall": 4.1506392830591246,
+     "n_cannot_rank": 0
+    },
+    "brittleness": {
+     "median_tau_rate": 0.14358974358974358,
+     "median_tau_shortfall": 0.30714285714285716,
+     "mean_pick_rate": 0.8965368433203986,
+     "mean_pick_shortfall": 4.696072611547861,
+     "n_cannot_rank": 0
+    },
+    "hardness_aggregated": {
+     "median_tau_rate": 0.423076923076923,
+     "median_tau_shortfall": 0.2886446886446886,
+     "mean_pick_rate": 0.8308318988051306,
+     "mean_pick_shortfall": 4.360091383197939,
+     "n_cannot_rank": 0
+    },
+    "chance": {
+     "median_tau_rate": 0.8138528138528138,
+     "median_tau_shortfall": 0.8937728937728937,
+     "mean_pick_rate": 0.8103692451131689,
+     "mean_pick_shortfall": 4.0707610764081705,
+     "n_cannot_rank": 0
+    },
+    "rrf": {
+     "median_tau_rate": 0.3801265575362389,
+     "median_tau_shortfall": 0.19167441157049844,
+     "mean_pick_rate": 0.8356602568941224,
+     "mean_pick_shortfall": 4.46600791708347,
+     "n_cannot_rank": 0
+    },
+    "gamma": {
+     "median_tau_rate": 0.3528293423706507,
+     "median_tau_shortfall": 0.16742114662937008,
+     "mean_pick_rate": 0.8484367836095456,
+     "mean_pick_shortfall": 4.607392352819461,
+     "n_cannot_rank": 0
+    },
+    "feasibility": {
+     "median_tau_rate": null,
+     "median_tau_shortfall": null,
+     "mean_pick_rate": 0.8589718645487454,
+     "mean_pick_shortfall": 4.713083878429588,
+     "n_cannot_rank": 48
+    },
+    "nvdic": {
+     "median_tau_rate": 0.5240673202649252,
+     "median_tau_shortfall": 0.38723938511043143,
+     "mean_pick_rate": 0.8337139520810167,
+     "mean_pick_shortfall": 4.467369421915485,
+     "n_cannot_rank": 0
+    },
+    "mean_shortfall_model": {
+     "median_tau_rate": 0.6961038961038961,
+     "median_tau_shortfall": 0.5828754578754579,
+     "mean_pick_rate": 0.8155393301854089,
+     "mean_pick_shortfall": 4.173292416539188,
+     "n_cannot_rank": 0
+    }
+   }
+  }
+ },
+ "random": {
+  "n_instances": 1000,
+  "n_used": 1000,
+  "n_with_strongly_feasible": 328,
+  "eta_vs_brittleness": {
+   "tau_rate": {
+    "n": 980,
+    "mean_a": 0.9216465320120827,
+    "mean_b": 0.7602667369661681,
+    "diff": 0.1613797950459147,
+    "ci": [
+     0.13859896267034336,
+     0.1846007681914781
+    ],
+    "wins": 442,
+    "ties": 379,
+    "losses": 159,
+    "verdict": "better"
+   },
+   "tau_shortfall": {
+    "n": 980,
+    "mean_a": 0.9201705263701423,
+    "mean_b": 0.7949384755896325,
+    "diff": 0.1252320507805099,
+    "ci": [
+     0.10504835220406526,
+     0.14617521421788912
+    ],
+    "wins": 383,
+    "ties": 381,
+    "losses": 216,
+    "verdict": "better"
+   },
+   "pick_rate": {
+    "n": 1000,
+    "mean_a": 0.16435134616409805,
+    "mean_b": 0.19832045574903218,
+    "diff": 0.03396910958493411,
+    "ci": [
+     0.028190503021184733,
+     0.039830531511460265
+    ],
+    "wins": 368,
+    "ties": 498,
+    "losses": 134,
+    "verdict": "better"
+   },
+   "pick_shortfall": {
+    "n": 1000,
+    "mean_a": 0.2462105049923835,
+    "mean_b": 0.3418464903046849,
+    "diff": 0.09563598531230139,
+    "ci": [
+     0.07783731338470809,
+     0.11436008938011964
+    ],
+    "wins": 373,
+    "ties": 499,
+    "losses": 128,
+    "verdict": "better"
+   }
+  },
+  "eta_vs_model_mean": {
+   "tau_rate": {
+    "n": 980,
+    "mean_a": 0.9216465320120827,
+    "mean_b": 0.9045595869011734,
+    "diff": 0.017086945110909343,
+    "ci": [
+     0.009977284671521118,
+     0.024579907540546522
+    ],
+    "wins": 360,
+    "ties": 388,
+    "losses": 232,
+    "verdict": "better"
+   },
+   "tau_shortfall": {
+    "n": 980,
+    "mean_a": 0.9201705263701423,
+    "mean_b": 1.0,
+    "diff": -0.07982947362985769,
+    "ci": [
+     -0.08709102450605326,
+     -0.07292690890670524
+    ],
+    "wins": 0,
+    "ties": 370,
+    "losses": 610,
+    "verdict": "worse"
+   },
+   "pick_rate": {
+    "n": 1000,
+    "mean_a": 0.16435134616409805,
+    "mean_b": 0.16389720707978522,
+    "diff": -0.00045413908431282956,
+    "ci": [
+     -0.0014226552483777178,
+     0.0004615088569020901
+    ],
+    "wins": 293,
+    "ties": 557,
+    "losses": 150,
+    "verdict": "no difference"
+   },
+   "pick_shortfall": {
+    "n": 1000,
+    "mean_a": 0.2462105049923835,
+    "mean_b": 0.2374212534049716,
+    "diff": -0.008789251587411904,
+    "ci": [
+     -0.010408926191056175,
+     -0.007321193103215082
+    ],
+    "wins": 1,
+    "ties": 594,
+    "losses": 405,
+    "verdict": "worse"
+   }
+  },
+  "eta_vs_chance": {
+   "tau_rate": {
+    "n": 968,
+    "mean_a": 0.9206850466749636,
+    "mean_b": 0.7820465978561024,
+    "diff": 0.1386384488188613,
+    "ci": [
+     0.12196094280014515,
+     0.15547912210775708
+    ],
+    "wins": 703,
+    "ties": 114,
+    "losses": 151,
+    "verdict": "better"
+   },
+   "tau_shortfall": {
+    "n": 968,
+    "mean_a": 0.9197087682303154,
+    "mean_b": 0.8671047863240777,
+    "diff": 0.0526039819062377,
+    "ci": [
+     0.038823137418768035,
+     0.06694558995728943
+    ],
+    "wins": 508,
+    "ties": 124,
+    "losses": 336,
+    "verdict": "better"
+   },
+   "pick_rate": {
+    "n": 1000,
+    "mean_a": 0.16435134616409805,
+    "mean_b": 0.1803529013804059,
+    "diff": 0.016001555216307844,
+    "ci": [
+     0.01280867314952802,
+     0.019381844363033984
+    ],
+    "wins": 676,
+    "ties": 215,
+    "losses": 109,
+    "verdict": "better"
+   },
+   "pick_shortfall": {
+    "n": 1000,
+    "mean_a": 0.2462105049923835,
+    "mean_b": 0.25454967351398383,
+    "diff": 0.008339168521600274,
+    "ci": [
+     0.0036412170095696176,
+     0.013772298349947629
+    ],
+    "wins": 539,
+    "ties": 216,
+    "losses": 245,
+    "verdict": "better"
+   }
+  },
+  "best_possible": {
+   "shortfall": 0.2374212456026321,
+   "rate": 0.15869153160506272
+  },
+  "per_measure": {
+   "hardness_weighted": {
+    "median_tau_rate": 0.9883040935672514,
+    "median_tau_shortfall": 0.9701426024955435,
+    "mean_pick_rate": 0.16435134616409805,
+    "mean_pick_shortfall": 0.2462105049923835,
+    "n_cannot_rank": 20
+   },
+   "brittleness": {
+    "median_tau_rate": 0.9904761904761906,
+    "median_tau_shortfall": 0.980672268907563,
+    "mean_pick_rate": 0.19832045574903218,
+    "mean_pick_shortfall": 0.3418464903046849,
+    "n_cannot_rank": 20
+   },
+   "hardness_aggregated": {
+    "median_tau_rate": 0.9741075917546506,
+    "median_tau_shortfall": 0.964382238018507,
+    "mean_pick_rate": 0.17104518501068985,
+    "mean_pick_shortfall": 0.2476977124261815,
+    "n_cannot_rank": 20
+   },
+   "chance": {
+    "median_tau_rate": 0.8944271909999159,
+    "median_tau_shortfall": 0.9333333333333335,
+    "mean_pick_rate": 0.1803529013804059,
+    "mean_pick_shortfall": 0.25454967351398383,
+    "n_cannot_rank": 32
+   },
+   "rrf": {
+    "median_tau_rate": 0.8864052604279183,
+    "median_tau_shortfall": 0.8591246929842246,
+    "mean_pick_rate": 0.17734012664381832,
+    "mean_pick_shortfall": 0.2986535856385442,
+    "n_cannot_rank": 3
+   },
+   "gamma": {
+    "median_tau_rate": 0.9309493362512627,
+    "median_tau_shortfall": 0.8970838927557798,
+    "mean_pick_rate": 0.16994169229583475,
+    "mean_pick_shortfall": 0.2706808727454802,
+    "n_cannot_rank": 23
+   },
+   "feasibility": {
+    "median_tau_rate": 0.7135945405048215,
+    "median_tau_shortfall": 0.6813851438692469,
+    "mean_pick_rate": 0.28618891748683734,
+    "mean_pick_shortfall": 0.5687204272193804,
+    "n_cannot_rank": 692
+   },
+   "nvdic": {
+    "median_tau_rate": 0.7429320641539521,
+    "median_tau_shortfall": 0.7367388706141537,
+    "mean_pick_rate": 0.24609072816406852,
+    "mean_pick_shortfall": 0.39654473732725154,
+    "n_cannot_rank": 381
+   },
+   "mean_shortfall_model": {
+    "median_tau_rate": 0.987420882906575,
+    "median_tau_shortfall": 1.0,
+    "mean_pick_rate": 0.16389720707978522,
+    "mean_pick_shortfall": 0.2374212534049716,
+    "n_cannot_rank": 20
+   }
+  }
+ },
+ "old_instance_neighbours": {
+  "original": {
+   "eta_right": true,
+   "brittleness_right": false
+  },
+  "n_drawn": 1000,
+  "n_used": 989,
+  "counts": {
+   "eta_right_brittleness_wrong": 450,
+   "both_right": 153,
+   "both_wrong": 377,
+   "eta_wrong_brittleness_right": 9
+  },
+  "fractions": {
+   "eta_right_brittleness_wrong": 0.455005055611729,
+   "both_right": 0.15470171890798787,
+   "both_wrong": 0.38119312436804853,
+   "eta_wrong_brittleness_right": 0.00910010111223458
+  }
+ },
+ "per_site": {
+  "ME": {
+   "division": "New England",
+   "cf": [
+    [
+     [
+      0.0887,
+      0.4954
+     ],
+     [
+      0.0,
+      0.0682
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.2822
+     ]
+    ]
+   ],
+   "budget": 115.73566916582882,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 4.250706415439202,
+    "best_rate": 0.8222163513150832,
+    "hardness_weighted": {
+     "tau_rate": 0.8717948717948716,
+     "tau_shortfall": 0.6153846153846153,
+     "pick_rate": 0.8222163513150832,
+     "pick_shortfall": 4.31647226650459,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.025641025641025637,
+     "tau_shortfall": 0.282051282051282,
+     "pick_rate": 0.9075038580246914,
+     "pick_shortfall": 4.817808375766638,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.46153846153846145,
+     "tau_shortfall": 0.2051282051282051,
+     "pick_rate": 0.8316072866344605,
+     "pick_shortfall": 4.464148991911747,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.769230769230769,
+     "tau_shortfall": 0.9230769230769229,
+     "pick_rate": 0.8247609702093398,
+     "pick_shortfall": 4.253459112780016,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.35228193837119165,
+     "tau_shortfall": 0.03202563076101742,
+     "pick_rate": 0.8441274154589372,
+     "pick_shortfall": 4.721921092513451,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.3202563076101742,
+     "tau_shortfall": 0.0,
+     "pick_rate": 0.8441274154589372,
+     "pick_shortfall": 4.721921092513451,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8671386617944589,
+     "pick_shortfall": 4.825132334349151,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.5766967882001441,
+     "tau_shortfall": 0.3295410218286538,
+     "pick_rate": 0.8418265230810521,
+     "pick_shortfall": 4.583675292396729,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.769230769230769,
+     "tau_shortfall": 0.5128205128205127,
+     "pick_rate": 0.8222163513150832,
+     "pick_shortfall": 4.31647226650459,
+     "n_tied": 1
+    }
+   }
+  },
+  "NH": {
+   "division": "New England",
+   "cf": [
+    [
+     [
+      0.0889,
+      0.5003
+     ],
+     [
+      0.0,
+      0.0797
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0043,
+      0.2991
+     ]
+    ]
+   ],
+   "budget": 108.43083374687119,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 4.1253308002384665,
+    "best_rate": 0.8389375335480408,
+    "hardness_weighted": {
+     "tau_rate": 0.9230769230769229,
+     "tau_shortfall": 0.7179487179487178,
+     "pick_rate": 0.8410326086956521,
+     "pick_shortfall": 4.160367011868381,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": -0.12820512820512817,
+     "tau_shortfall": 0.17948717948717946,
+     "pick_rate": 0.919957729468599,
+     "pick_shortfall": 4.871923996055218,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.6153846153846153,
+     "tau_shortfall": 0.30769230769230765,
+     "pick_rate": 0.8389375335480408,
+     "pick_shortfall": 4.273504792631369,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.7179487179487178,
+     "tau_shortfall": 0.9743589743589742,
+     "pick_rate": 0.8501149020397208,
+     "pick_shortfall": 4.1253308002384665,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.5444357229372961,
+     "tau_shortfall": 0.1601281538050871,
+     "pick_rate": 0.8541792471819645,
+     "pick_shortfall": 4.5038854711516985,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.5444357229372961,
+     "tau_shortfall": 0.1601281538050871,
+     "pick_rate": 0.8541792471819645,
+     "pick_shortfall": 4.5038854711516985,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.884312807093604,
+     "pick_shortfall": 4.71562666999851,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.6865437954763621,
+     "tau_shortfall": 0.43938802910487174,
+     "pick_rate": 0.8554772208803005,
+     "pick_shortfall": 4.4019383834660655,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8717948717948716,
+     "tau_shortfall": 0.6153846153846153,
+     "pick_rate": 0.8410326086956521,
+     "pick_shortfall": 4.160367011868381,
+     "n_tied": 1
+    }
+   }
+  },
+  "VT": {
+   "division": "New England",
+   "cf": [
+    [
+     [
+      0.1035,
+      0.5151
+     ],
+     [
+      0.0,
+      0.0841
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.2947
+     ]
+    ]
+   ],
+   "budget": 109.28581101664864,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 4.347685245264769,
+    "best_rate": 0.8378858024691358,
+    "hardness_weighted": {
+     "tau_rate": 0.7435897435897434,
+     "tau_shortfall": 0.5384615384615383,
+     "pick_rate": 0.8406258387010199,
+     "pick_shortfall": 4.447218148795365,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.10256410256410255,
+     "tau_shortfall": 0.30769230769230765,
+     "pick_rate": 0.9255099302200751,
+     "pick_shortfall": 4.918440464003006,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.30769230769230765,
+     "tau_shortfall": 0.10256410256410255,
+     "pick_rate": 0.8691139962426194,
+     "pick_shortfall": 4.8854511861544765,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8974358974358972,
+     "tau_shortfall": 0.846153846153846,
+     "pick_rate": 0.8378858024691358,
+     "pick_shortfall": 4.365634866559977,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.10482848367219182,
+     "tau_shortfall": -0.13977131156292244,
+     "pick_rate": 0.8691139962426194,
+     "pick_shortfall": 4.8854511861544765,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.03494282789073061,
+     "tau_shortfall": -0.20965696734438363,
+     "pick_rate": 0.9059782608695652,
+     "pick_shortfall": 5.356296705625619,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8857746629712209,
+     "pick_shortfall": 4.960090253971679,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.4003203845127178,
+     "tau_shortfall": 0.18681617943926832,
+     "pick_rate": 0.8668228747316158,
+     "pick_shortfall": 4.824310885316288,
+     "n_tied": 4
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.6153846153846153,
+     "tau_shortfall": 0.4102564102564102,
+     "pick_rate": 0.8515734031132582,
+     "pick_shortfall": 4.608277500689693,
+     "n_tied": 1
+    }
+   }
+  },
+  "MA": {
+   "division": "New England",
+   "cf": [
+    [
+     [
+      0.0964,
+      0.4981
+     ],
+     [
+      0.0,
+      0.1078
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0118,
+      0.3722
+     ]
+    ]
+   ],
+   "budget": 89.52996884725312,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 4.368207289850264,
+    "best_rate": 0.8622307769726248,
+    "hardness_weighted": {
+     "tau_rate": 0.846153846153846,
+     "tau_shortfall": 0.6923076923076922,
+     "pick_rate": 0.8676949141170156,
+     "pick_shortfall": 4.422668643637223,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.07692307692307691,
+     "tau_shortfall": 0.23076923076923073,
+     "pick_rate": 0.9257237989801396,
+     "pick_shortfall": 4.997319984975574,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.5384615384615383,
+     "tau_shortfall": 0.3846153846153845,
+     "pick_rate": 0.8708803005904455,
+     "pick_shortfall": 4.559640375741897,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.9487179487179485,
+     "tau_shortfall": 0.8974358974358972,
+     "pick_rate": 0.8622307769726248,
+     "pick_shortfall": 4.368207289850264,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.4542567625794978,
+     "tau_shortfall": 0.24459979523511421,
+     "pick_rate": 0.8708803005904455,
+     "pick_shortfall": 4.559640375741897,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.41931393468876726,
+     "tau_shortfall": 0.20965696734438363,
+     "pick_rate": 0.8936367753623189,
+     "pick_shortfall": 4.824832801427306,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.9011465042941494,
+     "pick_shortfall": 4.928982563221454,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.6405126152203485,
+     "tau_shortfall": 0.4803844614152614,
+     "pick_rate": 0.8736106917606011,
+     "pick_shortfall": 4.5438372776641724,
+     "n_tied": 4
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8205128205128204,
+     "tau_shortfall": 0.6666666666666665,
+     "pick_rate": 0.8676949141170156,
+     "pick_shortfall": 4.422668643637223,
+     "n_tied": 1
+    }
+   }
+  },
+  "RI": {
+   "division": "New England",
+   "cf": [
+    [
+     [
+      0.0995,
+      0.5236
+     ],
+     [
+      0.0,
+      0.1213
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0121,
+      0.3741
+     ]
+    ]
+   ],
+   "budget": 87.23724648826277,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 4.274301881040124,
+    "best_rate": 0.8547504025764896,
+    "hardness_weighted": {
+     "tau_rate": 0.9340659340659341,
+     "tau_shortfall": 0.7582417582417583,
+     "pick_rate": 0.8547504025764896,
+     "pick_shortfall": 4.302529952497097,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.1208791208791209,
+     "tau_shortfall": 0.2967032967032967,
+     "pick_rate": 0.9361941425120772,
+     "pick_shortfall": 4.9920025139264945,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.6043956043956044,
+     "tau_shortfall": 0.42857142857142855,
+     "pick_rate": 0.8588466183574879,
+     "pick_shortfall": 4.413395081230767,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.9120879120879122,
+     "tau_shortfall": 0.9120879120879122,
+     "pick_rate": 0.8547504025764896,
+     "pick_shortfall": 4.302529952497097,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.46645730520854495,
+     "tau_shortfall": 0.24029618753167462,
+     "pick_rate": 0.8731884057971014,
+     "pick_shortfall": 4.647716068406867,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.46645730520854495,
+     "tau_shortfall": 0.24029618753167462,
+     "pick_rate": 0.8731884057971014,
+     "pick_shortfall": 4.647716068406867,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8996757821486083,
+     "pick_shortfall": 5.025039527890436,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": 0.6639137299238815,
+     "tau_shortfall": 0.5008471997671388,
+     "pick_rate": 0.8705575684380031,
+     "pick_shortfall": 4.543005387638931,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8461538461538461,
+     "tau_shortfall": 0.6703296703296704,
+     "pick_rate": 0.8547504025764896,
+     "pick_shortfall": 4.302529952497097,
+     "n_tied": 1
+    }
+   }
+  },
+  "CT": {
+   "division": "New England",
+   "cf": [
+    [
+     [
+      0.1009,
+      0.5041
+     ],
+     [
+      0.0,
+      0.0934
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0065,
+      0.2875
+     ]
+    ]
+   ],
+   "budget": 109.01909232363917,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 4.04529570532873,
+    "best_rate": 0.8228210547504026,
+    "hardness_weighted": {
+     "tau_rate": 0.9743589743589742,
+     "tau_shortfall": 0.7179487179487178,
+     "pick_rate": 0.8228210547504026,
+     "pick_shortfall": 4.061048544288511,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": -0.17948717948717946,
+     "tau_shortfall": 0.07692307692307691,
+     "pick_rate": 0.9317934782608696,
+     "pick_shortfall": 4.842489136843667,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.564102564102564,
+     "tau_shortfall": 0.30769230769230765,
+     "pick_rate": 0.8404396470746108,
+     "pick_shortfall": 4.3560717087118,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8717948717948716,
+     "tau_shortfall": 0.8717948717948716,
+     "pick_rate": 0.8228210547504026,
+     "pick_shortfall": 4.061048544288511,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.41931393468876726,
+     "tau_shortfall": 0.10482848367219182,
+     "pick_rate": 0.8404396470746108,
+     "pick_shortfall": 4.3560717087118,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.38437110679803665,
+     "tau_shortfall": 0.06988565578146122,
+     "pick_rate": 0.8738434312936124,
+     "pick_shortfall": 4.743621719103581,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.87572044417606,
+     "pick_shortfall": 4.607589469591376,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.6672006408545297,
+     "tau_shortfall": 0.4003203845127178,
+     "pick_rate": 0.8416186510332797,
+     "pick_shortfall": 4.327838635802946,
+     "n_tied": 4
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8717948717948716,
+     "tau_shortfall": 0.6153846153846153,
+     "pick_rate": 0.8293704710144927,
+     "pick_shortfall": 4.150612571107892,
+     "n_tied": 1
+    }
+   }
+  },
+  "NY": {
+   "division": "Middle Atlantic",
+   "cf": [
+    [
+     [
+      0.1059,
+      0.5189
+     ],
+     [
+      0.0,
+      0.0852
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0084,
+      0.3581
+     ]
+    ]
+   ],
+   "budget": 93.12999201746419,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 4.41208998221414,
+    "best_rate": 0.8627449006977993,
+    "hardness_weighted": {
+     "tau_rate": 0.8974358974358972,
+     "tau_shortfall": 0.7435897435897434,
+     "pick_rate": 0.8637530193236714,
+     "pick_shortfall": 4.41453183451448,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.07692307692307691,
+     "tau_shortfall": 0.282051282051282,
+     "pick_rate": 0.9207427536231885,
+     "pick_shortfall": 4.972416464036544,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.5128205128205127,
+     "tau_shortfall": 0.30769230769230765,
+     "pick_rate": 0.8731733091787439,
+     "pick_shortfall": 4.640048703616569,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8974358974358972,
+     "tau_shortfall": 0.8974358974358972,
+     "pick_rate": 0.8637530193236714,
+     "pick_shortfall": 4.41453183451448,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.4542567625794978,
+     "tau_shortfall": 0.17471413945365302,
+     "pick_rate": 0.8731733091787439,
+     "pick_shortfall": 4.640048703616569,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.41931393468876726,
+     "tau_shortfall": 0.13977131156292244,
+     "pick_rate": 0.8863979468599034,
+     "pick_shortfall": 4.92084711024317,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8987996252941906,
+     "pick_shortfall": 5.013700364687443,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.6405126152203485,
+     "tau_shortfall": 0.45369643578108027,
+     "pick_rate": 0.8715172940150295,
+     "pick_shortfall": 4.61477774924797,
+     "n_tied": 4
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8205128205128204,
+     "tau_shortfall": 0.6153846153846153,
+     "pick_rate": 0.8627449006977993,
+     "pick_shortfall": 4.4836833486176575,
+     "n_tied": 1
+    }
+   }
+  },
+  "NJ": {
+   "division": "Middle Atlantic",
+   "cf": [
+    [
+     [
+      0.1061,
+      0.5222
+     ],
+     [
+      0.0,
+      0.169
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.01,
+      0.5349
+     ]
+    ]
+   ],
+   "budget": 67.38950804310156,
+   "result": {
+    "n_plans": 15,
+    "strongly_feasible": false,
+    "best_shortfall": 3.8522319155207088,
+    "best_rate": 0.8041037640901771,
+    "hardness_weighted": {
+     "tau_rate": 0.9428571428571428,
+     "tau_shortfall": 0.8285714285714286,
+     "pick_rate": 0.8041037640901771,
+     "pick_shortfall": 3.8522319155207088,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.08571428571428572,
+     "tau_shortfall": 0.23809523809523814,
+     "pick_rate": 0.9212962962962963,
+     "pick_shortfall": 4.780951435433254,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.6761904761904762,
+     "tau_shortfall": 0.5238095238095238,
+     "pick_rate": 0.8061485171765969,
+     "pick_shortfall": 3.9098783976766116,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.7523809523809525,
+     "tau_shortfall": 0.9047619047619049,
+     "pick_rate": 0.8141975308641975,
+     "pick_shortfall": 3.8570348427772667,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.6047431568147636,
+     "tau_shortfall": 0.4787549991450211,
+     "pick_rate": 0.8061485171765969,
+     "pick_shortfall": 3.9098783976766116,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.5543478937468665,
+     "tau_shortfall": 0.4283597360771242,
+     "pick_rate": 0.8243055555555555,
+     "pick_shortfall": 4.05416040152274,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8645212135444623,
+     "pick_shortfall": 4.553067283561268,
+     "n_tied": 15
+    },
+    "nvdic": {
+     "tau_rate": 0.730914214509768,
+     "tau_shortfall": 0.5907388856996755,
+     "pick_rate": 0.8215780998389693,
+     "pick_shortfall": 3.9988280851372933,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8857142857142857,
+     "tau_shortfall": 0.7714285714285715,
+     "pick_rate": 0.8061485171765969,
+     "pick_shortfall": 3.9098783976766116,
+     "n_tied": 1
+    }
+   }
+  },
+  "PA": {
+   "division": "Middle Atlantic",
+   "cf": [
+    [
+     [
+      0.1154,
+      0.5386
+     ],
+     [
+      0.0,
+      0.0728
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0065,
+      0.3008
+     ]
+    ]
+   ],
+   "budget": 105.84069995054088,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 3.3639047806046127,
+    "best_rate": 0.7642923040794418,
+    "hardness_weighted": {
+     "tau_rate": 0.9487179487179485,
+     "tau_shortfall": 0.8717948717948716,
+     "pick_rate": 0.7662037037037037,
+     "pick_shortfall": 3.3656526370047986,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": -0.025641025641025637,
+     "tau_shortfall": 0.05128205128205127,
+     "pick_rate": 0.8609182098765432,
+     "pick_shortfall": 4.050785276560054,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.5384615384615383,
+     "tau_shortfall": 0.46153846153846145,
+     "pick_rate": 0.7732135668276972,
+     "pick_shortfall": 3.450484826652883,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8717948717948716,
+     "tau_shortfall": 0.8974358974358972,
+     "pick_rate": 0.7662037037037037,
+     "pick_shortfall": 3.3656526370047986,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.4483588306542439,
+     "tau_shortfall": 0.35228193837119165,
+     "pick_rate": 0.7817783816425121,
+     "pick_shortfall": 3.6488013487909035,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.4163331998932265,
+     "tau_shortfall": 0.3202563076101742,
+     "pick_rate": 0.7817783816425121,
+     "pick_shortfall": 3.6488013487909035,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8260493440067714,
+     "pick_shortfall": 3.9633893132026676,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.6865437954763621,
+     "tau_shortfall": 0.6041585400191986,
+     "pick_rate": 0.7835287506709607,
+     "pick_shortfall": 3.5737419897991067,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8205128205128204,
+     "tau_shortfall": 0.7435897435897434,
+     "pick_rate": 0.7732135668276972,
+     "pick_shortfall": 3.450484826652883,
+     "n_tied": 1
+    }
+   }
+  },
+  "OH": {
+   "division": "East North Central",
+   "cf": [
+    [
+     [
+      0.1603,
+      0.5685
+     ],
+     [
+      0.0,
+      0.2585
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0076
+     ],
+     [
+      0.0144,
+      0.809
+     ]
+    ]
+   ],
+   "budget": 48.17851363019209,
+   "result": {
+    "n_plans": 15,
+    "strongly_feasible": false,
+    "best_shortfall": 3.80040954478335,
+    "best_rate": 0.7956974637681159,
+    "hardness_weighted": {
+     "tau_rate": 0.7904761904761906,
+     "tau_shortfall": 0.7904761904761906,
+     "pick_rate": 0.7956974637681159,
+     "pick_shortfall": 3.80040954478335,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.4285714285714286,
+     "tau_shortfall": 0.4285714285714286,
+     "pick_rate": 0.8851986044015029,
+     "pick_shortfall": 4.479493832671394,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.4476190476190477,
+     "tau_shortfall": 0.4476190476190477,
+     "pick_rate": 0.8262957930756843,
+     "pick_shortfall": 3.9963478005314315,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 1.0,
+     "tau_shortfall": 0.961904761904762,
+     "pick_rate": 0.7956974637681159,
+     "pick_shortfall": 3.80040954478335,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.4535573676110727,
+     "tau_shortfall": 0.4535573676110727,
+     "pick_rate": 0.8262957930756843,
+     "pick_shortfall": 3.9963478005314315,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.4283597360771242,
+     "tau_shortfall": 0.4283597360771242,
+     "pick_rate": 0.8262957930756843,
+     "pick_shortfall": 3.9963478005314315,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8629966228305599,
+     "pick_shortfall": 4.568822822613458,
+     "n_tied": 15
+    },
+    "nvdic": {
+     "tau_rate": 0.5306637447810645,
+     "tau_shortfall": 0.5306637447810645,
+     "pick_rate": 0.8192396336553947,
+     "pick_shortfall": 3.940380128429176,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.7142857142857143,
+     "tau_shortfall": 0.7142857142857143,
+     "pick_rate": 0.809050422705314,
+     "pick_shortfall": 3.858410189495526,
+     "n_tied": 1
+    }
+   }
+  },
+  "IN": {
+   "division": "East North Central",
+   "cf": [
+    [
+     [
+      0.0969,
+      0.5118
+     ],
+     [
+      0.0,
+      0.2897
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0213,
+      0.9778
+     ]
+    ]
+   ],
+   "budget": 46.68730226780067,
+   "result": {
+    "n_plans": 16,
+    "strongly_feasible": false,
+    "best_shortfall": 4.319974380404174,
+    "best_rate": 0.8248037439613526,
+    "hardness_weighted": {
+     "tau_rate": 0.6833333333333333,
+     "tau_shortfall": 0.6833333333333333,
+     "pick_rate": 0.8345679012345679,
+     "pick_shortfall": 4.336531904948624,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.3666666666666667,
+     "tau_shortfall": 0.3666666666666667,
+     "pick_rate": 0.9174508521202361,
+     "pick_shortfall": 5.149140754223311,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.5499999999999999,
+     "tau_shortfall": 0.5499999999999999,
+     "pick_rate": 0.8423762077294686,
+     "pick_shortfall": 4.404147536791411,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.7333333333333334,
+     "tau_shortfall": 0.8666666666666667,
+     "pick_rate": 0.8345679012345679,
+     "pick_shortfall": 4.336531904948624,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.554815746730852,
+     "tau_shortfall": 0.6453979094624196,
+     "pick_rate": 0.8345679012345679,
+     "pick_shortfall": 4.336531904948624,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.4868791246821762,
+     "tau_shortfall": 0.5774612874137439,
+     "pick_rate": 0.8423762077294686,
+     "pick_shortfall": 4.404147536791411,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8720928525899088,
+     "pick_shortfall": 4.947115128428695,
+     "n_tied": 16
+    },
+    "nvdic": {
+     "tau_rate": 0.7137183894183612,
+     "tau_shortfall": 0.6789028582272216,
+     "pick_rate": 0.8377326556629093,
+     "pick_shortfall": 4.38951336823154,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.6666666666666667,
+     "tau_shortfall": 0.7,
+     "pick_rate": 0.8345679012345679,
+     "pick_shortfall": 4.336531904948624,
+     "n_tied": 1
+    }
+   }
+  },
+  "IL": {
+   "division": "East North Central",
+   "cf": [
+    [
+     [
+      0.1189,
+      0.541
+     ],
+     [
+      0.0,
+      0.3025
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0231,
+      0.9874
+     ]
+    ]
+   ],
+   "budget": 44.561356560710664,
+   "result": {
+    "n_plans": 16,
+    "strongly_feasible": false,
+    "best_shortfall": 4.013198866923758,
+    "best_rate": 0.8076229535695115,
+    "hardness_weighted": {
+     "tau_rate": 0.6333333333333333,
+     "tau_shortfall": 0.6666666666666667,
+     "pick_rate": 0.8125410963499732,
+     "pick_shortfall": 4.034853824411777,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.41666666666666663,
+     "tau_shortfall": 0.38333333333333336,
+     "pick_rate": 0.9103764090177133,
+     "pick_shortfall": 4.894681995738438,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.4666666666666666,
+     "tau_shortfall": 0.5,
+     "pick_rate": 0.8243290391841116,
+     "pick_shortfall": 4.120573955229189,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8166666666666667,
+     "tau_shortfall": 0.8499999999999999,
+     "pick_rate": 0.8125410963499732,
+     "pick_shortfall": 4.034853824411777,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.5375872022286244,
+     "tau_shortfall": 0.5797509043642028,
+     "pick_rate": 0.8125410963499732,
+     "pick_shortfall": 4.034853824411777,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.4954235000930461,
+     "tau_shortfall": 0.5375872022286244,
+     "pick_rate": 0.8243290391841116,
+     "pick_shortfall": 4.120573955229189,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8694450734702094,
+     "pick_shortfall": 4.746597895743466,
+     "n_tied": 16
+    },
+    "nvdic": {
+     "tau_rate": 0.5790660241435862,
+     "tau_shortfall": 0.5968834402710812,
+     "pick_rate": 0.8322802044193952,
+     "pick_shortfall": 4.174615504824385,
+     "n_tied": 6
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.65,
+     "tau_shortfall": 0.6833333333333333,
+     "pick_rate": 0.8125410963499732,
+     "pick_shortfall": 4.034853824411777,
+     "n_tied": 1
+    }
+   }
+  },
+  "MI": {
+   "division": "East North Central",
+   "cf": [
+    [
+     [
+      0.0988,
+      0.5015
+     ],
+     [
+      0.0,
+      0.3936
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0125,
+      0.9766
+     ]
+    ]
+   ],
+   "budget": 44.093903337497636,
+   "result": {
+    "n_plans": 16,
+    "strongly_feasible": false,
+    "best_shortfall": 4.371982192801718,
+    "best_rate": 0.8341049382716049,
+    "hardness_weighted": {
+     "tau_rate": 0.7333333333333334,
+     "tau_shortfall": 0.6,
+     "pick_rate": 0.8500805152979066,
+     "pick_shortfall": 4.4442998700080505,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.06666666666666667,
+     "tau_shortfall": 0.3,
+     "pick_rate": 0.9262278582930756,
+     "pick_shortfall": 5.3339951349118815,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.6166666666666666,
+     "tau_shortfall": 0.45,
+     "pick_rate": 0.8500805152979066,
+     "pick_shortfall": 4.4442998700080505,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.65,
+     "tau_shortfall": 0.8833333333333333,
+     "pick_rate": 0.8398148148148148,
+     "pick_shortfall": 4.381691360171142,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.5776938278449569,
+     "tau_shortfall": 0.5577733510227171,
+     "pick_rate": 0.8500805152979066,
+     "pick_shortfall": 4.4442998700080505,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.5378528742004771,
+     "tau_shortfall": 0.5179323973782373,
+     "pick_rate": 0.8500805152979066,
+     "pick_shortfall": 4.4442998700080505,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8762118181360709,
+     "pick_shortfall": 4.967526991379215,
+     "n_tied": 16
+    },
+    "nvdic": {
+     "tau_rate": 0.7064517492894148,
+     "tau_shortfall": 0.5229577884350213,
+     "pick_rate": 0.8557007706464229,
+     "pick_shortfall": 4.568512674347983,
+     "n_tied": 7
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.7166666666666667,
+     "tau_shortfall": 0.6166666666666666,
+     "pick_rate": 0.8500805152979066,
+     "pick_shortfall": 4.4442998700080505,
+     "n_tied": 1
+    }
+   }
+  },
+  "WI": {
+   "division": "East North Central",
+   "cf": [
+    [
+     [
+      0.1025,
+      0.5239
+     ],
+     [
+      0.0,
+      0.3722
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0031,
+      0.8801
+     ]
+    ]
+   ],
+   "budget": 45.88477336386552,
+   "result": {
+    "n_plans": 15,
+    "strongly_feasible": false,
+    "best_shortfall": 3.8463789935392594,
+    "best_rate": 0.8039620236178207,
+    "hardness_weighted": {
+     "tau_rate": 0.6571428571428571,
+     "tau_shortfall": 0.6190476190476191,
+     "pick_rate": 0.816129898013956,
+     "pick_shortfall": 3.8912758011889306,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.33333333333333337,
+     "tau_shortfall": 0.37142857142857144,
+     "pick_rate": 0.8979669887278583,
+     "pick_shortfall": 4.626600311552815,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.4476190476190477,
+     "tau_shortfall": 0.40952380952380957,
+     "pick_rate": 0.8303777509393451,
+     "pick_shortfall": 4.010654672200227,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8666666666666667,
+     "tau_shortfall": 0.9428571428571428,
+     "pick_rate": 0.8039620236178207,
+     "pick_shortfall": 3.8463789935392594,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.43469288239098214,
+     "tau_shortfall": 0.4816867075143316,
+     "pick_rate": 0.816129898013956,
+     "pick_shortfall": 3.8912758011889306,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.38769905726763276,
+     "tau_shortfall": 0.43469288239098214,
+     "pick_rate": 0.8303777509393451,
+     "pick_shortfall": 4.010654672200227,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8508837113079263,
+     "pick_shortfall": 4.48840447622337,
+     "n_tied": 15
+    },
+    "nvdic": {
+     "tau_rate": 0.4731969398837485,
+     "tau_shortfall": 0.4320493798938574,
+     "pick_rate": 0.8314490517087135,
+     "pick_shortfall": 4.062951445054085,
+     "n_tied": 6
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.6571428571428571,
+     "tau_shortfall": 0.6190476190476191,
+     "pick_rate": 0.816129898013956,
+     "pick_shortfall": 3.8912758011889306,
+     "n_tied": 1
+    }
+   }
+  },
+  "MN": {
+   "division": "West North Central",
+   "cf": [
+    [
+     [
+      0.1297,
+      0.552
+     ],
+     [
+      0.0,
+      0.3495
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0135,
+      0.6979
+     ]
+    ]
+   ],
+   "budget": 49.95676354079716,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 3.904890668957602,
+    "best_rate": 0.8048342726784755,
+    "hardness_weighted": {
+     "tau_rate": 0.6263736263736264,
+     "tau_shortfall": 0.4945054945054945,
+     "pick_rate": 0.8122660024154589,
+     "pick_shortfall": 4.0850617787662635,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.38461538461538464,
+     "tau_shortfall": 0.5164835164835165,
+     "pick_rate": 0.8774825550187869,
+     "pick_shortfall": 4.404151567863934,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.3406593406593407,
+     "tau_shortfall": 0.2087912087912088,
+     "pick_rate": 0.8392210144927537,
+     "pick_shortfall": 4.320674728223269,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.9120879120879122,
+     "tau_shortfall": 0.8241758241758242,
+     "pick_rate": 0.8048342726784755,
+     "pick_shortfall": 3.9537609850503186,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.2773500981126145,
+     "tau_shortfall": 0.1188643277625491,
+     "pick_rate": 0.8392210144927537,
+     "pick_shortfall": 4.320674728223269,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.19810721293758182,
+     "tau_shortfall": 0.03962144258751636,
+     "pick_rate": 0.8617803945249598,
+     "pick_shortfall": 4.6785372271452355,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8475934672379417,
+     "pick_shortfall": 4.630769754344277,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": 0.3126409456585232,
+     "tau_shortfall": 0.19239442809755272,
+     "pick_rate": 0.8334798264448025,
+     "pick_shortfall": 4.341842989169714,
+     "n_tied": 6
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.6263736263736264,
+     "tau_shortfall": 0.4945054945054945,
+     "pick_rate": 0.8122660024154589,
+     "pick_shortfall": 4.0850617787662635,
+     "n_tied": 1
+    }
+   }
+  },
+  "IA": {
+   "division": "West North Central",
+   "cf": [
+    [
+     [
+      0.1483,
+      0.5589
+     ],
+     [
+      0.0,
+      0.4301
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0073,
+      0.862
+     ]
+    ]
+   ],
+   "budget": 42.69944036123484,
+   "result": {
+    "n_plans": 15,
+    "strongly_feasible": false,
+    "best_shortfall": 3.861133673805383,
+    "best_rate": 0.7890465646806226,
+    "hardness_weighted": {
+     "tau_rate": 0.3904761904761905,
+     "tau_shortfall": 0.3904761904761905,
+     "pick_rate": 0.8108964036500268,
+     "pick_shortfall": 3.990972667981812,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.48571428571428577,
+     "tau_shortfall": 0.5238095238095238,
+     "pick_rate": 0.8948176663982823,
+     "pick_shortfall": 4.501897787598563,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.14285714285714288,
+     "tau_shortfall": 0.14285714285714288,
+     "pick_rate": 0.8383680555555555,
+     "pick_shortfall": 4.1743676195417665,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8476190476190477,
+     "tau_shortfall": 0.8857142857142857,
+     "pick_rate": 0.7981129227053141,
+     "pick_shortfall": 3.8921477081131037,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": -0.03336424046406527,
+     "tau_shortfall": -0.055607067440108786,
+     "pick_rate": 0.872854602791197,
+     "pick_shortfall": 4.465491688047831,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": -0.03336424046406527,
+     "tau_shortfall": -0.055607067440108786,
+     "pick_rate": 0.872854602791197,
+     "pick_shortfall": 4.465491688047831,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8546759818393272,
+     "pick_shortfall": 4.645289231876904,
+     "n_tied": 15
+    },
+    "nvdic": {
+     "tau_rate": 0.021295885499998,
+     "tau_shortfall": 0.021295885499998,
+     "pick_rate": 0.8594154972778162,
+     "pick_shortfall": 4.615526777914986,
+     "n_tied": 7
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.40952380952380957,
+     "tau_shortfall": 0.40952380952380957,
+     "pick_rate": 0.8108964036500268,
+     "pick_shortfall": 3.990972667981812,
+     "n_tied": 1
+    }
+   }
+  },
+  "MO": {
+   "division": "West North Central",
+   "cf": [
+    [
+     [
+      0.1413,
+      0.5578
+     ],
+     [
+      0.0,
+      0.0882
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0016,
+      0.3024
+     ]
+    ]
+   ],
+   "budget": 104.12223700021684,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 3.017494744675523,
+    "best_rate": 0.7196180555555556,
+    "hardness_weighted": {
+     "tau_rate": 0.8717948717948716,
+     "tau_shortfall": 0.7435897435897434,
+     "pick_rate": 0.7196180555555556,
+     "pick_shortfall": 3.020420017799334,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.07692307692307691,
+     "tau_shortfall": 0.2051282051282051,
+     "pick_rate": 0.7864189143853999,
+     "pick_shortfall": 3.3432223092880227,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.4102564102564102,
+     "tau_shortfall": 0.282051282051282,
+     "pick_rate": 0.7435352925389158,
+     "pick_shortfall": 3.334795682711844,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.9230769230769229,
+     "tau_shortfall": 0.8974358974358972,
+     "pick_rate": 0.7196180555555556,
+     "pick_shortfall": 3.020420017799334,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.2795426231258449,
+     "tau_shortfall": 0.10482848367219182,
+     "pick_rate": 0.8097993827160495,
+     "pick_shortfall": 3.7901881451278836,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.2795426231258449,
+     "tau_shortfall": 0.10482848367219182,
+     "pick_rate": 0.8097993827160495,
+     "pick_shortfall": 3.7901881451278836,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8048575627606425,
+     "pick_shortfall": 3.7045661867858084,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.560448538317805,
+     "tau_shortfall": 0.42700841014689905,
+     "pick_rate": 0.7507613308507783,
+     "pick_shortfall": 3.3144090995314848,
+     "n_tied": 4
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.7435897435897434,
+     "tau_shortfall": 0.6153846153846153,
+     "pick_rate": 0.7300925925925925,
+     "pick_shortfall": 3.112232552486878,
+     "n_tied": 1
+    }
+   }
+  },
+  "ND": {
+   "division": "West North Central",
+   "cf": [
+    [
+     [
+      0.1289,
+      0.5226
+     ],
+     [
+      0.0,
+      0.5223
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0027,
+      0.7478
+     ]
+    ]
+   ],
+   "budget": 43.144364466875196,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 4.201614106842687,
+    "best_rate": 0.8307669082125604,
+    "hardness_weighted": {
+     "tau_rate": 0.45054945054945056,
+     "tau_shortfall": 0.2527472527472528,
+     "pick_rate": 0.8509678609769189,
+     "pick_shortfall": 4.40036217892694,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.23076923076923078,
+     "tau_shortfall": 0.5604395604395604,
+     "pick_rate": 0.8953175322061191,
+     "pick_shortfall": 4.680572942486203,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.18681318681318684,
+     "tau_shortfall": -0.01098901098901099,
+     "pick_rate": 0.8640297906602254,
+     "pick_shortfall": 4.610806476301989,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.6703296703296704,
+     "tau_shortfall": 0.9560439560439562,
+     "pick_rate": 0.8307669082125604,
+     "pick_shortfall": 4.2086517892165585,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": -0.28859164214632904,
+     "tau_shortfall": -0.4809860702438818,
+     "pick_rate": 0.86881038647343,
+     "pick_shortfall": 5.1646918578688314,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": -0.28859164214632904,
+     "tau_shortfall": -0.4809860702438818,
+     "pick_rate": 0.86881038647343,
+     "pick_shortfall": 5.1646918578688314,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8582050120772947,
+     "pick_shortfall": 4.7839477481786385,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": 0.01320714752917212,
+     "tau_shortfall": -0.3037643931709588,
+     "pick_rate": 0.862446532809984,
+     "pick_shortfall": 5.098121611935639,
+     "n_tied": 8
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.45054945054945056,
+     "tau_shortfall": 0.2527472527472528,
+     "pick_rate": 0.8509678609769189,
+     "pick_shortfall": 4.40036217892694,
+     "n_tied": 1
+    }
+   }
+  },
+  "SD": {
+   "division": "West North Central",
+   "cf": [
+    [
+     [
+      0.1187,
+      0.5227
+     ],
+     [
+      0.0,
+      0.5645
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.72
+     ]
+    ]
+   ],
+   "budget": 42.35243428392902,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 4.383217700395303,
+    "best_rate": 0.8430421363392377,
+    "hardness_weighted": {
+     "tau_rate": 0.4065934065934066,
+     "tau_shortfall": 0.18681318681318684,
+     "pick_rate": 0.8638285024154589,
+     "pick_shortfall": 4.565269494779879,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.2087912087912088,
+     "tau_shortfall": 0.5164835164835165,
+     "pick_rate": 0.8992510399892646,
+     "pick_shortfall": 4.8565329470724325,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.18681318681318684,
+     "tau_shortfall": -0.03296703296703297,
+     "pick_rate": 0.8756868961352657,
+     "pick_shortfall": 4.779341275660828,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.6043956043956044,
+     "tau_shortfall": 0.9120879120879122,
+     "pick_rate": 0.8442624463231347,
+     "pick_shortfall": 4.387247663850398,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": -0.4009408088260705,
+     "tau_shortfall": -0.6515288143423646,
+     "pick_rate": 0.8801479468599034,
+     "pick_shortfall": 5.6247888615614166,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": -0.4009408088260705,
+     "tau_shortfall": -0.6515288143423646,
+     "pick_rate": 0.8801479468599034,
+     "pick_shortfall": 5.6247888615614166,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8698119752127903,
+     "pick_shortfall": 4.949257970331739,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": -0.025058800551629408,
+     "tau_shortfall": -0.3257644071711823,
+     "pick_rate": 0.8767727743271222,
+     "pick_shortfall": 5.3655185872631055,
+     "n_tied": 7
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.45054945054945056,
+     "tau_shortfall": 0.23076923076923078,
+     "pick_rate": 0.8638285024154589,
+     "pick_shortfall": 4.565269494779879,
+     "n_tied": 1
+    }
+   }
+  },
+  "NE": {
+   "division": "West North Central",
+   "cf": [
+    [
+     [
+      0.1794,
+      0.5884
+     ],
+     [
+      0.0,
+      0.6172
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0067
+     ],
+     [
+      0.0046,
+      0.8613
+     ]
+    ]
+   ],
+   "budget": 36.825689009370365,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 4.150332341513743,
+    "best_rate": 0.8298409822866344,
+    "hardness_weighted": {
+     "tau_rate": 0.2087912087912088,
+     "tau_shortfall": 0.1208791208791209,
+     "pick_rate": 0.8878950281803543,
+     "pick_shortfall": 4.6108776004091645,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.6483516483516484,
+     "tau_shortfall": 0.7362637362637363,
+     "pick_rate": 0.8920591787439613,
+     "pick_shortfall": 4.482242019872255,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": -0.1208791208791209,
+     "tau_shortfall": -0.2087912087912088,
+     "pick_rate": 0.9037976382179281,
+     "pick_shortfall": 4.941149421265783,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.9780219780219781,
+     "tau_shortfall": 0.9340659340659341,
+     "pick_rate": 0.8298409822866344,
+     "pick_shortfall": 4.150531341061313,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": -0.5763524126874764,
+     "tau_shortfall": -0.6014112132391057,
+     "pick_rate": 0.9217290660225442,
+     "pick_shortfall": 5.73127441067155,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": -0.5763524126874764,
+     "tau_shortfall": -0.6014112132391057,
+     "pick_rate": 0.9217290660225442,
+     "pick_shortfall": 5.73127441067155,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8851140154129284,
+     "pick_shortfall": 5.024836028698517,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": -0.47611721048095873,
+     "tau_shortfall": -0.5763524126874764,
+     "pick_rate": 0.917929031515988,
+     "pick_shortfall": 5.779625786378832,
+     "n_tied": 7
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.23076923076923078,
+     "tau_shortfall": 0.14285714285714285,
+     "pick_rate": 0.8878950281803543,
+     "pick_shortfall": 4.6108776004091645,
+     "n_tied": 1
+    }
+   }
+  },
+  "KS": {
+   "division": "West North Central",
+   "cf": [
+    [
+     [
+      0.1736,
+      0.5812
+     ],
+     [
+      0.0,
+      0.5468
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0058
+     ],
+     [
+      0.0061,
+      0.8346
+     ]
+    ]
+   ],
+   "budget": 39.28415499320796,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 4.083922923274729,
+    "best_rate": 0.8310923242082663,
+    "hardness_weighted": {
+     "tau_rate": 0.2527472527472528,
+     "tau_shortfall": 0.23076923076923078,
+     "pick_rate": 0.8862637546967257,
+     "pick_shortfall": 4.467760365013895,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.6483516483516484,
+     "tau_shortfall": 0.6703296703296704,
+     "pick_rate": 0.8915123456790124,
+     "pick_shortfall": 4.462668103664155,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": -0.05494505494505495,
+     "tau_shortfall": -0.07692307692307693,
+     "pick_rate": 0.914110305958132,
+     "pick_shortfall": 4.810921554023177,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.9560439560439562,
+     "tau_shortfall": 0.9340659340659341,
+     "pick_rate": 0.8310923242082663,
+     "pick_shortfall": 4.083922923274729,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": -0.4569367667316877,
+     "tau_shortfall": -0.4809860702438818,
+     "pick_rate": 0.9215630032206119,
+     "pick_shortfall": 5.221298158193404,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": -0.4809860702438818,
+     "tau_shortfall": -0.5050353737560759,
+     "pick_rate": 0.9254227053140097,
+     "pick_shortfall": 5.6594258709887235,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8861117101832682,
+     "pick_shortfall": 4.9614019153470945,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": -0.40942157340433577,
+     "tau_shortfall": -0.43583586846268,
+     "pick_rate": 0.9126742401368759,
+     "pick_shortfall": 5.52799121191783,
+     "n_tied": 8
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.2527472527472528,
+     "tau_shortfall": 0.23076923076923078,
+     "pick_rate": 0.8862637546967257,
+     "pick_shortfall": 4.467760365013895,
+     "n_tied": 1
+    }
+   }
+  },
+  "DE": {
+   "division": "South Atlantic",
+   "cf": [
+    [
+     [
+      0.117,
+      0.5337
+     ],
+     [
+      0.0,
+      0.3816
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0104,
+      0.8279
+     ]
+    ]
+   ],
+   "budget": 45.96523955254749,
+   "result": {
+    "n_plans": 15,
+    "strongly_feasible": false,
+    "best_shortfall": 4.329516009215213,
+    "best_rate": 0.8408682232957595,
+    "hardness_weighted": {
+     "tau_rate": 0.4666666666666667,
+     "tau_shortfall": 0.4476190476190477,
+     "pick_rate": 0.8470444176060118,
+     "pick_shortfall": 4.396146173797617,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.4476190476190477,
+     "tau_shortfall": 0.4666666666666667,
+     "pick_rate": 0.9153532608695651,
+     "pick_shortfall": 4.94875151747639,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.23809523809523814,
+     "tau_shortfall": 0.21904761904761905,
+     "pick_rate": 0.8647653314546431,
+     "pick_shortfall": 4.538005911648976,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8666666666666667,
+     "tau_shortfall": 0.8857142857142857,
+     "pick_rate": 0.8433121980676328,
+     "pick_shortfall": 4.331456418056447,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.2335496832484569,
+     "tau_shortfall": 0.21130685627241336,
+     "pick_rate": 0.8647653314546431,
+     "pick_shortfall": 4.538005911648976,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.21130685627241336,
+     "tau_shortfall": 0.18906402929636987,
+     "pick_rate": 0.8910326086956522,
+     "pick_shortfall": 4.776838634629744,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8852748143675077,
+     "pick_shortfall": 5.014541917465219,
+     "n_tied": 15
+    },
+    "nvdic": {
+     "tau_rate": 0.27684651149997397,
+     "tau_shortfall": 0.255550625999976,
+     "pick_rate": 0.8742317498658078,
+     "pick_shortfall": 4.711921390194459,
+     "n_tied": 7
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.48571428571428577,
+     "tau_shortfall": 0.4666666666666667,
+     "pick_rate": 0.8470444176060118,
+     "pick_shortfall": 4.396146173797617,
+     "n_tied": 1
+    }
+   }
+  },
+  "MD": {
+   "division": "South Atlantic",
+   "cf": [
+    [
+     [
+      0.1193,
+      0.5547
+     ],
+     [
+      0.0,
+      0.2653
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0118,
+      0.7592
+     ]
+    ]
+   ],
+   "budget": 51.0776448700919,
+   "result": {
+    "n_plans": 15,
+    "strongly_feasible": false,
+    "best_shortfall": 4.0582958396933835,
+    "best_rate": 0.8084490740740741,
+    "hardness_weighted": {
+     "tau_rate": 0.6571428571428571,
+     "tau_shortfall": 0.6571428571428571,
+     "pick_rate": 0.816009963768116,
+     "pick_shortfall": 4.111768589467938,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.40952380952380957,
+     "tau_shortfall": 0.40952380952380957,
+     "pick_rate": 0.8924919484702094,
+     "pick_shortfall": 4.715133728800241,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.3904761904761905,
+     "tau_shortfall": 0.3904761904761905,
+     "pick_rate": 0.8355156333870102,
+     "pick_shortfall": 4.2532663161443445,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.961904761904762,
+     "tau_shortfall": 0.961904761904762,
+     "pick_rate": 0.8084490740740741,
+     "pick_shortfall": 4.0582958396933835,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.43469288239098214,
+     "tau_shortfall": 0.43469288239098214,
+     "pick_rate": 0.8355156333870102,
+     "pick_shortfall": 4.2532663161443445,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.38769905726763276,
+     "tau_shortfall": 0.38769905726763276,
+     "pick_rate": 0.8355156333870102,
+     "pick_shortfall": 4.2532663161443445,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8699874753981034,
+     "pick_shortfall": 4.842246265858924,
+     "n_tied": 15
+    },
+    "nvdic": {
+     "tau_rate": 0.49377071987869414,
+     "tau_shortfall": 0.5143444998736397,
+     "pick_rate": 0.8429189870728218,
+     "pick_shortfall": 4.310772706927346,
+     "n_tied": 6
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.6380952380952382,
+     "tau_shortfall": 0.6380952380952382,
+     "pick_rate": 0.816009963768116,
+     "pick_shortfall": 4.111768589467938,
+     "n_tied": 1
+    }
+   }
+  },
+  "VA": {
+   "division": "South Atlantic",
+   "cf": [
+    [
+     [
+      0.1246,
+      0.5365
+     ],
+     [
+      0.0,
+      0.0814
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0019
+     ],
+     [
+      0.0,
+      0.2396
+     ]
+    ]
+   ],
+   "budget": 126.85632656989364,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 3.0178266457287104,
+    "best_rate": 0.7042052469135802,
+    "hardness_weighted": {
+     "tau_rate": 0.846153846153846,
+     "tau_shortfall": 0.7435897435897434,
+     "pick_rate": 0.7065796095008051,
+     "pick_shortfall": 3.0640022374708957,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": -0.05492350363810897,
+     "tau_shortfall": 0.05492350363810897,
+     "pick_rate": 0.8179154924852389,
+     "pick_shortfall": 3.6362353487506427,
+     "n_tied": 5
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.4102564102564102,
+     "tau_shortfall": 0.30769230769230765,
+     "pick_rate": 0.7602623456790123,
+     "pick_shortfall": 3.531511934197648,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8974358974358972,
+     "tau_shortfall": 0.8974358974358972,
+     "pick_rate": 0.7065796095008051,
+     "pick_shortfall": 3.0640022374708957,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.2562050460881394,
+     "tau_shortfall": 0.1281025230440697,
+     "pick_rate": 0.7602623456790123,
+     "pick_shortfall": 3.531511934197648,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.22417941532712196,
+     "tau_shortfall": 0.09607689228305227,
+     "pick_rate": 0.7602623456790123,
+     "pick_shortfall": 3.531511934197648,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.7866673634336677,
+     "pick_shortfall": 3.627646179376831,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.5492350363810897,
+     "tau_shortfall": 0.43938802910487174,
+     "pick_rate": 0.752307601986044,
+     "pick_shortfall": 3.42100684034409,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.6923076923076922,
+     "tau_shortfall": 0.5897435897435896,
+     "pick_rate": 0.7202294685990338,
+     "pick_shortfall": 3.20856729124082,
+     "n_tied": 1
+    }
+   }
+  },
+  "WV": {
+   "division": "South Atlantic",
+   "cf": [
+    [
+     [
+      0.1546,
+      0.5644
+     ],
+     [
+      0.0,
+      0.0455
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0066
+     ],
+     [
+      0.0,
+      0.2338
+     ]
+    ]
+   ],
+   "budget": 131.0885708949438,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 3.3606212586621242,
+    "best_rate": 0.723522208803006,
+    "hardness_weighted": {
+     "tau_rate": 0.846153846153846,
+     "tau_shortfall": 0.769230769230769,
+     "pick_rate": 0.7239667203435319,
+     "pick_shortfall": 3.408259831526387,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.1949658839552006,
+     "tau_shortfall": 0.28495013808837005,
+     "pick_rate": 0.7808837272831838,
+     "pick_shortfall": 3.7207242255228037,
+     "n_tied": 7
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.4102564102564102,
+     "tau_shortfall": 0.33333333333333326,
+     "pick_rate": 0.74158615136876,
+     "pick_shortfall": 3.56705318787032,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8974358974358972,
+     "tau_shortfall": 0.8717948717948716,
+     "pick_rate": 0.7239667203435319,
+     "pick_shortfall": 3.408259831526387,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.31448545101657543,
+     "tau_shortfall": 0.20965696734438363,
+     "pick_rate": 0.7814563204508856,
+     "pick_shortfall": 3.916312060173195,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.31448545101657543,
+     "tau_shortfall": 0.20965696734438363,
+     "pick_rate": 0.7814563204508856,
+     "pick_shortfall": 3.916312060173195,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.7905632587018456,
+     "pick_shortfall": 3.950507089432073,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.6138245895861674,
+     "tau_shortfall": 0.5337605126836238,
+     "pick_rate": 0.7426328502415459,
+     "pick_shortfall": 3.5630615845580067,
+     "n_tied": 4
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.7179487179487178,
+     "tau_shortfall": 0.6410256410256409,
+     "pick_rate": 0.7239667203435319,
+     "pick_shortfall": 3.408259831526387,
+     "n_tied": 1
+    }
+   }
+  },
+  "NC": {
+   "division": "South Atlantic",
+   "cf": [
+    [
+     [
+      0.124,
+      0.5377
+     ],
+     [
+      0.0,
+      0.0562
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0067
+     ],
+     [
+      0.0,
+      0.2381
+     ]
+    ]
+   ],
+   "budget": 129.64716962536818,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 3.0079155094418017,
+    "best_rate": 0.7002742552334944,
+    "hardness_weighted": {
+     "tau_rate": 0.8974358974358972,
+     "tau_shortfall": 0.8717948717948716,
+     "pick_rate": 0.7058340042941492,
+     "pick_shortfall": 3.0079155094418017,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": -0.1922322627333814,
+     "tau_shortfall": 0.05492350363810897,
+     "pick_rate": 0.8399422973698336,
+     "pick_shortfall": 3.6644191837265887,
+     "n_tied": 5
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.6153846153846153,
+     "tau_shortfall": 0.3846153846153845,
+     "pick_rate": 0.710373054213634,
+     "pick_shortfall": 3.2043674219913165,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.5897435897435896,
+     "tau_shortfall": 0.8205128205128204,
+     "pick_rate": 0.7058340042941492,
+     "pick_shortfall": 3.0079155094418017,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.5241424183609591,
+     "tau_shortfall": 0.2795426231258449,
+     "pick_rate": 0.7472188674181428,
+     "pick_shortfall": 3.5373410306901385,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.5241424183609591,
+     "tau_shortfall": 0.2795426231258449,
+     "pick_rate": 0.7472188674181428,
+     "pick_shortfall": 3.5373410306901385,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.7957535277055203,
+     "pick_shortfall": 3.652201092096959,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.7739527433912544,
+     "tau_shortfall": 0.560448538317805,
+     "pick_rate": 0.7159250452898551,
+     "pick_shortfall": 3.2008799271518455,
+     "n_tied": 4
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.9487179487179485,
+     "tau_shortfall": 0.7179487179487178,
+     "pick_rate": 0.7002742552334944,
+     "pick_shortfall": 3.053895746484125,
+     "n_tied": 1
+    }
+   }
+  },
+  "SC": {
+   "division": "South Atlantic",
+   "cf": [
+    [
+     [
+      0.1481,
+      0.552
+     ],
+     [
+      0.0,
+      0.1067
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0145
+     ],
+     [
+      0.0,
+      0.2582
+     ]
+    ]
+   ],
+   "budget": 115.22239919188245,
+   "result": {
+    "n_plans": 15,
+    "strongly_feasible": false,
+    "best_shortfall": 3.244909265532846,
+    "best_rate": 0.7206169484702094,
+    "hardness_weighted": {
+     "tau_rate": 0.8857142857142857,
+     "tau_shortfall": 0.7714285714285715,
+     "pick_rate": 0.7212661030595813,
+     "pick_shortfall": 3.2955248436553033,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.041147559989891176,
+     "tau_shortfall": 0.1645902399595647,
+     "pick_rate": 0.8485120046072642,
+     "pick_shortfall": 3.901441954884301,
+     "n_tied": 6
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.4476190476190477,
+     "tau_shortfall": 0.33333333333333337,
+     "pick_rate": 0.7781199677938808,
+     "pick_shortfall": 3.799438759831159,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.6380952380952382,
+     "tau_shortfall": 0.7523809523809525,
+     "pick_rate": 0.728761574074074,
+     "pick_shortfall": 3.2677411796529663,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.3023715784073818,
+     "tau_shortfall": 0.1511857892036909,
+     "pick_rate": 0.7781199677938808,
+     "pick_shortfall": 3.799438759831159,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.25197631533948484,
+     "tau_shortfall": 0.10079052613579392,
+     "pick_rate": 0.8959742351046699,
+     "pick_shortfall": 4.674349554784669,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8196277844873859,
+     "pick_shortfall": 4.153549318343815,
+     "n_tied": 15
+    },
+    "nvdic": {
+     "tau_rate": 0.5907388856996755,
+     "tau_shortfall": 0.47058860386245344,
+     "pick_rate": 0.7698349436392915,
+     "pick_shortfall": 3.691746444546169,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.7714285714285715,
+     "tau_shortfall": 0.6571428571428571,
+     "pick_rate": 0.733197463768116,
+     "pick_shortfall": 3.444509798926865,
+     "n_tied": 1
+    }
+   }
+  },
+  "GA": {
+   "division": "South Atlantic",
+   "cf": [
+    [
+     [
+      0.0723,
+      0.4753
+     ],
+     [
+      0.0,
+      0.0566
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0026,
+      0.2671
+     ]
+    ]
+   ],
+   "budget": 122.60579606314536,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 3.2311648094868124,
+    "best_rate": 0.7292622785829308,
+    "hardness_weighted": {
+     "tau_rate": 0.9487179487179485,
+     "tau_shortfall": 0.846153846153846,
+     "pick_rate": 0.7292622785829308,
+     "pick_shortfall": 3.25124396829139,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": -0.10256410256410255,
+     "tau_shortfall": 0.10256410256410255,
+     "pick_rate": 0.9202890163714439,
+     "pick_shortfall": 4.13983328524685,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.6923076923076922,
+     "tau_shortfall": 0.4871794871794871,
+     "pick_rate": 0.7418478260869565,
+     "pick_shortfall": 3.345205634493457,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.5897435897435896,
+     "tau_shortfall": 0.7948717948717947,
+     "pick_rate": 0.7370923913043479,
+     "pick_shortfall": 3.2311648094868124,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.5124100921762788,
+     "tau_shortfall": 0.2882306768491568,
+     "pick_rate": 0.7714170692431562,
+     "pick_shortfall": 3.558883793262842,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.5124100921762788,
+     "tau_shortfall": 0.2882306768491568,
+     "pick_rate": 0.7714170692431562,
+     "pick_shortfall": 3.558883793262842,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8203901766175316,
+     "pick_shortfall": 3.8268383432701847,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.7414672991144711,
+     "tau_shortfall": 0.5492350363810897,
+     "pick_rate": 0.7598718464841653,
+     "pick_shortfall": 3.4692895300039615,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.9743589743589742,
+     "tau_shortfall": 0.769230769230769,
+     "pick_rate": 0.7292622785829308,
+     "pick_shortfall": 3.25124396829139,
+     "n_tied": 1
+    }
+   }
+  },
+  "FL": {
+   "division": "South Atlantic",
+   "cf": [
+    [
+     [
+      0.0619,
+      0.4473
+     ],
+     [
+      0.0,
+      0.0381
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0005,
+      0.1209
+     ]
+    ]
+   ],
+   "budget": 239.75602308458792,
+   "result": {
+    "n_plans": 12,
+    "strongly_feasible": false,
+    "best_shortfall": 3.093147196160674,
+    "best_rate": 0.7077672101449275,
+    "hardness_weighted": {
+     "tau_rate": 0.909090909090909,
+     "tau_shortfall": 0.5151515151515151,
+     "pick_rate": 0.7077672101449275,
+     "pick_shortfall": 3.234709374492816,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": -0.303030303030303,
+     "tau_shortfall": 0.0909090909090909,
+     "pick_rate": 0.8164335077831455,
+     "pick_shortfall": 3.4963417113370516,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.606060606060606,
+     "tau_shortfall": 0.2121212121212121,
+     "pick_rate": 0.7221769323671497,
+     "pick_shortfall": 3.455425240530012,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8181818181818181,
+     "tau_shortfall": 0.7878787878787877,
+     "pick_rate": 0.7090512614063338,
+     "pick_shortfall": 3.1253973517334543,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.3993615319154359,
+     "tau_shortfall": -0.11980845957463075,
+     "pick_rate": 0.7844429347826087,
+     "pick_shortfall": 3.9637318704199678,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.3993615319154359,
+     "tau_shortfall": -0.11980845957463075,
+     "pick_rate": 0.7844429347826087,
+     "pick_shortfall": 3.9637318704199678,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.7817604893540885,
+     "pick_shortfall": 3.5762195045974567,
+     "n_tied": 12
+    },
+    "nvdic": {
+     "tau_rate": 0.6674238124719146,
+     "tau_shortfall": 0.28603877677367767,
+     "pick_rate": 0.7308595846752548,
+     "pick_shortfall": 3.4448159592940626,
+     "n_tied": 4
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8787878787878787,
+     "tau_shortfall": 0.4848484848484848,
+     "pick_rate": 0.7077672101449275,
+     "pick_shortfall": 3.234709374492816,
+     "n_tied": 1
+    }
+   }
+  },
+  "KY": {
+   "division": "East South Central",
+   "cf": [
+    [
+     [
+      0.0869,
+      0.5005
+     ],
+     [
+      0.0,
+      0.1297
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.006,
+      0.5682
+     ]
+    ]
+   ],
+   "budget": 68.77907967223146,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 4.266378062813959,
+    "best_rate": 0.8342139694041868,
+    "hardness_weighted": {
+     "tau_rate": 0.8901098901098902,
+     "tau_shortfall": 0.8461538461538461,
+     "pick_rate": 0.8342139694041868,
+     "pick_shortfall": 4.2968291011053115,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.16483516483516486,
+     "tau_shortfall": 0.2527472527472528,
+     "pick_rate": 0.9134485708534621,
+     "pick_shortfall": 4.97543120800511,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.6703296703296704,
+     "tau_shortfall": 0.5824175824175825,
+     "pick_rate": 0.8389257917337627,
+     "pick_shortfall": 4.390288984193794,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.7362637362637363,
+     "tau_shortfall": 0.8241758241758242,
+     "pick_rate": 0.8413957662372518,
+     "pick_shortfall": 4.290359264688865,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.6643482831758063,
+     "tau_shortfall": 0.5512677243373713,
+     "pick_rate": 0.8342139694041868,
+     "pick_shortfall": 4.2968291011053115,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.6360781434661976,
+     "tau_shortfall": 0.5229975846277625,
+     "pick_rate": 0.8389257917337627,
+     "pick_shortfall": 4.390288984193794,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8813020593704471,
+     "pick_shortfall": 4.865546811548115,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": 0.7105041671115224,
+     "tau_shortfall": 0.687208948517702,
+     "pick_rate": 0.8436285560923242,
+     "pick_shortfall": 4.364887426577991,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8681318681318682,
+     "tau_shortfall": 0.7802197802197802,
+     "pick_rate": 0.8342139694041868,
+     "pick_shortfall": 4.2968291011053115,
+     "n_tied": 1
+    }
+   }
+  },
+  "TN": {
+   "division": "East South Central",
+   "cf": [
+    [
+     [
+      0.0981,
+      0.5017
+     ],
+     [
+      0.0,
+      0.1113
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0066,
+      0.4704
+     ]
+    ]
+   ],
+   "budget": 77.39517252451873,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 3.7503312320941715,
+    "best_rate": 0.7875855475040258,
+    "hardness_weighted": {
+     "tau_rate": 0.9560439560439562,
+     "tau_shortfall": 0.8461538461538461,
+     "pick_rate": 0.7875855475040258,
+     "pick_shortfall": 3.76204681274203,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.07692307692307693,
+     "tau_shortfall": 0.18681318681318684,
+     "pick_rate": 0.9130979938271605,
+     "pick_shortfall": 4.641025999960491,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.6043956043956044,
+     "tau_shortfall": 0.4945054945054945,
+     "pick_rate": 0.7973128019323672,
+     "pick_shortfall": 3.840225222094798,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.7582417582417583,
+     "tau_shortfall": 0.8681318681318682,
+     "pick_rate": 0.7883160560923241,
+     "pick_shortfall": 3.7503312320941715,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.5564202009616678,
+     "tau_shortfall": 0.4327712674146304,
+     "pick_rate": 0.7973128019323672,
+     "pick_shortfall": 3.840225222094798,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.5255079675749084,
+     "tau_shortfall": 0.40185903402787115,
+     "pick_rate": 0.8179834272678476,
+     "pick_shortfall": 4.017806053230507,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8580721378728625,
+     "pick_shortfall": 4.401606934776474,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": 0.7163254650964891,
+     "tau_shortfall": 0.6253635012747127,
+     "pick_rate": 0.7977994581991411,
+     "pick_shortfall": 3.8426023300403767,
+     "n_tied": 4
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8681318681318682,
+     "tau_shortfall": 0.7582417582417583,
+     "pick_rate": 0.7875855475040258,
+     "pick_shortfall": 3.76204681274203,
+     "n_tied": 1
+    }
+   }
+  },
+  "AL": {
+   "division": "East South Central",
+   "cf": [
+    [
+     [
+      0.0841,
+      0.4881
+     ],
+     [
+      0.0,
+      0.0776
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0005,
+      0.277
+     ]
+    ]
+   ],
+   "budget": 116.64070242117674,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 3.2429288136261363,
+    "best_rate": 0.7282566760601181,
+    "hardness_weighted": {
+     "tau_rate": 0.8974358974358972,
+     "tau_shortfall": 0.7179487179487178,
+     "pick_rate": 0.7286231884057972,
+     "pick_shortfall": 3.2671196501126807,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": -0.15384615384615383,
+     "tau_shortfall": 0.12820512820512817,
+     "pick_rate": 0.8986966586151368,
+     "pick_shortfall": 4.109946362099512,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.6410256410256409,
+     "tau_shortfall": 0.3589743589743589,
+     "pick_rate": 0.7282566760601181,
+     "pick_shortfall": 3.3610071915028685,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.6410256410256409,
+     "tau_shortfall": 0.9230769230769229,
+     "pick_rate": 0.7416566022544284,
+     "pick_shortfall": 3.2429288136261363,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.5444357229372961,
+     "tau_shortfall": 0.19215378456610455,
+     "pick_rate": 0.7589506172839506,
+     "pick_shortfall": 3.5869377120315855,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.5124100921762788,
+     "tau_shortfall": 0.1601281538050871,
+     "pick_rate": 0.7589506172839506,
+     "pick_shortfall": 3.5869377120315855,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8140765643709483,
+     "pick_shortfall": 3.8449893192940445,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.6590820436573076,
+     "tau_shortfall": 0.43938802910487174,
+     "pick_rate": 0.7550578703703705,
+     "pick_shortfall": 3.4924698572641675,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.9230769230769229,
+     "tau_shortfall": 0.6410256410256409,
+     "pick_rate": 0.7282566760601181,
+     "pick_shortfall": 3.3610071915028685,
+     "n_tied": 1
+    }
+   }
+  },
+  "MS": {
+   "division": "East South Central",
+   "cf": [
+    [
+     [
+      0.1108,
+      0.5334
+     ],
+     [
+      0.0,
+      0.0689
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.004
+     ],
+     [
+      0.0,
+      0.2282
+     ]
+    ]
+   ],
+   "budget": 133.52498756786562,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 2.7437707906342683,
+    "best_rate": 0.668438003220612,
+    "hardness_weighted": {
+     "tau_rate": 0.769230769230769,
+     "tau_shortfall": 0.6410256410256409,
+     "pick_rate": 0.6732823403113258,
+     "pick_shortfall": 2.865460879034708,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.0,
+     "tau_shortfall": 0.13344012817090595,
+     "pick_rate": 0.8012186325818572,
+     "pick_shortfall": 3.370230719569571,
+     "n_tied": 4
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.3589743589743589,
+     "tau_shortfall": 0.23076923076923073,
+     "pick_rate": 0.6833559782608696,
+     "pick_shortfall": 3.055873512061118,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8974358974358972,
+     "tau_shortfall": 0.8717948717948716,
+     "pick_rate": 0.668438003220612,
+     "pick_shortfall": 2.7624055817295394,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.1601281538050871,
+     "tau_shortfall": 0.0,
+     "pick_rate": 0.7449241814278046,
+     "pick_shortfall": 3.431802094974705,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.1601281538050871,
+     "tau_shortfall": 0.0,
+     "pick_rate": 0.7449241814278046,
+     "pick_shortfall": 3.431802094974705,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.759157711920393,
+     "pick_shortfall": 3.4010665196311467,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.4668497809239262,
+     "tau_shortfall": 0.3295410218286538,
+     "pick_rate": 0.7291799181427804,
+     "pick_shortfall": 3.275076063850265,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.6666666666666665,
+     "tau_shortfall": 0.5384615384615383,
+     "pick_rate": 0.6732823403113258,
+     "pick_shortfall": 2.865460879034708,
+     "n_tied": 1
+    }
+   }
+  },
+  "AR": {
+   "division": "West South Central",
+   "cf": [
+    [
+     [
+      0.1227,
+      0.5428
+     ],
+     [
+      0.0,
+      0.1063
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0055
+     ],
+     [
+      0.0,
+      0.277
+     ]
+    ]
+   ],
+   "budget": 110.54632706597542,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 2.703510569814316,
+    "best_rate": 0.6704408212560387,
+    "hardness_weighted": {
+     "tau_rate": 0.8901098901098902,
+     "tau_shortfall": 0.8021978021978022,
+     "pick_rate": 0.6705750134192163,
+     "pick_shortfall": 2.755603984955825,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.02234950781338371,
+     "tau_shortfall": 0.11174753906691856,
+     "pick_rate": 0.8371645195920557,
+     "pick_shortfall": 3.5641385555029728,
+     "n_tied": 3
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.4725274725274726,
+     "tau_shortfall": 0.38461538461538464,
+     "pick_rate": 0.6862822061191627,
+     "pick_shortfall": 2.901733588496772,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8021978021978022,
+     "tau_shortfall": 0.8901098901098902,
+     "pick_rate": 0.6704408212560387,
+     "pick_shortfall": 2.703510569814316,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.2968364669508922,
+     "tau_shortfall": 0.18375590811245707,
+     "pick_rate": 0.7469555152979066,
+     "pick_shortfall": 3.246049770320404,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.2968364669508922,
+     "tau_shortfall": 0.18375590811245707,
+     "pick_rate": 0.7469555152979066,
+     "pick_shortfall": 3.246049770320404,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.7806061172456099,
+     "pick_shortfall": 3.5826582498339405,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": 0.5940280741424204,
+     "tau_shortfall": 0.5008471997671388,
+     "pick_rate": 0.7291607957595276,
+     "pick_shortfall": 3.1319430668591273,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8021978021978022,
+     "tau_shortfall": 0.7142857142857144,
+     "pick_rate": 0.6705750134192163,
+     "pick_shortfall": 2.755603984955825,
+     "n_tied": 1
+    }
+   }
+  },
+  "LA": {
+   "division": "West South Central",
+   "cf": [
+    [
+     [
+      0.0982,
+      0.5222
+     ],
+     [
+      0.0,
+      0.1155
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0069
+     ],
+     [
+      0.0051,
+      0.2966
+     ]
+    ]
+   ],
+   "budget": 103.88509145234991,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 3.1355983742023525,
+    "best_rate": 0.7178442028985508,
+    "hardness_weighted": {
+     "tau_rate": 0.8241758241758242,
+     "tau_shortfall": 0.6703296703296704,
+     "pick_rate": 0.7178442028985508,
+     "pick_shortfall": 3.1738830496818933,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.1208791208791209,
+     "tau_shortfall": 0.27472527472527475,
+     "pick_rate": 0.8755090915190553,
+     "pick_shortfall": 3.9405447609776885,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.45054945054945056,
+     "tau_shortfall": 0.2967032967032967,
+     "pick_rate": 0.7586688137412776,
+     "pick_shortfall": 3.502672293940843,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8681318681318682,
+     "tau_shortfall": 0.9340659340659341,
+     "pick_rate": 0.7256139291465379,
+     "pick_shortfall": 3.1355983742023525,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.24729786709407453,
+     "tau_shortfall": 0.030912233386759316,
+     "pick_rate": 0.820078502415459,
+     "pick_shortfall": 3.939001949523462,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.24729786709407453,
+     "tau_shortfall": 0.030912233386759316,
+     "pick_rate": 0.820078502415459,
+     "pick_shortfall": 3.939001949523462,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8087785038532321,
+     "pick_shortfall": 3.9751093823945363,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": 0.5116610464974922,
+     "tau_shortfall": 0.35247760980938353,
+     "pick_rate": 0.7562376291599571,
+     "pick_shortfall": 3.4733968823530104,
+     "n_tied": 4
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.7362637362637363,
+     "tau_shortfall": 0.5824175824175825,
+     "pick_rate": 0.728358997584541,
+     "pick_shortfall": 3.278030236265843,
+     "n_tied": 1
+    }
+   }
+  },
+  "OK": {
+   "division": "West South Central",
+   "cf": [
+    [
+     [
+      0.2023,
+      0.6064
+     ],
+     [
+      0.0,
+      0.4317
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0187
+     ],
+     [
+      0.0055,
+      0.8682
+     ]
+    ]
+   ],
+   "budget": 40.76221025363863,
+   "result": {
+    "n_plans": 15,
+    "strongly_feasible": false,
+    "best_shortfall": 3.8205245224303246,
+    "best_rate": 0.7924709809447128,
+    "hardness_weighted": {
+     "tau_rate": 0.580952380952381,
+     "tau_shortfall": 0.561904761904762,
+     "pick_rate": 0.8043142780461621,
+     "pick_shortfall": 3.9020972552126487,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.4666666666666667,
+     "tau_shortfall": 0.48571428571428577,
+     "pick_rate": 0.8958433977455716,
+     "pick_shortfall": 4.464757032597595,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.18095238095238098,
+     "tau_shortfall": 0.1619047619047619,
+     "pick_rate": 0.8377616747181964,
+     "pick_shortfall": 4.073186079432335,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.9047619047619049,
+     "tau_shortfall": 0.9238095238095239,
+     "pick_rate": 0.7937223228663446,
+     "pick_shortfall": 3.8205245224303246,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.058742281404186775,
+     "tau_shortfall": 0.035245368842512066,
+     "pick_rate": 0.8734819511540526,
+     "pick_shortfall": 4.375623526361601,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.035245368842512066,
+     "tau_shortfall": 0.011748456280837356,
+     "pick_rate": 0.8734819511540526,
+     "pick_shortfall": 4.375623526361601,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8630179817498659,
+     "pick_shortfall": 4.633896311471286,
+     "n_tied": 15
+    },
+    "nvdic": {
+     "tau_rate": 0.14401645996461912,
+     "tau_shortfall": 0.12344267996967354,
+     "pick_rate": 0.8552927625693325,
+     "pick_shortfall": 4.370192328016359,
+     "n_tied": 6
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.5238095238095238,
+     "tau_shortfall": 0.5047619047619049,
+     "pick_rate": 0.8043142780461621,
+     "pick_shortfall": 3.9020972552126487,
+     "n_tied": 1
+    }
+   }
+  },
+  "TX": {
+   "division": "West South Central",
+   "cf": [
+    [
+     [
+      0.1881,
+      0.5917
+     ],
+     [
+      0.0,
+      0.3032
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0252
+     ],
+     [
+      0.0068,
+      0.5929
+     ]
+    ]
+   ],
+   "budget": 54.34493016222444,
+   "result": {
+    "n_plans": 15,
+    "strongly_feasible": false,
+    "best_shortfall": 3.2109572055588402,
+    "best_rate": 0.7426731078904992,
+    "hardness_weighted": {
+     "tau_rate": 0.8666666666666667,
+     "tau_shortfall": 0.7714285714285715,
+     "pick_rate": 0.7426731078904992,
+     "pick_shortfall": 3.2109572055588402,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.14285714285714288,
+     "tau_shortfall": 0.23809523809523814,
+     "pick_rate": 0.9076674047235641,
+     "pick_shortfall": 4.196111132393315,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.4285714285714286,
+     "tau_shortfall": 0.33333333333333337,
+     "pick_rate": 0.7780595813204509,
+     "pick_shortfall": 3.4371618109633966,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.6380952380952382,
+     "tau_shortfall": 0.7333333333333334,
+     "pick_rate": 0.7675951086956522,
+     "pick_shortfall": 3.2875542727713984,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.19972375677423504,
+     "tau_shortfall": 0.08223919396586149,
+     "pick_rate": 0.8357152442297371,
+     "pick_shortfall": 3.7799979419183165,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.17622684421256035,
+     "tau_shortfall": 0.058742281404186775,
+     "pick_rate": 0.8357152442297371,
+     "pick_shortfall": 3.7799979419183165,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8310988101628198,
+     "pick_shortfall": 4.0224444191483295,
+     "n_tied": 15
+    },
+    "nvdic": {
+     "tau_rate": 0.3703280399090206,
+     "tau_shortfall": 0.26745913993429266,
+     "pick_rate": 0.8143209596976204,
+     "pick_shortfall": 3.830703425877154,
+     "n_tied": 6
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.7523809523809525,
+     "tau_shortfall": 0.6571428571428571,
+     "pick_rate": 0.7478915056360709,
+     "pick_shortfall": 3.272176595630299,
+     "n_tied": 1
+    }
+   }
+  },
+  "MT": {
+   "division": "Mountain",
+   "cf": [
+    [
+     [
+      0.1724,
+      0.5974
+     ],
+     [
+      0.0,
+      0.1641
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.2962
+     ]
+    ]
+   ],
+   "budget": 98.75127984243348,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 3.2051533808959483,
+    "best_rate": 0.7056159420289854,
+    "hardness_weighted": {
+     "tau_rate": 0.6923076923076922,
+     "tau_shortfall": 0.6153846153846153,
+     "pick_rate": 0.7245370370370371,
+     "pick_shortfall": 3.3604484929286533,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.16012815380508713,
+     "tau_shortfall": 0.2401922307076307,
+     "pick_rate": 0.7890599838969405,
+     "pick_shortfall": 3.665843651026688,
+     "n_tied": 4
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.25641025641025633,
+     "tau_shortfall": 0.17948717948717946,
+     "pick_rate": 0.777559715512614,
+     "pick_shortfall": 3.7164267811607052,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.9230769230769229,
+     "tau_shortfall": 0.846153846153846,
+     "pick_rate": 0.7056159420289854,
+     "pick_shortfall": 3.2284553557443356,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": -0.03202563076101742,
+     "tau_shortfall": -0.1281025230440697,
+     "pick_rate": 0.8547168545356951,
+     "pick_shortfall": 4.522308515489916,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": -0.03202563076101742,
+     "tau_shortfall": -0.1281025230440697,
+     "pick_rate": 0.8547168545356951,
+     "pick_shortfall": 4.522308515489916,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.7830065625129031,
+     "pick_shortfall": 4.002268191378064,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.27461751819054486,
+     "tau_shortfall": 0.1922322627333814,
+     "pick_rate": 0.7898579240472356,
+     "pick_shortfall": 4.108984692872714,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.6410256410256409,
+     "tau_shortfall": 0.564102564102564,
+     "pick_rate": 0.7245370370370371,
+     "pick_shortfall": 3.3604484929286533,
+     "n_tied": 1
+    }
+   }
+  },
+  "ID": {
+   "division": "Mountain",
+   "cf": [
+    [
+     [
+      0.1443,
+      0.5591
+     ],
+     [
+      0.0,
+      0.1892
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.4814
+     ]
+    ]
+   ],
+   "budget": 69.63382041891535,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 4.744341627545943,
+    "best_rate": 0.8312273550724637,
+    "hardness_weighted": {
+     "tau_rate": 0.7582417582417583,
+     "tau_shortfall": 0.5384615384615384,
+     "pick_rate": 0.837205615942029,
+     "pick_shortfall": 4.887949592096769,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.2967032967032967,
+     "tau_shortfall": 0.5164835164835165,
+     "pick_rate": 0.9102271202361781,
+     "pick_shortfall": 5.133394985021983,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.3186813186813187,
+     "tau_shortfall": 0.09890109890109891,
+     "pick_rate": 0.8565385131508321,
+     "pick_shortfall": 5.074346147765575,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.9340659340659341,
+     "tau_shortfall": 0.8461538461538461,
+     "pick_rate": 0.8312273550724637,
+     "pick_shortfall": 4.79020115817078,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.21202604782206586,
+     "tau_shortfall": -0.07067534927402194,
+     "pick_rate": 0.8852807971014492,
+     "pick_shortfall": 5.400472040077288,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.18375590811245707,
+     "tau_shortfall": -0.09894548898363073,
+     "pick_rate": 0.8852807971014492,
+     "pick_shortfall": 5.400472040077288,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8867227637834522,
+     "pick_shortfall": 5.586997065297919,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": 0.4309615439856775,
+     "tau_shortfall": 0.19800935804747347,
+     "pick_rate": 0.8679210279119699,
+     "pick_shortfall": 5.2254786220066745,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.6703296703296704,
+     "tau_shortfall": 0.45054945054945056,
+     "pick_rate": 0.837205615942029,
+     "pick_shortfall": 4.887949592096769,
+     "n_tied": 1
+    }
+   }
+  },
+  "WY": {
+   "division": "Mountain",
+   "cf": [
+    [
+     [
+      0.1091,
+      0.5305
+     ],
+     [
+      0.0,
+      0.3181
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0039,
+      1.0
+     ]
+    ]
+   ],
+   "budget": 44.8385715652764,
+   "result": {
+    "n_plans": 16,
+    "strongly_feasible": false,
+    "best_shortfall": 3.8213952556841333,
+    "best_rate": 0.7516941760601181,
+    "hardness_weighted": {
+     "tau_rate": 0.45,
+     "tau_shortfall": 0.45,
+     "pick_rate": 0.766243961352657,
+     "pick_shortfall": 3.924581992797871,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.5833333333333334,
+     "tau_shortfall": 0.5833333333333334,
+     "pick_rate": 0.8421245974235105,
+     "pick_shortfall": 4.418553466993012,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.2333333333333333,
+     "tau_shortfall": 0.2333333333333333,
+     "pick_rate": 0.7925229804079442,
+     "pick_shortfall": 4.059675151533416,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8166666666666667,
+     "tau_shortfall": 0.8166666666666667,
+     "pick_rate": 0.7537347356414386,
+     "pick_shortfall": 3.8496191447390418,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.3478505426185217,
+     "tau_shortfall": 0.3478505426185217,
+     "pick_rate": 0.766243961352657,
+     "pick_shortfall": 3.924581992797871,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.3056868404829433,
+     "tau_shortfall": 0.3056868404829433,
+     "pick_rate": 0.7925229804079442,
+     "pick_shortfall": 4.059675151533416,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8289134837962964,
+     "pick_shortfall": 4.629861875494745,
+     "n_tied": 16
+    },
+    "nvdic": {
+     "tau_rate": 0.4008918628686366,
+     "tau_shortfall": 0.4008918628686366,
+     "pick_rate": 0.7914147767937019,
+     "pick_shortfall": 4.082887460116844,
+     "n_tied": 6
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.4666666666666666,
+     "tau_shortfall": 0.4666666666666666,
+     "pick_rate": 0.766243961352657,
+     "pick_shortfall": 3.924581992797871,
+     "n_tied": 1
+    }
+   }
+  },
+  "CO": {
+   "division": "Mountain",
+   "cf": [
+    [
+     [
+      0.0943,
+      0.529
+     ],
+     [
+      0.0,
+      0.1594
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.4721
+     ]
+    ]
+   ],
+   "budget": 74.19537264543357,
+   "result": {
+    "n_plans": 15,
+    "strongly_feasible": false,
+    "best_shortfall": 4.746848725890956,
+    "best_rate": 0.8404874530327429,
+    "hardness_weighted": {
+     "tau_rate": 0.6952380952380953,
+     "tau_shortfall": 0.48571428571428577,
+     "pick_rate": 0.8419233091787439,
+     "pick_shortfall": 4.897015933439063,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.2571428571428572,
+     "tau_shortfall": 0.4666666666666667,
+     "pick_rate": 0.9143409487385936,
+     "pick_shortfall": 5.214635286446228,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.4285714285714286,
+     "tau_shortfall": 0.21904761904761905,
+     "pick_rate": 0.8504654790660225,
+     "pick_shortfall": 5.069686269072344,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8666666666666667,
+     "tau_shortfall": 0.9238095238095239,
+     "pick_rate": 0.8404874530327429,
+     "pick_shortfall": 4.7538988923472285,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.3779644730092272,
+     "tau_shortfall": 0.12598815766974242,
+     "pick_rate": 0.8504654790660225,
+     "pick_shortfall": 5.069686269072344,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.32756920994133026,
+     "tau_shortfall": 0.07559289460184546,
+     "pick_rate": 0.8761985037573806,
+     "pick_shortfall": 5.3627364026763376,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8818022566648774,
+     "pick_shortfall": 5.494501365093694,
+     "n_tied": 15
+    },
+    "nvdic": {
+     "tau_rate": 0.510638697808194,
+     "tau_shortfall": 0.31038822807949057,
+     "pick_rate": 0.8503482286634461,
+     "pick_shortfall": 4.977127442614896,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.6761904761904762,
+     "tau_shortfall": 0.4666666666666667,
+     "pick_rate": 0.8419233091787439,
+     "pick_shortfall": 4.897015933439063,
+     "n_tied": 1
+    }
+   }
+  },
+  "NM": {
+   "division": "Mountain",
+   "cf": [
+    [
+     [
+      0.1055,
+      0.5562
+     ],
+     [
+      0.0,
+      0.2707
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.3875
+     ]
+    ]
+   ],
+   "budget": 75.71322091701956,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 4.592464357355086,
+    "best_rate": 0.8574275362318841,
+    "hardness_weighted": {
+     "tau_rate": 0.6410256410256409,
+     "tau_shortfall": 0.3589743589743589,
+     "pick_rate": 0.8634661835748793,
+     "pick_shortfall": 4.745162016954042,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.15384615384615383,
+     "tau_shortfall": 0.4358974358974358,
+     "pick_rate": 0.9229854401502952,
+     "pick_shortfall": 4.991777484089065,
+     "n_tied": 1
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.33333333333333326,
+     "tau_shortfall": 0.05128205128205127,
+     "pick_rate": 0.879537372517445,
+     "pick_shortfall": 4.967521316007259,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.8205128205128204,
+     "tau_shortfall": 0.8974358974358972,
+     "pick_rate": 0.8574275362318841,
+     "pick_shortfall": 4.592464357355086,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": -0.1281025230440697,
+     "tau_shortfall": -0.4483588306542439,
+     "pick_rate": 0.9186292270531401,
+     "pick_shortfall": 5.936602509306226,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": -0.1601281538050871,
+     "tau_shortfall": -0.4803844614152613,
+     "pick_rate": 0.9186292270531401,
+     "pick_shortfall": 5.936602509306226,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8948798593046783,
+     "pick_shortfall": 5.23631555405601,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.13730875909527243,
+     "tau_shortfall": -0.1647705109143269,
+     "pick_rate": 0.8986815619967794,
+     "pick_shortfall": 5.527349817400015,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.6153846153846153,
+     "tau_shortfall": 0.33333333333333326,
+     "pick_rate": 0.8634661835748793,
+     "pick_shortfall": 4.745162016954042,
+     "n_tied": 1
+    }
+   }
+  },
+  "AZ": {
+   "division": "Mountain",
+   "cf": [
+    [
+     [
+      0.2355,
+      0.6244
+     ],
+     [
+      0.0,
+      0.1791
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0323
+     ],
+     [
+      0.0,
+      0.196
+     ]
+    ]
+   ],
+   "budget": 135.28271866372714,
+   "result": {
+    "n_plans": 17,
+    "strongly_feasible": false,
+    "best_shortfall": 4.8344811039715685,
+    "best_rate": 0.8258269592055824,
+    "hardness_weighted": {
+     "tau_rate": 0.40590682253921034,
+     "tau_shortfall": 0.4264705882352941,
+     "pick_rate": 0.8364281400966184,
+     "pick_shortfall": 4.9740002379122235,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.5554920598635309,
+     "tau_shortfall": 0.5739440431835514,
+     "pick_rate": 0.8409705448201823,
+     "pick_shortfall": 4.980900911977284,
+     "n_tied": 12
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.051660868323172224,
+     "tau_shortfall": 0.07352941176470587,
+     "pick_rate": 0.8779513888888889,
+     "pick_shortfall": 5.6160366984745105,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.6217620953827677,
+     "tau_shortfall": 0.5970814340265321,
+     "pick_rate": 0.8307098765432098,
+     "pick_shortfall": 4.9002110613713405,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": -0.46858317028188506,
+     "tau_shortfall": -0.4668572595546074,
+     "pick_rate": 0.9321557971014492,
+     "pick_shortfall": 6.9590146308633525,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": -0.46858317028188506,
+     "tau_shortfall": -0.4668572595546074,
+     "pick_rate": 0.9321557971014492,
+     "pick_shortfall": 6.9590146308633525,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8552665983865365,
+     "pick_shortfall": 5.3783647972177135,
+     "n_tied": 17
+    },
+    "nvdic": {
+     "tau_rate": 0.09389050536260404,
+     "tau_shortfall": 0.11693085350625601,
+     "pick_rate": 0.8799054224816604,
+     "pick_shortfall": 6.090353539921011,
+     "n_tied": 6
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.3321055820775357,
+     "tau_shortfall": 0.3529411764705882,
+     "pick_rate": 0.8471098362855609,
+     "pick_shortfall": 5.1614339380562475,
+     "n_tied": 1
+    }
+   }
+  },
+  "UT": {
+   "division": "Mountain",
+   "cf": [
+    [
+     [
+      0.2174,
+      0.6303
+     ],
+     [
+      0.0,
+      0.0749
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0069
+     ],
+     [
+      0.0,
+      0.1395
+     ]
+    ]
+   ],
+   "budget": 197.02688414701583,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 4.885928374220011,
+    "best_rate": 0.8144424315619967,
+    "hardness_weighted": {
+     "tau_rate": 0.5384615384615384,
+     "tau_shortfall": 0.38461538461538464,
+     "pick_rate": 0.8232353730542137,
+     "pick_shortfall": 5.043949171885815,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.5255079675749084,
+     "tau_shortfall": 0.6491569011219456,
+     "pick_rate": 0.829470779656468,
+     "pick_shortfall": 4.962889921621323,
+     "n_tied": 10
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.23076923076923078,
+     "tau_shortfall": 0.07692307692307693,
+     "pick_rate": 0.8518719806763285,
+     "pick_shortfall": 5.422665189006845,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.6923076923076924,
+     "tau_shortfall": 0.5384615384615384,
+     "pick_rate": 0.8232353730542137,
+     "pick_shortfall": 5.043949171885815,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": -0.01413506985480439,
+     "tau_shortfall": -0.24029618753167462,
+     "pick_rate": 0.9251291599570585,
+     "pick_shortfall": 6.705059846646235,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": -0.01413506985480439,
+     "tau_shortfall": -0.24029618753167462,
+     "pick_rate": 0.9251291599570585,
+     "pick_shortfall": 6.705059846646235,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8471202601410937,
+     "pick_shortfall": 5.454037647913962,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": 0.4309615439856775,
+     "tau_shortfall": 0.26789501382893466,
+     "pick_rate": 0.8459208937198067,
+     "pick_shortfall": 5.396422618664541,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.4725274725274726,
+     "tau_shortfall": 0.3186813186813187,
+     "pick_rate": 0.8518719806763285,
+     "pick_shortfall": 5.422665189006845,
+     "n_tied": 1
+    }
+   }
+  },
+  "NV": {
+   "division": "Mountain",
+   "cf": [
+    [
+     [
+      0.1632,
+      0.6188
+     ],
+     [
+      0.0,
+      0.2185
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.247
+     ]
+    ]
+   ],
+   "budget": 108.85740715804135,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 4.597776347147864,
+    "best_rate": 0.8180857487922706,
+    "hardness_weighted": {
+     "tau_rate": 0.7435897435897434,
+     "tau_shortfall": 0.46153846153846145,
+     "pick_rate": 0.8180857487922706,
+     "pick_shortfall": 4.648562674978476,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": -0.08238525545716345,
+     "tau_shortfall": 0.21969401455243587,
+     "pick_rate": 0.868057736178207,
+     "pick_shortfall": 4.871000021631625,
+     "n_tied": 5
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.4102564102564102,
+     "tau_shortfall": 0.12820512820512817,
+     "pick_rate": 0.8627147074610843,
+     "pick_shortfall": 5.181268147944772,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.9230769230769229,
+     "tau_shortfall": 0.7435897435897434,
+     "pick_rate": 0.8180857487922706,
+     "pick_shortfall": 4.648562674978476,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": -0.1281025230440697,
+     "tau_shortfall": -0.4803844614152613,
+     "pick_rate": 0.8775035225442834,
+     "pick_shortfall": 5.883399684622638,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": -0.1281025230440697,
+     "tau_shortfall": -0.4803844614152613,
+     "pick_rate": 0.8775035225442834,
+     "pick_shortfall": 5.883399684622638,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8541153768735292,
+     "pick_shortfall": 5.034941241438872,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.35700277364770827,
+     "tau_shortfall": 0.05492350363810897,
+     "pick_rate": 0.8563538311862589,
+     "pick_shortfall": 5.454564761896595,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.6923076923076922,
+     "tau_shortfall": 0.4102564102564102,
+     "pick_rate": 0.8316777375201289,
+     "pick_shortfall": 4.798629536425837,
+     "n_tied": 1
+    }
+   }
+  },
+  "WA": {
+   "division": "Pacific",
+   "cf": [
+    [
+     [
+      0.1646,
+      0.5365
+     ],
+     [
+      0.0,
+      0.0627
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.1875
+     ]
+    ]
+   ],
+   "budget": 156.60871425515222,
+   "result": {
+    "n_plans": 12,
+    "strongly_feasible": false,
+    "best_shortfall": 4.29266705013361,
+    "best_rate": 0.8213684245840043,
+    "hardness_weighted": {
+     "tau_rate": 0.9393939393939392,
+     "tau_shortfall": 0.8787878787878787,
+     "pick_rate": 0.8213684245840043,
+     "pick_shortfall": 4.29266705013361,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": -0.09174698042719671,
+     "tau_shortfall": -0.018349396085439344,
+     "pick_rate": 0.8758908202975232,
+     "pick_shortfall": 4.658237934014337,
+     "n_tied": 7
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.5454545454545454,
+     "tau_shortfall": 0.4848484848484848,
+     "pick_rate": 0.8331899154589372,
+     "pick_shortfall": 4.405787193940834,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.9696969696969696,
+     "tau_shortfall": 0.9696969696969696,
+     "pick_rate": 0.8213684245840043,
+     "pick_shortfall": 4.29266705013361,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.3993615319154359,
+     "tau_shortfall": 0.3194892255323487,
+     "pick_rate": 0.8772141706924316,
+     "pick_shortfall": 4.866683700704893,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.3993615319154359,
+     "tau_shortfall": 0.3194892255323487,
+     "pick_rate": 0.8772141706924316,
+     "pick_shortfall": 4.866683700704893,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8708219409778136,
+     "pick_shortfall": 4.750129074524957,
+     "n_tied": 12
+    },
+    "nvdic": {
+     "tau_rate": 0.699205898780101,
+     "tau_shortfall": 0.6356417261637282,
+     "pick_rate": 0.8388893082393989,
+     "pick_shortfall": 4.4648265556891165,
+     "n_tied": 4
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8181818181818181,
+     "tau_shortfall": 0.7575757575757575,
+     "pick_rate": 0.8331899154589372,
+     "pick_shortfall": 4.405787193940834,
+     "n_tied": 1
+    }
+   }
+  },
+  "OR": {
+   "division": "Pacific",
+   "cf": [
+    [
+     [
+      0.1945,
+      0.5946
+     ],
+     [
+      0.0,
+      0.083
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.3017
+     ]
+    ]
+   ],
+   "budget": 103.0871568168196,
+   "result": {
+    "n_plans": 13,
+    "strongly_feasible": false,
+    "best_shortfall": 4.151514451478239,
+    "best_rate": 0.8339221014492754,
+    "hardness_weighted": {
+     "tau_rate": 0.9230769230769229,
+     "tau_shortfall": 0.9487179487179485,
+     "pick_rate": 0.8346484165324746,
+     "pick_shortfall": 4.151514451478239,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": -0.04499212706658475,
+     "tau_shortfall": -0.07498687844430792,
+     "pick_rate": 0.8864864897247143,
+     "pick_shortfall": 4.651523630178226,
+     "n_tied": 7
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.5384615384615383,
+     "tau_shortfall": 0.564102564102564,
+     "pick_rate": 0.8504327697262479,
+     "pick_shortfall": 4.33569834919745,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.846153846153846,
+     "tau_shortfall": 0.8717948717948716,
+     "pick_rate": 0.8346484165324746,
+     "pick_shortfall": 4.151514451478239,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.5241424183609591,
+     "tau_shortfall": 0.5590852462516898,
+     "pick_rate": 0.8504327697262479,
+     "pick_shortfall": 4.33569834919745,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.5241424183609591,
+     "tau_shortfall": 0.5590852462516898,
+     "pick_rate": 0.8504327697262479,
+     "pick_shortfall": 4.33569834919745,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8784148679755565,
+     "pick_shortfall": 4.651914178940049,
+     "n_tied": 13
+    },
+    "nvdic": {
+     "tau_rate": 0.7472647177570733,
+     "tau_shortfall": 0.7472647177570733,
+     "pick_rate": 0.838383990874933,
+     "pick_shortfall": 4.214175422101757,
+     "n_tied": 4
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.8717948717948716,
+     "tau_shortfall": 0.8974358974358972,
+     "pick_rate": 0.8345326757917337,
+     "pick_shortfall": 4.176784966903795,
+     "n_tied": 1
+    }
+   }
+  },
+  "CA": {
+   "division": "Pacific",
+   "cf": [
+    [
+     [
+      0.2148,
+      0.6146
+     ],
+     [
+      0.0031,
+      0.2005
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.3958
+     ]
+    ]
+   ],
+   "budget": 76.568707724257,
+   "result": {
+    "n_plans": 14,
+    "strongly_feasible": false,
+    "best_shortfall": 4.697480903848002,
+    "best_rate": 0.7822597960279118,
+    "hardness_weighted": {
+     "tau_rate": 0.8681318681318682,
+     "tau_shortfall": 0.6923076923076924,
+     "pick_rate": 0.7822597960279118,
+     "pick_shortfall": 4.718509317985773,
+     "n_tied": 1
+    },
+    "brittleness": {
+     "tau_rate": 0.03494282789073061,
+     "tau_shortfall": 0.22130457664129388,
+     "pick_rate": 0.8551682434245839,
+     "pick_shortfall": 4.978019940136704,
+     "n_tied": 5
+    },
+    "hardness_aggregated": {
+     "tau_rate": 0.4065934065934066,
+     "tau_shortfall": 0.23076923076923078,
+     "pick_rate": 0.8162892512077294,
+     "pick_shortfall": 4.974670913936098,
+     "n_tied": 1
+    },
+    "chance": {
+     "tau_rate": 0.9120879120879122,
+     "tau_shortfall": 0.9120879120879122,
+     "pick_rate": 0.7822597960279118,
+     "pick_shortfall": 4.718509317985773,
+     "n_tied": 1
+    },
+    "rrf": {
+     "tau_rate": 0.32510660666050095,
+     "tau_shortfall": 0.09894548898363073,
+     "pick_rate": 0.8162892512077294,
+     "pick_shortfall": 4.974670913936098,
+     "n_tied": 1
+    },
+    "gamma": {
+     "tau_rate": 0.2968364669508922,
+     "tau_shortfall": 0.07067534927402194,
+     "pick_rate": 0.8649909420289855,
+     "pick_shortfall": 5.477192534329176,
+     "n_tied": 1
+    },
+    "feasibility": {
+     "tau_rate": null,
+     "tau_shortfall": null,
+     "pick_rate": 0.8397377142282032,
+     "pick_shortfall": 5.1890936399524685,
+     "n_tied": 14
+    },
+    "nvdic": {
+     "tau_rate": 0.5241424183609592,
+     "tau_shortfall": 0.3610758882042163,
+     "pick_rate": 0.8090002683843263,
+     "pick_shortfall": 4.930365487370426,
+     "n_tied": 5
+    },
+    "mean_shortfall_model": {
+     "tau_rate": 0.7802197802197802,
+     "tau_shortfall": 0.6043956043956044,
+     "pick_rate": 0.7957729468599034,
+     "pick_shortfall": 4.7839737667530775,
+     "n_tied": 1
+    }
+   }
+  }
+ }
+}

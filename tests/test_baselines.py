@@ -118,6 +118,30 @@ def test_rrf_radius():
     assert score(p2, [1.0])["rrf"]["radius"] == pytest.approx(0.0)
 
 
+def test_rrf_is_limited_only_by_rows_the_uncertainty_can_violate():
+    """Uma linha justa sem incerteza (a igualdade de fluxo das rotas) nao limita o raio."""
+    def radius(rows, b, x=(1.0, 1.0)):
+        lo, hi = zip(*rows)
+        blo, bhi = zip(*b)
+        return score(Problem(lb_A=lo, ub_A=hi, lb_b=blo, ub_b=bhi), x, ["rrf"])["rrf"]["radius"]
+
+    sure = ([1.0, 1.0], [1.0, 1.0])                   # x1 + x2, sem incerteza
+    risky = ([0.0, 1.0], [2.0, 1.0])                  # nominal 2, meia largura 1
+    assert radius([risky], [(2.5, 2.5)]) == pytest.approx(0.5)
+    assert radius([risky, sure], [(2.5, 2.5), (2.0, 2.0)]) == pytest.approx(0.5)      # justa e certa
+    assert radius([risky, sure], [(2.5, 2.5), (1.0, 1.0)]) == 0.0                     # certa e violada
+    assert radius([risky, sure], [(2.0, 2.0), (9.0, 9.0)]) == 0.0                     # justa e incerta
+    assert radius([risky], [(5.0, 5.0)]) == pytest.approx(3.0)       # limita acima de 1, como antes
+    assert radius([sure], [(2.0, 2.0)]) == np.inf
+    # o campo auxiliar segue o rotulo na tolerancia, mesmo com o raio um triz abaixo de 1
+    p = Problem(lb_A=[[0.0]], ub_A=[[2.0]], lb_b=[2.0 - 1e-9], ub_b=[2.0 - 1e-9])
+    r = score(p, [1.0], ["rrf", "feasibility"])
+    assert r["rrf"]["radius"] < 1.0 and r["feasibility"]["label"] == "strong"
+    assert r["rrf"]["strongly_feasible_nominal_box"]
+    # residuo do solver nao cria incerteza numa linha justa
+    assert radius([risky], [(1.0, 1.0)], x=(1e-12, 1.0)) == np.inf
+
+
 def test_chance_quantiles():
     """Chance-ε reports the (1-ε)-quantile of the aggregate violation, EXATO (E4-S04 + R4
     Claim 7: a fixture analitica agora e asserida em precisao de bissecao, nao em tolerancia
@@ -193,7 +217,7 @@ def test_from_schema_accepts_extra_keys():
 
 
 def test_gamma_protection_farmer_and_basic():
-    """Gamma-protection (R1): nominal-infeasible -> 0; strong feasibility -> full budget;
+    """Gamma-protection (R1): nominal-infeasible -> 0; strong feasibility -> +inf;
     fractional crossing interpolated exactly."""
     prob = Problem.from_schema(FARMER)
     g = score(prob, FARMER_X, ["gamma"])["gamma"]
@@ -201,10 +225,35 @@ def test_gamma_protection_farmer_and_basic():
     assert g["value"] == pytest.approx(0.0)
 
     # single constraint v*x <= b, v in [1,3], x=1, b=4: mu = 2-4 = -2, dev = 1
-    # -> absorbs the full single deviation: gamma = 1 (strongly feasible)
+    # -> absorbs every deviation: no row can be violated, so nothing limits the budget
     strong = Problem(lb_A=[[1.0]], ub_A=[[3.0]], lb_b=[4.0], ub_b=[4.0])
-    assert score(strong, [1.0], ["gamma"])["gamma"]["value"] == pytest.approx(1.0)
+    assert score(strong, [1.0], ["gamma"])["gamma"]["value"] == np.inf
 
     # same but b=2.5: mu = -0.5, dev = 1 -> fractional gamma = 0.5
     frac = Problem(lb_A=[[1.0]], ub_A=[[3.0]], lb_b=[2.5], ub_b=[2.5])
     assert score(frac, [1.0], ["gamma"])["gamma"]["value"] == pytest.approx(0.5)
+
+
+def test_gamma_is_limited_only_by_rows_the_uncertainty_can_violate():
+    """Emenda de 2026-12-28 do plano. Contas a mao, x = (1, 1), v11 e v12 em [1, 3] (meia largura 1)."""
+    def gamma(rows, b, x=(1.0, 1.0)):
+        lb, ub = zip(*rows)
+        return score(Problem(lb_A=lb, ub_A=ub, lb_b=b, ub_b=b), x, ["gamma"])["gamma"]["value"]
+
+    risky = ([1.0, 1.0], [3.0, 3.0])            # nominal 4; b = 5,5: folga 1,5 -> 1 termo + 0,5 do outro
+    assert gamma([risky], [5.5]) == pytest.approx(1.5)
+    # linha sem termo incerto, cumprida (folgada ou justa): nao limita. O codigo antigo dava 0.
+    sure = ([1.0, 1.0], [1.0, 1.0])
+    assert gamma([risky, sure], [5.5, 9.0]) == pytest.approx(1.5)
+    assert gamma([risky, sure], [5.5, 2.0]) == pytest.approx(1.5)
+    # linha que absorve o seu unico desvio (nominal 2, desvio 1, b = 9): o codigo antigo dava 1.
+    absorbs = ([1.0, 0.0], [3.0, 0.0])
+    assert gamma([risky, absorbs], [5.5, 9.0]) == pytest.approx(1.5)
+    # nominalmente violada, mesmo sem incerteza: 0
+    assert gamma([risky, sure], [5.5, 1.0]) == 0.0
+    # nada limita: infinito, com e sem incerteza ativa
+    assert gamma([sure], [9.0]) == np.inf
+    assert gamma([risky, absorbs], [9.0, 9.0]) == np.inf
+    # residuo do solver em x nao cria termo incerto
+    assert gamma([risky, absorbs], [3.5, 9.0], x=(1.0, 1e-12)) == np.inf
+    assert gamma([risky], [2.5], x=(1.0, 1e-12)) == pytest.approx(0.5)

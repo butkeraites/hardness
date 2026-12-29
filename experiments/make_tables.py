@@ -27,7 +27,8 @@ MEASURE_LABELS = {
     "eta_weighted": r"$\eta_{\mathrm{w}}$ (primary)",
     "eta_aggregated": r"$\eta_{\mathrm{agg}}$",
     "brittleness": "brittleness",
-    "nvdic": "NVDIC",
+    "nvdic": "NVDIC (center)",
+    "nvdic_lex": "NVDIC (center, then halfwidth)",
     "rrf": "RRF",
     "chance": r"chance $(1{-}\varepsilon)$-quantile",
     "bw": "bw-robustness",
@@ -84,7 +85,7 @@ def tab_head_to_head() -> None:
         return
     dists = res["config"]["eval_dists"]
     # marcadores de tautologia (politica em h4 config["by_construction_flags"], R4 Claim 6):
-    # dagger = quase-tautologia (magnitude bruta x eta_agg sob uniform);
+    # dagger = numerador comum (magnitude bruta x eta_agg sob uniform; B varia com x);
     # ddagger = tautologia plena (magnitude normalizada x eta_agg sob uniform).
     flags = {("mean_violation", "uniform", "eta_aggregated"): r"$^{\dagger}$",
              ("normalized_violation", "uniform", "eta_aggregated"): r"$^{\ddagger}$"}
@@ -145,6 +146,102 @@ def tab_block_b() -> None:
     _write("tab_blockB.tex", "\n".join(lines) + "\n")
 
 
+def tab_h1() -> None:
+    """H1 pela regra do plano: teste de sinais por celula (R1), para todos os comparadores."""
+    res = _load("h1_divergence.json")
+    if not res or "decisions" not in res:
+        return
+    weak = res["exploratory_without_strongly_feasible"]
+    yes = {True: "yes", False: "no"}
+
+    def cells(block: Dict[str, Any], t: str) -> List[str]:
+        s, d = block["summary"][t], block["decisions"][t]
+        k = s["kendall_tau_b"]
+        if not d["evaluable"]:
+            return [r"\multicolumn{4}{c}{cannot rank}", "--",
+                    f"{100 * s['top1_disagreement_rate']:.1f}\\%"]
+        return [f"{k['median']:.3f}", f"[{k['ci_lower']:.3f}, {k['ci_upper']:.3f}]",
+                f"{d['n_cells_below']}/{d['n_cells']}", f"{d['sign_test_p']:.3g}",
+                yes[d["non_redundant"]], f"{100 * s['top1_disagreement_rate']:.1f}\\%"]
+
+    lines = [r"\begin{tabular}{lcccccc}", r"\hline",
+             r"baseline & median $\tau_b$ & CI & cells & $p$ & redundancy rejected & best differs \\"]
+    for title, block in ((f"all candidates, $n={res['config']['n_scored']}$ pools (the plan's test)", res),
+                         (f"strongly feasible candidates removed, $n={weak['n_scored']}$ "
+                          "(exploratory)", weak)):
+        lines += [r"\hline", r"\multicolumn{7}{l}{\emph{" + title + r"}} \\"]
+        for t in ("brittleness", "nvdic", "chance", "bw", "rrf", "feasibility"):
+            lines.append(f"{MEASURE_LABELS[t]} & " + " & ".join(cells(block, t)) + r" \\")
+    lines += [r"\hline", r"\end{tabular}"]
+    _write("tab_h1.tex", "\n".join(lines) + "\n")
+
+
+def tab_microgrid_sites() -> None:
+    """Microrrede em 48 locais publicos + instancias aleatorias: eta_w contra brittleness."""
+    res = _load("case_microgrid_sites.json")
+    if not res:
+        return
+    metrics = (("tau_rate", r"$\tau_b$, rate"), ("tau_shortfall", r"$\tau_b$, mean shortfall"),
+               ("pick_rate", "pick: rate"), ("pick_shortfall", "pick: shortfall (MW)"))
+    lines = [r"\begin{tabular}{llccccc}", r"\hline",
+             r"panel & metric & $\eta_{\mathrm{w}}$ & brittleness & "
+             r"advantage of $\eta_{\mathrm{w}}$ [95\% CI] & W/T/L & verdict \\"]
+    for title, block in (("48 sites", res["sites"]), ("1000 random", res["random"])):
+        lines.append(r"\hline")
+        for i, (key, label) in enumerate(metrics):
+            c = block["eta_vs_brittleness"][key]
+            lines.append(f"{title if i == 0 else ''} & {label} & {c['mean_a']:.3f} & {c['mean_b']:.3f} & "
+                         f"${c['diff']:+.3f}$ [${c['ci'][0]:+.3f}$, ${c['ci'][1]:+.3f}$] & "
+                         f"{c['wins']}/{c['ties']}/{c['losses']} & {c['verdict']}" + r" \\")
+    lines += [r"\hline", r"\end{tabular}"]
+    _write("tab_microgrid_sites.tex", "\n".join(lines) + "\n")
+    # sensibilidade: so o veredito e a diferenca
+    lines = [r"\begin{tabular}{l" + "c" * len(metrics) + "}", r"\hline",
+             "variant & " + " & ".join(l for _, l in metrics) + r" \\", r"\hline"]
+    mark = {"better": r"$^{+}$", "worse": r"$^{-}$", "no difference": ""}
+    for title, block in [("primary rule", res["sites"]), *res["sensitivity"].items()]:
+        c = block["eta_vs_brittleness"]
+        lines.append(f"{title} & " + " & ".join(f"${c[k]['diff']:+.3f}$" + mark[c[k]["verdict"]]
+                                                for k, _ in metrics) + r" \\")
+    lines += [r"\hline", r"\end{tabular}"]
+    _write("tab_microgrid_sites_sens.tex", "\n".join(lines) + "\n")
+
+
+def tab_tolerance() -> None:
+    """Fracao de conjuntos que cada medida nao ordena e medianas, por tolerancia."""
+    res = _load("tolerance_sensitivity.json")
+    if not res or not {"h1", "h4", "cvrp"} <= set(res):
+        return
+    tols = list(res["h1"]["by_tolerance"])
+
+    def row(label: str, f) -> str:
+        return label + " & " + " & ".join(f(t) for t in tols) + r" \\"
+
+    def pct(v: Optional[float]) -> str:
+        return "--" if v is None else f"{100 * v:.0f}\\%"
+    h1, h4, cv = (res[k]["by_tolerance"] for k in ("h1", "h4", "cvrp"))
+    head = [("$0$" if t == "0" else f"$10^{{{int(t.split('e')[1])}}}$") if "e" in t or t == "0"
+            else f"$10^{{{len(t.split('.')[1]) * -1}}}$" for t in tols]
+    lines = [r"\begin{tabular}{l" + "c" * len(tols) + "}", r"\hline",
+             "tolerance & " + " & ".join(head) + r" \\", r"\hline",
+             row("grid: NVDIC cannot rank", lambda t: pct(h1[t]["other"]["nvdic"]["nonranking"])),
+             row(r"grid: $\tau_b(\eta_{\mathrm{w}},\text{NVDIC})$",
+                 lambda t: _fmt(h1[t]["medians"]["nvdic"])),
+             row(r"grid: $\tau_b(\eta_{\mathrm{w}},\beta)$",
+                 lambda t: _fmt(h1[t]["medians"]["brittleness"], 3)),
+             row(r"grid: top-1 disagreement with $\beta$",
+                 lambda t: pct(h1[t]["other"]["brittleness"]["top1"])),
+             row(r"realized rate: $\tau_b$ of $\eta_{\mathrm{w}}$",
+                 lambda t: _fmt(h4[t]["medians"]["eta_weighted|violation_rate"], 3)),
+             row("CVRP travel: NVDIC cannot rank", lambda t: pct(cv[t]["other"]["travel_time|nvdic"])),
+             row(r"CVRP travel: $\tau_b(\eta,\text{NVDIC})$",
+                 lambda t: _fmt(cv[t]["medians"]["travel_time|nvdic"])),
+             row(r"CVRP travel: $\tau_b(\eta,\beta)$",
+                 lambda t: _fmt(cv[t]["medians"]["travel_time|brittleness"], 3)),
+             r"\hline", r"\end{tabular}"]
+    _write("tab_tolerance.tex", "\n".join(lines) + "\n")
+
+
 def tab_h3() -> None:
     res = _load("h3_oos.json")
     if not res or "per_dist_delta" not in res:
@@ -198,9 +295,9 @@ def tab_cvrp_breadth() -> None:
         return
     from experiments.case_cvrp import breadth_table_rows
     rows = breadth_table_rows(res)
-    lines = [r"\begin{tabular}{lc|ccc|cccc|cc}", r"\hline",
-             r"family & $k$ & \multicolumn{3}{c|}{demand: $n$, $\tau_\beta$, NVDIC-nr} & "
-             r"\multicolumn{4}{c|}{travel: $n$, $\tau_\beta$, $\tau_{\mathrm{NVDIC}}$, nr} & "
+    lines = [r"\begin{tabular}{lc|cccc|ccccc|cc}", r"\hline",
+             r"family & $k$ & \multicolumn{4}{c|}{demand: $n$, $\tau_\beta$, $\tau_{\mathrm{rad}}$, NVDIC-nr} & "
+             r"\multicolumn{5}{c|}{travel: $n$, $\tau_\beta$, $\tau_{\mathrm{rad}}$, NVDIC-nr, $\tau_{\mathrm{c,hw}}$} & "
              r"\multicolumn{2}{c}{validity (d/t)} \\",
              r"\hline"]
     def _pct(v: Any) -> str:
@@ -214,16 +311,16 @@ def tab_cvrp_breadth() -> None:
     for r in rows:
         if r.get("error"):
             lines.append(
-                f"{r['family']} & {r['k']} & \\multicolumn{{9}}{{c}}{{attempted; "
+                f"{r['family']} & {r['k']} & \\multicolumn{{11}}{{c}}{{attempted; "
                 "candidate-route generation exceeded the MILP budget (see artifact)} \\\\")
             continue
         # full^h: tier full-instance pontuado com pool heuristico (savings+sweep, sem
         # MILP) apos a tentativa MILP estourar o orcamento (R4 Claim 13; nota no JSON).
         k_cell = r"full$^{\mathrm{h}}$" if r.get("heuristic_pool") else r["k"]
         lines.append(
-            f"{r['family']} & {k_cell} & {r['dem_n']} & {_fmt(r['dem_brit'])} & "
-            f"{_pct(r['dem_nvdic_nonrank'])} & {r['tt_n']} & {_fmt(r['tt_brit'])} & "
-            f"{_fmt(r['tt_nvdic'])} & {_pct(r['tt_nvdic_nonrank'])} & "
+            f"{r['family']} & {k_cell} & {r['dem_n']} & {_fmt(r['dem_brit'])} & {_fmt(r['dem_rrf'])} & "
+            f"{_pct(r['dem_nvdic_nonrank'])} & {r['tt_n']} & {_fmt(r['tt_brit'])} & {_fmt(r['tt_rrf'])} & "
+            f"{_pct(r['tt_nvdic_nonrank'])} & {_fmt(r['tt_lex'])} & "
             f"{_fmt(r['dem_valid'])} & {_fmt(r['tt_valid'])}".replace("%", r"\%") + r" \\")
     lines += [r"\hline", r"\end{tabular}"]
     _write("tab_cvrp_breadth.tex", "\n".join(lines) + "\n")
@@ -279,8 +376,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     verb = "Checking" if CHECK_MODE else "Emitting"
     print(f"{verb} paper tables from results/*.json:")
     tab_head_to_head()
+    tab_h1()
+    tab_tolerance()
     tab_block_b()
     tab_h3()
+    tab_microgrid_sites()
     tab_microgrid()
     tab_cvrp_breadth()
     tab_eta_opt()

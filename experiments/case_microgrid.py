@@ -19,6 +19,10 @@ at all. This redesign:
 4. emits the per-constraint NVDIC components so the paper can SHOW the NVDIC = 0
    computation for weakly feasible plans (referee Minor 8).
 
+THE INSTANCE IS AN ILLUSTRATION. Its numbers were searched until eta agreed with the realized
+ranking (see ``microgrid_sizing_problem``), so nothing here is evidence that eta decides
+better; ``case_microgrid_sites.py`` (public data, rule fixed beforehand) is.
+
 Headlines are computed from the data, never hard-coded: whatever the frontier shows is
 what the JSON (and the paper) reports.
 
@@ -38,6 +42,7 @@ from scipy.stats import spearmanr
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from baselines import Problem, score
 from baselines.cost import make_cost_scorer
+from baselines.tolerance import SOLVER_TOL
 from experiments.sampler import sample_scenarios, violation_tensor
 from hardness_com_sampling import compute_hardness_from_violations
 from hardness_fechado import microgrid_isocost_plans, microgrid_sizing_problem
@@ -205,6 +210,12 @@ def _opt_phi(c, x4: np.ndarray) -> float:
     return g * (1.0 - float(h["eta"]))
 
 
+def _opt_slack(c, z: np.ndarray, tau: float) -> float:
+    """Folga da meta eta_j >= tau, com [ghat]^+: um plano que nunca falha tem folga 0 (viavel)."""
+    x4 = _opt_x4(z)
+    return (1 - tau) * max(_opt_ghat(c, x4), 0.0) - _opt_phi(c, x4)
+
+
 def _opt_grad_phi(c, z: np.ndarray, h: float = 1e-4) -> np.ndarray:
     """Gradiente de phi_j em z (coords livres) por diferencas centrais da forma fechada."""
     g = np.zeros(2)
@@ -232,8 +243,7 @@ def optimization_epilogue(inst: Dict[str, Any]) -> Dict[str, Any]:
 
     def solve_rc(tau: float, z0: np.ndarray):
         cons_nl = [{"type": "ineq",
-                    "fun": (lambda z, cj=cj: (1 - tau) * max(_opt_ghat(cj, _opt_x4(z)), 0.0)
-                            - _opt_phi(cj, _opt_x4(z)))}
+                    "fun": (lambda z, cj=cj: _opt_slack(cj, z, tau))}
                    for cj in cons]
         r = minimize(lambda z: cost_free @ z, z0, method="SLSQP",
                      bounds=[(0, 500)] * 2, constraints=cons_nl,
@@ -248,14 +258,17 @@ def optimization_epilogue(inst: Dict[str, Any]) -> Dict[str, Any]:
         zprev = z
         # multiplicadores via estacionariedade: c = sum_j lambda_j[(1-tau) abar_j - grad phi_j]
         # nas coords livres interiores (z > 0); colunas = restricoes ATIVAS, nnls p/ lambda >= 0.
+        # Uma linha com g_j <= 0 (fortemente viavel) tem residuo 0 por definicao sem ser
+        # ativa: eta_j = 1 > tau. So g_j > 0 pode ter preco.
         act = [j for j, cj in enumerate(cons)
-               if abs((1 - tau) * max(_opt_ghat(cj, _opt_x4(z)), 0.0)
-                      - _opt_phi(cj, _opt_x4(z))) < 1e-4 * (1 + abs(cost_free @ z))]
+               if _opt_ghat(cj, _opt_x4(z)) > SOLVER_TOL and abs(_opt_slack(cj, z, tau)) < 1e-4 * (1 + abs(cost_free @ z))]
         lam = np.zeros(len(cons))
         rr = float("nan")
         if act:
+            # colunas: restricoes de hardness ativas + normais dos limites z_i >= 0 ativos
             M = np.column_stack([(1 - tau) * cons[j].a_hi[:2] - _opt_grad_phi(cons[j], z)
-                                 for j in act])
+                                 for j in act]
+                                + [np.eye(2)[i] for i in range(2) if z[i] <= SOLVER_TOL])
             from scipy.optimize import nnls
             sol, rr = nnls(M, cost_free)
             for k, j in enumerate(act):
@@ -268,8 +281,7 @@ def optimization_epilogue(inst: Dict[str, Any]) -> Dict[str, Any]:
     # maximin-eta sob o orcamento iso-custo (mesmo budget do painel fronteira)
     def feasible(tau: float):
         cons_nl = [{"type": "ineq",
-                    "fun": (lambda z, cj=cj: (1 - tau) * max(_opt_ghat(cj, _opt_x4(z)), 0.0)
-                            - _opt_phi(cj, _opt_x4(z)))}
+                    "fun": (lambda z, cj=cj: _opt_slack(cj, z, tau))}
                    for cj in cons]
         cons_nl.append({"type": "ineq",
                         "fun": lambda z: ISOCOST_BUDGET - fixed_cost - cost_free @ z})
@@ -288,6 +300,24 @@ def optimization_epilogue(inst: Dict[str, Any]) -> Dict[str, Any]:
         else:
             hi = mid
     renew_budget = ISOCOST_BUDGET - fixed_cost
+    # A bissecao certifica tau*, mas devolve um ponto QUALQUER do ultimo conjunto viavel.
+    # O otimizador sai da maximizacao direta de min_j eta_j na reta orcamentaria (o gasto
+    # e todo usado: mais capacidade nunca reduz eta_j), quase-concava em s.
+    from scipy.optimize import minimize_scalar
+
+    def on_budget(s_mw: float) -> np.ndarray:
+        return np.array([s_mw, (renew_budget - cost_free[0] * s_mw) / cost_free[1]])
+
+    def min_eta(s_mw: float) -> float:
+        x4 = _opt_x4(on_budget(s_mw))
+        return min(1.0 if _opt_ghat(c, x4) <= 0 else 1.0 - _opt_phi(c, x4) / _opt_ghat(c, x4)
+                   for c in cons)
+
+    top = minimize_scalar(lambda v: -min_eta(v), bounds=(0.0, renew_budget / cost_free[0]),
+                          method="bounded", options={"xatol": 1e-9})
+    if abs(-top.fun - lo) > 1e-5:
+        raise RuntimeError(f"maximin: bissecao {lo} e busca direta {-top.fun} divergem")
+    z_star = on_budget(float(top.x))
     solar_cost_share = float(cost_free[0] * z_star[0] / renew_budget)
 
     return dict(

@@ -1,6 +1,7 @@
 """CI guard for the worked application case studies (Track 1, revised R1).
 
-Asserts the load-bearing claims of the redesigned microgrid-sizing case study
+Asserts the properties the text states about the ILLUSTRATIVE microgrid instance (its numbers
+were found by search; the evidence is ``test_microgrid_sites.py``)
 (iso-cost frontier primary + legacy cost-graded panel; referee Major 7/8) so the
 numbers the paper cites cannot silently drift:
   - the exact closed-form (aggregated) η matches the sampling estimator on both panels,
@@ -101,9 +102,9 @@ def test_p_violation_co_reported(res):
 
 @pytest.mark.skipif(not _SUITE.exists(), reason="breadth suite results not present")
 def test_cvrp_breadth_pattern_holds_across_families():
-    """The committed breadth suite (results/case_cvrp_suite.json) must keep the headline pattern:
-    across families, demand-mode NVDIC is degenerate, travel-mode NVDIC can rank, and η is
-    non-redundant with brittleness throughout. Reads the JSON only (no compute / sirom)."""
+    """The committed breadth suite (results/case_cvrp_suite.json): NVDIC's center is 0 on every
+    route in BOTH regimes (all candidates are nominally feasible), and η's order differs from
+    brittleness's throughout. Reads the JSON only (no compute / sirom)."""
     import json
     suite = json.loads(_SUITE.read_text())["suite"]
     jobs = [j for j in suite if "error" not in j]
@@ -118,10 +119,10 @@ def test_cvrp_breadth_pattern_holds_across_families():
             # ... and η non-redundant with worst-case brittleness.
             if dm["brittleness"]["median"] is not None:
                 assert dm["brittleness"]["median"] < 0.95, f"{tag}: η redundant w/ brittleness (demand)"
-        # travel-time: where there is a real pool, NVDIC CAN rank yet η stays non-redundant with it.
-        if tt["n_scored"] >= 4:
-            assert tt["nvdic"]["nonranking_fraction"] < 1.0, f"{tag}: NVDIC degenerate under travel-time"
-            assert tt["nvdic"]["median"] < 0.95, f"{tag}: η redundant w/ NVDIC (travel-time)"
+        # travel time: also degenerate. Non-zero values in earlier versions were solver residue.
+        if tt["n_scored"] > 0:
+            assert tt["nvdic"]["nonranking_fraction"] == 1.0, f"{tag}: NVDIC ranked under travel time"
+            assert tt["brittleness"]["median"] < 0.95, f"{tag}: η redundant w/ brittleness (travel)"
 
     # demand-mode NVDIC degeneracy is universal across the families that produced a pool
     demand_jobs = [j for j in jobs if j["modes"]["demand"]["n_scored"] > 0]
@@ -161,8 +162,8 @@ def test_cvrp_demand_mode_smoke():
 
 @pytest.mark.skipif(not _VENDORED_TT.exists(), reason="vendored travel-time CVRP instance not present")
 def test_cvrp_travel_time_mode_smoke():
-    """Travel-time uncertainty multiplies the arc variables, so NVDIC's center/halfwidth depends on
-    the route and CAN rank — yet η is still non-redundant with it (the complement of demand mode)."""
+    """Travel-time uncertainty multiplies the arc variables, yet NVDIC's center is still 0 on
+    every nominally feasible route; only its halfwidth tie-break can order the pool."""
     pytest.importorskip("pulp")
     from experiments.case_cvrp import candidate_routes, _score_pool, _tau
 
@@ -172,8 +173,54 @@ def test_cvrp_travel_time_mode_smoke():
 
     sc = _score_pool(prob, sols)
     assert np.ptp(sc["eta"]) > 0.0
-    # the contrast with demand mode: here NVDIC is NOT degenerate -- it can rank the routes ...
-    assert np.ptp(sc["nvdic"]) > 0.0
-    # ... yet eta is non-redundant with both NVDIC (the closest threat) and brittleness.
-    assert _tau(sc["eta"], sc["nvdic"]) < 0.95
+    assert np.ptp(sc["nvdic"]) == 0.0              # center: exactly 0, no solver residue
+    assert _tau(sc["eta"], sc["nvdic"]) is None
+    assert _tau(sc["eta"], sc["nvdic_lex"]) < 0.95
     assert _tau(sc["eta"], sc["brittleness"]) < 0.95
+
+
+def test_blocked_cvrp_violations_match_the_full_tensor():
+    """_pool_violations sorteia em blocos os mesmos cenarios de sample_scenarios."""
+    from baselines import Problem
+    from experiments.case_cvrp import _pool_violations
+    from experiments.sampler import sample_scenarios, violation_tensor
+    rng = np.random.default_rng(3)
+    lo, blo = rng.uniform(-1, 1, (6, 5)), rng.uniform(1, 3, 6)
+    p = Problem(lb_A=lo, ub_A=lo + rng.uniform(0, 1, (6, 5)), lb_b=blo, ub_b=blo + 0.5)
+    sols = [rng.uniform(0, 2, 5) for _ in range(4)]
+    A, b = sample_scenarios(p, 230, 11)
+    got = _pool_violations(p, sols, 230, 11, block=100)
+    for s, x in enumerate(sols):
+        np.testing.assert_allclose(got[s], violation_tensor(p, x, A, b), atol=1e-12)
+
+
+_CVRP_JSON = [_SUITE.parent / f for f in ("case_cvrp.json", "case_cvrp_highs.json")]
+
+
+def test_total_tie_is_not_evidence_of_non_redundancy():
+    """Medida que empata tudo nao pode contar como prova de que eta ordena diferente."""
+    from experiments.case_cvrp import decide_all, headline
+    empate = {"n_rankable": 0, "nonranking_fraction": 1.0, "median": None, "ci_upper": None,
+              "p_redundant": None, "sampling_estimator": {"n": 0, "median": None}}
+    difere = {"n_rankable": 27, "nonranking_fraction": 0.0, "median": 0.5, "ci_upper": 0.7,
+              "p_redundant": 0.0, "sampling_estimator": {"n": 27, "median": 0.5}}
+    igual = {**difere, "median": 0.97, "ci_upper": 0.99, "p_redundant": 0.8}
+    quase = {**difere, "nonranking_fraction": 0.9, "n_rankable": 3}
+    d = decide_all({"nvdic": empate, "brittleness": difere, "rrf": igual, "nvdic_lex": quase})
+    assert [d[t]["non_redundant"] for t in ("nvdic", "brittleness", "rrf", "nvdic_lex")] == [
+        False, True, False, False]
+    assert d["nvdic"]["reason"].startswith("cannot rank")
+    assert d["rrf"]["reason"] == "not established"
+    assert headline(d) is False
+
+
+@pytest.mark.parametrize("path", _CVRP_JSON, ids=lambda p: p.stem)
+def test_committed_cvrp_decisions_follow_from_the_summaries(path):
+    """As decisoes gravadas sao as que a regra atual da sobre os resumos gravados."""
+    import json
+    from experiments.case_cvrp import decide_all, headline
+    for mode, res in json.loads(path.read_text()).items():
+        d = decide_all(res["summary_kendall_tau_b_vs_eta"])
+        assert res["decisions_non_redundancy"] == d, mode
+        assert res["headline_non_redundant_with_brittleness_and_nvdic"] == headline(d), mode
+        assert d["nvdic"]["non_redundant"] is False and d["brittleness"]["non_redundant"] is True

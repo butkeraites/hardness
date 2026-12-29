@@ -11,13 +11,18 @@ violation is
     g_j(Γ) = mu_j + (sum of the Γ largest per-term half-widths of row j),
 
 with ``mu_j`` the nominal violation and the interval right-hand side counted as one more
-deviating term. ``g_j`` is piecewise-linear and non-decreasing in Γ, so the largest
-budget the solution absorbs is found exactly by walking the sorted deviations:
+deviating term. ``g_j`` is piecewise-linear and non-decreasing in Γ, so the largest budget
+row j absorbs is found exactly by walking the sorted deviations. Only a row the uncertainty
+can violate (worst case ``sup g_j > 0``) limits the solution:
 
-    Gamma(x) = min_j max{ Γ >= 0 : g_j(Γ) <= 0 }.
+    Gamma(x) = 0                                           if some mu_j > 0,
+             = min over {j : sup g_j > 0} of max{ Γ >= 0 : g_j(Γ) <= 0 }   otherwise,
+             = +inf                                        if no such row (strongly feasible).
 
-Higher = more robust. Γ = 0 means the nominal point already violates some constraint;
-Γ = (max terms per row) means strongly feasible (full deviation absorbed everywhere).
+Higher = more robust. Correction of 2026-12-28 (experiments/ANALYSIS_PLAN.md, last amendment):
+``rule="registered"`` keeps the earlier scorer, in which a row without uncertain terms gave
+0 and a row that absorbs everything capped Γ at its number of terms; ``rule="A"`` skips only
+the rows without uncertain terms. Both exist for ``experiments/gamma_rules.py`` alone.
 """
 
 from __future__ import annotations
@@ -30,7 +35,8 @@ from . import Problem, Scorer, register
 
 
 def _gamma_for_row(mu: float, devs: np.ndarray) -> float:
-    """Largest continuous Γ with mu + (sum of Γ largest devs) <= 0; devs >= 0."""
+    """Largest continuous Γ with mu + (sum of Γ largest devs) <= 0; devs >= 0. When every
+    deviation is absorbed the row has no limit; the number of terms is returned."""
     if mu > 0.0:
         return 0.0
     devs = np.sort(devs[devs > 0.0])[::-1]
@@ -42,25 +48,31 @@ def _gamma_for_row(mu: float, devs: np.ndarray) -> float:
             gamma += 1.0
         else:
             return gamma + slack / d
-    # All deviations absorbed: the row is strongly feasible; cap at the term count.
     return float(len(devs))
 
 
-def gamma_protection(problem: Problem, x: np.ndarray) -> Dict[str, Any]:
+def gamma_protection(problem: Problem, x: np.ndarray, rule: str = "B") -> Dict[str, Any]:
     x = np.asarray(x, dtype=float).reshape(-1)
     lo_term = np.minimum(problem.lb_A * x, problem.ub_A * x)   # (m, n)
     hi_term = np.maximum(problem.lb_A * x, problem.ub_A * x)
-    mu = 0.5 * (lo_term + hi_term).sum(axis=1) - 0.5 * (problem.lb_b + problem.ub_b)
-    half_A = 0.5 * (hi_term - lo_term)                          # (m, n) per-term half-widths
-    half_b = 0.5 * (problem.ub_b - problem.lb_b)                # (m,) rhs as one more term
+    mu = problem.nominal_violation(x)
+    devs = np.column_stack([0.5 * (hi_term - lo_term),          # per-term half-widths
+                            0.5 * (problem.ub_b - problem.lb_b)])   # rhs as one more term
+    if rule == "B":
+        limits = problem.violation_bounds(x)[1] > 0.0
+    elif rule == "A":
+        limits = (mu > 0.0) | (devs > problem.row_tol(x)[:, None]).any(axis=1)
+    elif rule == "registered":
+        limits = np.ones(problem.m, dtype=bool)
+    else:
+        raise ValueError(f"unknown rule {rule!r}")
 
-    gammas = np.array([
-        _gamma_for_row(float(mu[j]), np.append(half_A[j], half_b[j]))
-        for j in range(problem.m)
-    ])
-    value = float(gammas.min()) if gammas.size else 0.0
+    gammas = np.full(problem.m, np.inf)
+    for j in np.flatnonzero(limits):
+        gammas[j] = _gamma_for_row(float(mu[j]), devs[j])
+    value = float(gammas.min()) if gammas.size else np.inf
     return {
-        "value": value,                       # higher = more robust
+        "value": value,                       # higher = more robust; +inf = strongly feasible
         "gamma": value,
         "gamma_per_constraint": gammas.tolist(),
     }

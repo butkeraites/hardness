@@ -71,7 +71,8 @@ Recall the transform pair $\dfrac{s_+^{\,K-1}}{(K-1)!}\;\longleftrightarrow\;\df
 the shift rule (multiplication by $e^{-\rho z}$ $\leftrightarrow$ translation by $\rho$):
 $$\frac{e^{-\rho_J z}}{z^{K}}\;\longleftrightarrow\;\frac{[\,s-\rho_J\,]_+^{\,K-1}}{(K-1)!}.$$
 Linearity of the inverse transform gives the first identity of $(\ast)$. Since $f_W$ is supported
-on $s\ge 0$ and the kernels are continuous and integrable, term-by-term inversion is justified.
+on $s\ge 0$ and each kernel has a transform for $\operatorname{Re}z>0$ (the kernels are not integrable
+without that weight), the finite sum can be inverted term by term there.
 
 ### Step 4 — integrate to the CDF
 

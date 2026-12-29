@@ -27,7 +27,7 @@ all $t\in\mathbb{R}$.
 
 ## Lemma 2 (normalized CDF integral is in $[0,1]$)
 
-Let $F:\mathbb{R}\to[0,1]$ be any function with $0\le F\le 1$ on $[0,\beta]$, and let $\beta>0$. Then
+Let $F:\mathbb{R}\to[0,1]$ be measurable with $0\le F\le 1$ on $[0,\beta]$, and let $\beta>0$. Then
 $$0 \;\le\; \frac{1}{\beta}\int_0^{\beta} F(t)\,dt \;\le\; 1.$$
 
 *Proof.* By $0\le F(t)$ and monotonicity of the integral (record field `∫-nonneg` applied on

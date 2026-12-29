@@ -95,5 +95,5 @@ identity is asserted *as displayed* by an executable check (`check_proofs.py` mo
   cuts (the R5 round itself added ~9 pp of theory). Further cuts need unprescribed surgery
   on §§2–5 or the remaining study subsections — Renan's call.
 - **Tag + Obsidian mirror** — tagging deferred until the branch is reviewed and merged
-  (cross-cutting DoD: PR review by a co-author); the Obsidian board mirror of E9–E12 happens
+  (cross-cutting DoD: PR review by a co-author; note of 2026-12-29: the paper has a single author); the Obsidian board mirror of E9–E12 happens
   outside the repo.

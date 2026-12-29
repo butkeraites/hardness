@@ -3,6 +3,13 @@
 **A continuous robustness measure for linear programs under interval uncertainty**
 Butkeraites, Salles Neto, Lodwick — planning document (June 2026)
 
+> **Correction, 2026-12-29.** This plan presents hardness as new and unpublished. Brittleness, the
+> aggregated form, and the endpoint η = 1 come from the doctoral thesis (Butkeraites 2021, ITA/UNIFESP,
+> §4.2: Eqs. 4.11–4.14, Theorem 4.7, Corollary 4.1, Theorem 4.9). New in this paper: the per-constraint and
+> weighted forms, the closed-form evaluation, the optimization theory, the Lean proofs, and the
+> computational study of the paper (the thesis had already tested the measure on the farmer's problem).
+> The paper has a single author, Renan Butkeraites; the list of names above is from the planning stage. The text below is kept as written in June 2026.
+
 Target venue: **OR journal (EJOR / Computers & Operations Research)**.
 Decisions driving this plan: restructure the existing A–E draft into a publication-ready paper; design the experimental protocol now (execute later); frame for an operations-research audience.
 

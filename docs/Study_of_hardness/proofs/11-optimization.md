@@ -15,6 +15,13 @@ $\eta_j=1-\phi_j/\beta_j$ for $\beta_j>0$ (mean-violation identity), $:=1$ other
 
 ---
 
+> **Errata, 2026-12-27.** The statements in the paper changed; where this note disagrees, the paper
+> holds. (a) KKT and prices need genuine uncertainty at $x^*$ on every row with $\hat g_j(x^*)\ge0$,
+> not only on active ones. (b) Bisection assumes an exact feasibility oracle; cutting planes do not
+> give one in finitely many cuts. (c) A ratio solution at $t^*=0$ does not rule out a finite optimum.
+> (d) The conditional-row limit needs effective width bounded away from zero, and tightening an
+> interval can lower $\eta$. Exact witnesses: `tests/test_errata.py`.
+
 ## 1. Convexity and the first-order oracle (Lemma `lem:opt-cvx`)
 
 **(i) Convexity/finiteness.** For fixed $(a_j,b_j)$, $x\mapsto(a_j^\top x-b_j)^+$ is the
@@ -122,8 +129,15 @@ $\hat g_j(x^*)>0$ automatically, so the $[\cdot]^+$ kink is locally inactive and
 constraint is the smooth $\psi_{\tau_j}\le0$; genuine uncertainty at $x^*$ gives the gradient.
 Envelope $\partial c^*/\partial\tau_j=\lambda_j\hat g_j(x^*)\ge0$ via
 $\partial\psi_{\tau_j}/\partial\tau_j=\hat g_j$, stated **under uniqueness of optimizer and
-multipliers** (the parameter enters bilinearly; without uniqueness only one-sided derivatives
-exist). Nonnegativity: $\lambda_j>0$ needs activity, which forces $\hat g_j(x^*)>0$.
+multipliers**, both. Together with the regularity above this is sufficient, not necessary: $\min -x$ on
+$[0,2]\times[1,2]$ with $Z=x-2U$ and $y$ free has value $-4(1-\tau)$ near $\tau=\tfrac34$, differentiable
+although the plan is not unique. Without uniqueness not even one-sided derivatives are guaranteed when
+$X$ is unbounded: $\min -x$ on $[0,\infty)\times[1,\infty)$ with $Z=x-1+yU$, $\tau=\tfrac12$ has the strict
+point $(\tfrac12,1)$, $\lambda=2$ unique and every $(1,y)$ optimal, but for $0<\tau<\tfrac12$ the points
+$x=1+y(\tfrac1{2\tau}-1)$ are feasible and the value is $-\infty$. A unique $\lambda$ alone is not enough
+on compact $X$ either: $\min -x$ on $[0,2]\times[1,2]$, $Z=x-1+yU$,
+$U\sim U[0,1]$, $\tau=\tfrac12$ has $\lambda=2$ unique, every $(1,y)$ optimal, and one-sided
+derivatives $4$ and $2$ in $\tau$, $-1$ and $-2$ in the half-width. Nonnegativity: $\lambda_j>0$ needs activity, which forces $\hat g_j(x^*)>0$.
 *Numerical:* T5 (corner: inequality direction confirmed; interior: ratios equalize to 0.12%).
 
 ## 4. Maximin (Theorem `thm:opt-maximin`)
@@ -150,7 +164,7 @@ $\beta_j=\hat g_j$ so $\eta_{\mathrm{agg}}=1-\sum\phi_j/\sum\hat g_j$ by the agg
 mean-violation identity. **Charnes–Cooper:** $\mathrm{cone}(X^{\circ+})=\{(y,t):t>0,\,y/t\in
 X^{\circ+}\}$ now defined, minimization over its closure (recession rays at $t=0$), bijection
 $x\mapsto(x,1)/\sum_j\hat g_j(x)$, recovery $x^*=y^*/t^*$ valid when $t^*>0$, with the
-compactness condition giving $t^*\in[1/\max\sum\hat g,\,1/\delta]$. Perspective identity
+condition that $X^{\circ+}$ be nonempty and compact giving $t^*\in[1/\max\sum\hat g,\,1/\delta]$. Perspective identity
 $t\,\phi_j(y/t)=\mathbb E[(a_j^\top y-tb_j)^+]$ re-derived (positive homogeneity of
 $(\cdot)^+$); convexity in $(y,t)$ = perspective of a convex function. **Dinkelbach:** needs
 the compact slab and $q_k$-iterates well-defined ($\sum\hat g>0$); superlinear convergence is
@@ -166,6 +180,8 @@ for affine ratios* (Freund–Jarre; Schaible–Shi); no hardness claim for the $
 *Numerical:* T5 (farmer corner inequality; microgrid-regime interior equalization 0.12%).
 
 ## 6. Dual prices (Remark `rem:opt-duals`)
+
+All prices below assume the optimal plan and the multipliers are both unique (sufficient, not necessary; see 3(iv)).
 
 - **Marginal cost:** the envelope gives $\partial c^*/\partial\tau_j=\lambda_j\hat g_j(x^*)$,
   so the *product* — dimensionless in the target, comparable across constraints — is the
@@ -238,6 +254,31 @@ $=(1-\tau_j)(\overline a_j^\top\vec x-\underline b_j)$. Collecting:
 $(\nabla\phi_j(\bar x)-(1-\tau_j)\overline a_j)^\top\vec x\le\mathbb E[b_j\mathbf 1\{Z_j(\bar
 x)>0\}]-(1-\tau_j)\underline b_j$ — exactly the (c) coefficients of the three-case oracle
 spec now displayed in Theorem `thm:opt-rc`(iii). ✓
+
+## R7 re-derivation (E14-P3, 2026-06-12): the extracted gluing lemma
+
+**Lemma `lem:opt-gluing`.** $D\subseteq\mathbb R^n$ convex, $h:D\to\mathbb R$ affine,
+$\psi:D\to\mathbb R$ convex, $\psi\le0$ on $\{x\in D:h(x)=0\}$. Then
+$\{h\le0\}\cup\{\psi\le0\}$ (within $D$) is convex.
+
+*Fresh derivation.* Same-member segments: $\{h\le0\}\cap D$ is a halfspace intersected with a
+convex set; $\{\psi\le0\}\cap D$ is a convex sublevel set. Mixed segment, WLOG $h(x_1)\le0<
+h(x_2)$ (so $x_2\notin\{h\le0\}$ forces $x_2\in\{\psi\le0\}$): $t\mapsto h((1-t)x_1+tx_2)$ is
+affine from $\le0$ to $>0$, hence has a **unique** zero $t_0$ ($t_0=0$ iff $h(x_1)=0$; for
+$h(x_1)<0$ the affine map is injective on the relevant range), giving $x_0\in D$ (convexity of
+$D$) with $h(x_0)=0$, so $\psi(x_0)\le0$ by hypothesis. On $[x_1,x_0]$, $h$ is affine with both
+endpoint values $\le0$, hence $\le0$ throughout; on $[x_0,x_2]$, $\psi$ is convex with both
+endpoint values $\le0$, hence $\le0$ throughout (below the chord). ∎
+
+*Application audit (the refactor changes nothing).* In Theorem `thm:opt-quasiconcave`:
+$D=\mathbb R^n_+$ (convex ✓), $h=\hat g_j$ (affine ✓), $\psi=\psi_\tau=\phi_j-(1-\tau)\hat g_j$
+(convex by lem:opt-cvx(i) ✓); the lemma's hypothesis is supplied by **lem:opt-cvx(iv) and
+nothing else** (on $\{\hat g_j=0\}\cap\mathbb R^n_+$: $\phi_j=0$, so $\psi_\tau=0\le0$), per
+the plan's Do-NOT requirement. The previous inline Step-5 argument is the lemma's proof
+specialized to these data — no hypothesis was added or dropped; closedness and the
+exposed-branch equivalence are untouched. Numerical coverage unchanged: harness T2
+(500 random midpoints + the explicit strong↔exposed segment) and `check_proofs.check_gluing`
+(30 segments) both exercise exactly this statement.
 
 ## Findings log (hostile verification pass, 2026-06-12)
 

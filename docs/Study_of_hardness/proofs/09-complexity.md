@@ -105,7 +105,7 @@ expectation**, $\mathbb{E}[S]=\sum_j\mathbb{E}[Z_j^+]$ — which holds for *arbi
 $Z_j$, so **no cross-constraint independence** (no part of (A4) across rows), no convolution,
 and no subset enumeration is involved. $\qquad\blacksquare$
 
-Combined with C-1: exact $\eta_{\mathrm{agg}}$ end-to-end costs $O(\sum_j 2^{K_j})$; for bounded
+Combined with C-1: exact $\eta_{\mathrm{agg}}$ costs $O(\sum_j 2^{K_j})$ after the $O(mn)$ reading of the data; for bounded
 $K_j$, $O(m\,2^{\bar K})$; and for $K_j=1$ (one uncertain term per constraint — the CVRP
 regimes, $m\approx 100$) each $\mathbb{E}[Z_j^+]$ is an elementary one-line integral and the
 whole evaluation is $O(m)$. Code counterpart:
@@ -114,9 +114,9 @@ explicit-$F_S$ path survives as `hardness_aggregated_fs` for cross-validation, s
 
 ## C-4 (PROVEN) — the explicit $F_S$ is exponential and is needed only for distributional functionals
 
-> The explicit aggregated CDF of Theorem (FS) (`07-aggregated.md`; the paper's Theorem 1) costs
-> $$O\Bigl(2^{|\mathcal A|}\,\prod_{j\in\mathcal A}|\mathcal T_j|\Bigr),\qquad
-> |\mathcal T_j|\le 2^{K_j},$$
+> The explicit aggregated CDF of Theorem (FS) (`07-aggregated.md`; the paper's Remark `rem:FS`) costs
+> $$O\Bigl(\sum_{j\in\mathcal A}K_j2^{K_j}+\prod_{j\in\mathcal A}\bigl(1+|\mathcal T_j|\bigr)\Bigr),\qquad
+> |\mathcal T_j|\le 2^{K_j}+K_j-1\ \text{(monomials collected by degree)},$$
 > arithmetic operations, where $\mathcal A=\{j:\beta_j>0\}$ is the set of active constraints. It
 > is required only for **distributional functionals of $S$** beyond its mean — quantiles, tail
 > probabilities $\Pr(S\le t)$, CVaR-type quantities — and **not** for $\eta_{\mathrm{agg}}$,
@@ -125,14 +125,15 @@ explicit-$F_S$ path survives as `hardness_aggregated_fs` for cross-validation, s
 *Argument.* The term count of (∫FS) is exact: summing over $\mathcal B\subseteq\mathcal A$ and
 over $\prod_{j\in\mathcal B}\mathcal T_j$ gives
 $$\sum_{\mathcal B\subseteq\mathcal A}\ \prod_{j\in\mathcal B}|\mathcal T_j|
-\;=\;\prod_{j\in\mathcal A}\bigl(1+|\mathcal T_j|\bigr)
-\;\le\;2^{|\mathcal A|}\prod_{j\in\mathcal A}|\mathcal T_j|,$$
+\;=\;\prod_{j\in\mathcal A}\bigl(1+|\mathcal T_j|\bigr),$$
 each term $O(1)$ given the precomputed $\mathcal T_j$ (Lemma 1 of `07-aggregated.md`, cost
-$O(2^{K_j})$ per constraint by C-1). That $\eta_{\mathrm{agg}}$ does not need any of it is C-3:
+$O(K_j2^{K_j})$ per constraint: all $2^{K_j}$ breakpoints are visited, each non-positive one adding to
+$K_j$ monomials; widths $1,2,4,\dots$ with $\beta_j=\tfrac12$ leave one positive breakpoint after
+$2^{K_j}$ visits, so this part cannot be dropped). That $\eta_{\mathrm{agg}}$ does not need any of it is C-3:
 $\frac1B\int_0^B F_S=1-\mathbb{E}[S]/B$ short-circuits the entire nested inclusion–exclusion.
 $\qquad\blacksquare$
 
-This is the formal justification for **demoting the paper's Theorem 1 to an appendix** (referee
+This is the formal justification for **demoting the closed form of $F_S$ (then the paper's Theorem 1, now Remark `rem:FS`) to an appendix** (referee
 Major 4 and Question 1): it is a result of independent interest about the *law* of $S$, not a
 prerequisite for the measure the paper proposes. In the code it survives as
 `hardness_aggregated_fs` (guarded to $\le 12$ active constraints), retained as a bit-identical

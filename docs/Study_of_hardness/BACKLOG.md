@@ -6,6 +6,9 @@ epics → stories, each story with explicit, *checkable* acceptance criteria and
 
 Authors: Butkeraites, Salles Neto, Lodwick. Created June 2026.
 
+> **Note, 2026-12-29.** The line above is from the planning stage. The paper has a single author, Renan
+> Butkeraites. The "co-author" reviews in the stories below describe the plan at that time.
+
 > **Design principle — every claim is backed by an artifact.** No story is "done" on assertion alone.
 > Done means a reproducible artifact exists in the repo: a green CI job, a type-checked Agda module, a
 > seeded experiment script with committed outputs, a proof a reviewer can follow, or a diff. The
@@ -16,7 +19,7 @@ Authors: Butkeraites, Salles Neto, Lodwick. Created June 2026.
 
 ## How to read this backlog
 
-- **Epic** = a coherent body of work with one owner and one definition of done. Labelled `E0`–`E13`.
+- **Epic** = a coherent body of work with one owner and one definition of done. Labelled `E0`–`E14`.
 - **Story** = a unit of work completable and reviewable on its own. Labelled `E3-S04`, etc.
 - Each story carries:
   - **Intent** — one line: what and why.
@@ -435,6 +438,14 @@ figures/tables §6 uses, with the falsification threshold pre-registered *before
 > *(R1 note: `experiments/PREREGISTER.md` was renamed `experiments/ANALYSIS_PLAN.md` in E8-S06, and the
 > paper now says "analysis plan", not "pre-registered" — the commit timestamp is repository evidence,
 > not a third-party registration.)*
+>
+> **Original plan and amendments.** The text fixed before the runs is not edited after them. Corrections decided after seeing
+> results go in a separate, dated section at the end of the plan, labelled as such (the 2026-12-28 amendment on Γ and on the
+> radius); that section is not part of what was fixed in advance.
+>
+> **Correction to the original text, recorded here because that text is not edited (2026-12-28).** Its "Flagged cell" entry calls
+> η_agg a deterministic transform of E[S]. It is not: η_agg = 1 − E[S]/B, and B changes with x. The cell shares the numerator
+> E[S] with the oracle. It stays flagged and excluded from every claim; no threshold or decision changes.
 
 ### E6-S00 — Pre-registration of thresholds & analysis plan
 - **AC:** `experiments/PREREGISTER.md` (since E8-S06: `experiments/ANALYSIS_PLAN.md`) fixes, per hypothesis, the metric, the decision threshold, the number of instances per cell (≥30), and the multiple-comparison correction. Committed before E6-S01.
@@ -902,6 +913,42 @@ around the convexity theorem, precision qualifiers in place, main text ≤ 45 pp
 ### E13-D3 — BACKLOG/Obsidian
 - **AC:** this section; Obsidian mirror flagged (vault edits outside the repo).
 - **Status: DONE** (this registration; mirror pending).
+
+---
+
+## E14 — R7: final polish — formalize, rebalance, audit
+
+**Definition of done:** the R7 verdict (*major revision, positive*; seven execution items) absorbed
+1:1. That round reported no mathematical findings; the later Lean formalization did find errors in
+the statements, which the paper now corrects, so the round is not evidence that the mathematics
+was right. The R7 plan and close-out notes are no longer kept in the repository. **No new theory** except the extracted gluing lemma (a
+refactor of the existing proof, freshly re-derived). The story every edit serves: *a normalized
+expected-violation score; its superlevel sets are convex; therefore a new robust counterpart
+family.*
+
+- **E14-P1** — §2.6 rewritten to the same three-result hierarchy as the intro; "narrow" deleted.
+- **E14-P2** — reporting-vs-design paragraph at intro + §opt; Definition 2 amended ("reporting
+  measure"); abstract consistent (vector-based counterpart).
+- **E14-P3** — Lemma `lem:opt-gluing` extracted (hypothesis cites `lem:opt-cvx`(iv) only),
+  theorem proof invokes it, TikZ schematic added; harness T2/gluing checks unchanged and green;
+  derivation entry in `proofs/11-optimization.md` (the plan's `10-` path; ours is numbered 11).
+- **E14-P4** — "What `exact' means" computational-model paragraph after RC(τ); cross-cited with
+  `rem:sharpP`.
+- **E14-P5** — abstract: "extends to a likelihood-ratio-band distributionally robust variant";
+  ≤ 180 words.
+- **E14-P6** — main-text study cut ≥ 25% in pages (keep: divergence + target-functional pair +
+  microgrid w/ epilogue + compact CVRP); before/after counts in the close-out; no quoted-number
+  changes; `make_tables --check` green.
+- **E14-P7** — Theorem 2 demoted rhetorically (kept mathematically); Agda one line; aggregate-CDF
+  pointer; total ≤ 60 pp goal, actual recorded; hierarchy consistent in
+  abstract/intro/§2.6/conclusion.
+- **E14-P8** — body-tone grep clean outside the introduction.
+- **E14-P9** — zero undefined refs on a fresh build; no hardcoded section/appendix numbers.
+- **E14-P10** — CVRP opening names the aggregated engine, cross-refs the engine table and
+  `rem:agg-nonmono`.
+- **E14-P11** — grep gates extended (forbid the narrow/unqualified-DR phrases; require
+  `likelihood-ratio-band` in the abstract); close-out ticking 4.1–4.8 and 5.1–5.4; all
+  gates + fresh-checkout build.
 
 ---
 

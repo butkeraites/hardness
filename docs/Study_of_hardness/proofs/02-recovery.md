@@ -13,9 +13,10 @@
 > 1. **(Upper limit, attained.)** $\eta(\vec{x})=1$ iff $\vec{x}$ is **strongly feasible**
 >    (every constraint satisfied across all of $\mathcal{V}$). For the aggregated form this is
 >    "for all $j$"; for the weighted form, "for all $j$ with $p_j>0$".
-> 2. **(Lower limit, infimum.)** $\eta(\vec{x})\ge 0$ always, and $\eta(\vec{x})\to 0$ exactly in
->    the limit where each (positively-weighted) violation $Z_j$ concentrates at its worst case
->    $\beta(\vec{x})_j>0$. For genuinely interval uncertainty (positive widths) $\eta(\vec{x})>0$
+> 2. **(Lower limit, infimum.)** $\eta(\vec{x})\ge 0$ always, and, for fixed positive weights,
+>    $\eta(\vec{x})\to 0$ iff for every $j$ eventually $\beta_j>0$ and $Z_j^+/\beta_j\to1$ in mean
+>    (aggregated form: $S/B\to1$ in mean). Absolute concentration is not the criterion:
+>    $U[n,n+1]$ gives $1/(2n+2)\to0$, $U[0,1/n]$ stays at $1/2$. For genuinely interval uncertainty (positive widths) $\eta(\vec{x})>0$
 >    strictly; $\eta=0$ is attained only in the degenerate point-mass limit.
 
 The proof rests on a single reformulation, the **mean-violation identity**, which also drives
@@ -53,7 +54,7 @@ and exposes $\eta_j$ as **one minus the expected violation, normalized by the wo
 > a **two-number sufficiency**: $\eta_j$ depends on the law of $Z_j$ **only through the pair
 > $(\mathbb{E}[Z_j^+],\,\beta_j)$**; two violation laws with the same truncated mean and the
 > same worst case are **indistinguishable to $\eta$**, no matter how different their shapes,
-> tails, or quantiles. Hardness is therefore *the expected positive violation, normalized by
+> tails, or quantiles. Hardness is therefore *one minus the expected positive violation, normalized by
 > the worst-case violation* (under the uniform reference measure (A3)–(A4)) — not a functional
 > of the entire violation distribution. This sentence is quoted by the manuscript reframe of
 > the abstract and §1 (referee Major 1): the paper must claim the normalization, calibration,
@@ -92,8 +93,8 @@ to its worst case** — a point mass at $\beta_j$, the zero-uncertainty/fully-vi
 limit. For genuine interval uncertainty $Z_j$ is non-degenerate with a density, so
 $\mathbb{E}[Z_j^+]<\beta_j$ strictly and $\eta_j>0$.
 
-Consequently $\eta\to 0$ iff, for every positively-weighted constraint (weighted form) resp.
-every constraint (aggregated form), the law of $Z_j$ converges to the point mass at $\beta_j$.
+Consequently $\eta\to 0$ iff $Z_j^+/\beta_j\to1$ in mean for every constraint (weighted form,
+positive weights), resp. $S/B\to1$ in mean (aggregated form; single rows need not saturate).
 Thus $0$ is the **infimum** of $\eta$, approached as the violations rigidify at their worst case
 but attained only in the limit. $\qquad\blacksquare$
 

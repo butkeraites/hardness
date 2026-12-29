@@ -1,5 +1,10 @@
 # E2 — Formal axioms & mathematical proofs
 
+> **Status.** The proofs of record are now the Lean 4 ones in `lean/`; Table `tab:lean` of `../main.tex`
+> links each numbered statement of the paper to its file and name. The notes below are the earlier
+> pen-and-paper working record. Where they and the paper differ, the paper is right: labels such as
+> `thm:FS`, `cor:agg-linear` and `prop:cost-perconstraint` are now remarks, marked as not formalized.
+
 Pen-and-paper proofs of the §4 properties of hardness. **E2 is the human-readable source of
 truth that E3 (Agda) mechanizes** (`BACKLOG.md` Epic E2). Sequencing rule: an E2 proof is
 written and reviewed *before* its matching E3 theorem; if formalization exposes a gap, the E2
@@ -39,6 +44,9 @@ Notation is locked to `../main.tex` §3 and to `hardness_fechado.py` (see `00-mo
 
 **All nine single-property/derivation proofs (E2-S01–S09) are drafted.** Remaining E2 work is the
 **internal referee pass (E2-S10)** — a co-author who did not write each proof signs the table below.
+
+> **Note, 2026-12-29.** The paper has a single author, so no co-author signs this table; its rows stay
+> pending. The proofs of record are the Lean 4 ones (see Status above).
 
 > **Recurring tool.** The mean-violation identity $\eta_j=1-\mathbb{E}[Z_j^+]/\beta_j$ and its
 > aggregate form $\eta=1-\mathbb{E}[S]/B$ (`02-recovery.md`, `07-aggregated.md`) drive six of the nine

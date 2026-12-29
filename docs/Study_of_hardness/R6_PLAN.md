@@ -231,7 +231,8 @@ AC: close-out file committed.
   dependence); reposition them as formal scope statements, never delete them.
 
 ## Why this round matters (context for the implementer)
-R6 is the first round with zero mathematical findings — the remaining distance to the venue is
+The R6 report raised no mathematical errors. (Later correction: the Lean formalization did find
+errors in the statements reviewed here; the paper now corrects them.) What the report asked for was
 editorial discipline. The reviewer handed us the paper's thesis sentence (A1) and the two precision
 qualifiers that prevent the two most likely attack lines (B2's oracle framing, A4's slab + DR
 qualifiers). Execute subtraction faithfully: the previous rounds earned the content; this round

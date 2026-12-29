@@ -10,8 +10,8 @@ random feasible vertices), scores each candidate, and applies the *same* non-red
 validity analysis as the committed analysis plan's H1/H2/H3 (``h1_divergence.py``) — now on
 real instances.
 
-Demand uncertainty is additive on the right-hand side, so each constraint carries a
-single uncertain term (K_j = 1) and the EXACT aggregated hardness is linear in m via the
+Demand uncertainty is additive on the right-hand side, so each constraint carries at
+most one uncertain term (K_j <= 1; many rows have none) and the EXACT aggregated hardness is linear in m via the
 mean-violation identity (eta_agg = 1 - sum_j E[Z_j+] / sum_j beta_j; Lemma 1 + linearity
 of expectation — see proofs/07-aggregated.md and 09-complexity.md). The submitted
 manuscript justified the sampling estimator with a "2^m intractable" claim that its own
@@ -45,18 +45,22 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import numpy as np
-from scipy.stats import bootstrap, kendalltau
+from scipy.stats import bootstrap
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from baselines import Problem, score
+from baselines.tolerance import SOLVER_TOL
 from baselines.feasibility import feasibility
+from experiments import _stats
 from experiments._stats import holm as _holm  # centralized Holm step-down (R1)
-from experiments.sampler import sample_scenarios, violation_tensor
+from experiments.solver import make_solver, solver_name, describe as solver_describe
+from experiments import pools
 from hardness_com_sampling import compute_hardness_from_violations
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
@@ -78,7 +82,7 @@ GT_SCEN, GT_SEED = 8000, 4242              # realized-robustness ground truth (i
 TAU_REDUNDANT = 0.95
 ALPHA = 0.05
 N_BOOT = 5000
-TARGETS = ["nvdic", "brittleness", "rrf", "feasibility"]
+TARGETS = ["nvdic", "nvdic_lex", "brittleness", "rrf", "feasibility"]
 
 
 def sirom_provenance() -> Dict[str, Any]:
@@ -91,8 +95,9 @@ def sirom_provenance() -> Dict[str, Any]:
             capture_output=True, text=True, timeout=10).stdout.strip() or None
     except Exception:
         pass
+    commit = commit or os.environ.get("SIROM_COMMIT")     # backend extraido de um arquivo, sem .git
     return {"name": "SIROM (sampling-based iterative robust optimization; VRP-REP CVRP backend)",
-            "backend_path": str(SIROM_BACKEND), "commit": commit,
+            "backend_path": "<SIROM_BACKEND>", "commit": commit,
             "url": os.environ.get("SIROM_URL", "https://doi.org/10.1016/j.eswa.2022.117337")}
 
 
@@ -128,12 +133,34 @@ def cvrp_problem(name: str, k: Optional[int] = K_NODES, alpha: float = ALPHA_UNC
     return prob, np.array(req["objective"], dtype=float), set(req["integer_variables"]), inst.n
 
 
-SOLVE_TIME_LIMIT = 15        # s/solve at k<=12 (solves finish in ~1s at k=8)
+SOLVE_NODE_LIMIT = 20_000    # HiGHS only: its clock is wall time, so it is limited by nodes
+SOLVE_TIME_LIMIT = 15        # CPU s/solve at k<=12 (solves finish in ~1s at k=8)
 SOLVE_TIME_LIMIT_FULL = 120  # s/solve on full instances (no subsample) — attempted, honest
 
 
+def _cpu_seconds(resource) -> float:
+    return sum(u.ru_utime + u.ru_stime for u in (resource.getrusage(resource.RUSAGE_SELF),
+                                                 resource.getrusage(resource.RUSAGE_CHILDREN)))
+
+
+def _solve_highs(p, node_limit: int) -> Optional[Dict[str, Any]]:
+    """Solve with HiGHS. PuLP has no entry for the status HiGHS returns at the node limit
+    (kSolutionLimit) and raises KeyError; then read the incumbent from the model itself."""
+    try:
+        p.solve(make_solver(node_limit=node_limit))
+        return None
+    except KeyError:
+        h = p.solverModel
+        return {"found": int(h.getInfo().primal_solution_status) == 2,     # 2 = feasible
+                "values": list(h.getSolution().col_value)}
+
+
 def _solve(obj: np.ndarray, A: np.ndarray, b: np.ndarray, iset: set, n: int,
-           time_limit: int = SOLVE_TIME_LIMIT) -> Optional[np.ndarray]:
+           time_limit: int = SOLVE_TIME_LIMIT,
+           log: Optional[List[Dict[str, Any]]] = None) -> Optional[np.ndarray]:
+    """One MILP. A solve stopped at its limit still yields a candidate if it has an incumbent
+    (optimality is not needed); ``log`` records every solve, so the cuts can be counted."""
+    import resource
     import warnings
     import pulp
     with warnings.catch_warnings():
@@ -146,15 +173,29 @@ def _solve(obj: np.ndarray, A: np.ndarray, b: np.ndarray, iset: set, n: int,
             nz = np.nonzero(A[r])[0]
             if nz.size:
                 p += pulp.lpSum(A[r, c] * xs[c] for c in nz) <= b[r]
-        p.solve(pulp.PULP_CBC_CMD(msg=0, timeLimit=time_limit))
-        if pulp.LpStatus[p.status] != "Optimal":   # drop timed-out / infeasible solves (honest)
+        cpu0, t0, stopped = _cpu_seconds(resource), time.time(), None
+        if solver_name() == "highs":
+            stopped = _solve_highs(p, SOLVE_NODE_LIMIT)
+        else:
+            p.solve(make_solver(time_limit))
+        found = pulp.LpStatus[p.status] == "Optimal" if not stopped else stopped["found"]
+        if log is not None:
+            log.append({"cpu": round(_cpu_seconds(resource) - cpu0, 2),
+                        "wall": round(time.time() - t0, 2), "status": ("Optimal" if found else "Not Solved") if stopped
+                        else pulp.LpStatus[p.status],
+                        "proved": not stopped and p.sol_status in (pulp.LpSolutionOptimal,
+                                                   pulp.LpSolutionInfeasible)})
+        if not found:                              # infeasible, or stopped without an incumbent
             return None
+        if stopped:
+            return np.array([stopped["values"][v.index] for v in xs])
         return np.array([v.value() or 0.0 for v in xs])
 
 
 def candidate_routes(prob: Problem, obj: np.ndarray, iset: set, seed: int,
                      l_levels: int = L_LEVELS, r_random: int = R_RANDOM,
-                     time_limit: int = SOLVE_TIME_LIMIT) -> List[np.ndarray]:
+                     time_limit: int = SOLVE_TIME_LIMIT,
+                     log: Optional[List[Dict[str, Any]]] = None) -> List[np.ndarray]:
     """Protection-level spectrum (nominal -> Soyster) + perturbed-cost/random-objective
     feasible vertices; deduplicated, weakly-feasible only — the CVRP analogue of h1's
     _candidate_solutions. R1: half the random draws perturb the TRUE cost vector
@@ -167,7 +208,7 @@ def candidate_routes(prob: Problem, obj: np.ndarray, iset: set, seed: int,
     for g in np.linspace(0.0, 1.0, l_levels):
         A_g = (1 - g) * A_mid + g * prob.ub_A
         b_g = (1 - g) * b_mid + g * prob.lb_b
-        x = _solve(obj, A_g, b_g, iset, prob.n, time_limit)
+        x = _solve(obj, A_g, b_g, iset, prob.n, time_limit, log)
         if x is not None:
             raw.append(x)
     sigmas = (0.1, 0.3, 1.0)
@@ -177,7 +218,7 @@ def candidate_routes(prob: Problem, obj: np.ndarray, iset: set, seed: int,
             d = obj * (1.0 + sigma * rng.normal(size=prob.n))
         else:           # pure random direction: feasible-vertex diversity
             d = rng.normal(size=prob.n)
-        x = _solve(d, A_mid, b_mid, iset, prob.n, time_limit)
+        x = _solve(d, A_mid, b_mid, iset, prob.n, time_limit, log)
         if x is not None:
             raw.append(x)
     seen, kept = set(), []
@@ -192,44 +233,76 @@ def candidate_routes(prob: Problem, obj: np.ndarray, iset: set, seed: int,
     return kept
 
 
+def _limit_counts(rows: List[Dict[str, Any]]) -> Dict[str, int]:
+    """How many solves stopped at their limit, and how many a wall clock would have cut."""
+    log = [s for r in rows for s in r.get("solves", [])]
+    cut = [s for s in log if not s["proved"]]
+    return {"solves": len(log), "stopped_at_limit": len(cut),
+            "stopped_with_incumbent": sum(s["status"] == "Optimal" for s in cut),
+            "wall_clock_would_have_cut": sum(s["proved"] and s["wall"] > SOLVE_TIME_LIMIT
+                                             for s in log)}
+
+
+def _with_lex(cols: Dict[str, list], tol: float) -> Dict[str, np.ndarray]:
+    """Arrays + NVDIC under Cheng's full guideline (center, then halfwidth)."""
+    out = {k: np.array(v) for k, v in cols.items()}
+    out["nvdic_lex"] = _stats.lexicographic(out["nvdic"], out.pop("nvdic_width"), tol)
+    return out
+
+
+def _pool_violations(prob: Problem, sols: List[np.ndarray], n: int, seed: int,
+                     block: int = 500) -> np.ndarray:
+    """g[s, k, j] for every route s and scenario k: the draws of ``sample_scenarios(prob, n,
+    seed)`` taken in blocks, because the full (n, m, n_vars) tensor needs several GB at k=12."""
+    rng, X = np.random.default_rng(seed), np.array(sols).T
+    out = np.empty((len(sols), n, prob.m))
+    for lo in range(0, n, block):
+        size = min(block, n - lo)
+        A = rng.random((size, prob.m, prob.n))
+        A *= prob.ub_A - prob.lb_A
+        A += prob.lb_A
+        out[:, lo:lo + size] = np.moveaxis(A @ X, 2, 0)
+    out -= prob.lb_b + (prob.ub_b - prob.lb_b) * rng.random((n, prob.m))
+    for s, x in enumerate(sols):
+        out[s] = prob.snap(out[s], x)
+    return out
+
+
 def _score_pool(prob: Problem, sols: List[np.ndarray]) -> Dict[str, np.ndarray]:
     """eta_exact (the O(m) closed form — Q4's recompute) + eta (sampling estimator,
     kept as the cross-checked column) + baselines, sign-aligned so higher == more
     robust, plus realized Monte-Carlo robustness on an independent ground-truth sample."""
-    A, b = sample_scenarios(prob, HARD_SCEN, HARD_SEED)
-    Ag, bg = sample_scenarios(prob, GT_SCEN, GT_SEED)
+    G = _pool_violations(prob, sols, HARD_SCEN, HARD_SEED)
+    GG = _pool_violations(prob, sols, GT_SCEN, GT_SEED)
     cols: Dict[str, list] = {k: [] for k in
-                             ("eta", "eta_exact", "nvdic", "brittleness", "rrf",
+                             ("eta", "eta_exact", "nvdic", "nvdic_width", "brittleness", "rrf",
                               "feasibility", "vr", "mv")}
-    for x in sols:
-        g = violation_tensor(prob, x, A, b)
+    for x, g, gg in zip(sols, G, GG):
         cols["eta"].append(float(compute_hardness_from_violations(g)["hardness"][0]))
         r = score(prob, x, ["hardness_aggregated", "brittleness", "nvdic", "rrf", "feasibility"])
         cols["eta_exact"].append(r["hardness_aggregated"]["value"])  # linear path, exact
         cols["brittleness"].append(-r["brittleness"]["value"])   # lower beta == more robust
         cols["nvdic"].append(-r["nvdic"]["value"])               # lower NVDIC == more robust
+        cols["nvdic_width"].append(-r["nvdic"]["total_nvdic_width"])
         cols["rrf"].append(r["rrf"]["value"])                    # higher RRF == more robust
         cols["feasibility"].append(r["feasibility"]["value"])
-        gg = violation_tensor(prob, x, Ag, bg)
         cols["vr"].append(float((gg > 0.0).any(axis=1).mean()))          # realized shortfall rate
         cols["mv"].append(float(np.maximum(gg, 0.0).sum(axis=1).mean())) # realized mean magnitude
-    return {k: np.array(v) for k, v in cols.items()}
+    return _with_lex(cols, prob.tol)
 
 
-def _tau(eta: np.ndarray, base: np.ndarray) -> float:
-    if np.ptp(eta) == 0.0 or np.ptp(base) == 0.0:
-        return 1.0                                # baseline constant -> can't distinguish (conservative)
-    t = kendalltau(eta, base).statistic
-    return 1.0 if np.isnan(t) else float(t)
+def _tau(eta: np.ndarray, base: np.ndarray, tol: float = SOLVER_TOL) -> Optional[float]:
+    """tau_b with ties at the study-wide tolerance; None when either side cannot rank."""
+    return _stats.tau_b(eta, base, tol)
 
 
 def _summ(arr: List[float]) -> Dict[str, Any]:
     a = np.array(arr)
     if a.size < 2:
-        v = float(a[0]) if a.size else float("nan")
+        v = float(a[0]) if a.size else None       # None -> null: NaN nao e JSON valido
         return {"n": int(a.size), "median": v, "ci_lower": v, "ci_upper": v,
-                "frac_below_0.95": float(np.mean(a < TAU_REDUNDANT)) if a.size else float("nan"),
-                "p_redundant": float("nan")}
+                "frac_below_0.95": float(np.mean(a < TAU_REDUNDANT)) if a.size else None,
+                "p_redundant": None}
     res = bootstrap((a,), np.median, confidence_level=1 - ALPHA, n_resamples=N_BOOT,
                     method="percentile", random_state=np.random.default_rng(0))
     boot = res.bootstrap_distribution
@@ -262,17 +335,51 @@ def load_vendored(path: Path):
             set(d["integer_variables"]), int(d["full_customers"]))
 
 
+def decide_non_redundancy(s: Dict[str, Any], holm_reject: bool) -> Dict[str, Any]:
+    """Decisao contra uma medida, a partir do resumo ``s`` dela. Uma medida que empata todas as
+    rotas em metade das instancias ou mais nao pode ser comparada: isso NAO e evidencia de que eta
+    ordena diferente, entao ``non_redundant`` fica falso e o motivo diz que ela nao ordena."""
+    frac = s["nonranking_fraction"]
+    cannot_rank = bool(not s["n_rankable"] or (frac is not None and frac >= 0.5))
+    differs = bool(not cannot_rank and holm_reject and s["ci_upper"] < TAU_REDUNDANT)
+    return {
+        "median_tau_b_where_rankable": round(s["median"], 4) if s["n_rankable"] else None,
+        "ci_upper": round(s["ci_upper"], 4) if s["n_rankable"] else None,
+        "nonranking_fraction": frac,
+        "holm_reject_redundancy": bool(holm_reject),
+        "non_redundant": differs,
+        "reason": ("cannot rank (no evidence either way)" if cannot_rank else
+                   "orders differently (low tau_b)" if differs else "not established"),
+        "survives_on_sampling_estimator": (
+            None if not s["sampling_estimator"]["n"] or not s["n_rankable"] else
+            bool((s["sampling_estimator"]["median"] < TAU_REDUNDANT)
+                 == (s["median"] < TAU_REDUNDANT))),
+    }
+
+
+def decide_all(summary: Dict[str, Any]) -> Dict[str, Any]:
+    """``decide_non_redundancy`` para todas as medidas, com a correcao de Holm entre as que ordenam."""
+    pvals = {t: s["p_redundant"] for t, s in summary.items() if s["p_redundant"] is not None}
+    holm = _holm(pvals, ALPHA) if pvals else {}
+    return {t: decide_non_redundancy(s, bool(holm.get(t, False))) for t, s in summary.items()}
+
+
+def headline(decisions: Dict[str, Any]) -> bool:
+    return bool(decisions["brittleness"]["non_redundant"] and decisions["nvdic"]["non_redundant"])
+
+
 def run(names: Optional[List[str]] = None, k: Optional[int] = K_NODES, alpha: float = ALPHA_UNC,
         mode: str = MODE, problems: Optional[list] = None, slug: str = SLUG,
         max_instances: Optional[int] = None, l_levels: Optional[int] = None,
-        r_random: Optional[int] = None) -> Dict[str, Any]:
+        r_random: Optional[int] = None, tol: float = SOLVER_TOL,
+        use_cache: bool = True, generate_only: bool = False) -> Dict[str, Any]:
     """Score and analyse a set of CVRP instances. By default builds them from the benchmark via
     sirom; pass ``problems`` as a list of ``(name, Problem, objective, integer_set, full_n)`` to
     bypass sirom (e.g. vendored instances in CI).
 
     ``mode='demand'`` puts interval uncertainty on the right-hand side (additive); ``'travel_time'``
-    puts it on the arc coefficients in the A matrix (multiplying the route variables) — the regime in
-    which NVDIC's center/halfwidth depends on the route and can therefore rank candidates.
+    puts it on the arc coefficients in the A matrix (multiplying the route variables). In both modes
+    NVDIC's center is 0 on every nominally feasible route; only its halfwidth depends on the route.
     ``slug`` selects the VRP-REP family; ``max_instances`` caps how many of its instances are used
     (an even stride over the sorted list — for the large families). ``k=None`` runs FULL instances
     (no subsample): candidate generation gets the long CBC time box and a smaller pool budget —
@@ -298,50 +405,77 @@ def run(names: Optional[List[str]] = None, k: Optional[int] = K_NODES, alpha: fl
     tau_smp = {t: [] for t in TARGETS}        # sampling-eta taus (same instances)
     pool_sizes_rankable = {t: [] for t in TARGETS}
     nonranking = {t: 0 for t in TARGETS}      # instances where the baseline is constant
+    top_differs = {t: [] for t in TARGETS}    # plan, condition (b): tied-best sets disjoint
     eta_vs_rate: List[float] = []             # exact eta vs realized shortfall rate
     eta_vs_mag: List[float] = []              # exact eta vs realized mean magnitude
     exact_vs_sampling: List[float] = []       # per-instance max |eta_exact - eta_sampling|
     per_instance: List[Dict[str, Any]] = []
     n_dropped = 0
 
-    for idx, (name, prob, obj, iset, full_n) in enumerate(problems):
-        sols = candidate_routes(prob, obj, iset, seed=1000 + idx,
-                                l_levels=l_levels, r_random=r_random, time_limit=time_limit)
+    limit = (f"nodes={SOLVE_NODE_LIMIT}" if solver_name() == "highs" else f"cpu={time_limit}")
+
+    def _task(idx, name, prob, obj, iset, full_n):
+        def build():
+            t0 = time.time()
+            log: List[Dict[str, Any]] = []
+            sols = candidate_routes(prob, obj, iset, seed=1000 + idx, l_levels=l_levels,
+                                    r_random=r_random, time_limit=time_limit, log=log)
+            return {"solutions": [x.tolist() for x in sols], "solves": log, "seconds": round(time.time() - t0, 1)}
+        return f"{name}|seed={1000 + idx}|L={l_levels}|R={r_random}|{limit}", build
+
+    pool_name = f"cvrp__{slug}__k{'full' if full_tier else k}__{mode}"
+    tasks = [_task(i, *p) for i, p in enumerate(problems)]
+    rows = pools.cached(pool_name, tasks) if use_cache else [f() for _, f in tasks]
+    if generate_only:
+        return {"pool": pool_name, "instances": len(rows)}
+
+    for (name, prob, obj, iset, full_n), row in zip(problems, rows):
+        sols = [np.array(x, dtype=float) for x in row["solutions"]]
         if len(sols) < MIN_CANDIDATES:
             n_dropped += 1
             continue
+        prob.tol = tol
         sc = _score_pool(prob, sols)
         exact_vs_sampling.append(float(np.max(np.abs(sc["eta_exact"] - sc["eta"]))))
         for t in TARGETS:
-            if np.ptp(sc[t]) == 0.0:        # baseline assigns one value to every candidate
+            top_differs[t].append(_stats.top_disagreement(sc["eta_exact"], sc[t], tol)[0])
+            t_exact = _tau(sc["eta_exact"], sc[t], tol)
+            if t_exact is None:             # one value (within tolerance) for every candidate
                 nonranking[t] += 1
             else:
-                tau[t].append(_tau(sc["eta_exact"], sc[t]))
-                tau_smp[t].append(_tau(sc["eta"], sc[t]))
+                tau[t].append(t_exact)
+                t_smp = _tau(sc["eta"], sc[t], tol)
+                if t_smp is not None:
+                    tau_smp[t].append(t_smp)
                 pool_sizes_rankable[t].append(len(sols))
-        t_rate = kendalltau(sc["eta_exact"], -sc["vr"]).statistic
-        t_mag = kendalltau(sc["eta_exact"], -sc["mv"]).statistic
-        if not np.isnan(t_rate):
-            eta_vs_rate.append(float(t_rate))
-        if not np.isnan(t_mag):
-            eta_vs_mag.append(float(t_mag))
+        t_rate = _tau(sc["eta_exact"], -sc["vr"], tol)
+        t_mag = _tau(sc["eta_exact"], -sc["mv"], tol)
+        if t_rate is not None:
+            eta_vs_rate.append(t_rate)
+        if t_mag is not None:
+            eta_vs_mag.append(t_mag)
+        t_brit = _tau(sc["eta_exact"], sc["brittleness"], tol)
         per_instance.append({
             "instance": name, "full_customers": int(full_n),
             "subsampled_to": (int(k) if k is not None else "full"),
             "vars": int(prob.n), "constraints": int(prob.m), "n_candidates": len(sols),
             "eta_exact_vs_sampling_max_abs_delta": round(exact_vs_sampling[-1], 4),
-            "tau_vs_brittleness": round(_tau(sc["eta_exact"], sc["brittleness"]), 4),
-            "nvdic_can_rank": bool(np.ptp(sc["nvdic"]) > 0.0),
-            "eta_vs_realized_rate_tau": round(float(t_rate), 4) if not np.isnan(t_rate) else None,
-            "eta_vs_realized_magnitude_tau": round(float(t_mag), 4) if not np.isnan(t_mag) else None,
+            "tau_vs_brittleness": None if t_brit is None else round(t_brit, 4),
+            "has_strongly_feasible": bool((-sc["brittleness"]).min() <= 0.0),
+            "nvdic_can_rank": not _stats.is_constant(sc["nvdic"], tol),
+            "nvdic_max": float(-sc["nvdic"].min()),
+            "eta_vs_realized_rate_tau": None if t_rate is None else round(t_rate, 4),
+            "eta_vs_realized_magnitude_tau": None if t_mag is None else round(t_mag, 4),
         })
 
     n_scored = len(per_instance)
     summary = {}
     for t in TARGETS:
         s = _summ(tau[t])
-        s["nonranking_fraction"] = round(nonranking[t] / n_scored, 4) if n_scored else float("nan")
+        s["nonranking_fraction"] = round(nonranking[t] / n_scored, 4) if n_scored else None
         s["n_rankable"] = len(tau[t])
+        s["top1_disagreement_rate"] = (round(float(np.mean(top_differs[t])), 4)
+                                       if n_scored else None)
         s["sampling_estimator"] = _summ(tau_smp[t])   # Q4: do sampled conclusions survive?
         # Pool-size-stratified medians (Major 7: tau over 4-6 items is too coarse to pool).
         strata = {}
@@ -354,28 +488,7 @@ def run(names: Optional[List[str]] = None, k: Optional[int] = K_NODES, alpha: fl
                              "median": float(np.median(vals[mask])) if mask.any() else None}
         s["by_pool_size"] = strata
         summary[t] = s
-    pvals = {t: summary[t]["p_redundant"] for t in TARGETS
-             if not np.isnan(summary[t].get("p_redundant", float("nan")))}
-    holm = _holm(pvals, ALPHA) if pvals else {}
-    decisions = {}
-    for t in TARGETS:
-        s = summary[t]
-        # non-redundant either because it ranks differently (low tau, Holm) OR because it is
-        # degenerate (cannot rank the candidates on most instances).
-        differs = bool(holm.get(t, False) and s["ci_upper"] < TAU_REDUNDANT)
-        degenerate = bool(s["nonranking_fraction"] >= 0.5)
-        decisions[t] = {
-            "median_tau_b_where_rankable": round(s["median"], 4) if s["n_rankable"] else None,
-            "ci_upper": round(s["ci_upper"], 4) if s["n_rankable"] else None,
-            "nonranking_fraction": s["nonranking_fraction"],
-            "holm_reject_redundancy": bool(holm.get(t, False)),
-            "non_redundant": bool(differs or degenerate),
-            "reason": "degenerate (cannot rank)" if degenerate else
-                      ("orders differently (low tau_b)" if differs else "not established"),
-            "survives_on_sampling_estimator": (
-                None if not tau_smp[t] else
-                bool((np.median(tau_smp[t]) < TAU_REDUNDANT) == (s["median"] < TAU_REDUNDANT))),
-        }
+    decisions = decide_all(summary)
     validity = {"vs_realized_shortfall_rate": _summ(eta_vs_rate),
                 "vs_realized_mean_magnitude": _summ(eta_vs_mag)}
 
@@ -389,14 +502,17 @@ def run(names: Optional[List[str]] = None, k: Optional[int] = K_NODES, alpha: fl
                                   + "; eta_exact via the O(m) closed form (K_j small), "
                                     "sampling estimator kept as cross-check",
                    "hardness_scenarios": HARD_SCEN, "gt_scenarios": GT_SCEN,
+                   "tolerance": tol, "solver": rows[0].get("solver", solver_describe()),
                    "sirom": sirom_provenance()},
+        "solve_limits": _limit_counts(rows),
+        "strongly_feasible_pool_share": (round(float(np.mean(
+            [p["has_strongly_feasible"] for p in per_instance])), 4) if n_scored else None),
         "exact_vs_sampling_max_abs_delta": (round(float(np.max(exact_vs_sampling)), 4)
                                             if exact_vs_sampling else None),
         "summary_kendall_tau_b_vs_eta": summary,
         "decisions_non_redundancy": decisions,
         "validity_eta_vs_realized_robustness": validity,
-        "headline_non_redundant_with_brittleness_and_nvdic": bool(
-            decisions["brittleness"]["non_redundant"] and decisions["nvdic"]["non_redundant"]),
+        "headline_non_redundant_with_brittleness_and_nvdic": headline(decisions),
         "per_instance": per_instance,
         "_raw_tau": {t: tau[t] for t in TARGETS},
     }
@@ -404,7 +520,7 @@ def run(names: Optional[List[str]] = None, k: Optional[int] = K_NODES, alpha: fl
 
 def _figure(by_mode: Dict[str, Dict[str, Any]]) -> None:
     """One panel per mode; each shows the per-instance tau_b of every rankable baseline. Baselines
-    that are degenerate in a mode (e.g. NVDIC/RRF under demand uncertainty) get no box and are
+    that order no pool in a mode (NVDIC's center in both, its halfwidth under demand) get no box and are
     annotated as non-ranking — the visual contrast between the two regimes."""
     import matplotlib
     matplotlib.use("Agg")
@@ -413,6 +529,8 @@ def _figure(by_mode: Dict[str, Dict[str, Any]]) -> None:
     fig, axes = plt.subplots(1, len(modes), figsize=(6.4 * len(modes), 4.2), sharey=True)
     if len(modes) == 1:
         axes = [axes]
+    names = {"nvdic": "NVDIC", "nvdic_lex": "NVDIC\n(center, halfwidth)", "brittleness": "brittleness",
+             "rrf": "radius (RRF)", "feasibility": "feasibility\nlabel"}
     titles = {"demand": "Demand uncertainty (RHS)", "travel_time": "Travel-time uncertainty (A)"}
     for ax, mode in zip(axes, modes):
         res = by_mode[mode]
@@ -420,15 +538,15 @@ def _figure(by_mode: Dict[str, Dict[str, Any]]) -> None:
         rankable = [k for k in raw if raw[k]]
         degenerate = [k for k in raw if not raw[k]]
         if rankable:
-            ax.boxplot([raw[k] for k in rankable], tick_labels=rankable, showmeans=True)
+            ax.boxplot([raw[k] for k in rankable], tick_labels=[names[k] for k in rankable], showmeans=True)
         ax.axhline(TAU_REDUNDANT, ls="--", color="crimson",
                    label=f"redundancy threshold {TAU_REDUNDANT}")
         if degenerate:
-            ax.text(0.5, -0.18, "non-ranking (degenerate): " + ", ".join(degenerate),
+            ax.text(0.5, -0.24, "orders no pool: " + ", ".join(names[k].replace("\n", " ") for k in degenerate),
                     transform=ax.transAxes, ha="center", fontsize=8, color="gray")
         ax.set_title(titles.get(mode, mode))
         ax.legend(loc="lower left", fontsize=8)
-    axes[0].set_ylabel("Kendall $\\tau_b$ vs sampling $\\eta$ (per instance)")
+    axes[0].set_ylabel("Kendall $\\tau_b$ vs exact $\\eta$ (per instance)")
     fig.suptitle("Augerat CVRP: rank divergence of $\\eta$ from each baseline, by uncertainty regime")
     fig.tight_layout()
     out = Path(__file__).resolve().parents[1] / "docs" / "Study_of_hardness" / "img" / "cvrp_tau_distribution.png"
@@ -443,7 +561,7 @@ def _figure(by_mode: Dict[str, Dict[str, Any]]) -> None:
 SUITE = [
     # (slug, k, max_instances) — bounded so the whole suite finishes in ~1 h on a few cores.
     # Breadth across SEVEN benchmark families at k=8:
-    ("augerat-1995-set-a", 8, 12),
+    ("augerat-1995-set-a", 8, None),      # all 27: the same pools as the main study
     ("augerat-1995-set-b", 8, 12),
     ("augerat-1995-set-p", 8, 12),
     ("christofides-et-al-1979-cmt", 8, 12),
@@ -453,13 +571,14 @@ SUITE = [
     # Larger subsample (k=12) probe on two families (k=12 CBC is ~100x slower):
     ("augerat-1995-set-a", 12, 5),
     ("augerat-1995-set-b", 12, 5),
-    # R1 full-instance tier (no subsample): exact eta is O(m); the binding cost was CBC
-    # candidate generation (time-boxed at SOLVE_TIME_LIMIT_FULL; failures reported).
-    # R4: the committed suite JSON's full-tier entry is produced by the heuristic pool
-    # (`--full-heuristic`, run_full_tier_heuristic) — re-running the whole suite still
-    # attempts the MILP path here and will overwrite it; re-apply --full-heuristic after.
+    # Full-instance tier (no subsample): scored on the heuristic route pool. MILP candidate
+    # generation exceeded the budget there (see FULL_MILP_NOTE).
     ("augerat-1995-set-a", None, 3),
 ]
+
+
+def _r4(v: Optional[float]) -> Optional[float]:
+    return None if v is None else round(v, 4)
 
 
 def _compact(res: Dict[str, Any]) -> Dict[str, Any]:
@@ -473,23 +592,27 @@ def _compact(res: Dict[str, Any]) -> Dict[str, Any]:
         return {"median": round(x["median"], 4) if ok else None,
                 "ci_lower": round(x["ci_lower"], 4) if ok else None,
                 "ci_upper": round(x["ci_upper"], 4) if ok else None,
-                "n_rankable": x["n_rankable"], "nonranking_fraction": x["nonranking_fraction"]}
+                "n_rankable": x["n_rankable"],
+                "top1_disagreement_rate": x.get("top1_disagreement_rate"), "nonranking_fraction": x["nonranking_fraction"]}
 
     v = res["validity_eta_vs_realized_robustness"]
-    return {"n_scored": res["config"]["n_scored"],
+    return {"n_scored": res["config"]["n_scored"], "solve_limits": res.get("solve_limits"),
+            "strongly_feasible_pool_share": res.get("strongly_feasible_pool_share"),
             "exact_vs_sampling_max_abs_delta": res.get("exact_vs_sampling_max_abs_delta"),
-            "brittleness": b("brittleness"), "nvdic": b("nvdic"),
+            "brittleness": b("brittleness"), "nvdic": b("nvdic"), "nvdic_lex": b("nvdic_lex"),
             "rrf": b("rrf"), "feasibility": b("feasibility"),
-            "validity_rate": {q: round(v["vs_realized_shortfall_rate"][q], 4)
+            "validity_rate": {q: _r4(v["vs_realized_shortfall_rate"][q])
                               for q in ("median", "ci_lower", "ci_upper")},
-            "validity_magnitude": {q: round(v["vs_realized_mean_magnitude"][q], 4)
+            "validity_magnitude": {q: _r4(v["vs_realized_mean_magnitude"][q])
                                    for q in ("median", "ci_lower", "ci_upper")}}
 
 
 def run_family_k(slug: str, k: Optional[int], max_instances: Optional[int] = None,
                  alpha: float = ALPHA_UNC) -> Dict[str, Any]:
     """Run both uncertainty regimes for one (family, k) and return the compact summary.
-    ``k=None`` is the full-instance (no-subsample) tier."""
+    ``k=None`` is the full-instance (no-subsample) tier, on the heuristic pool."""
+    if k is None:
+        return run_full_tier_heuristic(alpha=alpha, slug=slug)
     out = {"slug": slug, "k": ("full" if k is None else k),
            "max_instances": max_instances, "alpha": alpha, "modes": {}}
     for mode in ("demand", "travel_time"):
@@ -790,12 +913,12 @@ def _score_pool_full(prob: Problem, sols: List[np.ndarray]) -> Dict[str, np.ndar
             gT = np.ascontiguousarray(g.T)
             np.add.at(gT, width_rows, w.T)         # acumula multiplas celulas por linha
             g = gT.T
-        return g
+        return prob.snap(g, x)
 
     hard = draws(HARD_SCEN, HARD_SEED)
     gt = draws(GT_SCEN, GT_SEED)
     cols: Dict[str, list] = {k: [] for k in
-                             ("eta", "eta_exact", "nvdic", "brittleness", "rrf",
+                             ("eta", "eta_exact", "nvdic", "nvdic_width", "brittleness", "rrf",
                               "feasibility", "vr", "mv")}
     for x in sols:
         g = violations(x, *hard)
@@ -804,12 +927,13 @@ def _score_pool_full(prob: Problem, sols: List[np.ndarray]) -> Dict[str, np.ndar
         cols["eta_exact"].append(r["hardness_aggregated"]["value"])
         cols["brittleness"].append(-r["brittleness"]["value"])
         cols["nvdic"].append(-r["nvdic"]["value"])
+        cols["nvdic_width"].append(-r["nvdic"]["total_nvdic_width"])
         cols["rrf"].append(r["rrf"]["value"])
         cols["feasibility"].append(r["feasibility"]["value"])
         gg = violations(x, *gt)
         cols["vr"].append(float((gg > 0.0).any(axis=1).mean()))
         cols["mv"].append(float(np.maximum(gg, 0.0).sum(axis=1).mean()))
-    return {k: np.array(v) for k, v in cols.items()}
+    return _with_lex(cols, prob.tol)
 
 
 def run_full_tier_heuristic(name: str = FULL_INSTANCE, alpha: float = ALPHA_UNC,
@@ -819,7 +943,6 @@ def run_full_tier_heuristic(name: str = FULL_INSTANCE, alpha: float = ALPHA_UNC,
     ambos alpha=0.15 como no k-tier) com as mesmas estatisticas por instancia do suite —
     tau_b do eta exato vs brittleness/NVDIC (onde rankeiam) e validade vs ground truth
     independente (GT_SEED). Retorna uma entrada compativel com ``breadth_table_rows``."""
-    import time
     t0 = time.time()
     route_pool, meta = heuristic_route_pool(name, seed, slug=slug, alpha=alpha)
     entry: Dict[str, Any] = {
@@ -861,6 +984,7 @@ def run_full_tier_heuristic(name: str = FULL_INSTANCE, alpha: float = ALPHA_UNC,
                 **block_base, "n_scored": 0,
                 "exact_vs_sampling_max_abs_delta": None,
                 "brittleness": dict(none3), "nvdic": dict(none3),
+                "nvdic_lex": dict(none3),
                 "rrf": dict(none3), "feasibility": dict(none3),
                 "validity_rate": _one(None), "validity_magnitude": _one(None),
                 "note": ("heuristic pool collapses under this regime's synthesized "
@@ -870,22 +994,23 @@ def run_full_tier_heuristic(name: str = FULL_INSTANCE, alpha: float = ALPHA_UNC,
         sc = _score_pool_full(prob, sols)
 
         def block(t: str) -> Dict[str, Any]:
-            if np.ptp(sc[t]) == 0.0:        # baseline constante: nao rankeia (degenerado)
+            tau = _tau(sc["eta_exact"], sc[t])
+            if tau is None:                 # constante na tolerancia: nao ordena
                 return {"median": None, "ci_lower": None, "ci_upper": None,
                         "n_rankable": 0, "nonranking_fraction": 1.0}
-            tau = _tau(sc["eta_exact"], sc[t])
             return {**_one(tau), "n_rankable": 1, "nonranking_fraction": 0.0}
 
-        t_rate = kendalltau(sc["eta_exact"], -sc["vr"]).statistic
-        t_mag = kendalltau(sc["eta_exact"], -sc["mv"]).statistic
+        t_rate = _tau(sc["eta_exact"], -sc["vr"])
+        t_mag = _tau(sc["eta_exact"], -sc["mv"])
         entry["modes"][mode] = {
             **block_base, "n_scored": 1,
             "exact_vs_sampling_max_abs_delta":
                 round(float(np.max(np.abs(sc["eta_exact"] - sc["eta"]))), 4),
             "brittleness": block("brittleness"), "nvdic": block("nvdic"),
+            "nvdic_lex": block("nvdic_lex"),
             "rrf": block("rrf"), "feasibility": block("feasibility"),
-            "validity_rate": _one(None if np.isnan(t_rate) else float(t_rate)),
-            "validity_magnitude": _one(None if np.isnan(t_mag) else float(t_mag)),
+            "validity_rate": _one(t_rate),
+            "validity_magnitude": _one(t_mag),
             "eta_exact_range": [round(float(sc["eta_exact"].min()), 4),
                                 round(float(sc["eta_exact"].max()), 4)],
             "realized_rate_range": [round(float(sc["vr"].min()), 4),
@@ -917,9 +1042,8 @@ def run_suite(suite=SUITE, parallel: bool = True) -> Dict[str, Any]:
     """Run the whole breadth suite (the reproducible aggregate). Each (family,k) job is an
     independent, deterministic CLI subprocess, so they fan out across cores."""
     if parallel and len(suite) > 1:
-        import os
         from concurrent.futures import ThreadPoolExecutor
-        workers = max(1, (os.cpu_count() or 2) - 1)
+        workers = int(os.environ.get("HARDNESS_JOBS", max(1, (os.cpu_count() or 2) - 1)))
         with ThreadPoolExecutor(max_workers=workers) as ex:
             rows = list(ex.map(_run_worker_subprocess, suite))
     else:
@@ -960,9 +1084,13 @@ def breadth_table_rows(suite_json: Dict[str, Any]) -> List[Dict[str, Any]]:
             "family": _FAMILY_LABEL.get(r["slug"], r["slug"]), "k": r["k"],
             "heuristic_pool": str(r.get("pool", "")).startswith("heuristic"),
             "dem_n": dm["n_scored"], "dem_brit": dm["brittleness"]["median"],
+            "dem_rrf": dm["rrf"]["median"], "tt_rrf": tt["rrf"]["median"],
             "dem_nvdic_nonrank": dm["nvdic"]["nonranking_fraction"],
+            "dem_lex_nonrank": dm["nvdic_lex"]["nonranking_fraction"],
             "tt_n": tt["n_scored"], "tt_brit": tt["brittleness"]["median"],
-            "tt_nvdic": tt["nvdic"]["median"], "tt_nvdic_nonrank": tt["nvdic"]["nonranking_fraction"],
+            "tt_nvdic_nonrank": tt["nvdic"]["nonranking_fraction"],
+            "tt_lex": tt["nvdic_lex"]["median"],
+            "tt_lex_nonrank": tt["nvdic_lex"]["nonranking_fraction"],
             "dem_valid": dm["validity_magnitude"]["median"],
             "tt_valid": tt["validity_magnitude"]["median"],
         })
@@ -973,7 +1101,7 @@ def _print_breadth(suite_json: Dict[str, Any]) -> None:
     rows = breadth_table_rows(suite_json)
     print(f"\n  breadth suite ({len(rows)} family-k jobs):")
     print(f"  {'family':<13}{'k':>3} | {'DEMAND: n':>10}{'brit':>7}{'nvdic-nr':>9} | "
-          f"{'TRAVEL: n':>10}{'brit':>7}{'nvdic':>7}{'nvdic-nr':>9} | {'valid(d/t)':>12}")
+          f"{'TRAVEL: n':>10}{'brit':>7}{'center,hw':>10}{'nvdic-nr':>9} | {'valid(d/t)':>12}")
     for r in rows:
         if r.get("error"):
             print(f"  {r['family']:<13}{str(r['k']):>5} | (error)"); continue
@@ -982,13 +1110,13 @@ def _print_breadth(suite_json: Dict[str, Any]) -> None:
         kd = f"{r['k']}^h" if r.get("heuristic_pool") else str(r["k"])
         print(f"  {r['family']:<13}{kd:>6} | {r['dem_n']:>10}{f(r['dem_brit']):>7}"
               f"{pct(r['dem_nvdic_nonrank']):>8} | {r['tt_n']:>10}{f(r['tt_brit']):>7}"
-              f"{f(r['tt_nvdic']):>7}{pct(r['tt_nvdic_nonrank']):>8} | "
+              f"{f(r['tt_lex']):>10}{pct(r['tt_nvdic_nonrank']):>8} | "
               f"{f(r['dem_valid'])}/{f(r['tt_valid'])}")
 
 
 def breadth_figure(suite_json: Dict[str, Any], out: Optional[Path] = None) -> None:
-    """Per-family median tau_b of eta vs brittleness (both regimes) and vs NVDIC (travel-time, where it
-    can rank), at k=8 — the visual that the non-redundancy holds across the whole benchmark suite."""
+    """Per-family median tau_b of eta vs brittleness and the radius (both regimes) and vs NVDIC's halfwidth tie-break
+    (travel-time; the center alone is 0 on every route), at k=8."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -999,11 +1127,13 @@ def breadth_figure(suite_json: Dict[str, Any], out: Optional[Path] = None) -> No
         return r[key] if (r.get("tt_n", 0) >= THIN and r.get(key) is not None) else 0.0
     fams = [r["family"] for r in rows]
     x = np.arange(len(fams))
-    w = 0.27
+    w = 0.17
     fig, ax = plt.subplots(figsize=(9.5, 4.2))
-    ax.bar(x - w, [r["dem_brit"] for r in rows], w, label="demand: $\\eta$ vs brittleness", color="#1f77b4")
+    ax.bar(x - 2 * w, [r["dem_brit"] for r in rows], w, label="demand: $\\eta$ vs brittleness", color="#1f77b4")
+    ax.bar(x - w, [r["dem_rrf"] for r in rows], w, label="demand: $\\eta$ vs radius", color="#9ecae1")
     ax.bar(x, [tt(r, "tt_brit") for r in rows], w, label="travel: $\\eta$ vs brittleness", color="#2ca02c")
-    ax.bar(x + w, [tt(r, "tt_nvdic") for r in rows], w, label="travel: $\\eta$ vs NVDIC", color="#d62728")
+    ax.bar(x + w, [tt(r, "tt_rrf") for r in rows], w, label="travel: $\\eta$ vs radius", color="#a1d99b")
+    ax.bar(x + 2 * w, [tt(r, "tt_lex") for r in rows], w, label="travel: $\\eta$ vs NVDIC (center, then halfwidth)", color="#d62728")
     ax.axhline(TAU_REDUNDANT, ls="--", color="crimson", lw=1, label=f"redundancy threshold {TAU_REDUNDANT}")
     thin = [r["family"] for r in rows if r.get("tt_n", 0) < THIN]
     if thin:
@@ -1011,10 +1141,10 @@ def breadth_figure(suite_json: Dict[str, Any], out: Optional[Path] = None) -> No
                 transform=ax.transAxes, ha="center", fontsize=8, color="gray")
     ax.set_xticks(x); ax.set_xticklabels(fams, rotation=20, ha="right", fontsize=9)
     ax.set_ylabel("median Kendall $\\tau_b$ vs $\\eta$")
-    ax.set_ylim(0, 1.0)
-    ax.set_title("Non-redundancy of $\\eta$ across seven CVRP benchmark families ($k=8$)\n"
-                 "(NVDIC/RRF are degenerate under demand uncertainty, so no demand bar; "
-                 "lower $\\tau_b$ = more divergent)")
+    ax.set_ylim(0, 1.32)                  # espaco para a legenda acima das barras
+    ax.set_yticks(np.arange(0, 1.01, 0.2))
+    ax.set_title("Rank agreement of $\\eta$ with each baseline, seven CVRP families ($k=8$)\n"
+                 "(NVDIC's center is 0 on every feasible route; lower $\\tau_b$ = more divergent)")
     ax.legend(loc="upper right", fontsize=8, ncol=2)
     fig.tight_layout()
     out = out or (Path(__file__).resolve().parents[1] / "docs" / "Study_of_hardness" / "img" / "cvrp_breadth.png")
@@ -1033,10 +1163,13 @@ def _print_mode(res: Dict[str, Any]) -> None:
         d = res["decisions_non_redundancy"][t]
         med = "n/a" if not s["n_rankable"] else f"{s['median']:.3f}"
         print(f"  η vs {t:<12} median τ_b={med} (rankable {s['n_rankable']}/{cfg['n_scored']}, "
-              f"non-ranking {100*s['nonranking_fraction']:.0f}%)  "
+              f"non-ranking {100*s['nonranking_fraction']:.0f}%, "
+              f"top-1 differs {100*s['top1_disagreement_rate']:.0f}%)  "
               f"non-redundant={d['non_redundant']} [{d['reason']}]")
     v = res["validity_eta_vs_realized_robustness"]
     vr, vm = v["vs_realized_shortfall_rate"], v["vs_realized_mean_magnitude"]
+    if vr["median"] is None or vm["median"] is None:
+        return
     print(f"  η vs realized RATE: τ_b={vr['median']:.3f} CI[{vr['ci_lower']:.3f},{vr['ci_upper']:.3f}]"
           f"   η vs realized MAGNITUDE: τ_b={vm['median']:.3f} "
           f"CI[{vm['ci_lower']:.3f},{vm['ci_upper']:.3f}]")
@@ -1044,16 +1177,18 @@ def _print_mode(res: Dict[str, Any]) -> None:
 
 def _main_detailed() -> int:
     """Default: the detailed Augerat Set-A k=8 study (both regimes) -> case_cvrp.json + figure."""
-    import time
     t0 = time.time()
     by_mode = {mode: run(mode=mode) for mode in ("demand", "travel_time")}
     RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "case_cvrp.json").write_text(json.dumps(by_mode, indent=2) + "\n")
+    main_solver = solver_name() == "cbc"         # the HiGHS rerun never overwrites the main artifact
+    path = RESULTS_DIR / ("case_cvrp.json" if main_solver else f"case_cvrp_{solver_name()}.json")
+    path.write_text(json.dumps(by_mode, indent=2) + "\n")
     print(f"CVRP scaled validation on {SLUG} — two uncertainty regimes")
     for mode in by_mode:
         _print_mode(by_mode[mode])
-    _figure(by_mode)
-    print(f"\n  results -> {RESULTS_DIR / 'case_cvrp.json'}  ({time.time()-t0:.0f}s)")
+    if main_solver:
+        _figure(by_mode)
+    print(f"\n  results -> {path}  ({time.time()-t0:.0f}s)")
     return 0
 
 
@@ -1065,6 +1200,11 @@ def _main() -> int:
                     help="subsample size, or 'full' for the no-subsample tier")
     ap.add_argument("--max", type=int, default=None, help="cap instances (large families)")
     ap.add_argument("--suite", action="store_true", help="run the whole breadth suite (parallel)")
+    ap.add_argument("--pools-only", choices=("detail", "suite"),
+                    help="only generate (resumable) the candidate pools; score later")
+    ap.add_argument("--jobs", help="with --pools-only suite: comma-separated SUITE indices")
+    ap.add_argument("--modes", default="demand,travel_time",
+                    help="with --pools-only: comma-separated uncertainty regimes")
     ap.add_argument("--full-heuristic", action="store_true",
                     help="run ONLY the full-instance tier with the heuristic (no-MILP) route "
                          "pool and update results/case_cvrp_suite.json in place")
@@ -1072,12 +1212,23 @@ def _main() -> int:
                     help="regenerate the breadth figure + table from an existing suite JSON")
     args = ap.parse_args()
 
+    if args.pools_only:
+        jobs = [(SLUG, K_NODES, None)] if args.pools_only == "detail" else SUITE
+        if args.jobs:
+            jobs = [jobs[int(i)] for i in args.jobs.split(",")]
+        for slug, k, mx in jobs:
+            if k is None:
+                continue                 # tier completo: pool heuristico, sem MILP
+            for mode in args.modes.split(","):
+                t0 = time.time()
+                out = run(slug=slug, k=k, mode=mode, max_instances=mx, generate_only=True)
+                print(f"{out} {time.time() - t0:.0f}s", flush=True)
+        return 0
     if args.family:                      # worker: print ONLY compact JSON for one (family, k)
         k = None if str(args.k) == "full" else int(args.k)
         print(json.dumps(run_family_k(args.family, k, args.max)))
         return 0
     if args.full_heuristic:              # R4 Claim 13: so o tier full, pool heuristico
-        import time
         t0 = time.time()
         suite_path = RESULTS_DIR / "case_cvrp_suite.json"
         res = json.loads(suite_path.read_text())
@@ -1106,7 +1257,6 @@ def _main() -> int:
         breadth_figure(res)
         return 0
     if args.suite:                       # reproducible breadth aggregate
-        import time
         t0 = time.time()
         res = run_suite()
         RESULTS_DIR.mkdir(exist_ok=True)

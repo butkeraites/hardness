@@ -1,0 +1,105 @@
+{
+  "n_pools": 466,
+  "n_scenarios": 20000,
+  "rules": {
+    "registered": {
+      "n_pools_cannot_rank": 118,
+      "n_pools_strong_below_nonstrong": 105,
+      "median_tau_b": {
+        "violation_rate": {
+          "uniform": 0.6337765141632871,
+          "truncnorm_peaked": 0.7410847250640438,
+          "truncnorm_broad": 0.6778282883393254,
+          "copula_r05": 0.6891439515202757,
+          "copula_r09": 0.7670045440491506,
+          "adversarial_e10": 0.6350896827036168,
+          "adversarial_e25": 0.635251462304216
+        },
+        "mean_violation": {
+          "uniform": 0.6582629060801175,
+          "truncnorm_peaked": 0.7290387473524913,
+          "truncnorm_broad": 0.681226251566865,
+          "copula_r05": 0.6565852753382644,
+          "copula_r09": 0.6553614645675557,
+          "adversarial_e10": 0.638709234389317,
+          "adversarial_e25": 0.6140668405790402
+        },
+        "normalized_violation": {
+          "uniform": 0.7900788239092058,
+          "truncnorm_peaked": 0.7949655717218502,
+          "truncnorm_broad": 0.7916136403857742,
+          "copula_r05": 0.7900788239092058,
+          "copula_r09": 0.7900788239092058,
+          "adversarial_e10": 0.7898432309560555,
+          "adversarial_e25": 0.7886044230513951
+        }
+      }
+    },
+    "A": {
+      "n_pools_cannot_rank": 7,
+      "n_pools_strong_below_nonstrong": 16,
+      "median_tau_b": {
+        "violation_rate": {
+          "uniform": 0.7844645405527361,
+          "truncnorm_peaked": 0.8282187031169942,
+          "truncnorm_broad": 0.8007410456198417,
+          "copula_r05": 0.8019059986471109,
+          "copula_r09": 0.8399181615349339,
+          "adversarial_e10": 0.7844645405527361,
+          "adversarial_e25": 0.7844645405527361
+        },
+        "mean_violation": {
+          "uniform": 0.7673384552411815,
+          "truncnorm_peaked": 0.7905694150420948,
+          "truncnorm_broad": 0.7745966692414834,
+          "copula_r05": 0.7607807498171397,
+          "copula_r09": 0.7564651799980826,
+          "adversarial_e10": 0.7559289460184544,
+          "adversarial_e25": 0.7453559924999299
+        },
+        "normalized_violation": {
+          "uniform": 0.8150379501961286,
+          "truncnorm_peaked": 0.8195039449979229,
+          "truncnorm_broad": 0.8152399110830735,
+          "copula_r05": 0.816496580927726,
+          "copula_r09": 0.816496580927726,
+          "adversarial_e10": 0.8150379501961286,
+          "adversarial_e25": 0.8150379501961286
+        }
+      }
+    },
+    "B": {
+      "n_pools_cannot_rank": 9,
+      "n_pools_strong_below_nonstrong": 0,
+      "median_tau_b": {
+        "violation_rate": {
+          "uniform": 0.8195371972696747,
+          "truncnorm_peaked": 0.8580887471115471,
+          "truncnorm_broad": 0.8283023009837888,
+          "copula_r05": 0.8293704221622705,
+          "copula_r09": 0.8630986451472744,
+          "adversarial_e10": 0.8208672782221081,
+          "adversarial_e25": 0.8208672782221081
+        },
+        "mean_violation": {
+          "uniform": 0.7844645405527361,
+          "truncnorm_peaked": 0.8164965809277261,
+          "truncnorm_broad": 0.7981468453757646,
+          "copula_r05": 0.7844645405527361,
+          "copula_r09": 0.7844645405527361,
+          "adversarial_e10": 0.7745966692414834,
+          "adversarial_e25": 0.7719677817469867
+        },
+        "normalized_violation": {
+          "uniform": 0.840168050416806,
+          "truncnorm_peaked": 0.8448479839249361,
+          "truncnorm_broad": 0.8401963844347101,
+          "copula_r05": 0.8446157683694664,
+          "copula_r09": 0.8412698412698412,
+          "adversarial_e10": 0.8391649883383684,
+          "adversarial_e25": 0.8366600265340755
+        }
+      }
+    }
+  }
+}

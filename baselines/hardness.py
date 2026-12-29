@@ -28,10 +28,21 @@ def _constraints(problem: Problem):
 
 def _hardness(problem: Problem, x: np.ndarray, mode: str) -> Dict[str, Any]:
     calc = OPUUHardness(_constraints(problem))  # weights default to uniform 1/m
-    res = calc.hardness(x, mode=mode)
+    res = dict(calc.hardness(x, mode=mode))
+    # beta_j residual (na tolerancia do solver) e beta_j = 0: a linha nao viola, eta_j = 1.
+    # Sem isto a razao E[Z+]/beta de uma linha justa e 0/0 decidida por ruido.
+    residue = (np.asarray(res["betas"]) > 0.0) & (problem.violation_bounds(x)[1] <= 0.0)
+    if residue.any():
+        for key, neutral in (("betas", 0.0), ("etas_per_constraint", 1.0),
+                             ("expected_violation_per_constraint", 0.0),
+                             ("p_violation_per_constraint", 0.0)):
+            res[key] = np.where(residue, neutral, res[key])
+        B = float(res["betas"].sum())
+        res["eta"] = (float(np.mean(res["etas_per_constraint"])) if mode == "weighted"
+                      else 1.0 if B == 0.0
+                      else 1.0 - float(res["expected_violation_per_constraint"].sum()) / B)
     out: Dict[str, Any] = {"value": float(res["eta"]), "eta": float(res["eta"]), "mode": mode}
-    if "betas" in res:
-        out["betas"] = [float(v) for v in res["betas"]]
+    out["betas"] = [float(v) for v in res["betas"]]
     # Per-constraint diagnostics (Major 8: report eta jointly with P(violation)).
     for key in (
         "etas_per_constraint",

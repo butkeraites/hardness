@@ -56,7 +56,7 @@
         "rrf": 0.018727,
         "gamma": 0.018727,
         "feasibility": 1,
-        "realized_violation_rate": 0.493165,
+        "realized_violation_rate": 0.49316,
         "realized_expected_shortfall": 1.473004
       },
       "share_solar_0.17": {
@@ -102,7 +102,7 @@
         "rrf": 0.016173,
         "gamma": 0.019139,
         "feasibility": 1,
-        "realized_violation_rate": 0.492,
+        "realized_violation_rate": 0.491995,
         "realized_expected_shortfall": 1.240123
       },
       "share_solar_0.33": {
@@ -148,7 +148,7 @@
         "rrf": 0.013547,
         "gamma": 0.019757,
         "feasibility": 1,
-        "realized_violation_rate": 0.52785,
+        "realized_violation_rate": 0.52784,
         "realized_expected_shortfall": 1.079125
       },
       "share_solar_0.50": {
@@ -194,7 +194,7 @@
         "rrf": 0.010845,
         "gamma": 0.020787,
         "feasibility": 1,
-        "realized_violation_rate": 0.64146,
+        "realized_violation_rate": 0.641455,
         "realized_expected_shortfall": 1.262777
       },
       "share_solar_0.67": {
@@ -240,7 +240,7 @@
         "rrf": 0.0,
         "gamma": 0.0,
         "feasibility": 1,
-        "realized_violation_rate": 0.864335,
+        "realized_violation_rate": 0.86433,
         "realized_expected_shortfall": 2.307785
       },
       "share_solar_0.83": {
@@ -560,7 +560,7 @@
         "rrf": 0.220974,
         "gamma": 0.364198,
         "feasibility": 1,
-        "realized_violation_rate": 0.3528,
+        "realized_violation_rate": 0.352795,
         "realized_expected_shortfall": 0.576258
       },
       "wind_heavy": {
@@ -652,7 +652,7 @@
         "rrf": 0.185185,
         "gamma": 0.185185,
         "feasibility": 1,
-        "realized_violation_rate": 0.410165,
+        "realized_violation_rate": 0.41016,
         "realized_expected_shortfall": 1.131017
       }
     },
@@ -763,61 +763,61 @@
     ],
     "lambdas_per_tau": [
       [
-        5.592932,
+        5.500015,
         0.0
       ],
       [
-        7.352549,
+        7.352543,
         0.0
       ],
       [
-        10.709316,
+        10.709315,
         0.0
       ],
       [
-        25.421147,
+        25.421149,
         0.0
       ],
       [
-        59.841344,
+        59.841336,
         0.0
       ],
       [
-        391.371036,
-        0.000622
+        391.370921,
+        0.000257
       ]
     ],
     "prices_per_tau": [
       [
-        41.946993,
+        41.25011,
         0.0
       ],
       [
-        48.066871,
+        48.066819,
         0.0
       ],
       [
-        64.211376,
+        64.211364,
         0.0
       ],
       [
-        130.575585,
+        130.575598,
         0.0
       ],
       [
-        255.559483,
+        255.559415,
         0.0
       ],
       [
-        969.93767,
-        0.000222
+        969.937574,
+        9.2e-05
       ]
     ],
     "stationarity_residual": [
-      0.028221,
-      1e-06,
-      1e-06,
-      1e-06,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
       1e-06,
       0.0
     ],
@@ -827,10 +827,10 @@
       "bisect_iters": 20,
       "tau_star": 0.836822,
       "z_star": [
-        23.066928,
-        19.484611
+        23.032398,
+        19.516001
       ],
-      "solar_cost_share": 0.518358
+      "solar_cost_share": 0.517582
     }
   }
 }

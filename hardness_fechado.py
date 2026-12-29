@@ -341,7 +341,8 @@ class AggregateCDFIntractable(ValueError):
 
 @dataclass
 class AggregateViolationCDF:
-    """CDF agregada exata F_S de S = sum_j Z_j^+ (Teorema 1; Assuncao 1 de independencia).
+    """CDF agregada exata F_S de S = sum_j Z_j^+ (observação ``rem:FS`` do artigo; Assunção 1 de
+    independência).
 
     F_S(t) = 0 para t < 0 e = 1 para t >= B; em [0, B) e a convolucao exata das
     distribuicoes dos Z_j^+ (``_ExactSum``). ``atom`` = prod_j pi_j = P(S = 0).
@@ -567,7 +568,8 @@ class OPUUHardness:
         e a linearidade NÃO exige independência entre restrições.
 
         O valor é matematicamente idêntico ao do caminho exponencial via F_S
-        (``hardness_aggregated_fs``), mantido apenas como validação cruzada do Teorema 1.
+        (``hardness_aggregated_fs``), mantido apenas como validação cruzada
+        dessa fórmula de F_S (observação ``rem:FS`` do artigo).
         """
         cache = self._build_all(x)
         pis = cache["pis"]
@@ -608,7 +610,7 @@ class OPUUHardness:
     def hardness_aggregated_fs(self, x: np.ndarray) -> Dict:
         """
         Calcula η = (1/B) ∫_0^{B} F_S(t) dt para S = Σ_j Z_j^+, com B = Σ_j β_j,
-        construindo a CDF agregada F_S explicitamente (Teorema 1 do artigo).
+        construindo a CDF agregada F_S explicitamente (observação ``rem:FS`` do artigo).
 
         ATENÇÃO: custo exponencial no número de restrições *ativas* (2^|ativas|) e no
         produto dos termos por restrição — use apenas como validação cruzada do caminho
@@ -653,7 +655,7 @@ class OPUUHardness:
     def aggregate_cdf(self, x: np.ndarray, max_active: int = 12,
                       max_terms: int = 2_000_000, _cache: Optional[Dict] = None
                       ) -> AggregateViolationCDF:
-        """Constroi a CDF agregada exata F_S como objeto avaliavel (Teorema 1).
+        """Constroi a CDF agregada exata F_S como objeto avaliavel (observação ``rem:FS``).
 
         Mesma enumeracao subconjuntos x produto-cartesiano de ``hardness_aggregated_fs``,
         mas coletando os termos (coef, shift, expo) em vez de integra-los inline — assim
@@ -734,7 +736,7 @@ class OPUUHardness:
           - mode="weighted": definição somando por restrição (requer pesos).
           - mode="aggregated": η_agg = 1 − E[S]/B via médias truncadas (linear em m; sem pesos).
           - mode="aggregated_fs": idem via CDF agregada F_S explícita (exponencial em m;
-            apenas validação cruzada do Teorema 1).
+            apenas validação cruzada da fórmula de F_S).
         """
         if mode == "weighted":
             return self.hardness_weighted(x, weights=weights)
@@ -999,12 +1001,14 @@ def microgrid_sizing_problem():
 
     Retorna um dict com as restrições, a calculadora ``OPUUHardness``, os arranjos
     intervalares (``lb_A/ub_A/lb_b/ub_b``) para os baselines/amostragem, planos candidatos
-    nomeados, custos e metadados. Os números foram fixados por busca (ver
-    ``experiments/case_microgrid.py``): a ordenação de η coincide exatamente com a robustez
-    realizada (Monte-Carlo) — o plano *diversificado* é o mais robusto —, ao passo que a
-    brittleness (pior caso) inverte o topo (prefere planos concentrados em eólica) e o
-    NVDIC atribui grau de violação nulo a todos os planos viáveis (não os ordena). É a
-    não-redundância de η (H1/H2) em termos de energia.
+    nomeados, custos e metadados.
+
+    ATENÇÃO, instância ILUSTRATIVA: os números foram fixados por busca até a ordenação de η
+    coincidir com a robustez realizada e a brittleness errar o topo. Ela serve para mostrar a
+    conta passo a passo, não como evidência de que η decide melhor: entre 1000 vizinhas
+    sorteadas (cada parâmetro × U(0,8; 1,2)) o padrão se repete em cerca de 45%. A evidência
+    está em ``experiments/case_microgrid_sites.py`` (48 locais, dado público da NASA, regra
+    declarada antes do resultado).
     """
     var_names = ["solar", "wind", "diesel", "battery"]
     # períodos críticos de adequação: (demanda D [MW], CF solar [intervalo], CF eólica)

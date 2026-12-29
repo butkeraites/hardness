@@ -2,6 +2,11 @@
 > manuscript before submission. This is not correspondence from any
 > journal, editor, or named referee.
 
+> **Note, 2026-12-29.** This report is about a June 2026 version of the manuscript and is kept as history. The three names below are from that
+> version; the paper has a single author, Renan Butkeraites. The normalization by
+> the worst case is not new in this paper: it comes from the doctoral thesis (Butkeraites 2021, §4.2), which the
+> paper now cites.
+
 # Referee Report
 
 **Manuscript:** *Hardness in LP: Formulation, Properties, and Implications for Robust Optimization*

@@ -1,10 +1,19 @@
 # hardness
 
-A continuous, normalized robustness measure (`η ∈ [0, 1]`) for optimization
-problems under **interval uncertainty**. Hardness aggregates per-constraint
-worst-case violation (brittleness) into a single scalar that ranks feasible
-solutions by how resistant they are to uncertainty. See the paper in
-`docs/Study_of_hardness/`.
+A graded, normalized robustness measure (`η ∈ [0, 1]`) for linear programs under
+**interval uncertainty**. For each constraint, hardness is one minus the expected
+violation divided by the worst-case violation (brittleness), under a declared
+uniform reference measure; it is `1` when the constraint can never be violated.
+The per-constraint scores are averaged into a single scalar that ranks candidate
+solutions. The score is continuous in the data except where a constraint has no
+uncertainty and is exactly tight. See the paper in `docs/Study_of_hardness/`.
+
+Brittleness and the original form of hardness (`aggregated` mode, no weights) were defined in
+Renan Butkeraites's doctoral thesis (ITA/UNIFESP, 2021, section 4.2), with the result that a
+robust solution scores `1`. The per-constraint and `weighted` forms, the closed-form evaluation,
+the optimization theory, the Lean proofs, and the computational study of the paper were added
+in this repository; the thesis had already tested the measure on the farmer's problem. Sources
+and terms of the data files are in `experiments/data/README.md`.
 
 The math lives in two modules:
 

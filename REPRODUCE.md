@@ -11,7 +11,10 @@ environment — these versions match it.
 | Python | 3.11 | math modules + `hardness_service` |
 | Install | `pip install -e ".[api,dev]"` | tests need the `api` + `dev` extras |
 | Solver | PuLP 3.3.2 (bundles CBC) + SciPy 1.17.1 | LP/MIP + statistics for the experiments (`experiments` extra) |
-| Agda | 2.6.4.3 (CI gate) | `formal/` typecheck |
+| Native solvers | cbcbox 2.937 (CBC), highspy 1.16.1 (HiGHS) | PuLP's bundled CBC is x86 and does not run on Apple Silicon without Rosetta; `experiments/solver.py` then uses cbcbox. CBC limits count CPU time, never wall-clock; HiGHS, whose limit is wall-clock, is limited by nodes. `HARDNESS_SOLVER=highs` switches to HiGHS. The committed results use native CBC; `*_highs.json` are the HiGHS counterparts. |
+| Lean | 4.37.1, through elan 4.5.0 (`lean/lean-toolchain`) | `lean/`: formal counterparts of the theorems, propositions and lemmas of the paper (Appendix "Formal verification in Lean" maps them); remarks are not formalized |
+| mathlib | v4.37.1, commit `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` (`lean/lake-manifest.json`) | `lean/` |
+| Agda | 2.6.4.3 (CI gate) | `formal/` typecheck (earlier development; the paper does not rely on it) |
 | agda-stdlib | recommended for Agda 2.6.4.3 (= v2.0) | `formal/` (`depend: standard-library`) |
 | LaTeX | TeX Live (lualatex) | `docs/Study_of_hardness/main.tex` |
 
@@ -29,8 +32,10 @@ environment — these versions match it.
 # 0. Repro-check — re-derive one deterministic result and diff vs committed goldens
 make repro-check                           # or: python experiments/repro_check.py
 
-# 1. Proofs
-cd formal && agda Everything.agda          # exits 0, prints nothing
+# 1. Proofs (needs Docker; not part of CI yet)
+lean/instalar.sh                           # once: toolchain and mathlib, inside a container
+lean/verificar.sh                          # everything, from scratch, no network; ends with APROVADO
+cd formal && agda Everything.agda          # earlier Agda development; exits 0, prints nothing
 
 # 2. Tests
 pip install -e ".[api,dev]"
@@ -42,6 +47,15 @@ cd docs/Study_of_hardness && latexmk -lualatex main.tex
 
 `make ci` runs all four (repro-check, test, agda, paper); `make install-experiments` adds the
 experiment toolchain (`pip install -e ".[experiments]"` — PuLP/CBC + SciPy).
+
+### Candidate pools
+
+`experiments/data/pools/<solver>/*.jsonl.gz` holds the candidate solutions the committed results were
+computed from. Generating them is the only step that needs a solver, and it is not exactly
+reproducible: a time-limited CVRP solve can return a different route on a slower machine. With the
+pools in place, `h1`–`h4`, `tolerance_sensitivity.py` and `case_cvrp.py` are deterministic
+(`block_b.py` and `block_d.py` still solve as they run). Delete a pool file to regenerate it. The CVRP study also needs the sibling project SIROM
+(`SIROM_BACKEND`, commit `d2300d7`) to rebuild the interval LPs.
 
 ## Seed registry
 
@@ -56,10 +70,17 @@ constant appears in this file.
 | H1 (`experiments/h1_divergence.py` → `results/h1_divergence.json`, `h1_tau_distribution.png`) | `20260605` | Candidate-solution seed per instance = `master_seed + idx`. Ground-truth seeds: `7` (3 000-scenario validity subset), `11` (20 000-scenario reversal confirmation). Sensitivity sweep master seeds: `20260605, 444, 555, 111, 222, 333` over the (n, m) cells. |
 | H2 (`experiments/h2_correlation.py` → `results/h2_correlation.json`) | `20260605` | Candidate seed per instance = `master_seed + idx`; realized-robustness evaluation `EVAL_SEED = 20260607` (6 000 scenarios, disjoint from the closed-form computation). |
 | H3 (`experiments/h3_oos.py` → `results/h3_oos.json`) | `20260605` | Candidate seed per instance = `master_seed + idx`; train/test split seed per instance = `master_seed + 1000 + idx` (8 000 scenarios, 50/50 disjoint). |
-| Microgrid case study (`experiments/case_microgrid.py` → `results/case_microgrid.json`) | `20260607`, `99991` | `XCHECK_SEED = 20260607` (200 000 scenarios, closed-form vs sampling cross-check); `EVAL_SEED = 99991` (200 000 scenarios, independent realized-robustness ground truth). |
-| CVRP case study (`experiments/case_cvrp.py` → `results/case_cvrp.json`, `case_cvrp_suite.json`) | `20260608`, `4242` | `HARD_SEED = 20260608` (4 000 scenarios, η sampling estimator); `GT_SEED = 4242` (8 000 scenarios, independent ground truth); candidate-route seed per instance = `1000 + idx`. |
+| Microgrid illustration (`experiments/case_microgrid.py` → `results/case_microgrid.json`) | `20260607`, `99991` | `XCHECK_SEED = 20260607` (200 000 scenarios, closed-form vs sampling cross-check); `EVAL_SEED = 99991` (200 000 scenarios, independent realized-robustness ground truth). |
+| Microgrid at 48 sites (`experiments/case_microgrid_sites.py` → `results/case_microgrid_sites.json`) | `0`, `20261228`, `20261229` | Data: `data/microgrid_cf.npz`, derived from NASA POWER by `microgrid_data.py` (only that step needs the network). Bootstrap `BOOT_SEED = 0`; `RANDOM_SEED = 20261228` (1000 random instances); `NEIGHBOUR_SEED = 20261229` (1000 neighbours of the illustrative instance). |
+| Tolerance sensitivity (`experiments/tolerance_sensitivity.py` → `results/tolerance_sensitivity.json`) | — | No new draws: rescores the cached pools at nine tolerances. |
+| Γ scorer, three rules (`experiments/gamma_rules.py` → `results/gamma_rules.json`; with `HARDNESS_SOLVER=highs`, `gamma_rules_highs.json`) | as H4 | Same pools, scenarios and seeds as H4; no solver. The registered rule, A, and the rule in force (B) of the 2026-12-28 amendment. |
+| Radius and rows without uncertainty (`experiments/check_radius_rows.py` → `results/check_radius_rows.json`) | — | Counts, over the stored pools and the microgrid plans, how many radii the 2026-12-28 correction changes (none). On the routes it changes only part of them: a route with a tight row that does carry uncertainty keeps radius 0. That rescoring is `case_cvrp.py`. |
+| Mean score as an objective (`experiments/check_mean_objective.py` → `results/check_mean_objective.json`) | `7` | `SEED = 7` picks up to 5 candidate pairs per cached H1 pool; no solver. |
+| Microgrid dual prices (`experiments/check_microgrid_prices.py` → `results/check_microgrid_prices.json`) | — | Seed-free: re-solves the illustrative instance by elimination and differentiates it numerically. |
+| CVRP case study (`experiments/case_cvrp.py` → `results/case_cvrp.json`, `case_cvrp_suite.json`; with `HARDNESS_SOLVER=highs`, `case_cvrp_highs.json`) | `20260608`, `4242` | `HARD_SEED = 20260608` (4 000 scenarios, η sampling estimator); `GT_SEED = 4242` (8 000 scenarios, independent ground truth); candidate-route seed per instance = `1000 + idx`. To rescore the stored routes without a solver or the network: `HARDNESS_POOLS_ONLY=1`, `VRP_CACHE_DIR` with the seven VRP-REP zip files, `SIROM_BACKEND` with SIROM at commit `d2300d7` (and `SIROM_COMMIT=d2300d7` if it is an extracted archive); then `case_cvrp.py` and `case_cvrp.py --suite`. |
 | Proof numeric checks (`docs/Study_of_hardness/proofs/check_proofs.py`, gated by `tests/test_proofs.py`) | `20260605` | One `default_rng(20260605)` drives all randomized closed-form checks; the test gate uses the same seed. |
 | Repro check (`experiments/repro_check.py`) | — | Seed-free: one deterministic closed-form value (farmer instance), tight floating-point tolerance. |
+| Numbers quoted in the prose (`tests/test_prose_numbers.py`) | `0`–`465` | Covers the sentences listed in that file, not every number in the article: each must be in the paper. What backs it differs. Recomputed from the stored candidate pools: the H1 decisions, the mixed-pool decisions at 0.95, the reversal rates, and the agreement of Γ between solvers. Recomputed from stored summaries: the mixed-pool decisions at the other thresholds and the CVRP decisions with the tolerance in force. Read as stored: the other numbers, including the CVRP decision without a tolerance (rebuilding those instances needs SIROM and the VRP-REP files). Checked against a formula, not a result: the truncated-normal deviations and the width law. One check draws its own seeded scenarios (how often binary candidates fail). `python -m pytest tests/test_prose_numbers.py -q` |
 
 ### New in R1
 
@@ -87,7 +108,7 @@ scenario set). H1/H3/H4 chance rows regenerate under the same master seeds above
 | Artifact | Master seed(s) | Notes |
 |---|---|---|
 | CVRP full-instance tier, heuristic pool (`experiments/case_cvrp.py --full-heuristic` → full-tier entry of `results/case_cvrp_suite.json`) | `20260613` | `FULL_POOL_SEED = 20260613` drives the no-MILP route pool on the full A-n32-k05 (Clarke–Wright savings noise, relocate/swap moves and pool-member picks, across the protection-level spectrum `FULL_PROTECTION_LEVELS`); scoring reuses `HARD_SEED`/`GT_SEED` above via the structure-aware sparse sampler (same box/independence; only interval-width cells are drawn). The flag updates ONLY the suite JSON's full-tier entry, in place. |
-| Optimization-over-hardness harness (`experiments/eta_opt.py` → `results/eta_opt.json`, `tables/tab_eta_opt.tex`) | `20260611` | `SEED = 20260611`; each Monte-Carlo diagnostic block uses its own `default_rng(SEED + block)` (T1→+1, T2→+2, T5→+5, T6→+6), so block order does not affect draws. The headline numbers (price-of-hardness curve `c*(τ)`, Soyster cost, maximin `τ*`) are RNG-free (HiGHS LP + SLSQP from fixed starts). Artifact values rounded to 6 dp (cross-arch); gated by `tests/test_eta_opt.py` + `make_tables.py --check`. |
+| Optimization-over-hardness harness (`experiments/eta_opt.py` → `results/eta_opt.json`, `tables/tab_eta_opt.tex`) | `20260611` | `SEED = 20260611`; each Monte-Carlo diagnostic block uses its own `default_rng(SEED + block)` (T1→+1, T2→+2, T5→+5, T6→+6), so block order does not affect draws. The headline numbers (price-of-hardness curve `c*(τ)`, Soyster cost, maximin `τ*`) are RNG-free (exact dual simplex in fractions, cross-checked by SLSQP from fixed starts; Soyster cost by HiGHS). Artifact values rounded to 6 dp (cross-arch); gated by `tests/test_eta_opt.py` + `make_tables.py --check`. |
 
 The generated `experiments/data/instances.json` is git-ignored (regenerable from the master seed via
 `python experiments/generate.py`); the manifest of per-instance hashes is committed.

@@ -4,11 +4,12 @@ The submitted manuscript's Block B (tab:blockB-summary) was hand-typed, had no
 generating script, and its text claimed "hardness decreases monotonically as delta
 grows" while the table rose in most cells (referee Major 5). This script makes the
 block reproducible and resolves the contradiction by *stratifying by the hypothesis of
-Proposition 4 (the signed width-monotonicity law)*: for a fixed x,
-sign(d eta_j / d width) = -sign(mu_j), so
+Proposition 3 (the signed width-monotonicity law)*: for a fixed x,
+sign(d eta_j / d width) = sign(mu_j) once beta_j > 0 (while beta_j = 0, eta_j stays at 1), so
 
 - stratum A ("all mu_j <= 0", nominally feasible): eta must be non-increasing in width;
-- stratum B ("some mu_j > 0", nominally infeasible): the sign flips and eta may rise.
+- stratum B ("some mu_j > 0", nominally infeasible): rows with mu_j > 0 rise and
+  rows with mu_j < 0 fall or stay at 1, so the mean may go either way (measured, not a theorem).
 
 Two panels are produced:
 1. FIELD: pools of candidate solutions re-solved per width cell (nominal / robust /
@@ -17,8 +18,8 @@ Two panels are produced:
    drifts with delta, so this panel is observational.
 2. FIXED-X (the theorem's setting): the same instances regenerated at every width
    share their midpoint data (the width-0.05 pool's solutions are re-scored under
-   centered enlargements of the SAME intervals) — the clean Prop-4 sweep where the
-   signed law is a theorem, stratified the same way.
+   centered enlargements of the SAME intervals) — the clean Prop-3 sweep, where
+   the law is a theorem row by row and hence for the mean of stratum A only.
 
 Outputs: results/block_b.json (per-cell, per-stratum means + mechanical monotonicity
 verdicts), figures_blockB/hardness_vs_delta.pdf (regenerated, now script-backed), the
@@ -58,13 +59,12 @@ KIND = "binary"                  # Block B is the 0-1 family (as in the submitte
 N_VARS, N_CONS = 6, 4
 L_LEVELS = 7                     # protection-level solves per instance
 R_RANDOM = 8                     # random-objective vertices per instance
-MU_TOL = 1e-9
+MU_TOL = 0.0                     # nominal_violation ja aplica a tolerancia do estudo
 
 
 def _nominal_mean_violation(problem: Problem, x: np.ndarray) -> np.ndarray:
     """mu_j = E[Z_j] under the uniform reference measure = the midpoint violation."""
-    inf_g, sup_g = problem.violation_bounds(x)
-    return 0.5 * (inf_g + sup_g)
+    return problem.nominal_violation(x)
 
 
 def _stratum(problem: Problem, x: np.ndarray) -> str:
@@ -109,7 +109,7 @@ def _eta_weighted(problem: Problem, x: List[float]) -> float:
 def _cell_rows(per_cell: int) -> List[Dict[str, Any]]:
     """The field + fixed-x sweep. Instances regenerated at every width SHARE their
     midpoint data (same seed => same A_mid/b_mid; width only scales the intervals),
-    which is exactly Proposition 4's centered-enlargement setting."""
+    which is exactly Proposition 3's centered-enlargement setting."""
     root = np.random.default_rng(BLOCK_B_SEED)
     rows: List[Dict[str, Any]] = []
     for density in DENSITIES:
@@ -177,7 +177,7 @@ def _cell_rows(per_cell: int) -> List[Dict[str, Any]]:
 
 def _verdicts(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Mechanical monotonicity verdicts per (density, mode, panel, stratum): is the
-    mean eta non-increasing across widths? The Prop-4 prediction: True for
+    mean eta non-increasing across widths? The Prop-3 prediction: True for
     all_mu_nonpos (especially on the fixed_x panel), typically False for some_mu_pos."""
     out: Dict[str, Any] = {}
     for density in DENSITIES:
@@ -272,7 +272,7 @@ def _main() -> int:
         if v["non_increasing"] is not None:
             print(f"  {key:<42} non-increasing={v['non_increasing']} "
                   f"trajectory={v['trajectory']}")
-    print(f"  Prop-4 (fixed-x, feasible stratum) all non-increasing: "
+    print(f"  Prop-3 (fixed-x, feasible stratum) all non-increasing: "
           f"{res['prop4_fixed_x_feasible_stratum_all_non_increasing']}")
     print(f"  wrote {out}" + (f" and {fig}" if fig else ""))
     return 0

@@ -176,3 +176,49 @@ H3 is **SUPPORTED vs baseline M** iff both hold:
 The headline H3 claim requires SUPPORTED against **brittleness and NVDIC** (the worst-case and
 closest-threat measures). Decisions are reported per baseline; ties (same solution picked) are
 counted but excluded from the disagreement win-rate.
+
+## Amendment 2026-12-28 — comparator corrections made AFTER seeing the results
+
+> These are corrections of our own implementation, decided after the results were known. They are not
+> part of what was fixed in advance. The text above is unchanged; outcomes are in the result files.
+>
+> 1. **Γ-protection (affects H3, H4 and the microgrid study).** The registered scorer took the minimum
+>    of a per-row budget over all rows, and gave every row at most its number of uncertain terms. A row
+>    with no active uncertain term therefore forced Γ(x) = 0, and a row that absorbs all its deviations
+>    could hold a fully protected solution below one that can fail. Neither row can be violated by the
+>    uncertainty, so neither should limit the budget; the comparison was unfair to Γ.
+>    **Rule from now on.** (i) If x violates some row at the nominal (midpoint) data, Γ(x) = 0.
+>    (ii) Otherwise only the rows whose worst-case violation over the box is positive count: Γ(x) is
+>    the smallest, over those rows, of the largest Γ with nominal violation + (sum of the Γ largest
+>    half-widths, fractional at the margin) ≤ 0. (iii) If no row counts (x is strongly feasible),
+>    Γ(x) = +∞.
+>    "Positive" and "violates" use the study-wide tolerance, applied to the row as a whole. It decides
+>    whether a row counts; it does not filter single terms. Residue in several components of x can add up
+>    past the tolerance of a row and change Γ. On the stored pools this does not happen: CBC and HiGHS
+>    give the same Γ on every candidate.
+>    *(Text corrected on 2026-12-28 after review; the rule did not change. The first version said that the
+>    radius already gave +∞ "when nothing is uncertain", which is false when such a row is tight: it gave
+>    0 (item 2). It also said that residue in x "cannot create a term".)*
+>    **How the rule was chosen.** Two versions were seen in a quick calculation (4 000 scenarios,
+>    reference measure only) before the choice: A, ignore only rows without active uncertain terms; B,
+>    the rule above. B was chosen on the principle that only a row the uncertainty can violate limits
+>    the budget, not on the number. In that calculation B favoured Γ more than A did. The full
+>    recomputation reports the registered version, A, and B. Pools, scenarios, seeds, statistics and
+>    thresholds do not change.
+> 2. **Radius of robust feasibility (affects the CVRP study).** The scorer gave radius 0 to any x with a
+>    row that is tight at the nominal data, even if the row carries no uncertainty. In the routing
+>    instances the equality constraints are always such rows, so the radius was 0 for every route. That
+>    said nothing about the radius.
+>    **Rule from now on.** Same principle as for Γ: only a row the uncertainty can violate limits the
+>    radius. The radius asks how far the uncertainty can be scaled, so here "can violate" means at some
+>    scale: (i) if x violates some row at the nominal data, the radius is 0; (ii) otherwise it is the
+>    smallest −(nominal violation) / half-width over the rows with positive half-width; (iii) if no row
+>    has positive half-width, it is +∞. A row that the original box cannot violate, but a larger one can,
+>    still limits a radius above 1, as before. "Positive" and "violates" use the study-wide tolerance,
+>    applied to the row as a whole.
+>    **What was known when this was written.** The rule was fixed after seeing that the old scorer ranks
+>    no route, and before computing any corrected radius on a route. On the grid pools and the microgrid
+>    plans no row is tight without uncertainty, so no radius there should change
+>    (`experiments/check_radius_rows.py`). The routing study is rescored from the stored routes, without
+>    a solver; pools, scenarios, seeds, statistics and thresholds do not change, and the result is
+>    reported whatever it is.

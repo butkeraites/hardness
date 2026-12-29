@@ -1,0 +1,62 @@
+{
+  "config": {
+    "seed": 7,
+    "segments_per_instance": 5,
+    "points": 41,
+    "tol": 1e-06
+  },
+  "counterexample": {
+    "mean": [
+      0.5416666666666666,
+      0.45,
+      0.65
+    ],
+    "valley_mean": 0.09166666666666662,
+    "valley_min": 0.0
+  },
+  "segments": {
+    "instances": 240,
+    "segments": 1124,
+    "mean": {
+      "segments_with_valley": 0,
+      "instances_with_valley": 0,
+      "deepest": 0.0
+    },
+    "aggregated": {
+      "segments_with_valley": 129,
+      "instances_with_valley": 69,
+      "deepest": 0.101638
+    },
+    "min": {
+      "segments_with_valley": 0,
+      "instances_with_valley": 0,
+      "deepest": 0.0
+    }
+  },
+  "one_row_optima": {
+    "corner": {
+      "grid_x": [
+        80.0,
+        0.0
+      ],
+      "grid_eta": 0.75,
+      "published_x": [
+        80.0,
+        0.0
+      ],
+      "published_eta": 0.75
+    },
+    "interior": {
+      "grid_x": [
+        31.92,
+        25.5273
+      ],
+      "grid_eta": 0.950617,
+      "published_x": [
+        31.914959,
+        25.531856
+      ],
+      "published_eta": 0.950617
+    }
+  }
+}

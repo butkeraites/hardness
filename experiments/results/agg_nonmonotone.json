@@ -1,0 +1,18 @@
+{
+ "scales": [
+  0.05,
+  3.0,
+  25
+ ],
+ "n_candidates": 2090,
+ "nonmonotone_candidates": {
+  "weighted": 0,
+  "aggregated": 886
+ },
+ "fraction": {
+  "weighted": 0.0,
+  "aggregated": 0.42392344497607654
+ },
+ "n_pools": 166,
+ "pools_with_any_aggregated": 146
+}

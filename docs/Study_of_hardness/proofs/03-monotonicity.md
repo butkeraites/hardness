@@ -37,8 +37,9 @@ $\widehat\beta_j(s)=\mu_j+sH_j$, and $\beta_j(s)=(\mu_j+sH_j)^+$.
 ## Proposition (monotonicity with sign condition)
 
 > Fix $\vec x\ge 0$ and constraint $j$, and consider the centered family above on the range
-> $s>s_j^\ast:=(-\mu_j)^+/H_j$ where $\beta_j(s)=\mu_j+sH_j>0$ (for $s\le s_j^\ast$, $\beta_j=0$ and
-> $\eta_j\equiv 1$). Then $\eta_j(s)$ is differentiable and
+> $s>s_j^\ast:=(-\mu_j)^+/H_j$ where $\beta_j(s)=\mu_j+sH_j>0$ (if $\mu_j\le0$, then for
+> $s\le s_j^\ast$, $\beta_j=0$ and $\eta_j\equiv 1$; if $\mu_j>0$, then $s_j^\ast=0$, $\beta_j(0)=\mu_j>0$
+> and $\eta_j(0)=0$). Then $\eta_j(s)$ is differentiable and
 > $$\operatorname{sign}\,\eta_j'(s)=\operatorname{sign}(\mu_j).$$
 > Hence:
 > - **$\mu_j\le 0$ (nominal feasible):** $\eta_j$ is **non-increasing** in $s$. So
@@ -135,8 +136,9 @@ and is the mechanism behind the Block-B "η increases with δ" cells (referee Ma
 
 ### Boundary at $s=s_j^\ast$
 
-For $s\le s_j^\ast$, $\widehat\beta_j(s)\le 0$ and $\eta_j\equiv1$. At $s_j^\ast$ the function is
-continuous: as $s\downarrow s_j^\ast$, $\beta\downarrow0$ and $\mathbb{E}[Z^+]\downarrow0$ with
+For $\mu_j>0$ there is no crossing ($\beta_j(0)=\mu_j>0$). For $\mu_j=0$, $s_j^\ast=0$ and $\eta_j$
+jumps from $1$ to its constant value ($3/4$ for $sU[-1,1]$). For $\mu_j<0$ and $s\le s_j^\ast$,
+$\widehat\beta_j(s)\le 0$ and $\eta_j\equiv1$, and at $s_j^\ast>0$ the function is continuous: as $s\downarrow s_j^\ast$, $\beta\downarrow0$ and $\mathbb{E}[Z^+]\downarrow0$ with
 $\mathbb{E}[Z^+]/\beta\to0$, so $\eta_j\to1$, matching the degenerate convention. Thus for
 $\mu_j\le0$, $\eta_j(\cdot)$ is non-increasing on all of $[0,\infty)$ (flat at $1$, then
 descending). (Continuity at $s_j^\ast$ is the E2-S06 continuity result; assumed here.)

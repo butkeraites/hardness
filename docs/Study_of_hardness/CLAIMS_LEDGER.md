@@ -37,7 +37,7 @@ revised `main.tex` unless marked (sub) = submitted version.
 | **M5** Block-B text contradicts its own table | Regenerated from a committed seeded script with sign(μ_j) stratification: the referee's hypothesis confirmed — the rise was driven by nominally infeasible candidates; feasible stratum non-increasing everywhere, μ⁺ stratum strictly rising in every fixed-x cell (the signed law, both directions); table is now a generated artifact (`\input`), killing the hand-transcription failure mode | §6.3; experiments/block_b.py; tables/tab_blockB.tex; ledger #5 |
 | **M6** divergence ≠ superiority; decisive table missing | New head-to-head experiment (h4): τ_b(measure, ground truth) for **all** measures under uniform + 6 misspecified oracles; η_w highest median in **every** column, CI-separated from brittleness under the reference measure (0.912 [0.907, 0.919] vs 0.870 [0.842, 0.882]); W/T/L top-pick table (h3) under all oracles. Methodology fixed: (i) "analysis plan", not pre-registered; (ii) τ₀ = 0.95 interpreted (≤ 2.5% discordant pairs) + sensitivity at {0.90, 0.95, 0.99}; (iii) named test (exact binomial sign test at cell level, Holm); (iv) cluster (cell-blocked) bootstrap. Honest outcome reported: redundancy NOT rejected vs brittleness/chance on mixed pools — superiority carried by the head-to-head instead | §6.2; tab:headtohead, tab:h3oos; experiments/_stats.py, h4_head_to_head.py; ANALYSIS_PLAN.md |
 | **M7** case-study confounds | Microgrid: iso-cost frontier primary panel (identical cost by construction; cost formally non-ranking); η_w's pick = realized-best (ρ = 0.90 vs brittleness 0.50); legacy panel kept with rank-by-spend ρ = 1.00 printed verbatim. CVRP: pools enlarged (min 8, spectrum 13 + 30 perturbed objectives), pool-size-stratified τ reporting, full-instance (no-subsample) tier added, exact η_agg recomputed on every pool — suite re-run regenerates tab:cvrp-breadth (in progress at ledger time; numbers land via generated artifact). Abstract no longer counts unrankable measures as diverged-from | §6.5–§6.6; case_microgrid.py, case_cvrp.py; ledger #6, #11 |
-| **M8** [0,1] interpretability never confronted | New §3 subsection "What a hardness value does and does not say": η is a magnitude statement, not a protection probability; joint (η, P(violation)) reporting mandated and implemented in every results table (engine exposes P(Z_j>0) = 1−F_j(0) as a first-class output); both referee exhibits worked: legacy plan η_w = 0.655 with 100% realized shortfall, and farmer η₃ ≈ 0.763 ≈ P(Z₃>0) ≈ 0.76 (coincidence flagged; interval model decouples them: 0.75 vs 0.50) | §3.4; §6 tables; engines |
+| **M8** [0,1] interpretability never confronted | New §3 subsection "What a hardness value does and does not say": η is a magnitude statement, not a protection probability; joint (η, P(violation)) reporting recommended, and printed for the farmer constraints and the two illustrative-microgrid tables, not in the other results tables (engine exposes P(Z_j>0) = 1−F_j(0) as a first-class output); both referee exhibits worked: legacy plan η_w = 0.655 with 100% realized shortfall, and farmer η₃ ≈ 0.763 ≈ P(Z₃>0) ≈ 0.76 (coincidence flagged; interval model decouples them: 0.75 vs 0.50) | §3.4; §6 tables; engines |
 | **M9** weighted vs aggregated unresolved | Weighted with default p_j = 1/m declared THE measure (definition text); aggregated an explicitly-labeled O(m) variant, not width-monotone (kept Remark); every claim and every experimental number names its engine; abstract claims carry hypotheses | §3, §5; ADR 0003; ledger #2 |
 | **M10** machine-checked overstated | Honest restatement everywhere + the gap narrowed: mean-violation identity newly mechanized (complementarity form) with three added integral laws (∫-cong/∫-add/∫-const); zero postulates; degenerate-model caveat disclosed in print | formal/Hardness/MeanViolation.agda; App. repro; ledger #3 |
 | **M11** definitional/notational rigor | Eq. (2) componentwise sup + single global β convention; reference measure defined before any Pr (Def. 1); §5 silent redefinition deleted; H eliminated (η; sup D → D̄_j); amsthm loaded, unnumbered proofs; Theorem-1 proof de-tutorialized in App. FS; "nearest of all" corrected; fig:f_z3 caption fixed. Additionally found & fixed in the worked example: Step-2 brittleness formulas used the favorable extremes; Example 2's support was U[30,90] not U[20,110] (now matching the released goldens β = (0,90,1200), η₂ = 1/3) | §3, §5, App.; farmer §6.4 |
@@ -90,3 +90,40 @@ Appended, not rewritten: the R1 history above stands. Closure of the R4 musts/ne
 | Claim 3 — canonicity for the venue | **Theorem `thm:axioms`**: η(P,β) is the unique calibrated (A1), scale-invariant (A2), mixture-affine (A3), severity-proportional (A4) score; axiom-violation table `tab:axioms` (each comparator fails ≥1, each a different one); proof in appendix + `proofs/10-axioms.md` + `check_axioms` numeric gate |
 | Claim 13 — full-instance tier "attempted" only | Scored on a seeded **heuristic** route pool (savings + sweep + perturbations, no MILP; seed 20260613): 90/22 candidates, τ_b vs brittleness 0.70/0.69, NVDIC degenerate (demand) / 0.66 (travel), validity 0.70/0.69, full^h row printed |
 | Post-re-run claim updates | tab:h1 chance row 0.82 [0.80, 0.85] (exact); §6.2 rewritten from the new artifact: η_w still never beaten in any rate column (margins 0.02–0.04 in 4/6, 0.005 at copula .9, exact tie 0.872 at peaked tn — the tie **persists** under the exact quantile); chance leads raw magnitude 0.957–0.980; composite top-3 claim re-verified (η_w + chance only, worst-column 0.870 vs 0.865); H3 "never loses" **survives** the exact chance (0 losses, all 7 oracles) |
+
+---
+
+## Addendum (2026-12-27; tolerance, H1 rule, microgrid)
+
+Appended, not rewritten: the entries above record what earlier versions claimed. These no longer hold:
+
+| Earlier entry | Now |
+|---|---|
+| "H1 supported against all six" (tab:h1) | Not supported against any: the plan's second condition fails for all, and the code had ignored it |
+| #11, H1: NVDIC the most divergent (0.49) | NVDIC cannot rank nominally feasible candidates; 0.49 was solver residue |
+| #7, M6: "zero losses" at top-pick selection | True by construction (every pool has a strongly feasible candidate); not evidence for η |
+| M7: microgrid iso-cost frontier as the primary decision case | Its numbers were found by search; now an illustration. Evidence: 48 sites on NASA POWER data |
+| M7, R4 Claim 13: NVDIC "rankable" under travel-time uncertainty | Solver residue; NVDIC cannot rank there either |
+| M6: η_w vs brittleness 0.912 vs 0.870 | 0.921 [0.913, 0.931] vs 0.873 [0.852, 0.885] (ties at one tolerance, native CBC) |
+
+### Correction, 2026-12-28 (third independent review)
+
+| Entry | Now |
+|---|---|
+| Row above, "the plan's second condition fails for all" | That was the plan's original rule. The rule in force is revision R1 (exact sign test over grid cells, Holm): redundancy is rejected only against the radius of robust feasibility (8 of 8 cells, p = 0.004), not against brittleness (4 of 8, p = 0.64) |
+| #13, "the informal 70 %" on the feasible pools | 66 % (112 of 169) by the plan's definition; the script used smaller margins. The mixed pools stay at 60 % |
+| Γ non-ranking on 24 % of pools | In 107 of those 114 pools the cause is our implementation: a row with no active uncertain term gets budget 0 |
+
+### Correction, 2026-12-28 (Γ comparator, made after seeing the results)
+
+| Entry | Now |
+|---|---|
+| Row above, and the Γ row of the head-to-head | Only rows the uncertainty can violate limit Γ (amendment in `experiments/ANALYSIS_PLAN.md`). Median τ_b with the violation rate goes from 0.632–0.764 to 0.820–0.863; η_w leads by 0.010–0.102 instead of 0.109–0.289; Γ cannot rank 9 pools instead of 114. On the binary cells (and on normalized magnitude) Γ is ahead of η_w |
+| CVRP, "the radius cannot rank" | False: the value 0 came from our implementation (tight equality rows without uncertainty). Corrected and rescored from the stored routes: the radius orders 198 of 199 subsampled pools and is the measure closest to η there (median τ_b 0.74–1.00 under demand, 0.87–0.97 under travel time; at or above 0.95 in 5 and 2 of the 9 cells). No radius changes on the grid or the microgrid |
+
+### Correction, 2026-12-29 (origin of the measure)
+
+| Entry | Now |
+|---|---|
+| Ledger #1, "novelty narrowed to (a) brittleness normalization" | The normalization is not new here: brittleness, the aggregated form, and the endpoint η = 1 come from the doctoral thesis (Butkeraites 2021, §4.2), now cited. New here: per-constraint and weighted forms, closed-form evaluation, the properties, the optimization theory, the Lean proofs, the computational study of the paper |
+| "In our own earlier work we applied brittleness- and hardness-type scores" (§3) | False for hardness: the thesis records that it was not applied to the SIROM solutions nor to target localization, because it came later. Rewritten |

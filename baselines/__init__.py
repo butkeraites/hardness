@@ -25,6 +25,8 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from .tolerance import SOLVER_TOL
+
 __all__ = ["Problem", "Scorer", "register", "REGISTRY", "score"]
 
 
@@ -42,6 +44,7 @@ class Problem:
     lb_b: np.ndarray
     ub_b: np.ndarray
     integer_variables: Tuple[int, ...] = ()
+    tol: float = SOLVER_TOL      # see baselines/tolerance.py; 0 = raw floats
 
     def __post_init__(self) -> None:
         self.lb_A = np.asarray(self.lb_A, dtype=float)
@@ -80,6 +83,24 @@ class Problem:
             integer_variables=tuple(d.get("integer_variables", ()) or ()),
         )
 
+    def row_tol(self, x: Sequence[float]) -> np.ndarray:
+        """Per-row threshold below which an excess is solver residue, shape ``(m,)``."""
+        x = np.abs(np.asarray(x, dtype=float).reshape(-1))
+        activity = np.maximum(np.abs(self.lb_A), np.abs(self.ub_A)) @ x
+        rhs = np.maximum(np.abs(self.lb_b), np.abs(self.ub_b))
+        return self.tol * np.maximum(1.0, np.maximum(activity, rhs))
+
+    def snap(self, g: np.ndarray, x: Sequence[float]) -> np.ndarray:
+        """Set violations ``g`` (last axis = rows) within ``row_tol(x)`` of zero to 0."""
+        g = np.asarray(g, dtype=float)
+        return np.where(np.abs(g) <= self.row_tol(x), 0.0, g)
+
+    def nominal_violation(self, x: Sequence[float]) -> np.ndarray:
+        """Midpoint violation ``mu_j`` (= E[Z_j] under the reference measure), snapped."""
+        x = np.asarray(x, dtype=float).reshape(-1)
+        mid = 0.5 * (self.lb_A + self.ub_A) @ x - 0.5 * (self.lb_b + self.ub_b)
+        return self.snap(mid, x)
+
     def violation_bounds(self, x: Sequence[float]) -> Tuple[np.ndarray, np.ndarray]:
         """Per-constraint worst- and best-case violation of ``g_j = (A·x - b)_j`` over
         the interval box, returned as ``(inf_g, sup_g)`` each of shape ``(m,)``.
@@ -87,7 +108,8 @@ class Problem:
         For each term ``A_ji x_i`` the extremes over ``[lb_A_ji, ub_A_ji]`` are
         ``min/max(lb_A_ji x_i, ub_A_ji x_i)`` (handles ``x_i`` of either sign); ``-b_j``
         is extremised at ``-lb_b_j`` (sup) and ``-ub_b_j`` (inf). This matches
-        ``LPIntervalConstraint.build_distribution`` in ``hardness_fechado``.
+        ``LPIntervalConstraint.build_distribution`` in ``hardness_fechado``. Values
+        within the solver tolerance of zero are exactly zero (``snap``).
         """
         x = np.asarray(x, dtype=float).reshape(-1)
         if x.shape[0] != self.n:
@@ -96,7 +118,7 @@ class Problem:
         hi_term = np.maximum(self.lb_A * x, self.ub_A * x)
         sup_g = hi_term.sum(axis=1) - self.lb_b
         inf_g = lo_term.sum(axis=1) - self.ub_b
-        return inf_g, sup_g
+        return self.snap(inf_g, x), self.snap(sup_g, x)
 
 
 @dataclass(frozen=True)

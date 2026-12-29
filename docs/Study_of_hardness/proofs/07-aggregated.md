@@ -29,12 +29,18 @@ $$f_{Z_j}(y)=\frac{1}{(K_j-1)!\,R_j}\sum_{J\subseteq\{1..K_j\}}(-1)^{|J|}[\,y-\t
 
 On $y>0$, $h_j$ admits a representation with **only non-negative shifts**:
 $$h_j(y)=\sum_{(b,a,p)\in\mathcal T_j} b\,[\,y-a\,]_+^{\,p},\qquad a\ge0,$$
-where $\mathcal T_j$ is built breakpoint by breakpoint, with $c_j=\tfrac{1}{(K_j-1)!R_j}$:
+where $\mathcal T_j$ is a family indexed by the $J$ with $\tau_J>0$ and by $d$ (repeated triples are kept; $[u]_+^0=\mathbf 1\{u>0\}$),
+with $c_j=\tfrac{1}{(K_j-1)!R_j}$:
 - each $\tau_J>0$ contributes one term $(b,a,p)=\bigl((-1)^{|J|}c_j,\ \tau_J,\ K_j-1\bigr)$;
 - each $\tau_J\le0$ is *always active* for $y>0$, so $[\,y-\tau_J\,]^{K_j-1}$ is an ordinary
   polynomial; binomial-expanding it about $0$,
   $[\,y-\tau_J\,]^{K_j-1}=\sum_{d=0}^{K_j-1}\binom{K_j-1}{d}(-\tau_J)^{K_j-1-d}\,[\,y-0\,]_+^{\,d}$,
-  contributes terms $(b,a,p)=\bigl((-1)^{|J|}c_j\binom{K_j-1}{d}(-\tau_J)^{K_j-1-d},\ 0,\ d\bigr)$.
+  contributes $(-1)^{|J|}c_j\binom{K_j-1}{d}(-\tau_J)^{K_j-1-d}$ to the coefficient of $y^d$. These
+  contributions are **collected by degree**: one term $(b,0,d)$ for each $d\in\{0,\dots,K_j-1\}$, whose
+  $b$ is their sum over all $J$ with $\tau_J\le0$ (as in the paper and in `positive_part_terms`).
+
+So $|\mathcal T_j|\le 2^{K_j}+K_j-1$: there are monomials only if some $\tau_J\le0$. The bound is false
+before collecting: $L=-\tfrac32$, widths $1,2$ give $6>5$ separate terms, and $4$ after collecting.
 
 *Proof.* Split the Irwin–Hall sum by the sign of $\tau_J$. For $\tau_J>0$ the truncated power
 $[y-\tau_J]_+^{K_j-1}$ already has a non-negative shift. For $\tau_J\le0$ and $y>0$ we have
@@ -126,8 +132,9 @@ the submitted manuscript) are formalized as C-3/C-4 in `09-complexity.md`.
 
 ## Notes for referee (E2-S10)
 
-- Cost of the **explicit-$F_S$ path** is $O\bigl(2^{|\mathcal A|}\prod_j|\mathcal T_j|\bigr)$ with
-  $|\mathcal T_j|\le 2^{K_j}$ — doubly exponential (constraints × components). §5 must state this
+- Cost of the **explicit-$F_S$ path** is
+  $O\bigl(\sum_{j\in\mathcal A}K_j2^{K_j}+\prod_{j\in\mathcal A}(1+|\mathcal T_j|)\bigr)$ (building the
+  $\mathcal T_j$, then the terms) with $|\mathcal T_j|\le 2^{K_j}+K_j-1$ after collecting — exponential in $\sum_jK_j$. §5 must state this
   honestly (it feeds H5, E6-S05) — **but scoped to $F_S$ only**: by the $O(m)$ corollary above,
   $\eta_{\mathrm{agg}}$ itself never pays this cost (see `09-complexity.md` C-3/C-4 for the split
   and for the manuscript claims this retracts).

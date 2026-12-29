@@ -6,7 +6,7 @@ PYTHON ?= $(shell [ -x .venv/bin/python ] && echo .venv/bin/python || echo pytho
 
 .PHONY: help ci repro-check test agda paper install install-experiments \
         experiments experiments-grid experiments-h experiments-blocks \
-        experiments-cases experiments-suite experiments-tables
+        experiments-cases experiments-suite experiments-tolerance experiments-tables
 
 help:
 	@echo "Targets:"
@@ -58,6 +58,8 @@ experiments-h:
 	$(PYTHON) experiments/h2_correlation.py
 	$(PYTHON) experiments/h3_oos.py
 	$(PYTHON) experiments/h4_head_to_head.py
+	$(PYTHON) experiments/agg_nonmonotone.py
+	$(PYTHON) experiments/check_mean_objective.py
 
 experiments-blocks:
 	$(PYTHON) experiments/block_b.py
@@ -65,12 +67,18 @@ experiments-blocks:
 
 experiments-cases:
 	$(PYTHON) experiments/case_microgrid.py
+	$(PYTHON) experiments/check_microgrid_prices.py
+	$(PYTHON) experiments/case_microgrid_sites.py
 	$(PYTHON) experiments/case_cvrp.py
 
 experiments-suite:
 	$(PYTHON) experiments/case_cvrp.py --suite
 
+# Needs the cached candidate pools of every experiment above; each part takes minutes.
+experiments-tolerance:
+	for p in residue h1 h4 cvrp; do $(PYTHON) experiments/tolerance_sensitivity.py --part $$p || exit 1; done
+
 experiments-tables:
 	$(PYTHON) experiments/make_tables.py
 
-experiments: experiments-grid experiments-h experiments-blocks experiments-cases experiments-suite experiments-tables
+experiments: experiments-grid experiments-h experiments-blocks experiments-cases experiments-suite experiments-tolerance experiments-tables

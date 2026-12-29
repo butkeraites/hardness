@@ -17,12 +17,13 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 import numpy as np
-from scipy.stats import bootstrap, spearmanr
+from scipy.stats import bootstrap
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from baselines import Problem, score
-from experiments.generate import generate_grid
-from experiments.h1_divergence import MIN_CANDIDATES, RESULTS_DIR, _candidate_solutions
+from baselines.tolerance import SOLVER_TOL
+from experiments import _stats
+from experiments.h1_divergence import MIN_CANDIDATES, RESULTS_DIR, grid_pools
 from experiments.sampler import sample_scenarios, violation_tensor
 
 ALPHA = 0.05
@@ -42,7 +43,7 @@ def _violation_rate(prob: Problem, x, A, b) -> float:
 def _med_ci(arr: List[float]) -> Dict[str, Any]:
     a = np.array(arr)
     if a.size < 2:
-        v = float(a[0]) if a.size else float("nan")
+        v = float(a[0]) if a.size else None
         return {"n": int(a.size), "median": v, "ci_lower": v, "ci_upper": v}
     res = bootstrap((a,), np.median, confidence_level=1 - ALPHA, n_resamples=N_BOOT,
                     method="percentile", random_state=np.random.default_rng(0))
@@ -52,9 +53,7 @@ def _med_ci(arr: List[float]) -> Dict[str, Any]:
 
 
 def run_h2(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 20260605) -> Dict[str, Any]:
-    grid = [g for g in generate_grid(master_seed=master_seed, n=n, m=m,
-                                     widths=(0.05, 0.20), per_cell=per_cell)
-            if "case_study" not in g["meta"]]
+    grid = grid_pools((0.05, 0.20), per_cell, n, m, master_seed)
     overall_rho: List[float] = []
     rho_vs = {"brittleness": [], "nvdic": [], "rrf": []}
     within = {"weak": {"spread": [], "rho": []}, "strong": {"spread": [], "rho": []}}
@@ -62,8 +61,7 @@ def run_h2(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
 
     for idx, inst in enumerate(grid):
         prob = Problem.from_schema(inst["problem"])
-        c = np.array(inst["meta"]["objective"], dtype=float)
-        sols = _candidate_solutions(prob, c, inst["meta"]["kind"], seed=master_seed + idx)
+        sols = inst["feasible"]
         if len(sols) < MIN_CANDIDATES:
             continue
         n_scored += 1
@@ -79,18 +77,21 @@ def run_h2(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
             vr.append(_violation_rate(prob, x, A, b))
         eta, vr, lab = np.array(eta), np.array(vr), np.array(lab)
 
-        if np.ptp(eta) > 0 and np.ptp(vr) > 0:
-            overall_rho.append(float(spearmanr(eta, -vr).statistic))
+        rho = _stats.spearman(eta, -vr)
+        if rho is not None:
+            overall_rho.append(rho)
         for name, arr in (("brittleness", np.array(brit)), ("nvdic", np.array(nvd)), ("rrf", np.array(rrf))):
-            if np.ptp(eta) > 0 and np.ptp(arr) > 0:
-                rho_vs[name].append(float(spearmanr(eta, arr).statistic))
+            rho = _stats.spearman(eta, arr)
+            if rho is not None:
+                rho_vs[name].append(rho)
         for cls_val, key in ((1, "weak"), (2, "strong")):
             sel = lab == cls_val
             if int(sel.sum()) >= 5:
                 ec, vc = eta[sel], vr[sel]
                 within[key]["spread"].append(float(ec.max() - ec.min()))
-                if np.ptp(ec) > 0 and np.ptp(vc) > 0:
-                    within[key]["rho"].append(float(spearmanr(ec, -vc).statistic))
+                rho = _stats.spearman(ec, -vc)
+                if rho is not None:
+                    within[key]["rho"].append(rho)
 
     h2a = _med_ci(overall_rho)
     weak_spread = _med_ci(within["weak"]["spread"])
@@ -102,7 +103,7 @@ def run_h2(per_cell: int = 30, n: int = 5, m: int = 4, master_seed: int = 202606
     h2b_ok = (weak_spread["median"] >= SPREAD_MIN) and (weak_rho["median"] >= RHO_WITHIN_MIN)
     return {
         "config": {"per_cell": per_cell, "n": n, "m": m, "master_seed": master_seed,
-                   "n_scored": n_scored, "preregistered_commit": "d6c13f0"},
+                   "n_scored": n_scored, "tolerance": SOLVER_TOL, "solver": grid[0]["solver"], "preregistered_commit": "d6c13f0"},
         "H2a_eta_vs_realized_robustness": h2a,
         "rho_eta_vs": {k: _med_ci(v) for k, v in rho_vs.items()},
         "within_class_resolution": {

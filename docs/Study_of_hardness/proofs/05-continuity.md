@@ -89,10 +89,10 @@ $\bigcup_j D_j$. $\qquad\blacksquare$
 
 > **Worked discontinuity.** $Z\sim U[-\widehat\beta,\widehat\beta]$ gives $\mathbb{E}[Z^+]=\widehat\beta/4$,
 > so $\eta=1-\frac14=\tfrac34$ for *every* $\widehat\beta>0$; the limit as $\widehat\beta\downarrow0$
-> is $\tfrac34\ne1$. Meanwhile $Z\sim U[-1,\widehat\beta]$ gives
-> $\eta=1-\frac{\widehat\beta}{2(1+\widehat\beta)}\to1$. Both verified in `check_continuity`. The
-> two approaches to the same corner point $(\widehat\beta=0)$ disagree — the signature of the $D_j$
-> discontinuity.
+> is $\tfrac34\ne1$, the value at $Z\equiv0$. Along the certain rows $Z\equiv\varepsilon$ the same
+> corner is approached with $\eta=0$. (By contrast $Z\sim U[-1,\widehat\beta]$ gives
+> $\eta=1-\frac{\widehat\beta}{2(1+\widehat\beta)}\to1$, but it tends to $U[-1,0]$, a different,
+> non-degenerate point.)
 
 ## Characterization of the $\beta_j=0$ boundary (the AC's request)
 

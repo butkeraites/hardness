@@ -169,7 +169,7 @@ def check_monotonicity(rng, tol=1e-9):
             ok = all(etas[i + 1] >= etas[i] - tol for i in range(len(etas) - 1))
         cases.append(ok)
         assert ok, f"monotonicity direction violated at mu={mu}: {np.round(etas,4)}"
-        # A FORMULA exibida (Prop. 4): sign eta_j'(s) = sign(mu_j) onde E_j(s) != 0.
+        # A FORMULA exibida (Prop. 3): sign eta_j'(s) = sign(mu_j) onde E_j(s) != 0.
         # Diferenca finita central em pontos interiores; so pontua onde a derivada numerica
         # e claramente nao-nula (|.| > 1e-6), exatamente a clausula E_j(s) != 0 da proposicao.
         if abs(mu) > 1e-9:

@@ -13,7 +13,7 @@ Blocos (cada afirmacao da secao e re-verificada, nao assumida):
       incluindo a colagem atraves da fronteira de viabilidade forte g_hat = 0).
   T3  contraparte tau-hardness RC(tau): min c.x s.a. eta_j >= tau interpola
       nominal -> Soyster; custo monotono em tau (curva preco-da-hardness).
-  T4  maximin hardness via bissecao em tau (programas de viabilidade convexa).
+  T4  maximin hardness via bissecao em tau (viabilidade decidida por LP exato).
   T5  condicao KKT de razao de criticalidade no maximo de eta sob orcamento:
       (E[a_i 1{Z>0}] - (1-eta) abar_i)/c_i igualadas (newsvendor generalizado);
       canto -> desigualdade, interior -> igualdade.
@@ -24,7 +24,7 @@ Blocos (cada afirmacao da secao e re-verificada, nao assumida):
       beta); limite kappa->1; lei do sinal de largura; RC_DR(tau) no fazendeiro.
 
 Determinismo: os numeros-manchete (c*(tau), custo Soyster, tau* maximin) sao
-deterministicos (LP/SLSQP com partida fixa, sem RNG); os diagnosticos Monte-Carlo
+deterministicos (otimo exato em fracoes, conferido por SLSQP, sem RNG); os diagnosticos Monte-Carlo
 usam um Generator proprio por bloco (SEED+offset), entao a ordem dos blocos nao
 afeta os draws. Valores gravados arredondados a RD decimais (estabilidade
 cross-arch, ver REPRODUCE.md).
@@ -34,7 +34,10 @@ Run: python experiments/eta_opt.py        (exit 0 sse todos os blocos passam)
 from __future__ import annotations
 
 import json
+import math
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, Dict
 
@@ -89,13 +92,22 @@ def ghat(c: LPIntervalConstraint, x: np.ndarray) -> float:
 
 
 def eta_phi(c: LPIntervalConstraint, x: np.ndarray) -> tuple[float, float]:
-    """(eta_j, phi_j = E[Z^+]) exatos via engine fechado (identidade media-violacao)."""
+    """(eta_j, phi_j = E[Z^+]) em ponto flutuante, pelo engine fechado (identidade
+    media-violacao). phi_j perde precisao relativa com eta_j perto de 1; ``phi_kappa`` nao."""
     g = ghat(c, x)
     if g <= 0:
         return 1.0, 0.0
     h = OPUUHardness([c], weights=np.array([1.0])).hardness(np.asarray(x, float), mode="weighted")
     eta = float(h["eta"])
     return eta, g * (1.0 - eta)
+
+
+def rc_slack(c: LPIntervalConstraint, x: np.ndarray, tau: float, phi: float | None = None) -> float:
+    """Folga da meta eta_j >= tau: (1-tau) [ghat]^+ - phi, viavel se >= 0.
+
+    A parte positiva e essencial: sem ela a linha exige ghat >= 0 e elimina os planos que
+    nunca falham (ghat < 0, nota 1). Ver tests/test_never_failing_plans.py."""
+    return (1 - tau) * max(ghat(c, x), 0.0) - (eta_phi(c, x)[1] if phi is None else phi)
 
 
 def sample_Z(c: LPIntervalConstraint, x: np.ndarray, N: int, rng: np.random.Generator) -> np.ndarray:
@@ -172,24 +184,150 @@ def block_t2() -> Dict[str, Any]:
 
 
 # ------------------------------------------------------------------ T3
+ETA_TOL = 1e-7      # folga aceita em eta (nao nas unidades da linha: residuo eps/4 numa linha de
+                    # largura eps ja e erro 1/4 em eta)
+LIN_RTOL = 1e-8     # folga aceita em terra e orcamento, relativa ao lado direito
+COST_RTOL = 1e-7    # distancia relativa maxima ate o otimo exato (o SLSQP so confere: o custo
+                    # gravado e o exato)
+
+
+def _solved(r, what: str, objective, bounds: list, slacks: list, certified: float | None = None):
+    """Aceita o resultado do SLSQP so com evidencia: limites das variaveis cumpridos sem folga,
+    cada ``(folga(x), tolerancia)`` de ``slacks`` cumprida, custo recalculado em x e, alem disso,
+    igual ao otimo exato (``certified``) ou, sem ele, convergencia declarada.
+
+    O SLSQP pode parar com ``success=False`` ja no otimo (acontece em RC(0.5)), e uma falha
+    de verdade nao e resultado: nem custo otimo, nem prova de inviabilidade."""
+    x = np.asarray(r.x, float)
+    problems = []
+    if not np.all(np.isfinite(x)):
+        problems.append("ponto nao finito")
+    else:
+        if any(v < lo or (hi is not None and v > hi) for v, (lo, hi) in zip(x, bounds)):
+            problems.append("fora dos limites")
+        problems += [f"folga {i} = {f(x):.2e}" for i, (f, tol) in enumerate(slacks)
+                     if not f(x) >= -tol]
+        fun = float(objective(x))
+        if not abs(fun - float(r.fun)) <= 1e-12 * abs(fun):
+            problems.append(f"custo declarado {float(r.fun)}, em x {fun}")
+        if certified is None:
+            if not r.success:
+                problems.append("sem convergencia declarada")
+        elif not abs(fun - certified) <= COST_RTOL * abs(certified):
+            problems.append(f"custo {fun}, otimo exato {certified}")
+    if problems:
+        raise RuntimeError(f"{what}: SLSQP sem solucao confiavel (status {r.status}: "
+                           f"{r.message}): " + "; ".join(problems))
+    return r
+
+
+def _exact(v) -> Fraction:
+    """Dado do problema ou plano em fracao, igual para a linha do LP e para a nota.
+
+    Inteiro (Python ou NumPy) entra sem passar por float, que perde unidades acima de 2^53.
+    Um nao inteiro com ate 15 algarismos e lido como o decimal declarado (2.4 e 12/5, nao o
+    binario vizinho); com mais algarismos veio de uma conta, e vale o binario exato."""
+    if isinstance(v, Fraction):
+        return v
+    if isinstance(v, (int, np.integer)):
+        return Fraction(int(v))
+    v = float(v)
+    dec = Decimal(repr(v))
+    short = len(dec.normalize().as_tuple().digits) <= 15
+    return Fraction(dec) if short and not v.is_integer() else Fraction(v)
+
+
+def _linear_row(c: LPIntervalConstraint, tau, kappa=1) -> tuple[list[Fraction], Fraction]:
+    """Linha linear exata equivalente a eta_DR_j >= tau quando so um coeficiente e incerto.
+
+    Com Z ~ U[g - r, g] e g > 0: eta = 1 - g/(2r) se g <= r, e r/(2g) se g >= r. Logo
+    eta >= tau  <=>  g <= h r, h = 2(1 - tau) para tau >= 1/2 e 1/(2 tau) abaixo disso.
+    A pior cauda de massa 1/kappa e U[g - r/kappa, g]: basta trocar r por r/kappa."""
+    tau, kappa = Fraction(tau), Fraction(kappa)
+    hi = [_exact(v) for v in c.a_hi]
+    width = [h - _exact(v) for h, v in zip(hi, c.a_lo)]
+    if sum(w != 0 for w in width) != 1 or c.b_lo != c.b_hi or not 0 < tau <= 1:
+        raise ValueError("a forma linear exige um unico coeficiente incerto e tau em (0, 1]")
+    h = 2 * (1 - tau) if tau >= Fraction(1, 2) else 1 / (2 * tau)
+    return [a - h / kappa * w for a, w in zip(hi, width)], _exact(c.b_lo)
+
+
+def _exact_lp(cost: list[Fraction], rows: list) -> tuple[list[Fraction], Fraction] | None:
+    """min cost.x s.a. a.x <= b para (a, b) em rows, x >= 0, com cost >= 0, em fracoes.
+
+    Simplex dual com a regra de Bland: como cost >= 0, a base das folgas ja e dual viavel, e o
+    metodo termina no otimo ou numa linha a.x <= b com a >= 0 e b < 0, que prova o vazio."""
+    n, m = len(cost), len(rows)
+    if any(v < 0 for v in cost):
+        raise ValueError("custo negativo: a base inicial nao seria dual viavel")
+    tab = [list(a) + [Fraction(i == k) for k in range(m)] + [b] for i, (a, b) in enumerate(rows)]
+    red = list(cost) + [Fraction(0)] * (m + 1)
+    basis = list(range(n, n + m))
+    while True:
+        leaving = [i for i in range(m) if tab[i][-1] < 0]
+        if not leaving:
+            x = [Fraction(0)] * (n + m)
+            for i, j in enumerate(basis):
+                x[j] = tab[i][-1]
+            return x[:n], sum((c * v for c, v in zip(cost, x)), Fraction(0))
+        p = min(leaving, key=lambda i: basis[i])
+        entering = [j for j in range(n + m) if tab[p][j] < 0]
+        if not entering:
+            return None
+        q = min(entering, key=lambda j: (red[j] / -tab[p][j], j))
+        piv = tab[p][q]
+        tab[p] = [v / piv for v in tab[p]]
+        for i in range(m):
+            if i != p and tab[i][q] != 0:
+                f = tab[i][q]
+                tab[i] = [v - f * w for v, w in zip(tab[i], tab[p])]
+        f = red[q]
+        red = [v - f * w for v, w in zip(red, tab[p])]
+        basis[p] = q
+
+
+def _farmer_optimum(tau, kappa=1) -> tuple[list[Fraction], Fraction] | None:
+    """Otimo exato de RC(tau) (ou RC_DR) no fazendeiro: (x, custo), ou None se vazio."""
+    rows = [_linear_row(c, tau, kappa) for c in CONS]
+    rows.append(([_exact(v) for v in LAND], Fraction(500)))
+    return _exact_lp([_exact(v) for v in COST], rows)
+
+
 def solve_soyster() -> tuple[np.ndarray, float]:
     """LP Soyster: pior caso de cada linha (corner do box)."""
     res = linprog(COST, A_ub=np.array([[-2, -1, 0, 0, 0], [0, 0, -2.4, -1, 0],
                                        [0, 0, 0, 0, -16], [1, 0, 1, 0, 1]], float),
                   b_ub=np.array([-200, -240, -6000, 500.0]), bounds=[(0, None)] * 5,
                   method="highs")
+    if res.status != 0:
+        raise RuntimeError(f"Soyster: {res.message}")
     return res.x, float(res.fun)
 
 
+RC_BOUNDS = [(0, 1000)] * 5
+
+
+def _rc_slacks(tau: float, kappa: float) -> list:
+    """Folgas de RC(tau) (kappa = 1) ou RC_DR: eta_j - tau na escala de eta, e a terra."""
+    rows = [(lambda x, cj=cj: eta_dr(cj, x, kappa) - tau, ETA_TOL) for cj in CONS]
+    return rows + [(lambda x: 500.0 - LAND @ x, LIN_RTOL * 500.0)]
+
+
 def solve_rc_tau(tau: float, x_init: np.ndarray) -> tuple[np.ndarray, float]:
-    """RC(tau): min c.x s.a. eta_j >= tau (forma (1-tau)[ghat]^+ - phi >= 0), terra, x>=0."""
+    """RC(tau): min c.x s.a. eta_j >= tau (forma (1-tau)[ghat]^+ - phi >= 0), terra, x>=0.
+
+    Devolve o otimo exato (simplex em fracoes sobre a forma linear). O SLSQP resolve a forma
+    convexa original, sem usar a reducao, e tem de chegar ao mesmo custo."""
+    x_opt, cost = _farmer_optimum(tau)
     cons = [{"type": "ineq",
-             "fun": (lambda x, cj=cj: (1 - tau) * max(ghat(cj, x), 0.0) - eta_phi(cj, x)[1])}
+             "fun": (lambda x, cj=cj: rc_slack(cj, x, tau))}
             for cj in CONS]
     cons.append({"type": "ineq", "fun": lambda x: 500.0 - LAND @ x})
-    r = minimize(lambda x: COST @ x, x_init, method="SLSQP", bounds=[(0, 1000)] * 5,
+    r = minimize(lambda x: COST @ x, x_init, method="SLSQP", bounds=RC_BOUNDS,
                  constraints=cons, options={"maxiter": 400, "ftol": 1e-10})
-    return r.x, float(r.fun)
+    _solved(r, f"RC(tau={tau})", lambda x: COST @ x, RC_BOUNDS, _rc_slacks(tau, 1.0),
+            certified=float(cost))
+    return np.array([float(v) for v in x_opt]), float(cost)
 
 
 def block_t3() -> Dict[str, Any]:
@@ -212,30 +350,33 @@ def block_t3() -> Dict[str, Any]:
 
 
 # ------------------------------------------------------------------ T4
-def _feasible(tau: float, budget: float, x_soy: np.ndarray) -> bool:
-    cons = [{"type": "ineq",
-             "fun": (lambda x, cj=cj: (1 - tau) * max(ghat(cj, x), 0.0) - eta_phi(cj, x)[1])}
-            for cj in CONS]
-    cons += [{"type": "ineq", "fun": lambda x: 500.0 - LAND @ x},
-             {"type": "ineq", "fun": lambda x: budget - COST @ x}]
-    r = minimize(lambda x: 0.0, x_soy * 0.9, method="SLSQP", bounds=[(0, 1000)] * 5,
-                 constraints=cons, options={"maxiter": 300, "ftol": 1e-10})
-    return bool(r.success) and all(cc["fun"](r.x) >= -1e-6 for cc in cons)
+def _feasible(tau, budget: float) -> bool:
+    """Decide {x em X : eta_j >= tau, custo <= budget} em fracoes, sem tolerancia: compara o
+    orcamento com o custo minimo exato. O ponto e conferido no engine fechado, em eta."""
+    best = _farmer_optimum(tau)
+    if best is None or best[1] > Fraction(budget):
+        return False
+    x = np.array([float(v) for v in best[0]])
+    for c in CONS:
+        # com beta no nivel do arredondamento de x, eta do engine nao diz nada
+        if ghat(c, x) > 1e-6 * abs(c.b_lo) and eta_phi(c, x)[0] < float(tau) - ETA_TOL:
+            raise RuntimeError(f"viabilidade(tau={tau}): LP exato e engine divergem")
+    return True
 
 
-def maximin_tau(budget: float, x_soy: np.ndarray) -> float:
-    lo, hi = 0.0, 1.0
+def maximin_tau(budget: float) -> float:
+    lo, hi = Fraction(0), Fraction(1)
     for _ in range(BISECT_ITERS):
-        mid = 0.5 * (lo + hi)
-        lo, hi = (mid, hi) if _feasible(mid, budget, x_soy) else (lo, mid)
-    return lo
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if _feasible(mid, budget) else (lo, mid)
+    return float(lo)
 
 
 def block_t4() -> Dict[str, Any]:
     print("T4: maximin hardness por bissecao (viabilidade convexa)")
-    x_soy, cost_soy = solve_soyster()
-    t_loose = maximin_tau(BUDGET_LOOSE * cost_soy, x_soy)
-    t_tight = maximin_tau(BUDGET_TIGHT * cost_soy, x_soy)
+    _, cost_soy = solve_soyster()
+    t_loose = maximin_tau(BUDGET_LOOSE * cost_soy)
+    t_tight = maximin_tau(BUDGET_TIGHT * cost_soy)
     p1 = check("orcamento folgado: tau* ~ 1 (existe ponto fortemente viavel)",
                t_loose > 0.995, f"tau*={t_loose:.4f}")
     p2 = check("orcamento apertado: 0 < tau* < 1 e monotonia em orcamento",
@@ -267,10 +408,12 @@ def block_t5() -> Dict[str, Any]:
     def eta1_of(z: np.ndarray) -> float:
         return eta_phi(C1, np.array([z[0], z[1], 0, 0, 0]))[0]
 
+    cons_a = [{"type": "eq", "fun": lambda z: 150 * z[0] + 238 * z[1] - C0}]
     r = minimize(lambda z: -eta1_of(z), np.array([60.0, 5.0]), method="SLSQP",
-                 bounds=[(0, None)] * 2,
-                 constraints=[{"type": "eq", "fun": lambda z: 150 * z[0] + 238 * z[1] - C0}],
+                 bounds=[(0, None)] * 2, constraints=cons_a,
                  options={"maxiter": 400, "ftol": 1e-12})
+    _solved(r, "T5 canto", lambda z: -eta1_of(z), [(0, None)] * 2,
+            [(lambda z: -abs(cons_a[0]["fun"](z)), LIN_RTOL * C0)])
     z_corner, eta1 = r.x, eta1_of(r.x)
     Cw = LPIntervalConstraint(np.array([-3.0, -1.0]), np.array([-2.0, -1.0]), -200.0, -200.0)
     rt = _kkt_ratios(Cw, z_corner, np.array([150.0, 238.0]), eta1, rng)
@@ -287,10 +430,12 @@ def block_t5() -> Dict[str, Any]:
     def eta_m(z: np.ndarray) -> float:
         return eta_phi(CM, z)[0]
 
+    cons_b = [{"type": "eq", "fun": lambda z: cm_cost @ z - BM}]
     r = minimize(lambda z: -eta_m(z), np.array([30.0, 25.0]), method="SLSQP",
-                 bounds=[(0, None)] * 2,
-                 constraints=[{"type": "eq", "fun": lambda z: cm_cost @ z - BM}],
+                 bounds=[(0, None)] * 2, constraints=cons_b,
                  options={"maxiter": 500, "ftol": 1e-12})
+    _solved(r, "T5 interior", lambda z: -eta_m(z), [(0, None)] * 2,
+            [(lambda z: -abs(cons_b[0]["fun"](z)), LIN_RTOL * BM)])
     z, etam = r.x, eta_m(r.x)
     rt2 = _kkt_ratios(CM, z, cm_cost, etam, rng)
     spread = float(abs(rt2[0] - rt2[1]) / max(np.abs(rt2).max(), 1e-12))
@@ -361,29 +506,76 @@ DR_KAPPA = 3.0                      # banda de densidade de referencia para RC_D
 DR_TAUS = (0.50, 0.90, 0.99)
 
 
-def phi_kappa(c: LPIntervalConstraint, x: np.ndarray, kappa: float) -> float:
-    """phi^kappa = sup_{dQ/dP <= kappa} E_Q[Z^+] = CVaR_{1-1/kappa}(Z^+), exato.
+def _dr_exact(c: LPIntervalConstraint, x, kappa) -> tuple[Fraction, Fraction, Fraction]:
+    """(beta, phi^kappa, eta_DR) em fracoes, com phi^kappa = CVaR_{1-1/kappa}(Z^+).
 
-    Rockafellar-Uryasev: CVaR_alpha(Y) = q* + kappa E[(Y-q*)^+], q* = VaR_alpha(Y).
-    Para Y = Z^+: q* = max(0, F_Z^{-1}(alpha)) (bissecao na CDF fechada) e o integral
-    de cauda vem da mesma maquinaria int_0^T F (eq:intF):
-    E[(Z-q)^+] = (sup Z - q) - int_0^{sup Z} F + int_0^q F, q >= 0."""
-    g = ghat(c, x)
+    Seja W = g - Z = soma U[0, r_k] a distancia ate o pior caso, G sua CDF e H = int_0 G.
+    Rockafellar-Uryasev com q = g - w da  beta - phi^kappa = max_{0<=w<=g} w - kappa H(w),
+    concava em w, de inclinacao 1 - kappa G(w). A busca e em t = w/g, na escala de beta, e a
+    inclinacao no extremo esquerdo limita o que falta para o maximo: para-se quando
+    (1 - kappa G(lo))(hi - lo) <= 2^-50. So ha busca com K >= 2 termos e quantil positivo; ai
+    phi^kappa >= beta/(K+1), e o erro relativo de phi^kappa e no maximo (K+1) 2^-50. Nos outros
+    casos a conta e exata. As somas alternadas sao exatas: em ponto flutuante elas perdem a
+    cauda estreita e larguras muito diferentes."""
+    xs = [_exact(v) for v in x]
+    lo_a, hi_a = [[_exact(v) for v in a] for a in (c.a_lo, c.a_hi)]
+    b_lo, b_hi = _exact(c.b_lo), _exact(c.b_hi)
+    g = sum((max(p * v, q * v) for p, q, v in zip(lo_a, hi_a, xs)), Fraction(0)) - b_lo
     if g <= 0:
-        return 0.0
-    dist, _ = c.build_distribution(np.asarray(x, float))
-    alpha = 1.0 - 1.0 / kappa
-    qstar = max(0.0, float(dist.quantile(alpha)))
-    hi = dist.L + float(dist.r.sum())
-    tail = (hi - qstar) - dist.integral_F_0_T(hi) + dist.integral_F_0_T(qstar)
-    return qstar + kappa * max(tail, 0.0)
+        return Fraction(0), Fraction(0), Fraction(1)
+    widths = [abs((q - p) * v) for p, q, v in zip(lo_a, hi_a, xs)] + [b_hi - b_lo]
+    widths = [w / g for w in widths if w != 0]
+    if not widths:                # Z = g certo: a CDF e um degrau, sem quantil a resolver
+        return g, g, Fraction(0)
+    k, kap = len(widths), Fraction(kappa)
+    nodes = [(Fraction(0), 1)]
+    for w in widths:
+        nodes += [(s + w, -sign) for s, sign in nodes]
+    scale = kap / (math.factorial(k) * math.prod(widths))
+
+    def slope(t: Fraction) -> Fraction:
+        return 1 - scale * sum(sign * (t - s) ** k for s, sign in nodes if s < t)
+
+    lo, hi, s_lo = Fraction(0), Fraction(1), Fraction(1)
+    if slope(hi) >= 0:            # o quantil e <= 0: q* = 0
+        lo = hi
+    elif k == 1:                  # G linear: a raiz e racional
+        lo = hi = widths[0] / kap
+    while s_lo * (hi - lo) > Fraction(1, 2 ** 50):
+        mid = (lo + hi) / 2
+        s_mid = slope(mid)
+        if s_mid >= 0:
+            lo, s_lo = mid, s_mid
+        else:
+            hi = mid
+    eta = lo - scale / (k + 1) * sum(sign * (lo - s) ** (k + 1) for s, sign in nodes if s < lo)
+    return g, g * (1 - eta), eta
 
 
 def eta_dr(c: LPIntervalConstraint, x: np.ndarray, kappa: float) -> float:
-    g = ghat(c, x)
-    if g <= 0:
-        return 1.0
-    return 1.0 - phi_kappa(c, x, kappa) / g
+    """eta_DR = 1 - phi^kappa/beta, arredondada uma unica vez."""
+    return float(_dr_exact(c, x, kappa)[2])
+
+
+def phi_kappa(c: LPIntervalConstraint, x: np.ndarray, kappa: float) -> float:
+    """phi^kappa = sup_{dQ/dP <= kappa} E_Q[Z^+], arredondada direto da fracao: refazer a conta
+    com eta ja arredondada perde phi^kappa quando beta e muito maior que ele."""
+    return float(_dr_exact(c, x, kappa)[1])
+
+
+def solve_rc_dr(tau: float, x_init: np.ndarray) -> float:
+    """Custo exato de RC_DR(tau) no fazendeiro, com kappa = DR_KAPPA, conferido pelo SLSQP."""
+    cost = float(_farmer_optimum(tau, DR_KAPPA)[1])
+    cons = [{"type": "ineq",
+             "fun": (lambda x, cj=cj: (1 - tau) * max(ghat(cj, x), 0.0)
+                     - phi_kappa(cj, x, DR_KAPPA))}
+            for cj in CONS]
+    cons.append({"type": "ineq", "fun": lambda x: 500.0 - LAND @ x})
+    r = minimize(lambda x: COST @ x, x_init, method="SLSQP", bounds=RC_BOUNDS,
+                 constraints=cons, options={"maxiter": 400, "ftol": 1e-10})
+    _solved(r, f"RC_DR(tau={tau})", lambda x: COST @ x, RC_BOUNDS, _rc_slacks(tau, DR_KAPPA),
+            certified=cost)
+    return cost
 
 
 def _scaled_constraint(s: float) -> LPIntervalConstraint:
@@ -480,16 +672,6 @@ def block_t7() -> Dict[str, Any]:
 
     # (g) RC_DR(tau) no fazendeiro: mais conservador que RC(tau), monotono, <= Soyster
     x_soy, cost_soy = solve_soyster()
-
-    def solve_rc_dr(tau: float, x_init: np.ndarray) -> float:
-        cons = [{"type": "ineq",
-                 "fun": (lambda x, cj=cj: (1 - tau) * max(ghat(cj, x), 0.0)
-                         - phi_kappa(cj, x, DR_KAPPA))}
-                for cj in CONS]
-        cons.append({"type": "ineq", "fun": lambda x: 500.0 - LAND @ x})
-        r = minimize(lambda x: COST @ x, x_init, method="SLSQP", bounds=[(0, 1000)] * 5,
-                     constraints=cons, options={"maxiter": 400, "ftol": 1e-10})
-        return float(r.fun)
 
     rc_costs = {tau: solve_rc_tau(tau, x_soy * 1.0)[1] for tau in DR_TAUS}
     dr_costs = []

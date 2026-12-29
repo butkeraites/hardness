@@ -23,12 +23,17 @@ $$\widehat\beta_N=\sum_{j=1}^m\max_{1\le k\le N}\bigl(Z_{jk}\bigr)^+,\qquad
 where $\widehat F_N$ is the empirical CDF of $\{S_k\}$. The target is the aggregated hardness
 $\eta=\int_0^1 F_S(\alpha B)\,d\alpha=\frac1B\int_0^B F_S$ with $B=\sum_j\beta_j$ (`07-aggregated.md`).
 
-> The integrals over $\alpha$ are computed by `np.trapezoid` on a 1001-point grid; the grid error is
-> $O(\text{grid}^{-2})$ and is not a statistical error — we analyze the exact $\alpha$-integral.
+> The integrals over $\alpha$ are computed by `np.trapezoid` on a 1001-point grid. The integrand is a
+> step function, so the grid error is $O(1/M)$ for $M$ panels, and in general it does not vanish as
+> $N\to\infty$ ($Z\equiv1$ returns $1/(2M)$ instead of $0$). It can vanish in the limit: for
+> $Z\sim U[0,1]$, $F_S$ is affine on $[0,B]$ and the trapezoid rule is exact. The theorem below is about the exact
+> $\alpha$-integral $1-\overline S_N/\widehat\beta_N$, not about the fixed grid.
 
 ## Theorem (strong consistency)
 
-Under (A2)–(A4), $\widehat\eta_N\to\eta$ almost surely as $N\to\infty$.
+Under (A2)–(A4), if $B>0$ and every row with $\beta_j>0$ has at least one term of positive width
+($K_j\ge1$), then $\widehat\eta_N\to\eta$ almost surely as $N\to\infty$. (The width condition is what
+makes $F_S$ Lipschitz on $[0,B]$ in step (II); for $Z\equiv1$, $F_S$ is a step at $B=1$.)
 
 ### Proof
 
@@ -67,16 +72,21 @@ The deployed estimator uses $\widehat\beta_N$, not $B$. The sample maximum is an
 statistic**: it converges from below at rate $N^{-1/K_j}$ (polynomial, not $\sqrt N$), with a
 non-Gaussian (Weibull-type) limit. Consequences, to state in §6/§7:
 
-1. **Downward bias.** $\widehat\beta_N\le B$ always, so $\widehat\eta_N$ inherits a small bias that
-   decays slower than the $\sqrt N$ statistical noise; for small $N$ the estimate is mildly biased
-   and the bootstrap (which re-maxes each resample) is **slightly anti-conservative**.
-2. **Regime.** The CLT/bootstrap calibration is trustworthy once $N$ is large enough that
-   $|\widehat\beta_N-B|=o(N^{-1/2})$ relative to $\operatorname{sd}(S)/(B\sqrt N)$; the code already
-   surfaces $\widehat\beta_N$ separately so this can be monitored.
+1. **Downward bias, where $B>0$ and $K_j\ge1$.** $\widehat\beta_N\le B$ always, so
+   $\widehat\eta_N\le\widehat\eta_N^{\,\circ}$. The bias is of order $N^{-1/K}$, with $K$ the largest $K_j$
+   among the rows with $\beta_j>0$. Against the $N^{-1/2}$ sampling noise it is negligible for $K=1$,
+   of the same order for $K=2$, and dominant for $K\ge3$. For one row $Z\sim U[0,1]$ it is exact:
+   given the maximum $M$ of the sample, $\mathbb E[\overline S_N/M]=\tfrac12+\tfrac1{2N}$, so the bias is
+   $-1/(2N)$. If $B=0$ (e.g. $Z=U+V+W-4$) the estimate is exactly $1$ and there is no bias.
+2. **Regime.** The $\sqrt N$ calibration above needs $|\widehat\beta_N-B|=o(N^{-1/2})$. That holds when
+   every row with $\beta_j>0$ has $K_j=1$; it fails for $K_j\ge2$ however large $N$ is, so no coverage
+   is claimed there for the bootstrap that re-maxes each resample. No finite-sample coverage is
+   claimed in any case: for $N=1$ and $Z\sim U[0,1]$ the percentile interval is $\{0\}$ ($\{1/2000\}$ on
+   the 1001-point grid), and it never covers $\eta=\tfrac12$.
 3. **Mitigations** (for the experiment design, E5/E6): report $\widehat\beta_N$ with its own
    convergence diagnostic, or — since the brittleness has the *closed form* $\beta_j=\sum_i\overline a_{ji}x_i-\underline b_j$
    — plug in the **exact** $B$ and bootstrap only the empirical CDF, removing the extreme-value
-   error entirely. This hybrid is recommended and makes the bootstrap fully regular.
+   error entirely. This hybrid is recommended: what is left is the sample mean of the previous section.
 
 ## Numerical corroboration
 
